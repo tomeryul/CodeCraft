@@ -143,8 +143,11 @@ $("playBtn").addEventListener("click",()=>enterGame(true));
   const g=cv.getContext("2d"), t0=performance.now();
   const frame=now=>{
     const sp=$("splash"); if(!sp||sp.classList.contains("hide"))return;
+    /* the gate is shown by .open — NOT offsetParent, which is null for
+       anything position:fixed, the gate included, so that test never saw it
+       and the robot was drawn 60 times a second underneath */
     const ag=$("agegate");
-    if(!(ag&&ag.offsetParent)){
+    if(!(ag&&ag.classList.contains("open"))){
       /* a wave, then a breath, over and over */
       const t=now-t0, cyc=t%3600, P=cyc<1600?CC_RIG.pose("wave",cyc/1600,t,{fs:0}):CC_RIG.pose("idle",0,t,{fs:0});
       g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);

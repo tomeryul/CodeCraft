@@ -21,10 +21,27 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   const errs = [];
   pg.on('pageerror', e => errs.push(String(e)));
   await pg.goto(APP); await wait(1100);
+  /* The splash robot (boot.js, splashBot) is drawn only while it can be
+     seen. Its first guard asked the age gate for offsetParent, which is
+     null for anything position:fixed — so it never saw the gate and drew
+     the robot 60 times a second underneath it. Counted at the rig, for the
+     splash's own canvas only. */
+  const splashDraws = ms => pg.evaluate(async ms => {
+    let n = 0; const o = CC_RIG.drawStill;
+    CC_RIG.drawStill = function (g) { if (g && g.canvas && g.canvas.id === 'splashBot') n++; return o.apply(this, arguments); };
+    await new Promise(r => setTimeout(r, ms)); CC_RIG.drawStill = o; return n;
+  }, ms);
+  console.log('▶ the splash robot is drawn only where it can be seen');
+  const SB = { underGate: await splashDraws(600) };
   await pg.selectOption('#ageMonth', '6');
   await pg.selectOption('#ageYear', String(new Date().getFullYear() - 30));
   await pg.click('#ageGo'); await wait(400);
+  SB.onSplash = await splashDraws(600);
   await pg.evaluate(() => $('playBtn').click()); await wait(1600);
+  SB.afterPlay = await splashDraws(600);
+  ck('not drawn under the age gate', SB.underGate === 0, SB);
+  ck('drawn, every frame, on the splash itself', SB.onSplash > 20, SB);
+  ck('and never again once the splash is gone', SB.afterPlay === 0, SB);
   await pg.evaluate(() => {
     window.__home = async () => {
       const wait = ms => new Promise(r => setTimeout(r, ms));
