@@ -195,6 +195,20 @@ the bar), and in `WATCH`. A screen that is a task of its own — a level, the
 code editor, the mentor, the wear maker — is in `OWN`, and the bar steps
 aside for it (`body.tb-off`).
 
+**The top of the world is `css/hud.css`, and only that file.** Two kinds of
+thing, and they look like two kinds. What you HAVE is one capsule
+(`#statCap`): level, coins (`hudNum`, with commas), the bag, the battery —
+each an icon in a round socket (`.sk`), and where the value is a meter a
+ring round the socket shows it (`.sk.ring`, `--p` 0..1, written by
+`hudRing` in `hud.js` only when it moved). Nothing in it is a button. What
+you can OPEN is a 44px button of its own on the same material: the market
+and the order on the row under the capsule (`#ticker`), 💡 and 🎯 in the
+column on the right. The material is the tab bar's. The two rows line up
+with the two tools, so the HUD never reaches below the 🎯; a row too wide
+for its phone folds what matters least (`hudFit`, per row). A new status
+value is a `.chip` in `#statCap` with a socket; a new control is a button
+in that style — not a fourth look.
+
 **Everything floating over the bottom of the world stands on the bar:** the
 Code|Build|Run row, the journey card, the build palette, an object's menu
 and the coach are placed from `--tb-space`, never from `--sab` alone.

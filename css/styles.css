@@ -64,15 +64,6 @@ button{font-family:inherit;border:none;cursor:pointer;color:var(--ink);}
 #game{display:block;background:#2c7fb8;}
 
 /* ---------- top bar ---------- */
-#topbar{position:fixed;top:calc(var(--sat) + 10px);left:10px;right:10px;display:flex;gap:8px;align-items:flex-start;justify-content:space-between;z-index:20;pointer-events:none;}
-#stats{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0;}
-#tbBtns{display:flex;gap:8px;flex:0 0 auto;}
-.chip{flex:0 0 auto;}
-.chip{pointer-events:auto;display:flex;align-items:center;gap:5px;
-  background:linear-gradient(180deg,rgba(60,49,102,.94),rgba(28,20,52,.94));backdrop-filter:blur(10px);
-  border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:7px 13px;font-weight:var(--fw-medium);font-size:var(--fs-md);
-  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.2), inset 0 -3px 0 rgba(0,0,0,.3), 0 4px 12px rgba(0,0,0,.28);}
-.chip small{font-weight:var(--fw-medium);color:var(--ink2);font-size:var(--fs-xs);}
 
 .iconbtn{pointer-events:auto;position:relative;width:44px;height:44px;border-radius:var(--r-card);
   background:linear-gradient(180deg,var(--panel3),var(--panel2));backdrop-filter:blur(10px);
@@ -359,20 +350,6 @@ button{font-family:inherit;border:none;cursor:pointer;color:var(--ink);}
 @keyframes tin{from{transform:translateY(-14px);opacity:0}to{transform:translateY(0);opacity:1}}
 
 /* ---------- xp / quests / vars ---------- */
-#lvlChip{position:relative;padding-bottom:11px;}
-#xpBar{position:absolute;left:11px;right:11px;bottom:5px;height:3.5px;border-radius:2px;background:rgba(255,255,255,.15);overflow:hidden;}
-/* The fill is always full width and SCALED, not resized: a width
-   transition lays the HUD out again on every frame of it, scaleX only
-   composites. hud.js writes the scale. */
-#xpBar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ffd66b,#ffb830);border-radius:2px;
-  transform:scaleX(0);transform-origin:left center;transition:transform 250ms var(--ease-settle);}
-/* The shine used to sweep the bar every 2.4s for ever, saying nothing —
-   and a thing that never stops moving teaches the eye to stop looking at
-   it. It now sweeps ONCE, when XP is actually gained (hud.js adds .gain). */
-#xpBar::after{content:"";position:absolute;top:0;bottom:0;left:0;width:22px;opacity:0;pointer-events:none;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent);}
-#xpBar.gain::after{animation:xpshine 700ms var(--ease-settle) 1;}
-@keyframes xpshine{from{transform:translateX(-30px);opacity:1}to{transform:translateX(160px);opacity:0}}
 .iconbtn.badge::after{content:"";position:absolute;top:5px;right:5px;width:9px;height:9px;border-radius:50%;background:var(--red);
   animation:badgePulse 1.4s ease-in-out 3;}
 @keyframes badgePulse{0%,100%{box-shadow:0 0 4px #ff5d73}50%{box-shadow:0 0 10px #ff5d73}}
@@ -581,14 +558,9 @@ button{font-family:inherit;border:none;cursor:pointer;color:var(--ink);}
 #coach small{display:block;color:var(--ink2);font-weight:var(--fw-medium);font-size:var(--fs-sm);margin-top:3px;}
 .tut-pulse{animation:tpulse 1.2s ease-in-out infinite;}
 @keyframes tpulse{0%,100%{box-shadow:0 0 0 0 rgba(255,184,48,.9)}50%{box-shadow:0 0 0 11px rgba(255,184,48,0)}}
-.chip.flash{animation:coinflash .5s ease-out;}
-@keyframes coinflash{0%{transform:scale(1)}35%{transform:scale(1.22)}100%{transform:scale(1)}}
 
 @media (max-width: 600px){
-  .chip{padding:6px 10px;font-size:var(--fs-sm);}
   .iconbtn{width:40px;height:40px;font-size:17px;border-radius:var(--r-ctl);}
-  #tbBtns{flex-direction:column;}
-  #stats{max-width:calc(100% - 52px);}
   /* one lane, still — but under where a full-height page's header ends
      (51px + the 71px header), so a toast never sits on a page's title
      (docs/design-audit.md, stage 3) */
@@ -793,8 +765,6 @@ button{font-family:inherit;border:none;cursor:pointer;color:var(--ink);}
 /* ---- 📈 the market ticker: prices, the live event and the 📋 order on the clock.
    It sits under the top bar in the world view only, and hides behind any sheet. ---- */
 /* right edge stops short of the vertical icon column, or the last chip hides under it */
-#ticker{position:fixed;left:0;right:66px;top:calc(var(--sat) + 58px);z-index:12;
-  padding:0 0 0 10px;pointer-events:none;display:flex;flex-direction:column;gap:5px;align-items:flex-start;}
 #ticker .tk-row{display:flex;flex-wrap:wrap;gap:5px;}
 #ticker .tk{display:inline-flex;align-items:center;gap:3px;background:rgba(23,17,48,.82);
   border:1.5px solid rgba(255,255,255,.09);border-radius:999px;padding:3px 9px;
@@ -827,22 +797,6 @@ button{font-family:inherit;border:none;cursor:pointer;color:var(--ink);}
   --lift:0 6px 18px rgba(0,0,0,.34);
 }
 
-/* ---- top: one status bar + one tool tray (was 8 floating objects) ---- */
-#topbar{align-items:center;gap:10px;}
-#topbar #stats{flex-wrap:nowrap;gap:0;padding:3px;border-radius:999px;pointer-events:auto;
-  background:var(--glass);backdrop-filter:blur(16px);border:1px solid var(--hair);box-shadow:var(--lift);}
-#stats .chip{position:relative;background:none;border:none;box-shadow:none;backdrop-filter:none;
-  border-radius:999px;padding:5px 12px;font-size:var(--fs-md);font-weight:var(--fw-bold);gap:5px;}
-#stats .chip+.chip::before{content:"";position:absolute;left:0;top:50%;margin-top:-8px;
-  width:1px;height:16px;background:var(--hair);}
-#stats #lvlChip{padding-bottom:10px;}
-#stats #xpBar{left:12px;right:12px;bottom:4px;height:3px;}
-#topbar #tbBtns{padding:3px;gap:3px;border-radius:var(--r-card);pointer-events:auto;
-  background:var(--glass);backdrop-filter:blur(16px);border:1px solid var(--hair);box-shadow:var(--lift);}
-#tbBtns .iconbtn{width:38px;height:38px;border-radius:var(--r-ctl);font-size:17px;color:var(--ink);
-  background:var(--glass-hi);border:none;box-shadow:none;backdrop-filter:none;
-  transition:transform .09s,background .12s;}
-#tbBtns .iconbtn:active{transform:scale(.93);background:var(--glass-on);}
 
 /* ---- bottom: Code|Build as ONE segmented control, FAB is the only accent ---- */
 #bottombar{gap:0;align-items:center;}
@@ -935,10 +889,6 @@ button{font-family:inherit;border:none;cursor:pointer;color:var(--ink);}
 
 /* ---- phones: the status bar stacks instead of overflowing ---- */
 @media (max-width: 600px){
-  #topbar #stats{flex-wrap:wrap;border-radius:var(--r-card);gap:1px;}
-  #stats .chip{padding:4px 10px;font-size:var(--fs-sm);}
-  #stats .chip+.chip::before{display:none;}
-  #tbBtns .iconbtn{width:36px;height:36px;font-size:16px;border-radius:var(--r-ctl);}
   #bottombar #codeBtn,#bottombar #buildBtn{height:46px;padding:0 15px;font-size:var(--fs-md);}
 }
 
@@ -970,18 +920,6 @@ button{font-family:inherit;border:none;cursor:pointer;color:var(--ink);}
 #buildBar .bb-res{color:var(--ink2);font-size:var(--fs-sm);}
 
 /* ---- the market handle: one row inside the top bar, panel folds out of it ---- */
-#topbar{flex-wrap:wrap;}
-#ticker{position:static;order:3;flex:0 0 100%;padding:0;margin-top:7px;gap:0;}
-#ticker .tk-btn{pointer-events:auto;display:inline-flex;align-items:center;gap:8px;font-family:inherit;
-  background:var(--glass);backdrop-filter:blur(16px);border:1px solid var(--hair);border-radius:999px;
-  padding:5px 12px;font-size:var(--fs-sm);font-weight:var(--fw-bold);color:var(--ink);box-shadow:var(--lift);
-  transition:transform .09s,border-color .15s;}
-#ticker .tk-btn:active{transform:scale(.96);}
-#ticker .tk-btn.live{border-color:rgba(255,184,48,.65);}
-#ticker .tk-btn .tk-ic{display:inline-flex;}
-#ticker .tk-btn .tk-rate{color:#bff3c8;}
-#ticker .tk-btn .tk-clk{color:var(--accent2);}
-#ticker .tk-btn .tk-car{color:var(--ink2);font-size:var(--fs-xs);margin-left:-2px;}
 #ticker .tk-panel{pointer-events:auto;margin-top:7px;width:min(300px,calc(100vw - 92px));
   background:var(--glass);backdrop-filter:blur(18px);border:1px solid var(--hair);border-radius:var(--r-card);
   box-shadow:var(--lift);padding:10px;display:flex;flex-direction:column;gap:8px;}
@@ -995,34 +933,6 @@ button{font-family:inherit;border:none;cursor:pointer;color:var(--ink);}
 #ticker .tk-order{background:var(--glass-hi);border-color:rgba(122,77,255,.45);border-radius:var(--r-ctl);
   flex-wrap:wrap;gap:6px 8px;backdrop-filter:none;}
 
-/* ---- top bar: market handle at the very top, resources right beneath it ----
-   Before: [stats | icon tray] shared one flex line and #ticker wrapped to a
-   third. On phones the tray is a vertical column 161px tall, so that first line
-   was 161px tall — the stats pill floated in the middle of it and the market
-   handle landed 178px down the screen, nowhere near the row it belongs with.
-   The tray comes out of flow and pins itself top-right; what is left is a simple
-   column: the resources flush at the top, the market handle directly under them. */
-#topbar{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;
-  flex-wrap:nowrap;gap:7px;padding-right:180px;}
-/* position:STATIC on purpose. Two reasons: the old fixed-position rule left a
-   top:58px behind, and any positioned value turns that leftover inset into a 58px
-   nudge (which was pushing the handle away from the resources); and static keeps
-   #topbar as the panel's containing block, so the panel can open below BOTH rows
-   instead of below the handle alone. */
-#topbar #ticker{order:1;position:static;top:auto;left:auto;right:auto;bottom:auto;
-  flex:none;width:auto;margin:0;}
-#topbar #stats{order:0;flex:none;}
-#topbar #tbBtns{position:absolute;top:0;right:0;}
-/* The panel is anchored to the BOTTOM OF THE TOP BAR (#topbar is position:fixed,
-   so it is the containing block), not to the handle. Two reasons: it never grows
-   the handle's row, so opening the market cannot shove the resources down; and it
-   opens below BOTH rows, so the handle and the resources both stay readable
-   while it is open. */
-#topbar .tk-panel{position:absolute;top:100%;left:0;margin-top:7px;z-index:2;}
-/* the tray is a 4-wide row above 600px and a narrow column below it, so the space
-   the two left-hand rows must keep clear of it differs */
-/* the tool column (44px buttons, 3px padding each side) and an 8px gap */
-@media (max-width: 600px){ #topbar{padding-right:60px;} }
 
 /* ---- 📚 My Functions ---- */
 #funcLib{height:82vh;z-index:60;}

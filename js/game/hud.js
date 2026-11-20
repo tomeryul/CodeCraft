@@ -5,73 +5,101 @@
    replaced the text node 60x a second, so the observer rebuilt every chip
    icon each frame. Write only when the string actually changed. */
 function setTxt(el,s){s=String(s);if(el.textContent!==s)el.textContent=s;}
-/* The XP fill is scaled, not resized (see #xpBar in styles.css), and this
-   runs every frame, so it writes only when the value moved. A rise within
-   the same level earns the one sweep of shine; a level-up resets the bar
-   and does not. */
+/* A ring is a meter round an icon's socket (css/hud.css): --p, 0..1.
+   updateHud runs every tick, so it is written only when it moved. */
+function hudRing(el,p,snap){
+  const q=Math.round(Math.max(0,Math.min(1,p))*1000)/1000;
+  if(el._p===q)return false;
+  el._p=q; el.classList.toggle("lvup",!!snap); el.style.setProperty("--p",q);
+  return true;
+}
+/* An icon that changes (⚡ to 😴) is an emoji ui-icons.js swaps for SVG,
+   so the element's text is never the emoji again: remember what was set. */
+function hudIcon(el,s){ if(el._s!==s){el._s=s;el.textContent=s;} }
+/* 79882 is a number a child has to count the digits of; 79,882 is one
+   they can read. Commas in both languages. */
+function hudNum(n){ return Math.round(Number(n)||0).toLocaleString("en-US"); }
+/* XP is the ring round the ⭐. A rise within the same level earns the one
+   ripple (.gain); a level-up starts the ring again from empty without
+   unwinding it the whole way round (.lvup). */
 let hudXpWas=-1, hudLvlWas=-1;
 function hudXp(f){
   const q=Math.round(f*1000)/1000;
   if(q===hudXpWas&&player.level===hudLvlWas)return;
   const rose=hudXpWas>=0&&player.level===hudLvlWas&&q>hudXpWas;
+  const lvup=hudLvlWas>=0&&player.level!==hudLvlWas;
   hudXpWas=q; hudLvlWas=player.level;
-  $("xpFill").style.transform="scaleX("+q+")";
-  if(rose){ const b=$("xpBar"); b.classList.remove("gain"); void b.offsetWidth; b.classList.add("gain"); }
+  const sk=$("lvlChip").querySelector(".sk");
+  hudRing(sk,q,lvup);
+  if(rose){ sk.classList.remove("gain"); void sk.offsetWidth; sk.classList.add("gain"); }
 }
 function updateHud(){
-  setTxt($("coinsEl"),coins);
+  setTxt($("coinsEl"),hudNum(coins));
   setTxt($("lvlEl"),player.level);
   hudXp(Math.min(1,player.xp/xpNeed(player.level)));
   const r=R();
   // was: the top-2 inventory emoji appended here, so the chip's width changed
   // on every collect and the row it sits in could not hold a fixed shape. The
   // bag's contents live in the 🎒 sheet.
-  setTxt($("bagEl"),bagCount(r)+"/"+r.cap);
+  const n=bagCount(r), cap=Math.max(1,r.cap);
+  setTxt($("bagEl"),n+"/"+r.cap);
+  /* the ring fills as the bag does, and warns before it is full: a full
+     bag is the robot walking home, so it is worth seeing coming */
+  const bag=$("bagChip");
+  hudRing(bag.querySelector(".sk"),n/cap);
+  bag.classList.toggle("near",n<cap&&n/cap>=.75);
+  bag.classList.toggle("full",n>=cap);
   const en=Math.round(r.energy==null?100:r.energy);
-  setTxt($("energyEl"),(r.tired?"😴":"⚡")+en);
-  /* .low is still what the 359px-and-under rule keys on, where the row is
-     too narrow to carry energy unless it is worth acting on */
+  hudIcon($("energyIc"),r.tired?"😴":"⚡");
+  setTxt($("energyEl"),en);
+  hudRing($("energyIc"),en/100);
+  /* .low shows the battery at all; .crit keeps it on the narrowest row,
+     where it is shown only if it is about to stop the robot */
   $("energyChip").classList.toggle("low",en<100);
   $("energyChip").classList.toggle("crit",en<=20||!!r.tired);
   hudFit();
 }
-/* The row fits by measuring, not by guessing. The width rules in
-   codecraft-v6.css were sums worked out for one set of numbers; a long game
-   brings five-digit coins, a 47/112 bag, a three-digit 🪙/min and an order
-   clock all at once, and the pill ran 85px under the tool column on a 393px
-   phone. So once the row is laid out, if it still overflows, it folds what
-   matters least, one at a time, and stops the moment it fits: energy (unless
-   it is about to stop the robot), then the rate's number, then the level,
-   and last — only a 320px phone with the battery nearly flat gets here —
-   the 📈 handle itself, while the order clock stays.
-   Measured only when the row's text or the screen width changed — it is
-   called from the tick. */
+/* The rows fit by measuring, not by guessing. A long game brings
+   five-digit coins, a 47/112 bag, a three-digit 🪙/min and an order clock
+   all at once. So once laid out, a row that is wider than the room beside
+   the tools folds what matters least, one thing at a time, and stops the
+   moment it fits — each row on its own:
+     the capsule: the battery (unless it is about to stop the robot), then
+     the level;
+     the market row: the rate's number, then the 📈 handle itself, while
+     the order clock stays.
+   Measured only when the text or the screen width changed — it is called
+   from the tick. */
 let hudFitSig="";
 function hudFit(){
-  const st=$("stats");if(!st)return;
-  /* the order clock ticks every second in tabular figures — its width does not */
-  /* the markup, not just the text: a chip can change width by a class alone */
-  const sig=st.innerHTML.replace(/\d+:\d\d/g,"0:00").replace(/width:[^;"]*/g,"")+"|"+innerWidth+"|"+(($("ticker")||{}).style||{}).display;
+  const st=$("stats"), cap=$("statCap"); if(!st||!cap)return;
+  const tk=$("ticker");
+  /* the clock ticks every second in tabular figures and a ring fills
+     without changing a width: neither is a reason to measure */
+  const sig=st.innerHTML.replace(/\d+:\d\d/g,"0:00").replace(/width:[^;"]*/g,"").replace(/--p:[^;"]*/g,"")+
+    "|"+innerWidth+"|"+((tk||{}).style||{}).display;
   if(sig===hudFitSig)return;
   hudFitSig=sig;
-  const folds=["fit-en","fit-rate","fit-lvl","fit-tk"];
-  st.classList.remove(...folds);
-  for(const f of folds){
-    if(st.scrollWidth<=st.clientWidth+1)break;
+  const folds=[["fit-en",cap],["fit-lvl",cap],["fit-rate",tk],["fit-tk",tk]];
+  st.classList.remove(...folds.map(f=>f[0]));
+  const room=st.clientWidth+1;
+  for(const [f,row] of folds){
+    if(!row||row.getBoundingClientRect().width<=room)continue;
     st.classList.add(f);
   }
 }
 addEventListener("resize",()=>{hudFitSig="";hudFit();});
-/* and whenever a chip changes size for any other reason — the game font
-   arriving after the first measure widens every one of them without
-   changing a character. Next frame, so a fold is never measured mid-resize. */
+/* and whenever a row changes size for any other reason — the game font
+   arriving after the first measure widens every number without changing a
+   character. Next frame, so a fold is never measured mid-resize. */
 if(typeof ResizeObserver==="function"){
   let fitRaf=0;
   const ro=new ResizeObserver(()=>{
     if(fitRaf)return;
     fitRaf=requestAnimationFrame(()=>{fitRaf=0;hudFitSig="";hudFit();});
   });
-  for(const c of $("stats").children)ro.observe(c);
+  ro.observe($("statCap"));
+  ro.observe($("ticker"));
   ro.observe($("topbar"));
 }
 function updateFab(){

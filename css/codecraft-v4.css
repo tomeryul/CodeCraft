@@ -38,15 +38,6 @@
    status bar. Energy is the one value that only matters when it is
    spendable, so it appears below full only (hud.js toggles .low).
    ------------------------------------------------------------------ */
-#stats #energyChip{display:none;}
-#stats #energyChip.low{display:flex;opacity:1;}
-#stats .chip{padding:5px 11px;}
-#stats #lvlChip{padding-bottom:11px;}
-#stats #xpBar{left:11px;right:11px;}
-/* 44, the size a finger needs: at 38 the two tools touched in their
-   column, and a child aiming for 🎯 got 💡 */
-#topbar #tbBtns .iconbtn{width:44px;height:44px;}
-#topbar #tbBtns{gap:4px;}
 
 /* ---------------------------------------------------------------------
    C. One bottom action bar, in every mode
@@ -187,14 +178,6 @@
 #actionBar{justify-content:center;}
 #actionBar #runBtn,#actionBar #stopBtn{max-width:320px;}
 
-/* H4. The status icons are drawn art (coin, backpack), not glyphs — at
-   1.18em of 13.5px they were 16px and read as coloured dots. */
-#stats .chip{gap:6px;}
-#stats .chip .ui-emoji{width:1.42em;height:1.42em;vertical-align:-.32em;}
-
-/* H5. The XP bar is the only progress the world screen shows, at 3px inside
-   a dark capsule. Same colours, one pixel taller, track and fill separated. */
-#stats #xpBar{height:4px;background:rgba(255,255,255,.2);}
 
 /* ---------------------------------------------------------------------
    I. Layer separation — the polish pass
@@ -241,7 +224,6 @@ button:focus-visible,input:focus-visible,.blk:focus-visible{outline:2px solid va
 #bottombar #hubBtn.badge::after{content:"";position:absolute;top:8px;right:8px;
   width:8px;height:8px;border-radius:50%;background:var(--accent);
   box-shadow:0 0 0 2px var(--glass);}
-#tbBtns .iconbtn[hidden]{display:none;}
 
 /* J1b. The menu button costs the bottom row 48px it did not have to spend.
    At 390 everything still fits; below that Run was pushed past the bar and

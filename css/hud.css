@@ -1,0 +1,172 @@
+/* =====================================================================
+   The top of the world: the HUD (index.html #topbar, js/game/hud.js)
+   ---------------------------------------------------------------------
+   This file is the whole of it. It replaced five layers of rules spread
+   over styles.css, codecraft-v4.css and codecraft-v6.css, each patching
+   the one before: a dark 42px strip with 12.5px numbers and hairline
+   dividers, a ⭐ with a 3px bar under it, a brown dot with an arrow for
+   the market and a violet pill for the order — three looks in one strip,
+   none of them the tab bar's — and a slab of two buttons beside it.
+
+   Two kinds of thing live up here, and they look like two kinds:
+   - what you HAVE is one capsule (#statCap): level, coins, the bag, and
+     the battery when it is not full. Each is an icon in a round socket
+     beside its number. Where the value is a meter (XP to the next level,
+     how full the bag is, the battery) a ring round the socket shows it;
+     hud.js writes --p, 0..1. Nothing in it is a button, so it does not
+     press.
+   - what you can OPEN is a button of its own, the same height, the same
+     material: the market and the order on the row under the capsule
+     (#ticker, moved into #stats by v5-ui.js), 💡 and 🎯 in the column on
+     the right. Every one of them is 44px — the size a finger needs.
+
+   The material is the tab bar's (tabbar.css), so the top and the bottom
+   of the world are one thing. No blur: the HUD gave that up in
+   codecraft-v5.css §M (iOS samples it into the status-bar band).
+
+   The two rows line up with the two tools, so the HUD is a 96px band at
+   most, and only once the market wakes; a fresh game has one row. On a
+   phone the toast lane is already under it (styles.css, 128px).
+   ===================================================================== */
+
+/* --p animates (a ring that fills, not one that jumps) */
+@property --p{syntax:"<number>";inherits:false;initial-value:0;}
+
+:root{
+  --hud-h:44px;
+  --hud-gap:8px;
+  --hud-bg:rgba(43,33,80,.95);                   /* the tab bar's surface */
+  --hud-press:rgba(62,50,110,.97);
+  --hud-edge:rgba(255,255,255,.13);
+  --hud-shadow:0 8px 22px rgba(6,3,20,.36),0 2px 5px rgba(6,3,20,.24),inset 0 1px 0 rgba(255,255,255,.12);
+  --sk:30px;
+  /* the socket, opaque — the ring's hole is painted in it */
+  --sk-fill:rgb(58,49,92);
+}
+
+#topbar{position:fixed;top:calc(var(--sat) + 10px);left:10px;right:10px;z-index:20;
+  display:block;pointer-events:none;
+  /* the tool column and its gap: the rows stop short of it */
+  padding-right:calc(var(--hud-h) + var(--hud-gap));}
+/* no `position` on #stats: #topbar is the price panel's containing block,
+   so the panel opens under BOTH rows, not under the market alone */
+#stats{display:flex;flex-direction:column;align-items:flex-start;gap:var(--hud-gap);
+  min-width:0;overflow:visible;}
+
+/* ---- what you have ---- */
+#statCap{display:flex;align-items:center;gap:10px;flex:none;width:max-content;
+  height:var(--hud-h);box-sizing:border-box;padding:0 14px 0 6px;
+  border-radius:calc(var(--hud-h) / 2);
+  background:var(--hud-bg);border:1px solid var(--hud-edge);box-shadow:var(--hud-shadow);
+  /* a tap on it is not a tap on the world underneath */
+  pointer-events:auto;}
+#statCap .chip{display:flex;align-items:center;gap:6px;flex:0 0 auto;
+  font-size:var(--fs-md);font-weight:var(--fw-bold);line-height:1;color:var(--ink);
+  white-space:nowrap;font-variant-numeric:tabular-nums;}
+/* the battery is a number you can see when there is room for it; under
+   384px only once it is below full (hud.js .low), and hudFit folds it
+   first if the capsule still does not fit — unless it is about to stop
+   the robot (.crit) */
+#statCap #energyChip{display:flex;}
+@media (max-width:383px){
+  #statCap #energyChip{display:none;}
+  #statCap #energyChip.low{display:flex;}
+}
+
+/* ---- the socket, and the ring that makes it a meter ---- */
+#topbar .sk{flex:0 0 auto;width:var(--sk);height:var(--sk);border-radius:50%;
+  display:grid;place-items:center;background:var(--sk-fill);}
+#topbar .sk .ui-emoji{width:calc(var(--sk) * .6);height:calc(var(--sk) * .6);vertical-align:0;}
+/* the coin's art is drawn small in its own box: at .6 it read as a dot */
+#coinChip .sk .ui-emoji{width:calc(var(--sk) * .82);height:calc(var(--sk) * .82);}
+#topbar .sk.ring{--ring:#ffc530;
+  background:
+    radial-gradient(closest-side,var(--sk-fill) calc(100% - 3px),transparent calc(100% - 2.5px)),
+    conic-gradient(var(--ring) calc(var(--p) * 1turn),rgba(255,255,255,.14) 0);
+  transition:--p var(--dur-move) var(--ease-settle);}
+/* a new level starts the ring again from empty: it jumps there rather
+   than unwinding the whole way round */
+#topbar .sk.ring.lvup{transition:none;}
+#bagChip .sk.ring{--ring:#4fcfa6;}
+#bagChip.near .sk.ring{--ring:#ffb830;}
+#bagChip.full .sk.ring{--ring:#ff5d73;}
+#bagChip.full #bagEl{color:#ffb3be;}
+#energyChip .sk.ring{--ring:#54d66a;}
+#energyChip.crit .sk.ring{--ring:#ff5d73;}
+#energyChip.crit #energyEl{color:#ffb3be;}
+/* XP gained: one ripple off the star, once — not a shine that never stops */
+#lvlChip .sk.gain{animation:hudGain 700ms var(--ease-settle) 1;}
+@keyframes hudGain{
+  from{box-shadow:0 0 0 0 rgba(255,197,48,.7);}
+  to  {box-shadow:0 0 0 9px rgba(255,197,48,0);}
+}
+/* coins in: the coin hops (interpreter.js coinFlash) */
+#coinChip.flash .sk .ui-emoji{animation:hudCoin .5s var(--ease-settle) 1;}
+@keyframes hudCoin{0%{transform:scale(1)}35%{transform:scale(1.3)}100%{transform:scale(1)}}
+
+/* ---- what you can open: one button, four times ---- */
+#topbar #ticker{display:flex;flex-direction:row;align-items:center;gap:var(--hud-gap);
+  position:static;flex:none;width:max-content;margin:0;padding:0;pointer-events:none;}
+#ticker .tk-btn,#ticker .tk-ord{pointer-events:auto;display:inline-flex;align-items:center;gap:7px;
+  height:var(--hud-h);box-sizing:border-box;padding:0 15px 0 6px;margin:0;
+  border-radius:calc(var(--hud-h) / 2);
+  background:var(--hud-bg);border:1px solid var(--hud-edge);box-shadow:var(--hud-shadow);
+  font:inherit;font-size:var(--fs-md);font-weight:var(--fw-bold);line-height:1;color:var(--ink);
+  white-space:nowrap;font-variant-numeric:tabular-nums;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  transition:transform var(--dur-quick) var(--ease-settle),background-color var(--dur-quick) linear;}
+#tbBtns{position:absolute;top:0;right:0;display:flex;flex-direction:column;gap:var(--hud-gap);
+  pointer-events:none;}
+#tbBtns .iconbtn{pointer-events:auto;width:var(--hud-h);height:var(--hud-h);padding:0;
+  border-radius:50%;display:grid;place-items:center;color:var(--ink);
+  background:var(--hud-bg);border:1px solid var(--hud-edge);box-shadow:var(--hud-shadow);
+  -webkit-tap-highlight-color:transparent;
+  transition:transform var(--dur-quick) var(--ease-settle),background-color var(--dur-quick) linear;}
+#tbBtns .iconbtn .ui-emoji{width:22px;height:22px;vertical-align:0;}
+#tbBtns .iconbtn[hidden]{display:none;}
+/* on the press, not the release (input.js keeps :active alive on iOS) */
+#ticker .tk-btn:active,#ticker .tk-ord:active{transform:scale(.95);background-color:var(--hud-press);}
+#tbBtns .iconbtn:active{transform:scale(.9);background-color:var(--hud-press);}
+#ticker .tk-btn:focus-visible,#ticker .tk-ord:focus-visible,#tbBtns .iconbtn:focus-visible{
+  outline:2px solid var(--accent2);outline-offset:2px;}
+
+/* the market: what it is, what it earns, and that it opens */
+#ticker .tk-btn .tk-ic{display:grid;}
+#ticker .tk-btn .tk-rate{color:#bff3c8;font-size:var(--fs-sm);}
+#ticker .tk-btn.q0 .tk-rate{display:none;}   /* 🪙/min only once it is earning */
+#ticker .tk-btn .tk-car{color:var(--ink2);font-size:var(--fs-xs);margin-left:-2px;}
+/* an event on: the socket says so even while the panel is folded */
+#ticker .tk-btn.live .sk{box-shadow:0 0 0 2px #ffb830;}
+#ticker .tk-btn[aria-expanded="true"]{background-color:var(--hud-press);}
+/* the order: what is wanted, how much of it is in, and the clock */
+#ticker .tk-ord .sk.ring{--ring:#9d7bff;}
+#ticker .tk-ord .tk-clk{color:var(--ink);}
+
+/* the price panel opens under both rows */
+#topbar .tk-panel{position:absolute;top:100%;left:0;margin-top:var(--hud-gap);z-index:2;
+  background:var(--hud-bg);border:1px solid var(--hud-edge);box-shadow:var(--hud-shadow);}
+
+/* ---- whatever the numbers, it fits (hud.js hudFit folds, least first) ---- */
+#stats.fit-en #energyChip:not(.crit){display:none;}
+#stats.fit-lvl #lvlChip{display:none;}
+#stats.fit-rate #ticker .tk-rate{display:none;}
+#stats.fit-tk #ticker .tk-btn{display:none;}
+
+/* a 320px phone: the same parts, a little closer together */
+@media (max-width:340px){
+  :root{--sk:26px;}
+  #statCap{gap:8px;padding:0 11px 0 6px;}
+  #ticker .tk-btn,#ticker .tk-ord{gap:5px;padding-right:11px;}
+}
+
+/* Above 600px the toast lane sat at 64px, under a one-row HUD. The HUD is
+   two rows once the market wakes, so the lane starts under both — where it
+   already is on a phone. */
+@media (min-width:601px){ #toasts{top:calc(var(--sat) + 118px);} }
+/* On a short phone with a sheet up, the lane moves into the band above the
+   sheet, beside the capsule (styles.css). The market row would sit in it,
+   and the market is not what a page is about: it steps aside. */
+@media (max-width:600px) and (min-height:621px) and (max-height:760px){
+  body:not(.sheets-full):has(#editor.open,.sized.open:not(#maker),#shopWrap.open) #topbar #ticker{
+    display:none !important;}
+}

@@ -137,6 +137,14 @@ function orderText(o){
   return Object.keys(o.need).map(k=>RES[k].em+" "+(o.got[k]||0)+"/"+o.need[k]).join("  ");
 }
 function orderDone(o){ return Object.keys(o.need).every(k=>(o.got[k]||0)>=o.need[k]); }
+/* how much of the order is in, 0..1, to the nearest 5%: the ring on the
+   HUD's order button (a ring that moves every item would rewrite the row
+   every item) */
+function orderShare(o){
+  let got=0,need=0;
+  for(const k in o.need){ need+=o.need[k]; got+=Math.min(o.got[k]||0,o.need[k]); }
+  return need?Math.round(got/need*20)/20:0;
+}
 // called from sellInv: what you sell counts toward the order
 function orderCredit(res,n){
   const m=marketReady(), o=m.order;
@@ -293,13 +301,19 @@ function renderMarket(){
      two different screens, and nothing on it saying so. They are separate
      chips now, with a gap and their own colours: amber for the market, the
      Orders sheet's own violet for the order. */
+  /* Each is a HUD button (css/hud.css): an icon in a socket, then words.
+     The market says that it IS the market — a lone 📈 in a dot read as
+     nothing in particular — and the caret says it opens. The order shows
+     what is wanted (its first resource) with a ring of how much is in,
+     then the clock. */
   let html='<button class="tk-btn'+(ev?" live":"")+(cpm?"":" q0")+'" type="button"'+
     ' aria-expanded="'+open+'" title="Market prices" aria-label="Market prices">'+
-    '<span class="tk-ic">📈</span>'+
+    '<span class="tk-ic sk">📈</span><span class="tk-l">Market</span>'+
     '<span class="tk-rate">🪙/min '+cpm+'</span>'+
     '<span class="tk-car">'+(open?"▴":"▾")+'</span></button>'+
     (m.order?'<button class="tk-ord" type="button" title="The order on the clock"'+
       ' aria-label="The order on the clock">'+
+      '<span class="sk ring" style="--p:'+orderShare(m.order)+'">'+RES[Object.keys(m.order.need)[0]].em+'</span>'+
       '<span class="tk-clk">⏱ '+mktClock(m.order.until)+'</span></button>':'');
   if(open){
     html+='<div class="tk-panel">';

@@ -29,11 +29,11 @@
 <link rel="stylesheet" href="./css/styles.css">
 <link rel="stylesheet" href="./css/codecraft-v4.css">
   <link rel="stylesheet" href="./css/codecraft-v5.css">
-  <link rel="stylesheet" href="./css/codecraft-v6.css">
   <link rel="stylesheet" href="./css/codecraft-v7.css">
   <link rel="stylesheet" href="./css/pyedit.css">
   <link rel="stylesheet" href="./css/timemachine.css">
   <link rel="stylesheet" href="./css/tabbar.css">
+  <link rel="stylesheet" href="./css/hud.css">
   <!-- last on purpose: the motion + material house rules answer for
        everything above them. See css/apple.css and CLAUDE.md. -->
   <link rel="stylesheet" href="./css/apple.css">
@@ -42,11 +42,19 @@
 <canvas id="game"></canvas>
 
 <div id="topbar">
+  <!-- css/hud.css. What you HAVE is one capsule (#statCap): each value an
+       icon in a round socket, and where the value is a meter — XP, the bag,
+       the battery — a ring round the socket shows how full (hud.js sets
+       --p). What you can OPEN is a button of its own: the market and the
+       order on the row under it (#ticker, moved in by v5-ui.js), 💡 and 🎯
+       in the column on the right. -->
   <div id="stats">
-    <div class="chip" id="lvlChip">⭐ <span id="lvlEl">1</span><div id="xpBar"><i id="xpFill"></i></div></div>
-    <div class="chip" id="coinChip">🪙 <span id="coinsEl">0</span></div>
-    <div class="chip" id="bagChip">🎒 <span id="bagEl">0/8</span></div>
-    <div class="chip" id="energyChip"><span id="energyEl">⚡100</span></div>
+    <div id="statCap">
+      <div class="chip" id="lvlChip"><span class="sk ring">⭐</span><span id="lvlEl">1</span></div>
+      <div class="chip" id="coinChip"><span class="sk">🪙</span><span id="coinsEl">0</span></div>
+      <div class="chip" id="bagChip"><span class="sk ring">🎒</span><span id="bagEl">0/8</span></div>
+      <div class="chip" id="energyChip"><span class="sk ring" id="energyIc">⚡</span><span id="energyEl">100</span></div>
+    </div>
   </div>
   <!-- Only the two controls that act on THIS screen. Quests and the Shop are
        destinations, so they live on the tab bar's Me tab with the others.

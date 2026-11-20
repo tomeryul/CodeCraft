@@ -1,9 +1,10 @@
-/* The top pill fits, whatever the numbers. Its width rules were sums worked
-   out for one save; a long game brought five-digit coins, a 47/112 bag, a
-   three-digit 🪙/min and an order clock all at once, and the pill ran 85px
-   under the tool column on a 393px phone. hudFit() (hud.js) now measures and
-   folds what matters least until it fits. This plays that save at every
-   phone width, and checks a fresh one folds nothing.
+/* The HUD fits, whatever the numbers (css/hud.css). Its width rules were
+   once sums worked out for one save; a long game brought five-digit coins, a
+   47/112 bag, a three-digit 🪙/min and an order clock all at once, and the
+   row ran 85px under the tool column on a 393px phone. hudFit() (hud.js)
+   measures each row — the capsule, then the market row — and folds what
+   matters least until it fits. This plays that save at every phone width,
+   and checks a fresh one folds nothing.
    Run: NODE_PATH=/opt/node22/lib/node_modules /opt/node22/bin/node test/topbar.js */
 const { chromium } = require('playwright');
 const fs = require('fs');

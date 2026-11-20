@@ -384,60 +384,65 @@ const ck=(n,ok,d)=>{ok?pass++:fail++; console.log((ok?'  ✅ ':'  ❌ ')+n+(ok?'
     ck(`${W}x${H} creator tool tray is sticky at the foot of the board`, cr.sticky==='sticky'&&cr.inView, cr);
     ck(`${W}x${H} every creator tool carries its name`, cr.tools>0&&cr.named===cr.tools, cr);
 
-    // ---------------------------------------------- the status pill is one line
-    /* The corner used to hold two objects on three rows, 105px of map. It is
-       one 42px pill now, market handle included. What is worth protecting is
-       the shape, not the pixel: one object, one row, and the handle inside
-       the pill rather than hanging off the end of it — which is exactly what
-       it did until #stats stopped reserving room for a tool column that
-       #topbar's own padding already reserves. */
+    // ---------------------------------------------- the HUD (css/hud.css)
+    /* What you HAVE is one capsule on one row; what you can OPEN is a button
+       of its own, 44px like every other button up there: the market and the
+       order on the row under the capsule, 💡 and 🎯 in the column on the
+       right. The corner once held two objects on three rows, 105px of map;
+       what protects the map now is that the rows line up with the two
+       tools, so nothing reaches below the 🎯. */
     const pill = await pg.evaluate(async () => {
       if (typeof mgState !== 'undefined' && mgState) mgExit(false);
       document.querySelectorAll('.sheet.open').forEach(x => x.classList.remove('open'));
       coins = 1234; player.level = 7; R().energy = 100; updateHud();
-      market.order = { need:{wood:6}, got:{}, until: now + 94000, reward: 40, shape:'spread' };
+      market.order = { need:{wood:6}, got:{wood:3}, until: now + 94000, reward: 40, shape:'spread' };
       if (typeof renderMarket === 'function') renderMarket();
       await new Promise(r => setTimeout(r, 400));
       const box = s => { const e = document.querySelector(s); if (!e) return null;
         const r = e.getBoundingClientRect();
-        return { l: Math.round(r.left), r: Math.round(r.right), h: Math.round(r.height) }; };
-      const st = document.getElementById('stats');
-      const kids = [...st.children].filter(e => e.offsetParent);
+        return { l: Math.round(r.left), r: Math.round(r.right), t: Math.round(r.top),
+                 b: Math.round(r.bottom), h: Math.round(r.height) }; };
+      const cap = document.getElementById('statCap');
+      const kids = [...cap.children].filter(e => e.offsetParent);
       const bx = kids.map(e => e.getBoundingClientRect());
+      const mk = document.querySelector('#ticker .tk-btn'), od = document.querySelector('#ticker .tk-ord');
       return {
-        inPill: (document.getElementById('ticker') || {}).parentNode === st,
-        /* one row means every chip overlaps every other vertically; comparing
-           tops alone counts chips of different heights as separate rows */
+        inCap: ['lvlChip','coinChip','bagChip','energyChip'].every(id => document.getElementById(id).parentNode === cap),
+        inStats: (document.getElementById('ticker') || {}).parentNode === document.getElementById('stats'),
+        /* one row means every chip overlaps every other vertically */
         oneRow: bx.every(a => bx.every(c => a.top < c.bottom && c.top < a.bottom)),
-        stats: box('#stats'), ticker: box('#ticker'),
-        handleH: (box('#ticker .tk-btn') || {}).h,
-        tools: box('#tbBtns'),
+        cap: box('#statCap'), stats: box('#stats'), ticker: box('#ticker'),
+        handleH: (box('#ticker .tk-btn') || {}).h, ordH: (box('#ticker .tk-ord') || {}).h,
+        tools: box('#tbBtns'), mentor: box('#mentorBtn'), center: box('#centerBtn'),
         bag: (document.getElementById('bagEl') || {}).textContent,
-        /* the market handle and the order clock are two buttons, not two
-           halves of one — they open different screens */
         buttons: document.querySelectorAll('#ticker button').length,
-        ordH: (box('#ticker .tk-ord') || {}).h,
-        gap: (() => { const a = document.querySelector('#ticker .tk-btn'),
-                            c = document.querySelector('#ticker .tk-ord');
-          return (a && c) ? Math.round(c.getBoundingClientRect().left -
-                                       a.getBoundingClientRect().right) : null; })(),
-        fills: [...document.querySelectorAll('#ticker button')]
-          .map(e => getComputedStyle(e).backgroundColor)
+        gap: (mk && od) ? Math.round(od.getBoundingClientRect().left - mk.getBoundingClientRect().right) : null,
+        /* the market says what it is; the order shows what it wants, with a
+           ring of how much is in */
+        mkNamed: !!(mk && mk.querySelector('.tk-l') && mk.querySelector('.tk-l').textContent.trim()),
+        ordRing: !!(od && od.querySelector('.sk.ring')),
+        ordP: od && od.querySelector('.sk.ring') ? getComputedStyle(od.querySelector('.sk.ring')).getPropertyValue('--p').trim() : null,
+        /* status is not a button, and does not dress as one */
+        capButtons: cap.querySelectorAll('button,[role=button]').length
       };
     });
     await pg.waitForTimeout(200);
-    ck(`${W}x${H} the status cluster is one object, one row`,
-       pill.inPill === true && pill.oneRow === true, pill);
-    ck(`${W}x${H} the pill is a single 42px line`, pill.stats.h === 42, pill.stats);
-    ck(`${W}x${H} the market handle sits inside the pill, clear of the tools`,
-       pill.ticker.r <= pill.stats.r + 1 && pill.ticker.r <= pill.tools.l, pill);
-    ck(`${W}x${H} the handle is still a tap target`, pill.handleH >= 32, pill);
+    ck(`${W}x${H} what you have is one capsule, one row`,
+       pill.inCap && pill.oneRow && pill.cap.h === 44 && pill.capButtons === 0, pill);
+    ck(`${W}x${H} every HUD button is 44px, the size a finger needs`,
+       pill.handleH === 44 && pill.ordH === 44 && pill.mentor.h === 44 && pill.center.h === 44, pill);
+    ck(`${W}x${H} the market row stands under the capsule, clear of the tools`,
+       pill.inStats && pill.ticker.t >= pill.cap.b && pill.ticker.r <= pill.tools.l &&
+       pill.cap.r <= pill.tools.l, pill);
+    ck(`${W}x${H} the rows line up with the two tools: nothing reaches below the 🎯`,
+       Math.abs(pill.cap.t - pill.mentor.t) <= 1 && Math.abs(pill.ticker.t - pill.center.t) <= 1 &&
+       pill.stats.b <= pill.center.b + 1, pill);
     /* One pill-shaped button used to open the price panel on its left and the
        Orders sheet on its right, with nothing on it saying so. */
-    ck(`${W}x${H} the market and the order are two separate chips`,
-       pill.buttons === 2 && pill.gap >= 3 && pill.ordH >= 32, pill);
-    ck(`${W}x${H} and they do not look like one`,
-       pill.fills.length === 2 && pill.fills[0] !== pill.fills[1], pill.fills);
+    ck(`${W}x${H} the market and the order are two separate buttons`,
+       pill.buttons === 2 && pill.gap >= 6, pill);
+    ck(`${W}x${H} and each says what it is`,
+       pill.mkNamed && pill.ordRing && pill.ordP === '0.5', pill);
     ck(`${W}x${H} the bag chip is a count, not a changing-width preview`,
        /^\d+\/\d+$/.test((pill.bag || '').trim()), pill.bag);
 

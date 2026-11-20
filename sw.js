@@ -1,4 +1,4 @@
-const CACHE = "codecraft-v226";
+const CACHE = "codecraft-v227";
 const ASSETS = [
   "./",
   "./index.html",
@@ -11,11 +11,11 @@ const ASSETS = [
   "./css/styles.css",
   "./css/codecraft-v4.css",
   "./css/codecraft-v5.css",
-  "./css/codecraft-v6.css",
   "./css/codecraft-v7.css",
   "./css/pyedit.css",
   "./css/timemachine.css",
   "./css/tabbar.css",
+  "./css/hud.css",
   "./css/apple.css",
   "./fonts/fredoka-latin.woff2",
   "./fonts/fredoka-latin-ext.woff2",
