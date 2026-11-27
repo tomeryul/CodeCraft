@@ -42,10 +42,11 @@
 <canvas id="game"></canvas>
 
 <div id="topbar">
-  <!-- css/hud.css: one 44px pill. The values (#statCap), each an icon and
-       its number, the ⭐ in a ring that fills with XP (hud.js sets --p);
-       then the market and the order, two buttons in the same pill
-       (#ticker, moved in by v5-ui.js). 💡 and 🎯 are the column on the right. -->
+  <!-- css/hud.css: one row. The level is a gold medallion (#lvlChip, a
+       ring of XP round it: hud.js sets --p on its .sk); a bar of what you
+       have runs out of it (#statCap); then the market and the order, raised
+       buttons (#ticker, moved in by v5-ui.js). 💡 and 🎯 are the column on
+       the right. -->
   <div id="stats">
     <div id="statCap">
       <div class="chip" id="lvlChip"><span class="sk ring">⭐</span><span id="lvlEl">1</span></div>

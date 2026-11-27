@@ -195,19 +195,22 @@ the bar), and in `WATCH`. A screen that is a task of its own — a level, the
 code editor, the mentor, the wear maker — is in `OWN`, and the bar steps
 aside for it (`body.tb-off`).
 
-**The top of the world is `css/hud.css`, and only that file — and it is
-ONE row.** A second row for the market and the order (v227) was rejected
-as too much of the screen for two buttons; keep it one 44px pill on the
-tab bar's material. In it: the values (`#statCap`) — ⭐ level in a ring that
-fills with XP (`--p` 0..1, written by `hudRing` in `hud.js` only when it
-moved), 🪙 coins with commas (`hudNum`), 🎒 the bag (amber near full, red
-when full), ⚡ the battery where there is room — then the market and the
-order as two FILLED buttons inside the same pill, each its own colour
-because they open two different screens. 💡 and 🎯 are round buttons in the
-column on the right. A pill too wide for its phone folds what matters least
-(`hudFit`): battery, rate, level, then the 📈 — never coins, the bag or the
-order clock. Every pixel of width counts here: at 375px the level stays only
-because each part gave up one pixel a side.
+**The top of the world is `css/hud.css`, and only that file — ONE row,
+and its shape was chosen by the owner from mock-ups: the medallion.** The
+level is a gold medallion at the corner with its number on it and a ring of
+XP round it (`--p` 0..1 on `#lvlChip .sk`, written by `hudRing` in `hud.js`
+only when it moved); a slim bar of what you have runs out of it
+(`#statCap`: 🪙 coins with commas via `hudNum`, 🎒 the bag — amber near
+full, red when full — and ⚡ the battery where there is room); then the
+market and the order as RAISED buttons (a lip like Run's), each its own
+colour because they open two different screens; 💡 and 🎯 the same raised
+round buttons in the column on the right. Rejected on the way, so not to be
+tried again: a second row for the market and the order (v227, too much of
+the screen) and a plain pill of chips (v228, read as no change). A row too
+wide for its phone folds what matters least (`hudFit`): battery, rate, the
+medallion, then the 📈 — never coins, the bag or the order clock. Nothing
+may stick out past the row's right end, not even an invisible hit area, or
+`hudFit` reads it as overflow and folds everything.
 
 **Everything floating over the bottom of the world stands on the bar:** the
 Code|Build|Run row, the journey card, the build palette, an object's menu
