@@ -1177,8 +1177,6 @@ const SCOPED=[
   /* the four tabs, and the Me page's header and card: one-word labels that
      anywhere else could be a robot's or a challenge's name */
   ["#tabbar",        {"World":"עולם","Play":"לשחק","Create":"ליצור","Me":"אני"}],
-  /* the HUD's market button names itself (css/hud.css) */
-  ["#ticker .tk-btn",{"Market":"שוק"}],
   ["#hub .m-head",   {"Me":"אני"}],
   [".me-card,.me-stats",{"Level":"רמה","Coins":"מטבעות","Robots":"רובוטים","Solved":"נפתרו"}],
   /* Scoped to a block on purpose: "is" is two letters and could be a word in
