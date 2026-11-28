@@ -153,6 +153,12 @@ events, news or ticker — until the Academy is graduated or level 3
 starting purse, not a card. A test that needs the market in a fresh game
 sets `player.fresh = false` first.
 
+**A new player is pointed at the next tap** — the lesson nudge in
+`tutorial.js` (`nudgeTarget`: Blocks tab → first block → ▶; at once in
+lessons 1–2, after 7s idle otherwise), and the world coach (`tutSet`) starts
+when the Academy ends. Opening a lesson must clear the last one's pointer.
+`test/onboarding.js`.
+
 ### The skills pack
 
 `.claude/skills/` holds Emil Kowalski's set (github.com/emilkowalski/skills,
