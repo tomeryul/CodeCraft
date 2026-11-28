@@ -909,7 +909,7 @@ function mgStepArg(d){
    Rechecked a few times a second rather than per frame: the 3D loop runs
    at 60fps and layout is not a per-frame question. */
 let mgFitAt=0, mgFitW=0;
-function mgFitBoard(aspect){
+function mgFitBoard(aspect,cols){
   const cv=$("mgCanvas"), panel=cv&&cv.parentNode; if(!panel)return;
   const t=Date.now();
   if(t-mgFitAt<250&&mgFitW)return;
@@ -988,7 +988,17 @@ function mgFitBoard(aspect){
   const capH=Math.max(72,room-want);
   /* no floor under the width: a floor here would put the height back over
      the cap it was just given, which is the whole point of the cap */
-  const capW=Math.floor(capH/Math.max(.2,aspect));
+  let capW=Math.floor(capH/Math.max(.2,aspect));
+  /* A flat board is drawn in whole cells (cell = floor(width / columns)), so
+     its box has to be whole cells too. A 305px cap left 303px inside the
+     border: the board was drawn 300px wide and stretched across 303 — the
+     grid no longer the grid. It held only while the cap happened to land on
+     a multiple (the lesson's text above the board was two lines then). */
+  if(cols){
+    const cs=getComputedStyle(cv);
+    const edge=cs.boxSizing==="border-box"?(parseFloat(cs.borderLeftWidth)||0)+(parseFloat(cs.borderRightWidth)||0):0;
+    capW=Math.max(cols,Math.floor((Math.min(capW,panel.clientWidth)-edge)/cols)*cols)+edge;
+  }
   if(capW!==mgFitW){ mgFitW=capW; cv.style.maxWidth=capW+"px"; }
 }
 window.mgFitBoard=mgFitBoard;
@@ -2590,7 +2600,12 @@ function mgCanvasSize(cv,W,H,dpr){
   else if(g.reset)g.reset();
   else{g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);g.globalAlpha=1;g.globalCompositeOperation="source-over";
     g.shadowBlur=0;g.shadowColor="rgba(0,0,0,0)";g.setLineDash([]);g.lineWidth=1;g.textAlign="start";g.textBaseline="alphabetic";}
-  const sh=H+"px"; if(cv.style.height!==sh)cv.style.height=sh;
+  /* the height is the drawing's PLUS the border: border-box took the 2px out
+     of the drawing, which came out squeezed (read once — .slab changes only
+     the border's colour) */
+  if(cv._edgeH==null){const c=getComputedStyle(cv);
+    cv._edgeH=c.boxSizing==="border-box"?(parseFloat(c.borderTopWidth)||0)+(parseFloat(c.borderBottomWidth)||0):0;}
+  const sh=(H+cv._edgeH)+"px"; if(cv.style.height!==sh)cv.style.height=sh;
   g.setTransform(dpr,0,0,dpr,0,0);
   return g;
 }
@@ -2774,7 +2789,7 @@ function mgDraw(){
   if($("boardTab").style.display==="none")return; // board hidden — nothing to draw
   const cv=$("mgCanvas"),st=mgState,p=st.proj;
   mgSlab(cv,true);          // before the fit: the slab's face takes room under the board
-  mgFitBoard(p.gh/p.gw);
+  mgFitBoard(p.gh/p.gw,p.gw);
   const cw=cv.clientWidth||300;
   const cell=Math.floor(cw/p.gw);
   const CW=p.gw*cell, CH=p.gh*cell;
