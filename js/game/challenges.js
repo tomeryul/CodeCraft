@@ -909,7 +909,7 @@ function mgStepArg(d){
    Rechecked a few times a second rather than per frame: the 3D loop runs
    at 60fps and layout is not a per-frame question. */
 let mgFitAt=0, mgFitW=0;
-function mgFitBoard(aspect,cols){
+function mgFitBoard(aspect,cols,rows){
   const cv=$("mgCanvas"), panel=cv&&cv.parentNode; if(!panel)return;
   const t=Date.now();
   if(t-mgFitAt<250&&mgFitW)return;
@@ -994,10 +994,16 @@ function mgFitBoard(aspect,cols){
      border: the board was drawn 300px wide and stretched across 303 — the
      grid no longer the grid. It held only while the cap happened to land on
      a multiple (the lesson's text above the board was two lines then). */
-  if(cols){
-    const cs=getComputedStyle(cv);
-    const edge=cs.boxSizing==="border-box"?(parseFloat(cs.borderLeftWidth)||0)+(parseFloat(cs.borderRightWidth)||0):0;
-    capW=Math.max(cols,Math.floor((Math.min(capW,panel.clientWidth)-edge)/cols)*cols)+edge;
+  /* The border is part of the box on both axes: the cell is the largest
+     that fits the width AND the height left once the border is paid for —
+     a board 2px over its height budget pushed the strip under it into the
+     tab's fade (test/design.js, on a Cyber Lab level). */
+  if(cols&&rows){
+    const cs=getComputedStyle(cv), bb=cs.boxSizing==="border-box";
+    const ew=bb?(parseFloat(cs.borderLeftWidth)||0)+(parseFloat(cs.borderRightWidth)||0):0;
+    const eh=bb?(parseFloat(cs.borderTopWidth)||0)+(parseFloat(cs.borderBottomWidth)||0):0;
+    const cell=Math.max(1,Math.floor(Math.min((capH-eh)/rows,(Math.min(capW,panel.clientWidth)-ew)/cols)));
+    capW=cell*cols+ew;
   }
   if(capW!==mgFitW){ mgFitW=capW; cv.style.maxWidth=capW+"px"; }
 }
@@ -2783,13 +2789,14 @@ function mgLookDraw(g,cell,T,wear,CW){
 function mgSlab(cv,on){
   if(cv._slab===on)return;
   cv._slab=on;cv.classList.toggle("slab",on);
+  cv._edgeH=null;           // the slab has no border; mgCanvasSize reads it again
 }
 function mgDraw(){
   if(!mgState)return;
   if($("boardTab").style.display==="none")return; // board hidden — nothing to draw
   const cv=$("mgCanvas"),st=mgState,p=st.proj;
   mgSlab(cv,true);          // before the fit: the slab's face takes room under the board
-  mgFitBoard(p.gh/p.gw,p.gw);
+  mgFitBoard(p.gh/p.gw,p.gw,p.gh);
   const cw=cv.clientWidth||300;
   const cell=Math.floor(cw/p.gw);
   const CW=p.gw*cell, CH=p.gh*cell;

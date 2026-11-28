@@ -547,7 +547,9 @@ body.sheets-full #maker.sized,
    it. All of it is shadow, so the canvas and its grid are the size they
    were; the margin is the room the face needs, and the fit counts it
    (mgFitBoard). No hairline round it: the map has no outlines. */
-#boardTab #mgCanvas.slab{margin-bottom:13px;border-color:transparent;
+/* no hairline means no border at all: a transparent one still took 2px on
+   each axis, and the board is drawn in whole cells to its box exactly */
+#boardTab #mgCanvas.slab{margin-bottom:13px;border-width:0;
   box-shadow:0 7px 0 #b27d48,0 10px 0 #9a693a,0 16px 16px rgba(8,4,24,.34);}
 #boardTab #mgRead{display:block;padding-top:8px;}
 /* the board's own status bar belongs to the board, not to the reading */
