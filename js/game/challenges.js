@@ -2153,7 +2153,7 @@ function mgRun(){
   // the next stroke would be recorded into the wrong input.
   if(mgState.running){mgStop();mgRestoreDraft();return;}
   const prog=mgRobot.program;
-  if(!prog.length){toast("🧩 Add some blocks first!");return;}
+  if(!prog.length){toast("🧩 Add some blocks first!");if(typeof nudgeEmptyRun==="function")nudgeEmptyRun();return;}
   const n=progSize(mgRobot);
   if(n>mgState.proj.maxBlocks){toast("🚫 Too many blocks ("+n+"/"+mgState.proj.maxBlocks+") — squeeze more into loops! 🔁");return;}
   setTab("board"); // watch the robot build

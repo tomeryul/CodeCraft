@@ -1806,8 +1806,14 @@ const HE_RAW={
   "שלב 2 מתוך 3 — הבלוקים שלך מופיעים בתוכנית למעלה",
 "🎉 You're a programmer now! Collect 🌳, sell at the 🏪, and unlock new powers!":
   "🎉 אתה מתכנת עכשיו! תאסוף 🌳, תמכור ב-🏪, ותפתח כוחות חדשים!",
-"👋 Your robot only moves when you":"👋 הרובוט שלך זז רק כשאתה",
-"🚀 Press the green":"🚀 תלחץ על הירוק",
+"👋 Your robot only moves when you program it!":"👋 הרובוט שלך זז רק כשאתה מתכנת אותו!",
+"🚶 Walk To 🌳, then 🪓 Chop!":"🚶 לך אל 🌳, ואז 🪓 כרות!",
+"🚀 Press ▶ Run and watch your robot!":"🚀 לחץ על ▶ הרצה ותסתכל על הרובוט!",
+"Step 3 of 3":"שלב 3 מתוך 3",
+/* the lesson nudge (tutorial.js) */
+"Tap 🧩 Blocks":"לחץ על 🧩 בלוקים",
+"Tap this block":"לחץ על הבלוק הזה",
+"Ready? Press ▶ Run":"מוכן? לחץ על ▶ הרצה",
 /* ---- academy ---- */
 "The blocks inside 🔧 A are counted ONCE, however many times you call it. That's the whole point of a function.":
   "הבלוקים שבתוך 🔧 A נספרים פעם אחת, כמה פעמים שלא תקרא לה. זו כל הנקודה של פונקציה.",

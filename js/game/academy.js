@@ -125,6 +125,7 @@ function academyAllDone(){return academyDoneCount()>=TUTS.length;}    // finishe
 function academyEnter(i){
   if(i<0||i>=TUTS.length)return;
   mgEnter(JSON.parse(JSON.stringify(TUTS[i])));
+  if(typeof nudgeSoon==="function")nudgeSoon();   // point at the first tap
 }
 // jump to the first stage the player hasn't cleared yet (or the first, on replay)
 function academyStart(){
@@ -171,6 +172,12 @@ function academyExitToWorld(){
   if(mgState)mgExit(false);
   $("editor").classList.remove("open");
   setTab("blocks");
+  if(typeof nudgeHide==="function")nudgeHide();
+  /* A graduate meets the world with its coach: 🧩 Code, 🚶 Walk To 🌳 → 🪓
+     Chop, ▶ Run, each pointed at in turn. It used to start only at boot for
+     a returning player, so the players who needed it most never saw it. */
+  if(!tut.done&&academyComplete())
+    setTimeout(()=>{ if(!mgState&&!tut.done&&tut.step===0)tutSet(1); },800);
 }
 // a cohesive "🎓 Academy" section for the Projects sheet — uses the same compact
 // ccCard as Build Projects / My Challenges, plus a lesson track inside the card.

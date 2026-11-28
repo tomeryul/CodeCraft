@@ -558,6 +558,30 @@ button{font-family:inherit;border:none;cursor:pointer;color:var(--ink);}
 #coach small{display:block;color:var(--ink2);font-weight:var(--fw-medium);font-size:var(--fs-sm);margin-top:3px;}
 .tut-pulse{animation:tpulse 1.2s ease-in-out infinite;}
 @keyframes tpulse{0%,100%{box-shadow:0 0 0 0 rgba(255,184,48,.9)}50%{box-shadow:0 0 0 11px rgba(255,184,48,0)}}
+/* ---- the lesson nudge (tutorial.js): the next tap, pointed at ----
+   A bubble over the control and a pulse on it — three times, then still,
+   because a thing that never stops moving teaches the eye to stop looking.
+   The bubble takes no taps: everything under it still works. */
+#nudge{position:fixed;left:0;top:0;z-index:95;display:none;pointer-events:none;
+  max-width:calc(100vw - 16px);padding:8px 13px;border-radius:14px;
+  background:#ffc530;color:#3a2800;font-size:var(--fs-md);font-weight:var(--fw-bold);
+  line-height:1.2;text-align:center;white-space:nowrap;box-shadow:0 6px 16px rgba(6,3,20,.35);}
+#nudge.show{display:block;animation:nudgeIn var(--dur-move) var(--ease-settle);}
+#nudge.below.show{animation-name:nudgeInB;}
+#nudge::after{content:"";position:absolute;left:var(--ax,50%);top:100%;margin-left:-7px;
+  border:7px solid transparent;border-top-color:#ffc530;}
+#nudge.below::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:#ffc530;}
+@keyframes nudgeIn{from{opacity:0;transform:translateY(6px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes nudgeInB{from{opacity:0;transform:translateY(-6px) scale(.94)}to{opacity:1;transform:none}}
+.nudge-on{animation:nudgePulse 1.2s ease-in-out 3;}
+@keyframes nudgePulse{0%,100%{box-shadow:0 0 0 0 rgba(255,197,48,.95)}50%{box-shadow:0 0 0 10px rgba(255,197,48,0)}}
+@media (prefers-reduced-motion:reduce){
+  .nudge-on{animation:none;outline:3px solid #ffc530;outline-offset:2px;}
+  #nudge.show{animation:none;}
+}
+/* one instruction at a time: while the world's coach is up, the journey
+   card (the same task, in a sentence) waits under it */
+body:has(#coach.show) #journey{visibility:hidden;}
 
 @media (max-width: 600px){
   .iconbtn{width:40px;height:40px;font-size:17px;border-radius:var(--r-ctl);}
