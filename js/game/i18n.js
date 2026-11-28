@@ -1812,6 +1812,17 @@ const HE_RAW={
 "Step 3 of 3":"שלב 3 מתוך 3",
 /* the lesson nudge (tutorial.js) */
 "Tap 🧩 Blocks":"לחץ על 🧩 בלוקים",
+/* the basic lessons' goals (academy.js) */
+"Get the robot to the 🚩":"תביא את הרובוט ל-🚩",
+"The 🚩 is round the corner: ↪️ turn, then ⬆️ go":"ה-🚩 מעבר לפינה: ↪️ פנה, ואז ⬆️ קדימה",
+"Walk to the 🌳 and 🪓 chop it":"תגיע ל-🌳 ו-🪓 תכרות אותו",
+"Reach the 💎 and ✋ collect it":"תגיע ל-💎 ו-✋ תאסוף אותו",
+"5 trees, 4 blocks: use 🔁 Repeat":"5 עצים, 4 בלוקים: תשתמש ב-🔁 חזור",
+"🪓 Chop only where there is a 🌳: use ❓ If":"🪓 תכרות רק איפה שיש 🌳: תשתמש ב-❓ אם",
+"👇 Tap a block below to add it.":"👇 לחץ על בלוק למטה כדי להוסיף אותו.",
+"➕ More blocks":"➕ עוד בלוקים",
+"Four harder lessons wait in the Academy, whenever you want them.":"ארבעה שיעורים קשים יותר מחכים באקדמיה, מתי שתרצה.",
+"Program robots. Build your world.":"תכנת רובוטים. בנה את העולם שלך.",
 "Tap this block":"לחץ על הבלוק הזה",
 "Ready? Press ▶ Run":"מוכן? לחץ על ▶ הרצה",
 /* ---- academy ---- */

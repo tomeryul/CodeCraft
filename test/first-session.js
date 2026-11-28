@@ -43,8 +43,9 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   const S = await pg.evaluate(() => ({ heights: [...new Set(window.__feats)],
     icons: document.querySelectorAll('#splash .feats .ui-emoji').length,
     cls: +window.__shifts.reduce((a, s) => a + s.v, 0).toFixed(3) }));
-  ck('the feature chips are one shape before and after their icons arrive',
-    S.heights.length === 1 && S.icons >= 5, S);
+  /* the five feature chips were advertising, not instructions: the splash
+     is the robot, one line and ▶ Play (the onboarding round, v231) */
+  ck('the splash has no row of feature chips to read', S.heights.length === 0 && S.icons === 0, S);
   ck('loading the splash moves almost nothing (layout shift < 0.05)', S.cls < 0.05, S);
 
   console.log('▶ a brand-new player meets the Academy, and nothing else');

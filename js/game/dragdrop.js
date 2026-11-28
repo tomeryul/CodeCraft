@@ -204,21 +204,49 @@ function renderPalette(){
     pal.querySelectorAll(".pblk").forEach(btn=>btn.addEventListener("click",()=>addBlock(btn.dataset.t)));
     return;
   }
+  /* The world's palette shows what the first tasks need and keeps the rest
+     one tap away. A new player met nine Basics and six locked categories,
+     each a row of greyed blocks with a sentence under it — a wall to read
+     before the first program. Now: the four blocks the journey starts with
+     (🚶 Walk To, ✋ Collect, 🪓 Chop, ⤵️ Drop) and ➕ More blocks, which opens
+     the others and stays open (player.palMore) — open from the start for a
+     program that already uses one of them; and of the locked categories only
+     the NEXT, as its name and the one thing that unlocks it. */
+  const prog=R()?[R().program].concat(ROUTINE_IDS.map(id=>routineOf(R(),id).body)):[];
+  const more=!!player.palMore||prog.some(l=>palUses(l,t=>DEFS[t]&&DEFS[t].cat==="basic"&&PAL_FIRST.indexOf(t)<0));
+  let lockShown=false;
   for(const cat of CATS){
     const locked=cat.lock&&!unlocks[cat.lock];
+    if(locked&&lockShown)continue;      // one locked line: the next one
+    if(locked)lockShown=true;
     const div=document.createElement("div");
     div.className="pcat"+(locked?" locked":"");
-    let html='<h4>'+cat.name+(locked?" 🔒":"")+'</h4><div class="row">';
-    for(const t of cat.types){
+    let html='<h4>'+cat.name+(locked?" 🔒":"")+'</h4>';
+    if(locked){ div.innerHTML=html+'<div class="lockmsg">'+cat.need+'</div>'; pal.appendChild(div); continue; }
+    const types=(cat.id==="basic"&&!more)?cat.types.filter(t=>PAL_FIRST.indexOf(t)>=0):cat.types;
+    html+='<div class="row">';
+    for(const t of types){
       const d=DEFS[t];
-      html+='<button class="pblk c-'+d.cat+'" data-t="'+t+'" '+(locked?"disabled":"")+'>'+d.ic+' '+d.lbl+'</button>';
+      html+='<button class="pblk c-'+d.cat+'" data-t="'+t+'">'+d.ic+' '+d.lbl+'</button>';
     }
+    if(cat.id==="basic"&&!more)html+='<button class="pblk pmore" type="button" id="palMore">➕ More blocks</button>';
     html+='</div>';
-    if(locked)html+='<div class="lockmsg">'+cat.need+'</div>';
     div.innerHTML=html;
     pal.appendChild(div);
   }
-  pal.querySelectorAll(".pblk").forEach(btn=>btn.addEventListener("click",()=>addBlock(btn.dataset.t)));
+  pal.querySelectorAll(".pblk[data-t]").forEach(btn=>btn.addEventListener("click",()=>addBlock(btn.dataset.t)));
+  const mb=$("palMore");
+  if(mb)mb.addEventListener("click",()=>{player.palMore=true;if(typeof saveSoon==="function")saveSoon();renderPalette();});
+}
+/* the Basics a new player starts with: the blocks of the journey's first tasks */
+const PAL_FIRST=["goNear","collect","chop","drop"];
+/* does a list of blocks use any block t for which want(t) is true, at any depth */
+function palUses(list,want){
+  for(const b of list||[]){
+    if(want(b.t))return true;
+    if(palUses(b.body,want)||palUses(b.els,want))return true;
+  }
+  return false;
 }
 function updateChips(){
   const wrap=$("robotChips");wrap.innerHTML="";

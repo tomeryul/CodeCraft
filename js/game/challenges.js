@@ -1921,7 +1921,7 @@ function mgEnter(proj0){
      markup. */
   (function(){
     const g=$("mgGoal"); g.textContent="";
-    g.appendChild(document.createTextNode(proj.desc||""));
+    g.appendChild(document.createTextNode(proj.brief||proj.desc||""));   // a lesson's short brief (academy.js)
     if(proj.question){
       const q=document.createElement("span");
       q.className="mg-q";

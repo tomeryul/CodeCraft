@@ -203,10 +203,13 @@ function emptyMain(r){
   const d=document.createElement("div");d.className="empty";
   const line=t=>{const p=document.createElement("div");p.textContent=t;d.appendChild(p);};
   if(typeof mgState!=="undefined"&&mgState&&mgState.proj){
-    line("Tap blocks below to write your program.");
-    const n=mgState.proj.maxBlocks|0;
-    line(n?n+" blocks is the whole budget — a 🔁 Repeat is how a short program does a long job."
-          :"Then press ▶ to run it on the board.");
+    /* one line a child acts on; the budget and the 🔁 that stretches it are
+       said only on a level that hands out 🔁 Repeat — lesson 1 has Move and
+       nothing else, and used to be told about Repeat before anything */
+    line("👇 Tap a block below to add it.");
+    const n=mgState.proj.maxBlocks|0, allow=mgState.proj.allowed||CHALLENGE_BLOCKS;
+    if(n&&allow.indexOf("repeat")>=0)
+      line(n+" blocks is the whole budget — a 🔁 Repeat is how a short program does a long job.");
   }else{
     line("Tap blocks below to program "+r.name+"!");
     line("Try: 🚶 Walk To 🌳 → 🪓 Chop → 🚶 Walk To 🏪 → ⤵️ Drop.");

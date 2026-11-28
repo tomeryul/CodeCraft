@@ -519,6 +519,11 @@ button{font-family:inherit;border:none;cursor:pointer;color:var(--ink);}
 .ls-badge{font-size:var(--fs-xs);font-weight:var(--fw-bold);letter-spacing:.06em;text-transform:uppercase;
   color:#c9b8ff;background:rgba(150,120,255,.18);padding:3px 9px;border-radius:999px;}
 .ls-x{background:none;border:0;color:var(--ink2);font-size:var(--fs-md);padding:2px 4px;cursor:pointer;}
+/* ➕ More blocks (dragdrop.js renderPalette): a block-shaped way to the rest,
+   in the palette's own quiet colour so it does not read as a block to run */
+#palette .pblk.pmore{background:var(--glass-hi);color:var(--ink2);border:1px dashed var(--hair);box-shadow:none;}
+/* the lesson's full explanation, first in its card (academy.js) */
+#mgLesson .ls-intro{font-size:var(--fs-md);line-height:1.45;color:var(--ink);margin:2px 0 10px;}
 .ls-sec{font-size:var(--fs-xs);font-weight:var(--fw-bold);letter-spacing:.05em;text-transform:uppercase;
   color:var(--accent);margin:11px 0 6px;}
 .ls-sec:first-of-type{margin-top:0;}

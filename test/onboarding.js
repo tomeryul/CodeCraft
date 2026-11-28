@@ -48,6 +48,29 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
       };
     });
 
+    console.log('  less to read');
+    const T = await pg.evaluate(() => {
+      const words = t => (t || '').trim().split(/\s+/).filter(w => /[A-Za-z\u0590-\u05FF0-9]/.test(w)).length;
+      const lesson = TUTS.slice(0, ACADEMY_CORE);
+      return {
+        briefs: lesson.map(t => words(t.brief)),
+        /* the 🚩's cell is goal; a text under the same key once replaced it,
+           and lesson 1 could not be won */
+        goalsAreCells: TUTS.every(t => !t.goal || (Array.isArray(t.goal) && t.goal.length === 2)),
+        line: $('mgGoal').innerText.trim(), lineWords: words($('mgGoal').innerText),
+        intro: (document.querySelector('#mgLesson .ls-intro') || {}).textContent || '',
+        splashChips: !!document.querySelector('#splash .feats'),
+        tag: words(document.querySelector('#splash .tag').innerText)
+      };
+    });
+    ck(`${LANG}: every basic lesson says its goal in 10 words or fewer`,
+      T.briefs.length === 6 && T.briefs.every(n => n > 0 && n <= 10), T.briefs);
+    ck(`${LANG}: and every lesson's 🚩 still has its cell`, T.goalsAreCells, T);
+    ck(`${LANG}: lesson 1 shows the short line, in the player's language`,
+      T.lineWords <= 10 && (LANG === 'en' ? /robot/.test(T.line) : !/[A-Za-z]/.test(T.line)), T.line);
+    ck(`${LANG}: the full explanation opens "How do I do this?"`, T.intro.split(/\s+/).length > 12, T.intro);
+    ck(`${LANG}: the splash is one short line and no chips`, !T.splashChips && T.tag <= 6, T);
+
     console.log('  lesson 1, the moment it opens');
     const s1 = await look();
     ck(`${LANG}: lesson 1 opens on the board, goal first`, s1.lesson === 't_move' && s1.tab === 'board', s1);
@@ -59,6 +82,9 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     ck(`${LANG}: the pulse is finite — three times, then still`, s1.iter === '3', s1);
 
     await pg.click('#tabs button[data-tab="blocks"]'); await wait(1300);
+    const E = await pg.evaluate(() => [...document.querySelectorAll('#programEl .empty > div')].map(d => d.innerText.trim()));
+    ck(`${LANG}: an empty lesson-1 program is one line, and says nothing of 🔁`,
+      E.length === 1 && !/Repeat|חזור/.test(E.join(' ')), E);
     const s2 = await look();
     ck(`${LANG}: on Blocks, the block to tap is pointed at`,
       s2.shown && s2.on.length === 1 && /^block:/.test(s2.on[0]), s2);
@@ -116,6 +142,34 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
       pulse: [...document.querySelectorAll('.tut-pulse')].map(e => e.dataset.t || e.id) }));
     ck(`${LANG}: step 2 names the journey's own blocks — Walk To, then Chop`,
       w2.step === 2 && (LANG === 'en' ? /Walk To.*Chop/.test(w2.text) : /לך אל.*כרות/.test(w2.text)) && w2.pulse.length === 1, w2);
+
+    console.log('  the world palette: what the first tasks need, the rest a tap away');
+    await pg.evaluate(() => { tutSet(0); tut.done = true; });
+    const P = await pg.evaluate(async () => {
+      const w = ms => new Promise(r => setTimeout(r, ms));
+      const read = () => ({
+        basics: [...document.querySelectorAll('#palette .pcat:first-child .pblk[data-t]')].map(b => b.dataset.t).join(','),
+        more: !!$('palMore'), locked: document.querySelectorAll('#palette .pcat.locked').length,
+        lockmsg: document.querySelectorAll('#palette .lockmsg').length
+      });
+      player.palMore = false; R().program = []; renderPalette();
+      const fresh = read();
+      R().program = [newBlock('mine')]; renderPalette();
+      const usesMine = read();
+      R().program = []; renderPalette();
+      return { fresh, usesMine };
+    });
+    ck(`${LANG}: Basics opens with the journey's four`, P.fresh.basics === 'goNear,collect,chop,drop' && P.fresh.more, P);
+    ck(`${LANG}: and of the locked, only the next — one line`, P.fresh.locked === 1 && P.fresh.lockmsg === 1, P);
+    ck(`${LANG}: a program that already uses a hidden block shows them all`,
+      P.usesMine.basics.split(',').length === 9 && !P.usesMine.more, P);
+    await pg.evaluate(() => { $('editor').classList.add('open'); setTab('blocks'); });
+    await wait(300);
+    await pg.click('#palMore'); await wait(400);
+    const P2 = await pg.evaluate(() => { renderPalette();
+      return { n: document.querySelectorAll('#palette .pcat:first-child .pblk[data-t]').length, more: !!$('palMore'),
+        kept: player.palMore === true }; });
+    ck(`${LANG}: ➕ More blocks opens the other five, and stays open`, P2.n === 9 && !P2.more && P2.kept, P2);
 
     ck(`${LANG}: no uncaught exceptions`, errs.length === 0, errs.slice(0, 3));
     await pg.close();

@@ -6,9 +6,15 @@
    supplies a growing `allowed` block set and a simple goal (reach a 🚩 flag,
    chop every 🌳 tree, or collect every 💎 gem). Progress lives in
    player.academy (an id→1 map), saved + cloud-synced like everything else. */
+/* brief: what a basic lesson says over its board (NOT goal — that is
+   already the 🚩's cell, and a second goal key silently replaced it) — one short line a child
+   reads at a glance. The longer desc is the first thing in its 📖 "How do
+   I do this?" card, so nothing is lost; testers did not read 23-word
+   paragraphs, they looked for something to tap. */
 const TUTS=[
   {id:"t_move",tut:true,em:"👣",name:"First Steps",diff:1,coins:0,xp:15,maxBlocks:6,gw:5,gh:3,
    allowed:["move"],start:{x:0,y:1,dir:1},goal:[4,1],goalType:"reach",
+   brief:"Get the robot to the 🚩",
    desc:"Robots do exactly what your code says. Add ⬆️ Move blocks until the robot reaches the 🚩 flag, then press ▶ to run.",
    teach:[{em:"⬆️",name:"Move",txt:"One step forward, in whatever direction the robot is already facing."},
           {em:"▶",name:"Run",txt:"Runs your blocks from top to bottom, one at a time. Watch the robot follow them."}],
@@ -17,6 +23,7 @@ const TUTS=[
           "Press ▶ and watch. Too few or too many and it won't land on the flag."]},
   {id:"t_turn",tut:true,em:"🧭",name:"Turn & Go",diff:1,coins:0,xp:15,maxBlocks:8,gw:4,gh:4,
    allowed:["move","turnL","turnR"],start:{x:0,y:0,dir:1},goal:[3,3],goalType:"reach",
+   brief:"The 🚩 is round the corner: ↪️ turn, then ⬆️ go",
    desc:"The flag is around a corner! Use ↪️ Turn Right to change the way the robot faces, then ⬆️ Move toward the 🚩.",
    teach:[{em:"↪️",name:"Turn Right",txt:"Turns the robot on the spot. It does NOT move — turning costs a step but changes nothing else."},
           {em:"↩️",name:"Turn Left",txt:"The same, the other way."}],
@@ -25,6 +32,7 @@ const TUTS=[
           "Add ⬆️ Move blocks to finish the trip."]},
   {id:"t_chop",tut:true,em:"🪓",name:"Timber!",diff:1,coins:0,xp:20,maxBlocks:8,gw:5,gh:3,
    allowed:["move","turnL","turnR","chop"],start:{x:0,y:1,dir:1},trees:[[4,1]],goalType:"chop",
+   brief:"Walk to the 🌳 and 🪓 chop it",
    desc:"Walk up to the 🌳 tree and use 🪓 Chop to clear it — exactly how your robots gather wood out in the world.",
    teach:[{em:"🪓",name:"Chop",txt:"Cuts down the 🌳 tree the robot is facing. If there is no tree there it just does nothing."}],
    steps:["⬆️ Move until the robot is standing right next to the 🌳 tree.",
@@ -32,6 +40,7 @@ const TUTS=[
           "You do NOT need to stand on the tree — chopping reaches the tile ahead."]},
   {id:"t_collect",tut:true,em:"💎",name:"Treasure Hunt",diff:1,coins:0,xp:20,maxBlocks:10,gw:5,gh:3,
    allowed:["move","turnL","turnR","collect"],start:{x:0,y:1,dir:1},items:[[4,1]],goalType:"collect",
+   brief:"Reach the 💎 and ✋ collect it",
    desc:"Reach the 💎 gem and use ✋ Collect to pick it up — the same way you gather crystals and resources.",
    teach:[{em:"✋",name:"Collect",txt:"Picks up the 💎 gem the robot is on, or the one right in front of it."}],
    steps:["⬆️ Move toward the 💎 gem.",
@@ -39,6 +48,7 @@ const TUTS=[
           "This is exactly how your robots gather wood, stone and crystal out in the world."]},
   {id:"t_loop",tut:true,em:"🔁",name:"Loop the Forest",diff:2,coins:0,xp:30,maxBlocks:4,gw:6,gh:3,
    allowed:["move","turnL","turnR","chop","repeat"],start:{x:0,y:1,dir:1},trees:[[1,1],[2,1],[3,1],[4,1],[5,1]],goalType:"chop",
+   brief:"5 trees, 4 blocks: use 🔁 Repeat",
    desc:"Five trees, but only 4 blocks! Put ⬆️ Move and 🪓 Chop INSIDE a 🔁 Repeat so one small loop does the work of many.",
    teach:[{em:"🔁",name:"Repeat",txt:"Runs the blocks INSIDE it again and again, a set number of times."},
           {em:"🧩",name:"The block budget",txt:"The 🧩 counter shows blocks used / allowed. A loop is how you do a lot of work with few blocks."}],
@@ -47,6 +57,7 @@ const TUTS=[
           "5 trees, 3 blocks. That is the whole idea of a loop."]},
   {id:"t_if",tut:true,em:"❓",name:"Smart Chopper",diff:3,coins:0,xp:40,maxBlocks:6,gw:6,gh:3,
    allowed:["move","turnL","turnR","chop","repeat","if"],start:{x:0,y:1,dir:1},trees:[[1,1],[3,1],[5,1]],goalType:"chop",
+   brief:"🪓 Chop only where there is a 🌳: use ❓ If",
    desc:"Trees are scattered with gaps. 🔁 Repeat: ❓ If 🌳 tree ahead → 🪓 Chop, then ⬆️ Move. The robot decides for itself!",
    teach:[{em:"❓",name:"If",txt:"Asks a question RIGHT NOW, and only runs the blocks inside when the answer is yes."}],
    steps:["Put a 🔁 Repeat around everything so the robot walks the whole row.",
@@ -152,9 +163,7 @@ function academySolved(proj){
   const st=mgState, leave=()=>{ if(mgState===st)academyExitToWorld(); };
   if(i===ACADEMY_CORE-1){
     mgWinCard("🎓","ACADEMY COMPLETE!","The world is yours!",
-      "You've learned moving, turning, chopping, collecting, loops and conditions. "+
-      "Four harder lessons are waiting whenever you want them — 🔄 While, 🔢 Variables, "+
-      "🔧 Functions and 🧠 Algorithms are how you build things that think.","Let's play! 🎉",{onClose:leave});
+      "Four harder lessons wait in the Academy, whenever you want them.","Let's play! 🎉",{onClose:leave});
     return;
   }
   if(next){
@@ -259,6 +268,7 @@ function renderLessonCard(proj){
       '<span class="ls-pk-go" aria-hidden="true">›</span></button>'+
     '<div class="ls-head"><span class="ls-badge">Lesson '+(i+1)+' of '+TUTS.length+'</span>'+
       '<button class="ls-x" id="lsClose" title="Hide">✕</button></div>'+
+    (proj.brief&&proj.desc?'<div class="ls-intro">'+esc(proj.desc)+'</div>':"")+
     (teach?'<div class="ls-sec">🧩 What these blocks do</div>'+teach:"")+
     (steps?'<div class="ls-sec">👣 What to do</div><ol class="ls-steps">'+steps+'</ol>':"");
   const pk=$("lsPeek");
