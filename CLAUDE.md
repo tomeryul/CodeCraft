@@ -86,6 +86,32 @@ difference (`resize()`), so the top edge never jumps at release.
 **Out the way it came in.** A surface that arrives from the bottom
 leaves to the bottom, and a menu grows from the control that opened it.
 
+**Between pages the panel does not move.** Every destination is a
+sheet of its own, so menu → page used to be two sheets crossing — the
+old one sinking (it read as shrinking) while the new one rose. `swap()`
+in `js/game/nav.js` watches the sheets: when one closes and another
+opens in the SAME task, the new one takes the old one's place with no
+slide, the old one fades out above it, and the contents step in from
+the side (right going deeper, left coming Back). So close-then-open
+must be synchronous — a `setTimeout` between them brings the crossing
+back. Only arriving from the world and leaving to it still slide.
+
+**A tap on a page costs one page.** "Pressing a button feels stuck" was
+five costs stacked on every tap, and each has a guard in `test/perf.js`:
+the splash, once hidden, kept animating full-screen forever (it is
+`visibility:hidden` now, its animations paused); a page built all seven
+bands of the list to show one (`hubPage` sets `window.projWant` for its
+own render, so a tap builds one band and Community is fetched only on its
+own page; any other render builds them all and the open page filters
+them); Back rebuilt and re-staggered an unchanged menu (`hubSig`; a page
+that arrives by `swap()` carries `.swap-in`, which skips entrances); any
+press drew the world for half a second (only a press where a drag can
+start does); and rows measured one by one, each read forcing a layout
+after the last row's write (`fadeSoon` batches them). iOS shows
+`:active` only with a `touchstart` listener above the element —
+`input.js` registers a passive one; take it away and every press goes
+silent on an iPhone.
+
 **Answer the three accessibility settings.** `prefers-reduced-motion`,
 `prefers-reduced-transparency` and `prefers-contrast` are all handled in
 `css/apple.css`. New animation inherits that for free; a new translucent
@@ -127,6 +153,12 @@ events, news or ticker — until the Academy is graduated or level 3
 starting purse, not a card. A test that needs the market in a fresh game
 sets `player.fresh = false` first.
 
+**A new player is pointed at the next tap** — the lesson nudge in
+`tutorial.js` (`nudgeTarget`: Blocks tab → first block → ▶; at once in
+lessons 1–2, after 7s idle otherwise), and the world coach (`tutSet`) starts
+when the Academy ends. Opening a lesson must clear the last one's pointer.
+`test/onboarding.js`.
+
 ### The skills pack
 
 `.claude/skills/` holds Emil Kowalski's set (github.com/emilkowalski/skills,
@@ -151,6 +183,45 @@ library), `write-swift`. Two more only run when you type them:
 `.claude/skills/performance-cheatsheet.md` is a one-page table from the
 same repo — the fifteen lines are worth reading once.
 
+## The tab bar
+
+Four tabs along the bottom — World, Play, Create, Me (`js/game/tabbar.js`,
+`css/tabbar.css`) — replaced the ☰ and its menu. Play, Create and Me are
+the menu's three groups, one per tab: `hubOpen(tab)` shows one group in
+the same `#hub` sheet (`hubOpen()` is the tab you were last on). World is
+the tab with no sheet. Sheets did not change: they still rise and sink,
+and tab to tab is the same in-place `swap()` as Back (`navTab` in
+`nav.js`), stepping in from the side of the tab pressed.
+
+**Which tab is lit is read from what is open, never stored** (`current()`
+in `tabbar.js`): a page lights its tab however it was reached, and Back
+from it lands there. A new destination sheet needs an entry in `PAGE_OF`
+there, its id in the padding list in `tabbar.css` (its content stops above
+the bar), and in `WATCH`. A screen that is a task of its own — a level, the
+code editor, the mentor, the wear maker — is in `OWN`, and the bar steps
+aside for it (`body.tb-off`).
+
+**The top of the world is `css/hud.css`, and only that file — ONE row,
+and its shape was chosen by the owner from mock-ups: the medallion.** The
+level is a gold medallion at the corner with its number on it and a ring of
+XP round it (`--p` 0..1 on `#lvlChip .sk`, written by `hudRing` in `hud.js`
+only when it moved); a slim bar of what you have runs out of it
+(`#statCap`: 🪙 coins with commas via `hudNum`, 🎒 the bag — amber near
+full, red when full — and ⚡ the battery where there is room); then the
+market and the order as RAISED buttons (a lip like Run's), each its own
+colour because they open two different screens; 💡 and 🎯 the same raised
+round buttons in the column on the right. Rejected on the way, so not to be
+tried again: a second row for the market and the order (v227, too much of
+the screen) and a plain pill of chips (v228, read as no change). A row too
+wide for its phone folds what matters least (`hudFit`): battery, rate, the
+medallion, then the 📈 — never coins, the bag or the order clock. Nothing
+may stick out past the row's right end, not even an invisible hit area, or
+`hudFit` reads it as overflow and folds everything.
+
+**Everything floating over the bottom of the world stands on the bar:** the
+Code|Build|Run row, the journey card, the build palette, an object's menu
+and the coach are placed from `--tb-space`, never from `--sab` alone.
+
 ## 🚶 Walk To on a board
 
 A challenge board can hand out the world's 🚶 Walk To (`goNear`): it
@@ -161,6 +232,224 @@ only in `FLAT_BLOCKS` for the author to hand out, and in the Errands
 chapter. The author also picks its destinations (`proj.goTargets`). A
 single level's row has no column for either, so a level that hands it
 out publishes as a one-level pack. `test/walk-to.js`.
+
+## Python you can type
+
+The 🐍 tab is an editor: type a line and its block appears, change a block
+and its line changes. `js/game/python.js` writes blocks out as Python,
+`js/game/pyparse.js` reads Python back in, `js/game/pyedit.js` is the page
+round them, `css/pyedit.css` its styles, `test/python.js` the proof.
+
+**The text is turned INTO blocks, never run.** One interpreter, one block
+budget, one save format, one set of level rules: a level that hands out
+Move, Turn and Repeat accepts exactly those three typed (`pyCtx`), and the
+world's locks hold at the keyboard too. Do not add a second way to execute.
+
+**A block needs three things or the tab goes read-only for any program
+that holds it:** its line in `toPy`, its reading in `pyparse.js`, and its
+shape in `pyCanonList`. The names (`PY_ACT`, `PY_SEES`, `PY_ASK`,
+`PY_READ`) live once, in `python.js`; the parser reads the same tables
+backwards. `test/python.js` builds two thousand random programs out of
+every block in `DEFS` and fails if one does not come back the same — so a
+new block type fails there until all three exist.
+
+**`pyCanon` is what "the same program" means** — no uids, every field
+written the one way it runs. The editor uses it to decide whether the text
+and the blocks still match; `r.py` is `{text, base, gen}`, and while the
+blocks still come to `base` the text is the player's and is left alone
+(their notes, a line they are half way through). Change the blocks any
+other way and the listing is written out fresh.
+
+**What it says about a mistake is in `PY_MSG`, in both languages, not in
+`i18n.js`.** Those sentences have code in them, and the dictionary would
+translate the code ("tree" → "עץ" in a line the child is told to type).
+Text between backticks is shown as code. A new message needs both
+languages, the same backticks and the same `{0}` in each — the suite
+counts them.
+
+**The field and its coloured copy are set by ONE rule** in
+`css/pyedit.css` (`#pyTab #pyCode,#pyTab #pyEdit`). The see-through
+`<textarea>` lies on the `<pre>`; a pixel of difference in type and the
+caret is no longer where the letters are. Nothing else may style either.
+
+**A phone:** the keyboard covers the bottom of the screen without
+shortening the page, so `kbSync` measures it (`visualViewport`) and the
+sheet stands on top of it (`#editor.kb`); the keys it buries are in
+`#pyKeys`; and the palette is in the tab as chips that each write their
+own line, so nothing has to be typed at all. ▶ asks `pyHold()` first: on
+the Python tab a mistake is answered, never skipped past to run the older
+blocks. None of the keyboard part can be tested without a real phone.
+
+## ⏪ The time machine
+
+Every run on a board is kept, one snapshot per action, and a bar under the
+board slides through them (`js/game/timemachine.js`, `css/timemachine.css`,
+`test/timemachine.js`). Drag it back and the board, the variables and the
+lit block are that step.
+
+**It records; it never runs.** `mgTick` calls `tmRec` after each action and
+`tmLive` before the next one, which puts the real run back if the player was
+looking at an earlier step. Do not let it execute anything — the suite runs
+two hundred random programs and checks every step of the bar against the
+board as it actually ran.
+
+It marks only what can be SEEN to have gone wrong: a step that did not move,
+a reach that changed nothing, the first brick off the plan. Not a refused
+keypad guess (guessing is the Cyber Lab's method), not a brick laid twice.
+After a failed run with several inputs it stands on the input that failed;
+the secret input is never replayed. There is none in the designer.
+
+The caption writes into its existing text nodes (`set()`): replacing a node
+re-matches the stylesheets' `body::has()` rules and cost 0.35ms a step.
+
+## The ground
+
+`js/game/terrain.js` draws the world's ground, and `test/terrain.js` holds
+it to this. The seed is a height map cut at three levels, so water < sand
+< grass < rock is how high a tile stands, and it is drawn that way: as
+terraces. Every outline is rounded (an outward corner cut back, an inward
+one filled in), grass and rock stand on a face that shows along their
+SOUTHERN edges only, the water steps down from two bands of shallows to
+the deep, and two rings of foam breathe off every coast.
+
+**One step at a time.** No two tiles that touch, corners included, are more
+than one level apart, and the sea outside the map counts as water —
+`terrainSteps()` in `world.js`, after the noise and the home meadow. Grass
+that met water becomes a beach; anything next to rock is raised (rock never
+moves inside the map: its nodes are the mines, and `worldTidy` would delete
+a node left off rock); only the two outer rings are lowered, to sand and
+then grass. `test/terrain.js` checks forty seeds.
+
+**The grid does not change.** A tile is still a 48px square in its own one
+of the three greens: a child counts tiles, so only the edge of a terrace
+is softened, never its tiles. And nothing here feeds the rules — what can
+be walked on is `terrain[]` in `interpreter.js`, never a pixel. A cut
+corner is still a whole tile of land.
+
+The ground is kept in 16x16-tile chunks (`drawGround` in `render.js`),
+each 9MB. The next one is drawn ahead in idle time, at most two are drawn
+in one frame (the rest show as flat squares for a frame), and the ones
+not seen for longest are let go — it used to keep all twenty-five. Two
+costs already paid for: stroke an OUTLINE (`edge`), never an area of
+tile-rectangles, and send only a terrace's edge tiles through a clip.
+
+A level's flat board is a slab of the same ground: the world's greens with
+nothing laid over them, the turf's rim along the near edge, standing on
+the same two-tone face of soil. The face is the canvas's own `box-shadow`
+(`.slab`, set by `mgSlab` in `challenges.js`), so the grid is not a pixel
+smaller; the 3D scene, a view of a sky, does not get one.
+
+## The robot
+
+`js/game/robot-rig.js` draws every robot in the game — the world, the
+challenge boards, Style, the wear maker and the 3D board's billboard —
+from one rig, `CC_RIG`. A pose is a flat object of numbers; an animation
+is a function of time that writes one (`CC_RIG.anim`). `render.js` picks
+the clip from `r.anim` (set by `doAction`) and from how the robot is
+moving. Previews (Style, the shop, the wear maker) use `drawStill`,
+which keeps no state, so the same inputs give the same pixels — the
+smoke tests compare pixels and rely on that. A board being PLAYED is
+not a preview: `mgLookAct` / `mgLookStep` in `challenges.js` keep a
+`Bot` beside it that walks between cells, plays a clip per action and
+celebrates or shrugs at the end, and the Tower draws the same one
+(`mgLookPos`). That look never feeds back into the rules.
+
+Pace is what makes any of it visible. A world tick is `ROBOT_STEP_MS`
+(`constants.js`) and a work action takes `WORK_TICKS` of them; a ▶ run
+on a board is 340ms a step at 1×, and a swing holds it one tick more —
+only through `mgRunTick`, the timer, so ⏭ Step and every test that
+calls `mgTick` itself still get one action per call. A clip is timed to
+the tick it plays in; squeeze the tick and the clip turns into a blink.
+
+An action can turn into a MOMENT, and the moment is what plays:
+`robotMoment(r,type)` (`robot.js`) replaces `r.anim`, and `RIG_OF` in
+`render.js` maps it to a clip. A step off the map is `edge` (a bump, and
+the edge shows itself), into water `teeter`, into anything else `bump`;
+a full bag at a node is `stuff`, an empty battery `slump`, a sale
+`sell`, a program that runs out `done`. A full bag also walks home
+`HEAVY_SLOW` slower, in a heavier gait — the clock and the picture
+agree. `robotKeep` makes a moment the next action cannot cut short (a
+wave when tapped, a cheer on a level up). Left alone a robot yawns, then
+dozes, and wakes with a start. How long each takes is `WORK_ACTS`
+(ticks) and `animMs`.
+Where it stands is `CC_RIG.FOOT` (its feet that far below the tile's
+centre, on the line the trees and rocks stand on — on the bottom edge it
+read as standing between two tiles) and how big is `CC_RIG.UNIT`; the
+world, a board and the Tower all read those two, and a tap finds a robot
+by its body, since its head reaches into the tile above.
+**It has no body.** The look is the "משפחת הרובוטים החדשה" canvas
+(Robo): the head is the whole robot — a shell in the team colour with
+its far side and underside in a darker tone, the original robot's dark
+screen face (`drawFace`, every expression), dark ear discs, an antenna
+with the light — on two short dark legs, with white square mitts
+floating beside it. The clips are the same clips: what moved the feet
+moves the legs (`leg`), what put the hands somewhere puts the mitts
+there (`armPts`), and `KC`/`KS`/`KF`/`KL` scale squats, strides, steps
+and leans down to a head on two stubs. A full bag is a sack riding on the
+head. The team colour paints only the shell. How tall it stands for a
+host (a name tag, a carried block, the tap that picks it) is
+`CC_RIG.TALL`, `TALL_HAT` and `HOLD`, never a number in the host.
+**What it wears is made for the head** (`js/game/cosmetics.js`). An outfit
+is drawn in the rig's own units in up to three layers the rig calls at
+the right moments: `back` (the cape, behind the head), `shell` (on the
+shell, clipped to it, under the screen) and `front` (over the screen's
+edges and hanging below the head: a scarf's tail, a hood's strings, an
+apron) — handed `G`, the head and its screen as they are this frame, so
+every piece turns with the head. A shoe IS the foot: it stands where the
+stub stood, and in shoes the head stands `SHOE_UP` higher so the toe and
+sole show. A shop hat is drawn in the robot's own two tones (`hats`,
+`hatArt`) and worn small, at a slant, on the top edge BESIDE the antenna
+(`HAT_X`, left of it, the side a preview turns toward us) — never on it.
+The antenna keeps its place and its sway; the hat has its own spring
+(`hatS`, beside the antenna's in `update`), heavier and slower, so the
+two never move as one: it hops and rocks as the head bobs and tips
+against a turn, and a tassel or pom-pom hangs from it (`hang`). Side on
+it slides toward the back of the head (`HAT_BACK`), and when its side of
+the head is turned away the antenna is drawn over it. Keep
+two dots and a curve off anything below the face: on a shoe they read
+as a second face. A piece the player PAINTED is still a grid on the old
+34.56px body square (`WEAR_S`, `WEAR_BOX`), mapped onto the head and the
+feet. The Style swatches draw the outfit on the robot and the shoe on
+its own, from the same painters. No outlines, because the map has
+none.
+Every size in it is the canvas's own number: the SVG is 116 units to
+the 64 the rig draws, so `C(v)` (`v*CS`, `CS=64/116`) turns a number read
+off the canvas into the rig's — write the canvas's number, not a guess.
+The yellow team (`#ffb830`) takes the canvas's own three yellows (`ROBO`).
+The face is crisp: the eyes carry the canvas's soft cyan halo and its
+glint, and nothing on the robot is blurred (`glow:false`). Seen from the
+side the mitts drop and fall back behind the screen, never across it.
+
+## The family
+
+Robo has five siblings, each from its own page of the "משפחת הרובוטים
+החדשה" canvas: Timber the lumberjack, Rocky the miner, Tipi the water man,
+Sabli the porter and Zoom the flying scout. A robot's `kind` is one of the
+six (`robots[i].kind`, saved; a kind the game does not know loads as Robo).
+
+**The look is the rig's** (`KIND` in `robot-rig.js`): the canvas draws all
+six at one scale, so every number there is the canvas's own times `CS`,
+as Robo's are. They share Robo's face, mitts and every clip; what differs is
+the shell (a box, Tipi's drop, Zoom's ball), what sits on it (a beanie, a
+miner's helmet, a handle, goggles and a rotor), where the light is (the
+beanie's bobble, the helmet lamp, the snorkel's tip, the handle, the rotor's
+hub) and what it stands on (boots, tracks, a life ring in its own puddle,
+two wheels, the air). Timber and Rocky hold their axe and pick at rest.
+`drawStill` takes `kind`; the board, the Academy and the Tower are always
+Robo, because a board has its own rules and a flying robot would lie
+about them. Only Robo wears a hat (a type is known by its own headgear),
+shoes only go on feet (Robo, Timber), outfits only on a box (`kindWear`);
+Style says so in one line for a slot a kind does not take.
+
+**What each is good at is the canvas's own line "in the game"**
+(`ROBOT_KINDS` in `robot.js`), and only time and place change — a program
+means the same thing on all six (`test/family.js` walks one square with
+each): `pace` divides the clock (`robotStepMs`), `chop`/`mine` shorten that
+swing (`workTicks`, which the clock and the clip both read), `bag` is the
+starting bag, `water` makes water ground (Tipi) and `fly` lets nothing but
+the map's edge stop it (Zoom). `canWalk(x,y,r)` takes the robot for that;
+without one it is the old rule. Each is bought in the Shop by its own row,
+pictured by the rig, named for its kind ("Timber-2").
 
 ## The 3D board
 
@@ -191,3 +480,9 @@ screen has painted and `native.js` has a timer in case boot never gets
 there — keep both. And the iPad is portrait-only, which Apple rejects at
 upload (ITMS-90474) unless `UIRequiresFullScreen` is set — it is; do not
 remove it without restoring all four iPad orientations.
+
+Store uploads are `.github/workflows/ios-release.yml` running
+`fastlane/Fastfile` on macOS: a push to `main` goes to TestFlight, a manual
+`release` run submits for review. Signing is cloud-managed through the App
+Store Connect API key (Admin role), so no certificate lives anywhere; the
+one-time setup and its four secrets are `docs/ios-release.md`.

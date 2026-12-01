@@ -38,12 +38,6 @@
    status bar. Energy is the one value that only matters when it is
    spendable, so it appears below full only (hud.js toggles .low).
    ------------------------------------------------------------------ */
-#stats #energyChip{display:none;}
-#stats #energyChip.low{display:flex;opacity:1;}
-#stats .chip{padding:5px 11px;}
-#stats #lvlChip{padding-bottom:11px;}
-#stats #xpBar{left:11px;right:11px;}
-#topbar #tbBtns .iconbtn{width:38px;height:38px;}
 
 /* ---------------------------------------------------------------------
    C. One bottom action bar, in every mode
@@ -90,8 +84,20 @@
    max-height:none); a plain #editor{height} here would land after that rule
    and squash the panel to 56% of the viewport. */
 @media (max-width:919px){
-  #editor{height:56vh;}
+  /* Half is 56% of the screen — but the sheet's own rows (header, routine
+     tabs, Run, the tab bar) take about 280px whatever the screen, so on an
+     iPhone SE (667) half left 93px to work in: one block of the program and
+     a faded strip of palette, and on a 568 screen nothing at all. A lesson's
+     board went the same way, to a 40px sliver with the robot cut off. Half
+     never leaves less than ~240px of work now; a 932 phone is unchanged. */
+  #editor{height:var(--sheet-half);}
   #editor.max{height:var(--sheet-full);max-height:var(--sheet-full);}
+}
+/* and where even that is most of the screen, half is simply full (the
+   token, so every sheet agrees) */
+@media (max-width:919px) and (max-height:620px){
+  :root{--sheet-half:var(--sheet-full);}
+  #editor{max-height:var(--sheet-full);}
 }
 /* .sheet pads itself by var(--sab) and #actionBar pads by calc(12px + sab)
    on top of it, so on a phone with a home indicator the two stacked into
@@ -172,19 +178,6 @@
 #actionBar{justify-content:center;}
 #actionBar #runBtn,#actionBar #stopBtn{max-width:320px;}
 
-/* H2. Python ran off the panel edge with no scrollbar and no wrap, so a long
-   line was simply cut. `#pyTab pre` in styles.css outranks a bare `#pyCode`,
-   hence the doubled id. */
-#pyTab #pyCode{white-space:pre-wrap;overflow-wrap:anywhere;}
-
-/* H4. The status icons are drawn art (coin, backpack), not glyphs — at
-   1.18em of 13.5px they were 16px and read as coloured dots. */
-#stats .chip{gap:6px;}
-#stats .chip .ui-emoji{width:1.42em;height:1.42em;vertical-align:-.32em;}
-
-/* H5. The XP bar is the only progress the world screen shows, at 3px inside
-   a dark capsule. Same colours, one pixel taller, track and fill separated. */
-#stats #xpBar{height:4px;background:rgba(255,255,255,.2);}
 
 /* ---------------------------------------------------------------------
    I. Layer separation — the polish pass
@@ -231,7 +224,6 @@ button:focus-visible,input:focus-visible,.blk:focus-visible{outline:2px solid va
 #bottombar #hubBtn.badge::after{content:"";position:absolute;top:8px;right:8px;
   width:8px;height:8px;border-radius:50%;background:var(--accent);
   box-shadow:0 0 0 2px var(--glass);}
-#tbBtns .iconbtn[hidden]{display:none;}
 
 /* J1b. The menu button costs the bottom row 48px it did not have to spend.
    At 390 everything still fits; below that Run was pushed past the bar and
@@ -344,6 +336,12 @@ h4.hub-sec:first-child{margin-top:2px;}
 /* content taller than the viewport was unreachable: centred, no scroll.
    `safe center` keeps the top edge in view once it overflows. */
 #splash{justify-content:safe center;overflow-y:auto;}
+/* The status bar is not part of the page. On a phone this screen's content
+   is taller than the screen, so it starts at the very top — and iOS blurs
+   whatever sits under the clock and the battery to keep them readable. The
+   robot's head and antenna were under there: the app icon's robot, soft
+   at the top and missing its light. It starts below the status bar now. */
+#splash{padding-top:calc(var(--sat) + 24px);padding-bottom:calc(var(--sab) + 16px);}
 #splash .tag{margin-bottom:22px;}
 
 /* the primary gets the space it earns */
@@ -359,31 +357,24 @@ h4.hub-sec:first-child{margin-top:2px;}
 
 /* the feature row read as five dead toggles: a strong pill with an
    unreadable 12px sprite in front of the label. Quieter pill, legible icon. */
-#splash .feats{gap:7px;margin-top:24px;max-width:360px;}
-#splash .feats>span{display:flex;align-items:center;gap:6px;
   background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.08);
   padding:6px 13px;font-size:var(--fs-sm);color:#cec2ee;}
-#splash .feats span .ui-emoji{width:1.4em;height:1.4em;vertical-align:-.3em;}
 /* Two to a row, always, and each pill the height its icon will make it.
    The row paints with plain emoji and ui-icons.js (the last script) swaps
    them for drawn icons half a second later; the icons are wider, so a
    flowing row re-wrapped from two lines to three and the whole centred
    splash jumped (layout shift 0.15 on a cold load). A fixed shape does not
    care how wide a glyph is. */
-#splash .feats{display:grid;grid-template-columns:repeat(2,max-content);justify-content:center;}
-#splash .feats>span{min-height:calc(1.4em + 14px);justify-content:center;}  /* icon + padding + border */
-#splash .feats>span:last-child:nth-child(odd){grid-column:1 / -1;justify-self:center;}
 
 /* a short viewport (landscape phone, small laptop) pushed Play and the
    features below the fold. Compress the vertical rhythm instead. */
 @media (max-height:700px){
-  #splash{padding:16px;}
+  #splash{padding:calc(var(--sat) + 18px) 16px calc(var(--sab) + 12px);}
   #splash .bot{font-size:56px;}
   #splash h1{font-size:var(--fs-xxl);margin:4px 0 0;}
   #splash .tag{font-size:var(--fs-md);margin-bottom:16px;}
   #playBtn{padding:15px 52px;font-size:var(--fs-lg);}
   #splashAuth{margin-top:10px;}
-  #splash .feats{margin-top:16px;}
 }
 
 /* ---------------------------------------------------------------------

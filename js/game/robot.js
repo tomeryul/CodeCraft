@@ -1,14 +1,65 @@
 "use strict";
 /* ---------------- robots ---------------- */
-function makeRobot(x,y,name){
-  return {id:uid(),x,y,rx:x,ry:y,dir:1,name:name||("Robo-"+(robots.length+1)),
+/* The family: Robo and the five from the "משפחת הרובוטים החדשה" canvas.
+   What each costs and what it is good and bad at is the canvas's own line
+   "in the game", and the rig draws each (robot-rig.js, KIND):
+     pace   how fast its clock runs — Rocky's tracks and Sabli's load are
+            slow, Zoom is the fastest (loop.js, robotStepMs)
+     bag    what it carries to start with (the shop still makes it bigger)
+     chop / mine  a swing of the axe / the pick takes this much of a work
+            action's time: the same program, the same three swings, sooner
+     water  it floats, so water is ground to it (canWalk)
+     fly    it is always in the air: nothing but the edge of the map stops it
+   A program means the same thing on every one of them; only the time it
+   takes and where it can go are theirs. */
+const ROBOT_KINDS={
+  robo:  {name:"Robo",  price:100, pace:1,    bag:8},
+  timber:{name:"Timber",price:150, pace:1,    bag:8,  chop:.5},
+  rocky: {name:"Rocky", price:200, pace:.8,   bag:8,  mine:.5},
+  tipi:  {name:"Tipi",  price:250, pace:1,    bag:8,  water:true},
+  sabli: {name:"Sabli", price:250, pace:.8,   bag:16},
+  zoom:  {name:"Zoom",  price:400, pace:1.35, bag:4,  fly:true}
+};
+const kindOf=r=>ROBOT_KINDS[r&&r.kind]||ROBOT_KINDS.robo;
+/* how many ticks this robot's action takes: a work action's own, made
+   shorter by the kind that is good at it */
+function workTicks(r,type){
+  const K=kindOf(r), n=WORK_ACTS[type]||1;
+  return type==="chop"&&K.chop?n*K.chop:type==="mine"&&K.mine?n*K.mine:n;
+}
+function makeRobot(x,y,name,kind){
+  kind=ROBOT_KINDS[kind]?kind:"robo";
+  return {id:uid(),x,y,rx:x,ry:y,dir:1,kind,name:name||(ROBOT_KINDS[kind].name+"-"+(robots.length+1)),
     color:ROBOT_COLORS[robots.length%ROBOT_COLORS.length],
-    inv:{wood:0,stone:0,iron:0,crystal:0,water:0},cap:8,speed:1,energy:100,
+    inv:{wood:0,stone:0,iron:0,crystal:0,water:0},cap:ROBOT_KINDS[kind].bag,speed:1,energy:100,
     vars:{},hat:null,outfit:null,shoes:null,say:null,pop:0,tired:false,
     program:[],routines:{A:[],B:[]}, // 🔧 named routines the program can Call
     frames:null,running:false,wait:0,path:null,blocked:false,curUid:null,nextAct:0};
 }
 const bagCount=r=>r.inv.wood+r.inv.stone+r.inv.iron+r.inv.crystal+(r.inv.water||0);
+/* Something the robot lives through — a wall it walked into, a bag that
+   will not close, a sale — becomes r.anim, which render.js plays as one of
+   the rig's clips (RIG_OF there). It replaces the action's own tell, since
+   it is what that action came to. A `keep` moment (a cheer, a wave at the
+   player) is not cut short by the next action; the work carries on under it. */
+function robotMoment(r,type,o){
+  const t=typeof performance!=="undefined"?performance.now():Date.now();
+  if(r.anim&&r.anim.keep&&t<r.anim.until)return;
+  r.anim=Object.assign({type,t0:t},o||{});
+}
+// a moment that is not cut short by the next action: `ms` long
+function robotKeep(r,type,ms){
+  const t=typeof performance!=="undefined"?performance.now():Date.now();
+  robotMoment(r,type,{keep:true,until:t+ms});
+}
+/* tapped by the player: a robot with nothing to do turns and waves. One at
+   work just carries on — the ring says it is chosen */
+function robotHello(r){ if(r&&!r.running)robotKeep(r,"hello",1600); }
+/* a level up: the ones standing about jump for joy, the ones at work throw
+   their arms up and keep walking */
+function robotsCheer(){
+  for(const r of robots)robotKeep(r,r.running?"cheer":"celebrate",r.running?1600:2000);
+}
 const MAX_ENERGY=100;
 // materials: robot bag first, then the shared 🏦 Bank (stash). Returns amount taken from the bank.
 function haveMat(r,res,n){return (r.inv[res]||0)+(stash[res]||0)>=n;}
@@ -22,12 +73,12 @@ function useEnergy(r,cost){
   // 😴 tired grinds to a halt until dawn
   const night=(typeof energyMul==="function")?energyMul():1;
   const c=Math.max(1,Math.round(cost*night*(1-skills.agility.lvl*0.03))); // agility eases fatigue
-  if((r.energy||0)<c){r.blocked=true;r.tired=true;mentorFlag("tired");return false;}
+  if((r.energy||0)<c){r.blocked=true;r.tired=true;mentorFlag("tired");robotMoment(r,"slump");return false;}
   r.energy-=c;r.tired=false;return true;
 }
 // hit a resource node ahead; harvest only when its HP reaches 0 (so gathering needs repetition/loops)
 function hitNode(r,a,k,o){
-  if(bagCount(r)>=r.cap){r.blocked=true;sfxIf(r,150,.05);mentorFlag("bagFull");return;}
+  if(bagCount(r)>=r.cap){r.blocked=true;sfxIf(r,150,.05);mentorFlag("bagFull");robotMoment(r,"stuff");return;}
   if(!useEnergy(r,5))return;
   if(o.hp===undefined)o.hp=NODE_HP[o.type]||1;
   o.hp--;r.pop=1;
@@ -36,7 +87,8 @@ function hitNode(r,a,k,o){
   if(o.hp>0){addPop(a.x,a.y,o.type==="tree"?"🪓":"⛏️");return;}
   const got=NODE_YIELD[o.type];
   objects.delete(k);
-  respawnQ.push({at:now+NODE_RESPAWN[o.type],x:a.x,y:a.y,type:o.type});
+  // a seam's node is gone when it is mined — only the world's own nodes regrow
+  if(!o.lode)respawnQ.push({at:now+NODE_RESPAWN[o.type],x:a.x,y:a.y,type:o.type});
   r.inv[got]++;totals.collected++;addPop(a.x,a.y,"+1 "+RES[got].em);
   addXP(o.type==="crystal"?4:2);qProg("collect",got);
   const sk=o.type==="tree"?"wood":"mine";
@@ -45,7 +97,7 @@ function hitNode(r,a,k,o){
   sfxIf(r,660,.06);checkUnlocks();
 }
 function scoopWater(r,a,k){
-  if(bagCount(r)>=r.cap){r.blocked=true;sfxIf(r,150,.05);mentorFlag("bagFull");return;}
+  if(bagCount(r)>=r.cap){r.blocked=true;sfxIf(r,150,.05);mentorFlag("bagFull");robotMoment(r,"stuff");return;}
   if(!inB(a.x,a.y)||terrain[k]!==T_WATER||(objects.get(k)&&objects.get(k).type==="bridge")){r.blocked=true;return;}
   if(!useEnergy(r,4))return;
   r.inv.water=(r.inv.water||0)+1;totals.collected++;r.pop=1;addPop(a.x,a.y,"+1 💧");burst(a.x,a.y,"sparkle");

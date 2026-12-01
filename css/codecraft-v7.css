@@ -47,12 +47,13 @@
 #styleBody .st-lab i{flex:1;font-style:normal;font-size:var(--fs-sm);color:var(--ink2);}
 #styleBody .st-lab i{color:var(--ink);font-weight:var(--fw-medium);}
 #styleBody .st-lab b{font-size:var(--fs-xs);color:var(--ink2);}
+#styleBody .st-note{margin:0;font-size:var(--fs-sm);font-weight:var(--fw-medium);color:var(--ink2);}
+/* a robot in the shop is pictured, not an emoji: the rig draws it */
+.shopitem .em canvas{width:42px;height:42px;display:block;}
 /* seven 52px swatches do not fit 354px of sheet: the row scrolls, and the
-   right edge fades so it says so */
+   edge with more beyond it fades so it says so (fx.js edgeFade) */
 #styleBody .st-row{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;
-  padding:2px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch;
-  mask-image:linear-gradient(90deg,#000 86%,rgba(0,0,0,.15));
-  -webkit-mask-image:linear-gradient(90deg,#000 86%,rgba(0,0,0,.15));}
+  padding:2px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
 #styleBody .st-row::-webkit-scrollbar{width:0;height:0;}
 #styleBody .st-sw{position:relative;flex:0 0 auto;width:52px;height:52px;padding:0;
   display:flex;align-items:center;justify-content:center;overflow:hidden;
@@ -510,11 +511,16 @@ body.sheets-full #maker.sized,
 #blocksTab .v5-edrow #routineTabs{flex:1;min-width:0;margin:0;flex-wrap:nowrap;
   overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px 0;}
 #blocksTab .v5-edrow #routineTabs::-webkit-scrollbar{display:none;}
-#blocksTab .v5-edrow #routineTabs .rtab{flex:0 0 auto;min-height:36px;}
+/* 40, the height of every other control row: at 36 the tabs and undo/redo
+   were the smallest targets on the sheet, and undo touched redo */
+#blocksTab .v5-edrow #routineTabs .rtab{flex:0 0 auto;min-height:40px;}
+/* no functions in reach (editor.js, renderRoutineTabs): the row is not there */
+#blocksTab .v5-edrow #routineTabs[hidden],#routineTabs[hidden]{display:none;}
+#blocksTab .v5-edrow #routineTabs[hidden] ~ .ed-btns{margin-inline-start:auto;}
 #blocksTab .v5-edrow .ed-btns{
-  display:flex;flex:0 0 auto;gap:3px;padding:3px;
+  display:flex;flex:0 0 auto;gap:4px;padding:3px;
   border-radius:var(--r-ctl);background:rgba(0,0,0,.24);border:1px solid var(--hair);}
-#blocksTab .v5-edrow .ed-btns button{width:36px;height:36px;border-radius:9px;}
+#blocksTab .v5-edrow .ed-btns button{width:40px;height:40px;border-radius:9px;}
 /* the run row: 58px of Run inside 23px of padding was a third of the
    program's height. 50 is still the biggest thing on the sheet. */
 #actionBar{padding:7px 12px 9px;gap:8px;}
@@ -536,6 +542,15 @@ body.sheets-full #maker.sized,
 #boardTab{display:flex;flex-direction:column;}
 #boardTab #mgPanel{flex:0 0 auto;display:flex;flex-direction:column;}
 #boardTab #mgCanvas{flex:0 0 auto;margin:6px auto 0;}
+/* A flat board is a slab of the world's ground (js/game/terrain.js): it
+   stands on a face of soil, darker at its foot, and shades what is under
+   it. All of it is shadow, so the canvas and its grid are the size they
+   were; the margin is the room the face needs, and the fit counts it
+   (mgFitBoard). No hairline round it: the map has no outlines. */
+/* no hairline means no border at all: a transparent one still took 2px on
+   each axis, and the board is drawn in whole cells to its box exactly */
+#boardTab #mgCanvas.slab{margin-bottom:13px;border-width:0;
+  box-shadow:0 7px 0 #b27d48,0 10px 0 #9a693a,0 16px 16px rgba(8,4,24,.34);}
 #boardTab #mgRead{display:block;padding-top:8px;}
 /* the board's own status bar belongs to the board, not to the reading */
 #boardTab #t3Bar{flex:0 0 auto;margin:7px auto 0;}
@@ -780,7 +795,6 @@ body.sheets-full #maker.sized,
 .ord-code{display:block;margin:14px auto 0;align-self:center;
   background:var(--glass-hi);color:var(--ink);border:1px solid var(--hair);}
 #ccList .ord-code,#funcLibBody .ord-code{margin:10px auto 0;}
-#pyCode{min-height:0;}
 
 /* ---- 6. QUESTS: the totals are one strip at the top, not a quarter of
    the sheet pinned to its foot ---- */
@@ -836,6 +850,12 @@ body.sheets-full #maker.sized,
 #mgCreatorBar .stprow{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
 #mgCreatorBar .stprow .stp:first-child{grid-column:1 / -1;}
 #mgCreatorBar .stprow .stp{min-width:0;}
+/* Under 360px two steppers side by side left Width's and Height's − and +
+   19px wide — narrow pills beside Budget's 30px circles. There each takes
+   the full row, the way Budget already does. */
+@media (max-width:359px){
+  #mgCreatorBar .stprow{grid-template-columns:1fr;}
+}
 #mgCreatorBar .stp .clab{white-space:nowrap;}
 /* designing is not writing: the Blocks hint belongs to playing a level */
 #mgPanel.mk #mgBoardHint{display:none;}
@@ -915,7 +935,6 @@ body.sheets-full #maker.sized,
   #mgDock .stp button{width:30px;height:30px;}
   /* two lines' worth of window instead of three, and it still scrolls, so
      the sentence is whole — there is simply less board to give away here */
-  #mgTip .cy-tip-t,.cy-tip .cy-tip-t{height:calc(1.42em * 2);}
   #mgTip,.cy-tip{padding-top:3px;}
 }
 

@@ -93,7 +93,7 @@ const WEIGHTS = ['400', '600', '700'];
   await pg.evaluate(() => { player.fresh = false; HELD.length = 0; document.querySelectorAll('#ccCele').forEach(e => e.remove());
     if (mgState) mgExit(false); navHome(); });
   const pages = [
-    ['world', 'navHome()'], ['menu', 'hubOpen()'],
+    ['world', 'navHome()'], ['menu', 'hubOpen()'], ['me', "hubOpen('me')"], ['create', "hubOpen('create')"],
     ['academy', "hubOpen();hubPage('academy')"], ['chapters', "hubOpen();hubPage('puzzles')"],
     ['cyber', "hubOpen();hubPage('cyber')"], ['account', "hubOpen();hubPage('account')"],
     ['shop', 'openShop()'], ['style', 'styleOpen()'], ['settings', 'openSettings()'],
@@ -182,7 +182,7 @@ const WEIGHTS = ['400', '600', '700'];
     out.lockInk = lm ? getComputedStyle(lm).color : null;
     out.ink2 = getComputedStyle(document.documentElement).getPropertyValue('--ink2').trim();
     // "New tower level" makes a tower; "Tower Mode" is the page of tower levels
-    await home(); hubOpen(); await wait(300);
+    await home(); hubOpen('create'); await wait(300);   // a tile of the Create tab
     const tile = [...document.querySelectorAll('.hub-tile')].find(t => /New tower level/.test(t.textContent));
     if (tile) tile.click(); await wait(900);
     out.newTower = { designer3d: !!(mgState && mgState.proj.mode3d), towerPage: $('projects').classList.contains('open') };
@@ -198,6 +198,67 @@ const WEIGHTS = ['400', '600', '700'];
   ck('how to unlock a group of blocks is information, not amber', !!P.lockInk && !/255, 184, 48/.test(P.lockInk), P);
   ck('"New tower level" opens the designer in 3D — not the same page as "Tower Mode"',
     P.newTower && P.newTower.designer3d && !P.newTower.towerPage, P.newTower);
+
+  /* One inset under the header, and nothing under a board cut off. The
+     first thing on a page started anywhere from on the header's line to
+     14px below it; the hint under a level's board lost its last line to
+     the bottom fade because the fit counted 8px of margin for 16. */
+  const G = await pg.evaluate(async () => {
+    const w = ms => new Promise(r => setTimeout(r, ms));
+    const home = () => { if (mgState) mgExit(false); navHome(); };
+    const gap = () => { const top = [...document.querySelectorAll('.sheet.open,#shopWrap.open #shop,#editor.open')].filter(e => e.getBoundingClientRect().height > 50).pop();
+      const head = top.querySelector('.m-head,.v5-head'); const hb = head.getBoundingClientRect().bottom;
+      const firsts = [...top.querySelectorAll('*')].filter(e => { if (head.contains(e) || !e.offsetParent) return false; const r = e.getBoundingClientRect(); if (r.height < 4 || r.top < hb - 1) return false;
+        return e.matches('button,input,canvas') || [...e.childNodes].some(n => n.nodeType === 3 && n.nodeValue.trim()) || (getComputedStyle(e).backgroundColor !== 'rgba(0, 0, 0, 0)' && r.width > 100); });
+      return Math.round(Math.min(...firsts.map(e => e.getBoundingClientRect().top)) - hb); };
+    const out = { gaps: {}, cut: {} };
+    const pages = { hub: () => hubOpen(), academy: () => { hubOpen(); hubPage('academy'); }, account: () => { hubOpen(); hubPage('account'); },
+      shop: () => openShop(), settings: () => openSettings(), orders: () => ordersOpen(), quests: () => { renderQuests(); $('quests').classList.add('open'); },
+      level: () => { packEnter(PUZZLE_PACKS[1], 0); setTab('board'); }, tower: () => t3Enter(TOWER_LEVELS[1]), cyber: () => CC_CYBER.enter(CC_CYBER.levels[0]) };
+    for (const [k, f] of Object.entries(pages)) { home(); f(); await w(700); out.gaps[k] = gap();
+      if (['level', 'tower', 'cyber'].includes(k)) { const bt = $('boardTab'); out.cut[k] = bt.classList.contains('fade-b') ? Math.round(bt.scrollHeight - bt.clientHeight) : 0;
+        if (out.cut[k]) out.cut[k + 'Why'] = [...$('mgRead').children].filter(e => e.offsetParent).map(e => (e.id || e.className) + ':' + Math.round(e.getBoundingClientRect().height)).join(' '); } }
+    home(); return out;
+  });
+  ck('every page starts the same distance under its header (12px)',
+     Object.values(G.gaps).every(g => g === 12), G.gaps);
+  ck("nothing under a level's board is cut off by the fade", Object.values(G.cut).every(c => c === 0), G.cut);
+
+  /* The kind of board is one choice of three, the current one lit. There
+     was no 2D button, and Tower's renamed itself "2D" while it was on. */
+  const KM = await pg.evaluate(async () => {
+    const w = ms => new Promise(r => setTimeout(r, ms)); const c = window.confirm; window.confirm = () => true;
+    if (mgState) mgExit(false); navHome(); mgEnterCreator(); setTab('design'); await w(500);
+    const row = () => [...document.querySelectorAll('#dsModes button')].filter(b => b.offsetParent);
+    const read = () => ({ names: row().map(b => b.id), lit: row().filter(b => b.classList.contains('on')).map(b => b.id) });
+    const out = { flat: read() }; $('t3Btn').click(); setTab('design'); await w(400); out.tower = read();
+    $('cyBtn').click(); setTab('design'); await w(400); out.cyber = read();
+    ($('flatBtn') || { click() {} }).click(); setTab('design'); await w(400); out.back = read();
+    out.towerLabel = $('t3Btn').textContent.trim();
+    window.confirm = c; mgExit(false); return out;
+  });
+  ck('the kind of board is three fixed choices with only the current one lit',
+     ['flat', 'tower', 'cyber', 'back'].every(k => KM[k].names.join() === 'flatBtn,t3Btn,cyBtn') &&
+     KM.flat.lit.join() === 'flatBtn' && KM.tower.lit.join() === 't3Btn' && KM.cyber.lit.join() === 'cyBtn' &&
+     KM.back.lit.join() === 'flatBtn' && /3D/.test(KM.towerLabel), KM);
+
+  /* One side inset: a page's list is 14px from the sheet's sides. Style,
+     Report and Delete account ran edge to edge, Orders sat at 6. */
+  const IN = await pg.evaluate(async () => {
+    const w = ms => new Promise(r => setTimeout(r, ms));
+    const home = () => { if (mgState) mgExit(false); navHome(); sbUser = null; };
+    const inset = () => { const top = [...document.querySelectorAll('.sheet.open,#shopWrap.open #shop')].filter(e => e.getBoundingClientRect().height > 50).pop();
+      const head = top.querySelector('.m-head'); const sr = top.getBoundingClientRect();
+      const els = [...top.querySelectorAll('*')].filter(e => { if (head && head.contains(e) || !e.offsetParent) return false; const r = e.getBoundingClientRect(); if (r.width < 8 || r.height < 8 || r.top > innerHeight) return false;
+        const cs = getComputedStyle(e); return ((cs.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(cs.borderLeftWidth) > 0) && r.width < sr.width - 4) || e.matches('button') || [...e.childNodes].some(n => n.nodeType === 3 && n.nodeValue.trim()); });
+      return Math.round(Math.min(...els.map(e => e.getBoundingClientRect().left)) - sr.left); };
+    const pages = { hub: () => hubOpen(), shop: () => openShop(), style: () => styleOpen(), settings: () => openSettings(), orders: () => ordersOpen(),
+      report: () => { sbUser = { uid: 'u1', email: 'k@e.com' }; reportChallenge({ id: 'x', name: 'Sample', author: 'a', author_name: 's' }); },
+      delacc: () => { sbUser = { uid: 'u1', email: 'k@e.com' }; openDeleteAccount(); } };
+    const out = {}; for (const [k, f] of Object.entries(pages)) { home(); f(); await w(600); out[k] = inset(); }
+    home(); return out;
+  });
+  ck("every page's list sits 14px from the sheet's sides", Object.values(IN).every(x => x === 14), IN);
 
   ck('no uncaught exceptions', errs.length === 0, errs.slice(0, 3));
   console.log('\n' + pass + ' passed, ' + fail + ' failed');

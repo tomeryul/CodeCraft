@@ -85,8 +85,23 @@ function handleTap(sx,sy){
     toast(movingObj.o.type==="bridge"?"🌉 Bridges go on water.":"🚫 Pick an empty spot on land.");
     return;
   }
-  const ri=robots.findIndex(r=>Math.round(r.rx)===tx&&Math.round(r.ry)===ty);
-  if(ri>=0){selRobot=ri;selBlock=null;elseSel=null;follow=true;updateChips();updateHud();updateFab();renderProgram();renderPy();toast("🤖 Selected "+robots[ri].name);sfx(500,.05);return;}
+  /* a robot is picked by its body, not only by its tile: it stands low on
+     its tile and its head reaches into the one above (CC_RIG.FOOT) */
+  const ri=(()=>{
+    const U=window.CC_RIG?TILE*CC_RIG.UNIT:0, F=window.CC_RIG?TILE*CC_RIG.FOOT:0;
+    let best=-1,bd=1e9;
+    robots.forEach((r,i)=>{
+      const cx=(r.rx+.5)*TILE, gy=(r.ry+.5)*TILE+F;
+      const tall=CC_RIG.tallOf?CC_RIG.tallOf(r.kind):CC_RIG.TALL;
+      const inBody=U&&Math.abs(wx-cx)<TILE*.42&&wy<gy+TILE*.12&&wy>gy-(tall+4)*U;
+      if(!inBody&&!(Math.round(r.rx)===tx&&Math.round(r.ry)===ty))return;
+      const d=Math.abs(wx-cx)+Math.abs(wy-(gy-tall*.45*U));
+      if(d<bd){bd=d;best=i;}
+    });
+    return best;
+  })();
+  if(ri>=0){selRobot=ri;selBlock=null;elseSel=null;follow=true;updateChips();updateHud();updateFab();renderProgram();renderPy();toast("🤖 Selected "+robots[ri].name);sfx(500,.05);
+    if(typeof robotHello==="function")robotHello(robots[ri]);return;}
   const o=objects.get(key(tx,ty));
   if(o&&PLAYER_BUILT[o.type]){openObjMenu(key(tx,ty),o,sx,sy);return;}
   const names={tree:"🌳 Tree — chop it for wood!",rock:"🪨 Rock — mine it for stone!",iron:"⛓️ Iron ore — mine it, worth 6🪙!",crystal:"💎 Crystal — mine it, worth 15🪙!",home:"🏠 Home base",market:"🏪 Market — sell resources here!",flower:"🌼 Just a pretty flower",item:"📦 Dropped items — a robot can collect these!",gift:"🎁 Treasure! Send a robot to collect it!",decor:"🔨 Your creation — tap 🔨 Build to move or remove it."};
@@ -128,6 +143,10 @@ function openObjMenu(k,o,sx,sy){
   const label={proj:"🏗️ "+((o.em||"")+" build"),chest:"📦 Chest",bridge:"🌉 Bridge"}[o.type]||"Build";
   m.querySelector(".om-title").textContent=label+" — what to do?";
   m.dataset.k=k;
+  /* It sits 90px up, which in build mode is where the build bar is: the
+     menu opened on top of the pieces. It opens above the bar instead. */
+  const bb=$("buildBar");
+  m.style.bottom=(bb&&bb.classList.contains("on"))?(innerHeight-bb.getBoundingClientRect().top+10)+"px":"";
   /* Origin first, then open: the measurement needs the menu at rest, and
      the growth has to know where it is growing from before it starts. */
   objMenuOrigin(m,sx,sy);
@@ -144,3 +163,9 @@ $("objDelete").addEventListener("click",()=>{
   closeObjMenu();
 });
 $("objCancel").addEventListener("click",closeObjMenu);
+/* iOS shows :active — the press state every button and card has — only
+   while some touchstart listener is registered above the element. Without
+   one a tap gave no answer at all until the page had already changed,
+   which is most of what "it feels stuck" was. Passive: it never delays a
+   scroll. */
+document.addEventListener("touchstart",()=>{},{passive:true});

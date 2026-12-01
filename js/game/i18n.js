@@ -22,15 +22,22 @@ if(window.__i18n)return; window.__i18n=1;
 /* Zones never translated: real code, the player's own text, and the
    canvas. A dictionary hit inside a Python listing would be a bug. */
 const SKIP=new Set(["SCRIPT","STYLE","CANVAS","TEXTAREA","INPUT","PRE","CODE"]);
-/* Only the Python view. An earlier version also skipped #palette and
-   #programWrap to protect user text, but those hold the block names —
+/* Only the Python listing itself. An earlier version also skipped #palette
+   and #programWrap to protect user text, but those hold the block names —
    the most important words in the game to translate — and it left the
    palette in English. What protects a player's own variable or challenge
    name is that matching is whole-string: nothing in the dictionary is a
-   name anyone would choose. */
-const SKIP_IN="#pyTab,#pyCode,.mono";
+   name anyone would choose.
+   It was the whole #pyTab while that tab was a listing and one sentence;
+   now it is an editor with a hint, a message and a row of keys, and those
+   are read like any other part of the game. The code in it is in <pre>,
+   <textarea> and <code>, which SKIP above already leaves alone. */
+const SKIP_IN="#pyCode,.mono";
 
 const HE={
+/* QA: the object menu's titles, whole (see "{s} — what to do?" in HE_T) */
+"📦 Chest — what to do?":"📦 תיבה — מה לעשות?",
+"🌉 Bridge — what to do?":"🌉 גשר — מה לעשות?",
 /* ---- splash ---- */
 "CodeCraft — Program Your World":"CodeCraft — תכנת את העולם שלך",
 "A living open world where":"עולם פתוח וחי שבו",
@@ -51,9 +58,14 @@ const HE={
 
 /* ---- the menu ---- */
 "Everything in the game":"כל מה שיש במשחק",
-"Pick where to go. Your world keeps running.":"בחר לאן ללכת. העולם שלך ממשיך לרוץ.",
+"Your world keeps running.":"העולם שלך ממשיך לרוץ בינתיים.",
 "Next up":"הבא בתור",
 "Play":"לשחק","Create":"ליצור","Your world":"העולם שלך",
+/* the tab bar's pages (tabbar.js, hub.js) */
+"Main navigation":"ניווט ראשי","Everything to play":"כל מה שאפשר לשחק",
+"Lessons, puzzles and levels to beat.":"שיעורים, חידות ושלבים לפתור.",
+"Make levels for other players.":"תבנה שלבים לשחקנים אחרים.",
+"Your robot, your world, your save.":"הרובוט שלך, העולם שלך, השמירה שלך.",
 "Academy":"אקדמיה","lessons":"שיעורים",
 "Puzzle Chapters":"פרקי חידות","Build Projects":"פרויקטי בנייה",
 "Tower Mode":"מצב מגדל","Community":"קהילה",
@@ -76,7 +88,7 @@ const HE={
 "Six rules and five starters.":"שישה כללים וחמישה לוחות פתיחה.",
 "Save once, use it everywhere.":"שמור פעם אחת, השתמש בכל מקום.",
 "Deliver before time runs out.":"לספק לפני שהזמן נגמר.",
-"New pieces unlock as you level up.":"חלקים חדשים נפתחים כשאתה עולה רמה.",
+"New pieces unlock as you level up.":"כל רמה פותחת חלקים חדשים.",
 "Dress your robots. New pieces unlock as you level up.":
   "תלביש את הרובוטים שלך. פריטים חדשים נפתחים כשאתה עולה רמה.",
 /* the Style sheet: slot labels, the two preview poses, and the pieces */
@@ -385,7 +397,7 @@ const HE={
 "always":"תמיד",
 
 /* ---- the Design tab: its six sections, and what each one is for ---- */
-"Kind of level":"סוג השלב",
+"Kind of level":"סוג השלב","A flat 2D board":"לוח שטוח דו-ממדי",
 "Tap a kind to switch to it. Switching clears the board you built.":
   "תלחץ על סוג כדי לעבור אליו. מעבר מוחק את הלוח שבנית.",
 "The board":"הלוח",
@@ -493,27 +505,27 @@ const HE={
 "Menu ▸ Shop":"תפריט ▸ חנות",
 "Menu ▸ Market Orders":"תפריט ▸ הזמנות מהשוק",
 "Starter Academy":"אקדמיית הפתיחה",
-"Levels other players published.":"שלבים שחקנים אחרים פרסמו.",
-"A short lesson for every block.":"שיעור קצר לכל בלוק.",
-"One new trick per chapter.":"טריק חדש אחד בכל פרק.",
-"Finish one, it joins your world.":"מה שתסיים יופיע בעולם שלך.",
-"The same board, with height.":"אותו לוח, עם גובה.",
+"Levels by other players.":"שלבים של שחקנים אחרים.",
+"A lesson for every block.":"שיעור קצר לכל בלוק.",
+"One new trick a chapter.":"טריק חדש אחד בכל פרק.",
+"Each joins your world.":"מה שתסיים — בעולם שלך.",
+"The board, with height.":"אותו לוח, עם גובה.",
 "Levels you designed.":"שלבים שעיצבת.",
-"Keep your world on every device.":"העולם שלך, בכל מכשיר.",
+"Your world on any device.":"העולם שלך, בכל מכשיר.",
 "Tower Mode — 3D":"מצב מגדל — 3D",
 
 /* ---- Cyber Lab ----
         The level names and the lessons on the celebration card carry no
         emoji at all, so they live here rather than in HE_RAW. */
 "Cyber Lab":"מעבדת סייבר",
-"Locks, codes and notes that lie.":"מנעולים, קודים ופתקים שמשקרים.",
+"Locks, codes, lying notes.":"מנעולים, קודים ושקרים.",
 "Locks to open, notes that lie — and why a long password is a strong one.":
   "מנעולים לפתוח, פתקים שמשקרים — ולמה סיסמה ארוכה היא סיסמה חזקה.",
 "security":"אבטחה","Cyber":"סייבר","codes tried":"קודים שנוסו",
 "Try Code":"נסה קוד",
 "Ten Codes":"עשרה קודים","One More Digit":"עוד ספרה אחת",
 "On a Sticky Note":"על פתק דביק","With a Key":"עם מפתח",
-"Never Trust a Note":"אף פעם אל תסמוך על פתק",
+"Never Trust a Note":"לא סומכים על פתק",
 "Three Strikes":"שלוש הזדמנויות","Two Kinds of Proof":"שני סוגי הוכחה",
 "The Open Window":"החלון שנשאר פתוח","Never the Same Twice":"אף פעם לא אותו הדבר",
 "The Lookalike":"הכפיל","Who Went Through":"מי עבר כאן",
@@ -576,6 +588,17 @@ const HE={
 "go to the nearest X":"לך אל ה-X הקרוב ביותר",
 "not equal":"לא שווה",
 "Variable name:":"שם משתנה:",
+/* ---- the Python editor (js/game/pyedit.js). What it says about a line
+   that is wrong is NOT here: those sentences have code in them, and are
+   written in both languages in pyparse.js — see PY_MSG there. ---- */
+"Type your program here — or tap a block below to add its line.":
+  "תכתוב כאן את התוכנית שלך — או תלחץ על בלוק למטה כדי להוסיף את השורה שלו.",
+"This program has a block that can't be typed yet. Change it in the Blocks tab.":
+  "בתוכנית הזאת יש בלוק שעדיין אי אפשר להקליד. תשנה אותו בלשונית הבלוקים.",
+"Python code":"קוד פייתון",
+"Pull the line out":"להוציא את השורה החוצה","Push the line in":"להזיז את השורה פנימה",
+"New function":"פונקציה חדשה",
+"Undo typing":"לבטל הקלדה","Redo typing":"להחזיר הקלדה",
 "Challenge name:":"שם האתגר:",
 
 /* ---- quests ---- */
@@ -673,6 +696,12 @@ const HE={
 "Undo":"בטל","Redo":"בצע שוב","Copy":"העתק","Paste here":"הדבק כאן",
 "Playback speed":"מהירות הרצה","Run one action at a time":"הרץ פעולה אחת בכל פעם",
 "Reset the board":"אפס את הלוח","Difficulty":"דרגת קושי",
+/* the time machine under the board (js/game/timemachine.js): its controls.
+   What it says went wrong on a step is two or three words, so those are in
+   SCOPED, under #mgTime. */
+"Time machine":"מכונת הזמן","Drag to go back in time":"גרור כדי לחזור אחורה בזמן",
+"One step back":"צעד אחד אחורה","One step forward":"צעד אחד קדימה",
+"Go to what went wrong":"לקפוץ למה שהשתבש",
 "Level setup":"הגדרות שלב","Save to My Challenges":"שמור לאתגרים שלי",
 "Prove the level, then bank it and start the next":"הוכח את השלב, שמור אותו, והתחל את הבא",
 "Hand players a ready-made routine":"תן לשחקנים שגרה מוכנה",
@@ -761,6 +790,8 @@ const HE={
 "Sort the Blocks":"מיין את הבלוקים",
 "PUBLISHED!":"פורסם!",
 "SOLVED!":"נפתר!",
+"SOLVED AGAIN!":"נפתר שוב!",
+"It already stands next to your home base — this run was practice.":"הוא כבר עומד ליד הבית שלך — הפעם זה היה אימון.",
 "UPDATED!":"עודכן!",
 "Log in":"התחבר",
 "Sign up":"הרשמה",
@@ -948,11 +979,10 @@ const HE={
 "ORDER FILLED!":"ההזמנה מולאה!",
 "Delivered before the clock ran out — that is what a fast program buys you.":
   "נמסר לפני שנגמר הזמן — זה מה שתוכנית מהירה נותנת לך.",
-"Deliver by":"למסור עד",
 "A new order goes up every few seconds — keep gathering in the meantime.":
   "הזמנה חדשה עולה כל כמה שניות — תמשיך לאסוף בינתיים.",
-"at the 🏪 market — whatever you sell counts towards the order automatically.":
-  "ב-🏪 שוק — כל מה שאתה מוכר נספר להזמנה אוטומטית.",
+"Deliver by selling at the 🏪 market — whatever you sell counts towards the order automatically.":
+  "מוסרים בעזרת מכירה ב-🏪 שוק — כל מה שתמכור נספר להזמנה אוטומטית.",
 "asks for a little of two or three different things, and they sit in different places. The quick answer is":
   "מבקשת קצת משניים או שלושה דברים שונים, והם נמצאים במקומות שונים. התשובה המהירה היא",
 "asks for one resource in volume — far more than a bag holds, so most of the work is the walking. The quick answer is a":
@@ -961,6 +991,19 @@ const HE={
 "· takes nothing":"· לא מקבל כלום",
 "Bigger Bag +4 — 60 🪙":"תיק גדול יותר +4 — 60 🪙",
 "New Robot — 100 🪙":"רובוט חדש — 100 🪙",
+/* the family in the shop: names as the canvas spells them, and each one's line */
+"Robo — 100 🪙":"רובו — 100 🪙","Timber — 150 🪙":"טימבר — 150 🪙","Rocky — 200 🪙":"רוקי — 200 🪙",
+"Tipi — 250 🪙":"טיפי — 250 🪙","Sabli — 250 🪙":"סבלי — 250 🪙","Zoom — 400 🪙":"זום — 400 🪙",
+"The first of all. Does a bit of everything.":"הראשון של כולם. יודע לעשות הכל קצת.",
+"The lumberjack. Chops trees twice as fast.":"חוטב העצים. כורת עצים פי שניים מהר.",
+"The miner. Mines twice as fast, but its tracks are slow.":"הכורה. כורה פי שניים מהר, אבל הזחלים שלו איטיים.",
+"The water man. Floats on water, so it has routes no one else has.":"איש המים. צף על המים, אז יש לו מסלולים שאין לאחרים.",
+"The porter. A double bag and fewer trips home, but heavy and slow.":"הסבל. תיק כפול ופחות נסיעות הביתה, אבל כבד ואיטי.",
+"The flying scout. The fastest, and flies over everything — but its bag is small.":"הסייר המעופף. הכי מהיר ועף מעל הכל, אבל התיק שלו קטן.",
+/* Style, for a slot a robot's kind does not take */
+"Only Robo wears a hat.":"רק רובו חובש כובע.",
+"This robot doesn't wear clothes.":"הרובוט הזה לא לובש בגדים.",
+"This robot has no feet for shoes.":"לרובוט הזה אין רגליים לנעליים.",
 "Speed Boost — 80 🪙":"האצה — 80 🪙",
 /* ---- account, build, editor, journey, tutorial, skills ---- */
 "DAILY GIFT":"מתנה יומית",
@@ -1095,6 +1138,8 @@ const HE_N={
   "{n}/{n} open":"{n}/{n} פתוחים",
   "Bigger Bag +{n} — {n}":"תיק גדול יותר +{n} — {n}",
   "New Robot — {n}":"רובוט חדש — {n}",
+  "Robo — {n}":"רובו — {n}","Timber — {n}":"טימבר — {n}","Rocky — {n}":"רוקי — {n}",
+  "Tipi — {n}":"טיפי — {n}","Sabli — {n}":"סבלי — {n}","Zoom — {n}":"זום — {n}",
   "Speed Boost — {n}":"האצה — {n}",
   "Sell the Bank — +{n}":"למכור את הבנק — +{n}",
   "Hats, outfits and shoes — {n} of {n} unlocked.":"כובעים, תלבושות ונעליים — {n} מתוך {n} נפתחו.",
@@ -1118,22 +1163,56 @@ const SCOPED=[
      "one", "check" or "Building" elsewhere could be anyone's name */
   ["#guideBody",     {"one idea":"רעיון אחד","one thing":"דבר אחד","one program":"תוכנית אחת","every input":"כל קלט",
                       "check":"לבדוק","A path":"מסלול","An algorithm":"אלגוריתם","Write":"תכתוב","secret":"סודי"}],
-  ["#orders",        {"selling":"מכירה","pipeline":"פס ייצור","parallel":"במקביל"}],
+  ["#orders",        {"pipeline":"פס ייצור","parallel":"במקביל"}],
+  /* 🚚 Move here relocates a piece; the global "Move" is the block, קדימה */
+  ["#objMenu",       {"Move":"הזז"}],
   [".sk-nm",         {"Woodcutting":"כריתת עצים","Mining":"כרייה","Agility":"זריזות","Building":"בנייה","Trading":"מסחר"}],
   ["#statsBox",      {"Collected":"נאספו","Earned":"הרווחת"}],
   ["#playBtn",       {"Play":"שחק","Play offline":"שחק במצב לא מקוון"}],
   ["#actionBar",     {"Reset":"אפס"}],
+  /* what the time machine saw go wrong on a step: short enough to be a
+     challenge's name anywhere else */
+  ["#mgTime",        {"Blocked":"הדרך חסומה","Nothing happened":"לא קרה כלום","Off the plan":"מחוץ לתוכנית"}],
   [".hub-sec",       {"Play":"לשחק"}],
+  /* the four tabs, and the Me page's header and card: one-word labels that
+     anywhere else could be a robot's or a challenge's name */
+  ["#tabbar",        {"World":"עולם","Play":"לשחק","Create":"ליצור","Me":"אני"}],
+  ["#hub .m-head",   {"Me":"אני"}],
+  [".me-card,.me-stats",{"Level":"רמה","Coins":"מטבעות","Robots":"רובוטים","Solved":"נפתרו"}],
   /* Scoped to a block on purpose: "is" is two letters and could be a word in
      anyone's challenge name or robot name. Inside a block it is the is/is-not
      switch and nothing else. */
-  [".blk",           {"is":"כן","is not":"לא"}],
+  [".blk",           {"is":"כן","is not":"לא",
+                      /* Walk To / Face Nearest targets the global table lacked */
+                      "tree":"עץ","rock":"סלע","home":"בית","market":"שוק","chest":"תיבה"}],
   /* The three preview poses. "Chop" is already a block label — the
      imperative "כרות" a child taps to make the robot swing — and a row of
      poses wants a noun beside standing and walking, so these three are read
      inside their own row and nowhere else. */
   [".mk-poses,#styleBody .st-modes",
-                     {"Idle":"עמידה","Walk":"הליכה","Chop":"חציבה"}]
+                     {"Idle":"עמידה","Walk":"הליכה","Chop":"חציבה"}],
+  /* The age gate's months. A closed <select> shows only its first option, so
+     no screen test ever saw these — but the picker wheel a phone opens shows
+     all twelve. Scoped because "May" is a name too. */
+  ["#ageMonth",      {"January":"ינואר","February":"פברואר","March":"מרץ","April":"אפריל",
+                      "May":"מאי","June":"יוני","July":"יולי","August":"אוגוסט",
+                      "September":"ספטמבר","October":"אוקטובר","November":"נובמבר","December":"דצמבר",
+                      "Month":"חודש"}],
+  ["#ageYear",       {"Year":"שנה"}],
+  /* Build mode's pieces and shelves. None was on any screen a test opened,
+     and "Tree", "Sign" or "Well" outside this bar could be anything. */
+  /* the names of the keys over the keyboard in the Python tab, for a
+     screen reader. "Dot" is a shape in the wear maker and "Note" could be
+     anyone's challenge. */
+  ["#pyKeys",        {"Dot":"נקודה","Brackets":"סוגריים","Colon":"נקודתיים","Quotes":"מירכאות",
+                      "Equals":"שווה","Underscore":"קו תחתון","Note":"הערה"}],
+  ["#buildBar",      {"Nature":"טבע","Decor":"קישוט",
+                      "Wall":"קיר","Roof":"גג","Blue Roof":"גג כחול","Green Roof":"גג ירוק","Purple Roof":"גג סגול",
+                      "Door":"דלת","Window":"חלון","Storefront":"חזית חנות","Awning":"סוכך","Sign":"שלט",
+                      "Well":"באר","Market Stall":"דוכן שוק","Floor":"רצפה","Path":"שביל","Rug":"שטיח",
+                      "Tree":"עץ","Flower":"פרח","Hedge":"גדר חיה","Planter":"עציץ","Fountain":"מזרקה",
+                      "Fence":"גדר","Lamp":"פנס","Bench":"ספסל","Table":"שולחן","Crate":"ארגז",
+                      "Barrel":"חבית","Gem":"אבן חן","Mailbox":"תיבת דואר","Statue":"פסל","Campfire":"מדורה"}]
 ];
 
 /* Entries whose emoji sit INSIDE the sentence, not at its edges. The
@@ -1142,6 +1221,8 @@ const SCOPED=[
    the ⛓️ from "Collect 5 ⛓️ iron". These are used verbatim instead, and
    ui-icons.js turns whatever emoji they carry into icons either way. */
 const HE_RAW={
+  "🐍 You typed it — and its block is in 🧩 Blocks now. They are one program.":
+    "🐍 הקלדת את זה — והבלוק שלו כבר נמצא ב-🧩 בלוקים. זו אותה תוכנית.",
   /* design-audit stage 6 */
   "Try: 🚶 Walk To 🌳 → 🪓 Chop → 🚶 Walk To 🏪 → ⤵️ Drop.":
     "נסה: 🚶 לך אל 🌳 ← 🪓 כרות ← 🚶 לך אל 🏪 ← ⤵️ הנח.",
@@ -1360,7 +1441,7 @@ const HE_RAW={
 "A door AND a gate. Take the block with you from the very start — you'll need it on the plate later.":
   "גם דלת וגם שער. קח איתך את הבלוק כבר מההתחלה — תצטרך אותו על הלחצן אחר כך.",
 "A hole in the ground! ✊ Lift the block, face the hole and ⤵️ Drop it IN — now you can walk over it.":
-  "חור באדמה! ✊ הרם את הבלוק, תפנה אל החור ו-⤵️ הפל אותו פנימה — עכשיו אפשר לעבור מעליו.",
+  "חור באדמה! ✊ הרם את הבלוק, תפנה אל החור ו-⤵️ הנח אותו פנימה — עכשיו אפשר לעבור מעליו.",
 "A long wall — but only 6 blocks. Put ⬆️ Move inside a 🔁 Repeat and let the loop do the walking.":
   "קיר ארוך — אבל רק 6 בלוקים. שים את ⬆️ זוז בתוך 🔁 חזור ותן ללולאה ללכת במקומך.",
 "A wall with no way round it — but two 🌀 portals of the same colour are a pair. Step on one, come out the other.":
@@ -1473,7 +1554,7 @@ const HE_RAW={
 "🏦 The Bank is your shared storage — it never gets sold unless YOU sell it (🛒 shop).\n\n• 🏦 Bank All block stores a robot's whole bag\n• Dropping into a chest 📦 also banks it\n• Any robot can 🔨 Build using bank materials when its own bag runs short — so stockpile wood, then send a builder to raise saplings, bridges and chests from the reserve!":
   "🏦 הבנק הוא האחסון המשותף שלך — הוא לא נמכר לעולם אלא אם אתה מוכר אותו (🛒 חנות).\n\n• בלוק 🏦 הפקד הכול מאחסן את כל התיק של רובוט\n• הפלה לתוך תיבה 📦 גם מפקידה\n• כל רובוט יכול 🔨 לבנות מחומרי הבנק כשהתיק שלו מתרוקן — אז תצבור עץ, ואז תשלח בנאי להקים שתילים, גשרים ותיבות מהמאגר!",
 "💰 Earning coins:\n1️⃣ Collect resources (wood 2🪙, stone 3🪙, iron 6🪙, crystal 15🪙)\n2️⃣ Walk your robot next to the market 🏪 (near your home)\n3️⃣ Face it and use ⤵️ Drop — or the 💰 Sell All smart block\n\nSpend coins in the 🛒 shop on robots and upgrades!":
-  "💰 להרוויח מטבעות:\n1️⃣ תאסוף חומרים (עץ 2🪙, אבן 3🪙, ברזל 6🪙, גביש 15🪙)\n2️⃣ תוביל את הרובוט שלך ליד השוק 🏪 (קרוב לבית שלך)\n3️⃣ תפנה אליו ותשתמש ב-⤵️ הפל — או בבלוק החכם 💰 מכור הכול\n\nתוציא מטבעות ב-🛒 חנות על רובוטים ושדרוגים!",
+  "💰 להרוויח מטבעות:\n1️⃣ תאסוף חומרים (עץ 2🪙, אבן 3🪙, ברזל 6🪙, גביש 15🪙)\n2️⃣ תוביל את הרובוט שלך ליד השוק 🏪 (קרוב לבית שלך)\n3️⃣ תפנה אליו ותשתמש ב-⤵️ הנח — או בבלוק החכם 💰 מכור הכול\n\nתוציא מטבעות ב-🛒 חנות על רובוטים ושדרוגים!",
 "🔓 You unlock powers by PLAYING:\n• 🔁 Loops — collect 5 resources\n• ❓ Logic — sell anything at the market\n• 🧭 Smart blocks — earn 150 🪙 total or own 2 robots\n\nNo lessons, no levels — just build stuff!":
   "🔓 אתה פותח כוחות על ידי משחק:\n• 🔁 לולאות — תאסוף 5 חומרים\n• ❓ לוגיקה — תמכור משהו בשוק\n• 🧭 בלוקים חכמים — תרוויח 150 🪙 בסך הכול או שיהיו לך 2 רובוטים\n\nבלי שיעורים, בלי שלבים — פשוט תבנה דברים!",
 "🔨 Build creates things on the tile ahead:\n• 🌱 Sapling (1 wood) — grows into a tree. Renewable farming!\n• 🌉 Bridge (2 stone) — cross water into new lands!\n• 📦 Chest (5 wood) — Drop while facing a chest to store items, then sell storage in the shop.":
@@ -1482,6 +1563,18 @@ const HE_RAW={
   "😴 עבודה צורכת אנרגיה (תראה את מד ה-⚡ למעלה). כשלרובוט נגמרת האנרגיה הוא עייף מדי לכרות, לכרות או לבנות!\n\nתוסיף בלוק 😴 מנוחה כדי להתאושש — הטריק החכם הוא לשים מנוחה בתוך הלולאה, או להשתמש ב-❓ אם עייף ← נוח, כך שהרובוט שלך מווסת את עצמו ולא נופל. ⚡",
 "🤖 Buy extra robots in the 🛒 shop (100 🪙). Each robot has its OWN program and runs at the same time.\n\nPro move: give each robot one job — one harvests, one hauls, one sells. That's called division of labor, and it's how real factories (and real software!) work.":
   "🤖 תקנה רובוטים נוספים ב-🛒 חנות (100 🪙). לכל רובוט יש תוכנית משלו והם רצים בו זמנית.\n\nמהלך של מקצוענים: תן לכל רובוט עבודה אחת — אחד קוצר, אחד מוביל, אחד מוכר. זה נקרא חלוקת עבודה, וככה מפעלים אמיתיים (ותוכנה אמיתית!) עובדים.",
+/* ---- Byte's answers that had no Hebrew: once Byte could understand a
+   question typed in Hebrew, these five answered it in English ---- */
+"In the world you don't count steps — you name a destination. Add 🚶 Walk To and pick what to walk to (🌳 tree, 🪨 rock, 🏪 market…). Your robot finds its own way around whatever is in between, and arrives FACING it, so a ✋ Collect or 🪓 Chop right after just works.\n\nIf it's not moving, check:\n1️⃣ Did you press ▶ Run?\n2️⃣ Is there any of that thing left on the map?\n3️⃣ Does the program have blocks in it?":
+  "בעולם לא סופרים צעדים — אומרים לאן ללכת. תוסיף 🚶 לך אל ותבחר אל מה (🌳 עץ, 🪨 סלע, 🏪 שוק…). הרובוט מוצא לבד את הדרך מסביב לכל מה שבאמצע, ומגיע כשהוא כבר מסתכל על זה — אז ✋ אסוף או 🪓 כרות מיד אחרי פשוט עובדים.\n\nאם הוא לא זז, תבדוק:\n1️⃣ לחצת ▶ הרצה?\n2️⃣ נשאר מהדבר הזה משהו על המפה?\n3️⃣ יש בתוכנית בלוקים?",
+"🐍 Tap the Python tab in the editor! Every block you place is shown as real Python code — the same language used at NASA, Google and in AI.\n\nAnd you can type it: write robot.move() there and its block appears. Make a mistake and the line tells you how to fix it.":
+  "🐍 תלחץ על הלשונית פייתון בעורך! כל בלוק שאתה מניח מופיע כקוד פייתון אמיתי — אותה שפה שמשתמשים בה בנאס״א, בגוגל ובבינה מלאכותית.\n\nואפשר גם להקליד: תכתוב שם robot.move() והבלוק שלו יופיע. אם תטעה, השורה תגיד לך איך לתקן.",
+"Great question! In this world:\n• A robot's program is like a function — a reusable recipe\n• 📦 Memory blocks ARE variables — real ones\n• Your robot team is like an array of workers\n\nSwitch to the 🐍 Python tab to see the real syntax. When you're ready, try Python on a computer — you already know the ideas!":
+  "שאלה מצוינת! בעולם הזה:\n• התוכנית של רובוט היא כמו פונקציה — מתכון שאפשר להשתמש בו שוב ושוב\n• 📦 בלוקי זיכרון הם משתנים — אמיתיים\n• צוות הרובוטים שלך הוא כמו מערך של עובדים\n\nתעבור ללשונית 🐍 פייתון כדי לראות איך זה נכתב באמת. כשתרגיש מוכן, תנסה פייתון במחשב — את הרעיונות אתה כבר מכיר!",
+"🏗️ Build Projects (📜 → Build Projects) are coding challenges a few levels above normal play!\n\nYou get a blueprint and a tiny block budget — the only way to fit is smart loops (even loops inside loops!). Finished builds appear near home (tap one to 🚚 Move or 🗑 Delete it).\n\n✏️ Make your OWN: paint a blueprint, set the map size 📐 and budget, use ANY blocks (loops, variables, conditions!), solve it, and 🌍 Publish it for other players to try!":
+  "🏗️ פרויקטי בנייה (📜 ← פרויקטי בנייה) הם אתגרי קוד כמה רמות מעל המשחק הרגיל!\n\nמקבלים תוכנית בנייה ותקציב בלוקים קטנטן — הדרך היחידה להיכנס בו היא לולאות חכמות (אפילו לולאות בתוך לולאות!). מבנים שגמרת מופיעים ליד הבית (לחץ על אחד כדי 🚚 להזיז או 🗑 למחוק אותו).\n\n✏️ תכין משלך: תצייר תוכנית בנייה, תקבע את גודל המפה 📐 ואת התקציב, תשתמש בכל בלוק (לולאות, משתנים, תנאים!), תפתור, ו-🌍 תפרסם לשחקנים אחרים!",
+"🧭 Smart blocks (unlock by earning 150 🪙 or owning 2 robots):\n• Face Nearest — auto-aims at the closest tree/rock/iron/crystal\n• Go Home — pathfinds back to base, walking around obstacles\n• Sell All — sells your bag when near the market\n• 🏦 Bank All — stores your whole bag in the Bank\n\nThe ultimate combo: Forever → Face Nearest tree → If tree ahead: Collect, else Move → If bag full: Go Home + Sell All.":
+  "🧭 בלוקים חכמים (נפתחים כשמרוויחים 150 🪙 או כשיש 2 רובוטים):\n• פנה לקרוב — מכוון לבד אל העץ, הסלע, הברזל או הגביש הכי קרוב\n• חזור הביתה — מוצא את הדרך חזרה לבסיס ועוקף מכשולים\n• מכור הכול — מוכר את התיק כשאתה ליד השוק\n• 🏦 הפקד הכול — שומר את כל התיק בבנק\n\nהשילוב המנצח: לתמיד ← פנה לעץ הקרוב ← אם עץ לפנים: אסוף, אחרת זוז ← אם התיק מלא: חזור הביתה + מכור הכול.",
 "🧠 Memory blocks (unlock by earning 250 🪙):\n• 📦 Set x = 5 — store a number or text\n• ➕ Change x by 1 — count things!\n• 🔢 Count i from 1 to N — a loop where i goes UP each time\n• 💬 Say — your robot shows the value in a speech bubble\n\nTry: Set c = 0 → Forever → Collect → Change c by 1 → Say c. A robot that counts its harvest!\n\nIn Python: for i in range(1, 6): — you're writing real code!":
   "🧠 בלוקי זיכרון (נפתחים בהרווחת 250 🪙):\n• 📦 קבע x = 5 — לאחסן מספר או טקסט\n• ➕ שנה את x ב-1 — לספור דברים!\n• 🔢 ספור i מ-1 עד N — לולאה שבה i עולה בכל פעם\n• 💬 אמור — הרובוט שלך מציג את הערך בבועת דיבור\n\nתנסה: קבע c = 0 ← לתמיד ← אסוף ← שנה את c ב-1 ← אמור c. רובוט שסופר את היבול שלו!\n\nבפייתון: for i in range(1, 6): — אתה כותב קוד אמיתי!",
 "🪓 Different jobs, different tools!\n• 🪓 Chop — trees (into wood)\n• ⛏️ Mine — rocks, iron & crystal\n• 🪣 Scoop — water from a river\n• ✋ Collect — does the right thing to whatever is in front (and picks up dropped items)\n\nBig things take SEVERAL hits — a tree needs a few chops — so put the action in a 🔁 loop!":
@@ -1641,6 +1734,7 @@ const HE_RAW={
   "אתה מתחיל על צוק. ⬇️ רד יורד בדיוק רמה אחת — תוריד את עצמך לקרקע, ואז תבנה את המדרגות המתאימות חזרה למעלה בצד השני. לולאת 🔄 כל עוד יכולה לרדת עד שהקרקע שטוחה.",
 "🌙 Nightfall — everything costs more energy, but 💎 crystal is precious. Watch for 😴 tired!":
   "🌙 יורד לילה — הכול עולה יותר אנרגיה, אבל 💎 גביש יקר. תשים לב ל-😴 עייפות!",
+"🌙 Nightfall":"🌙 לילה",
 "💎 Rich seam — on 📻":"💎 עורק עשיר — ב-📻",
 "📋 The order expired — a new one will come up.":"📋 ההזמנה פגה — תעלה אחת חדשה.",
 "Nothing saved yet. Write something in 🔧 A or 🔧 B, then save it here — it will be waiting in every world and every minigame.":
@@ -1682,7 +1776,7 @@ const HE_RAW={
 "⚠️ The levels didn't load.":"⚠️ השלבים לא נטענו.",
 "Tap ↻ to try again.":"לחצו על ↻ כדי לנסות שוב.",
 "🚶 Walk To the resource → gather → 🚶 Walk To 🏪 → ⤵️ Drop.":
-  "🚶 לך אל החומר ← תאסוף ← 🚶 לך אל 🏪 ← ⤵️ הפל.",
+  "🚶 לך אל החומר ← תאסוף ← 🚶 לך אל 🏪 ← ⤵️ הנח.",
 "🧩 Open the code editor":"🧩 פתח את עורך הקוד",
 "🤝 TEAMWORK UNLOCKED! 🚶 Walk To already keeps your robots off each other's trees — now use 📡 Tell Team and 📻 Go To Call to send one scout ahead for the whole fleet.":
   "🤝 עבודת צוות נפתחה! 🚶 לך אל כבר שומר שהרובוטים שלך לא ידרכו זה על העצים של זה — עכשיו השתמש ב-📡 ספר לצוות וב-📻 לך לקריאה כדי לשלוח סייר אחד קדימה בשביל כל הצי.",
@@ -1703,7 +1797,7 @@ const HE_RAW={
 "🧪 First prove this level is solvable — build a program and press ▶! (or ➕ Add it)":
   "🧪 קודם תוכיח שאפשר לפתור את השלב — תבנה תוכנית ותלחץ ▶! (או ➕ תוסיף אותו)",
 "Add 🚶 Walk To 🏪 then ⤵️ Drop at the end of your program.":
-  "תוסיף 🚶 לך אל 🏪 ואז ⤵️ הפל בסוף התוכנית שלך.",
+  "תוסיף 🚶 לך אל 🏪 ואז ⤵️ הנח בסוף התוכנית שלך.",
 "Tap 🔁 Repeat, then tap the blocks that go inside it.":
   "לחץ על 🔁 חזור, ואז לחץ על הבלוקים שנכנסים לתוכו.",
 "🚶 Walk To 🌳, then 🪓 Chop, then ▶ Run.":"🚶 לך אל 🌳, ואז 🪓 כרות, ואז ▶ הרץ.",
@@ -1712,8 +1806,25 @@ const HE_RAW={
   "שלב 2 מתוך 3 — הבלוקים שלך מופיעים בתוכנית למעלה",
 "🎉 You're a programmer now! Collect 🌳, sell at the 🏪, and unlock new powers!":
   "🎉 אתה מתכנת עכשיו! תאסוף 🌳, תמכור ב-🏪, ותפתח כוחות חדשים!",
-"👋 Your robot only moves when you":"👋 הרובוט שלך זז רק כשאתה",
-"🚀 Press the green":"🚀 תלחץ על הירוק",
+"👋 Your robot only moves when you program it!":"👋 הרובוט שלך זז רק כשאתה מתכנת אותו!",
+"🚶 Walk To 🌳, then 🪓 Chop!":"🚶 לך אל 🌳, ואז 🪓 כרות!",
+"🚀 Press ▶ Run and watch your robot!":"🚀 לחץ על ▶ הרצה ותסתכל על הרובוט!",
+"Step 3 of 3":"שלב 3 מתוך 3",
+/* the lesson nudge (tutorial.js) */
+"Tap 🧩 Blocks":"לחץ על 🧩 בלוקים",
+/* the basic lessons' goals (academy.js) */
+"Get the robot to the 🚩":"תביא את הרובוט ל-🚩",
+"The 🚩 is round the corner: ↪️ turn, then ⬆️ go":"ה-🚩 מעבר לפינה: ↪️ פנה, ואז ⬆️ קדימה",
+"Walk to the 🌳 and 🪓 chop it":"תגיע ל-🌳 ו-🪓 תכרות אותו",
+"Reach the 💎 and ✋ collect it":"תגיע ל-💎 ו-✋ תאסוף אותו",
+"5 trees, 4 blocks: use 🔁 Repeat":"5 עצים, 4 בלוקים: תשתמש ב-🔁 חזור",
+"🪓 Chop only where there is a 🌳: use ❓ If":"🪓 תכרות רק איפה שיש 🌳: תשתמש ב-❓ אם",
+"👇 Tap a block below to add it.":"👇 לחץ על בלוק למטה כדי להוסיף אותו.",
+"➕ More blocks":"➕ עוד בלוקים",
+"Four harder lessons wait in the Academy, whenever you want them.":"ארבעה שיעורים קשים יותר מחכים באקדמיה, מתי שתרצה.",
+"Program robots. Build your world.":"תכנת רובוטים. בנה את העולם שלך.",
+"Tap this block":"לחץ על הבלוק הזה",
+"Ready? Press ▶ Run":"מוכן? לחץ על ▶ הרצה",
 /* ---- academy ---- */
 "The blocks inside 🔧 A are counted ONCE, however many times you call it. That's the whole point of a function.":
   "הבלוקים שבתוך 🔧 A נספרים פעם אחת, כמה פעמים שלא תקרא לה. זו כל הנקודה של פונקציה.",
@@ -1855,9 +1966,12 @@ const HE_T={
   "הדגל לא יכול לשבת בתוך {1} — אף אחד לא היה יכול לעמוד עליו.",
 /* ---- world, moderation, tower 3D, orders, shop ---- */
 "{s} — what to do?":"{1} — מה לעשות?",
+/* the object menu's own names: the template above keeps what fills {s} as
+   it came, which is right for a robot's name and wrong for "Chest" */
+"{s} build — what to do?":"מבנה {1} — מה לעשות?",
 "🤖 Selected {s}":"🤖 נבחר {1}",
-"Hide everything by “{s}”?\n\nYou won't see their challenges any more. You can undo this in the 🛒 shop.":
-  "להסתיר את כל מה שנוצר על ידי „{1}”?\n\nלא תראה יותר את האתגרים שלהם. אפשר לבטל את זה ב-🛒 חנות.",
+"Hide everything by “{s}”?\n\nYou won't see their challenges any more. You can undo this in ⚙️ Settings.":
+  "להסתיר את כל מה שנוצר על ידי „{1}”?\n\nלא תראה יותר את האתגרים שלהם. אפשר לבטל את זה ב-⚙️ הגדרות.",
 "⚠️ Could not send the report: {s}":"⚠️ לא ניתן לשלוח את הדיווח: {1}",
 "✅ You'll sign your challenges as “{n}”.":"✅ תחתום על האתגרים שלך בשם „{1}”.",
 "🚫 Hidden everything by “{s}”.":"🚫 הוסתר כל מה שנוצר על ידי „{1}”.",
@@ -1877,8 +1991,21 @@ const HE_T={
 "📣 {s} RUSH! Prices spiked to {s} 🪙 for a minute — send everyone!":
   "📣 בהלת {1}! המחירים זינקו ל-{2} 🪙 לדקה — תשלח את כולם!",
 ", takes {s}":", מקבל {1}",
+/* the save row of a function that takes something. The whole button
+   first: the general pattern below would swallow "Save 🔧" into its slot */
+"Save 🔧 {s} ({n} blocks, takes {s})":"לשמור 🔧 {1} ({2} בלוקים, מקבל {3})",
+"{s} ({n} blocks, takes {s})":"{1} ({2} בלוקים, מקבל {3})",
 "· takes {s}":"· מקבל {1}",
-"Delete “{n}” from your library?":"למחוק את „{1}” מהספרייה שלך?",
+/* {s}, not {n}: what goes in the quotes is a function's signature,
+   "walk(n)", and a number slot never matched one */
+"Delete “{s}” from your library?":"למחוק את „{1}” מהספרייה שלך?",
+/* ---- dialogs: confirm() and prompt() reach the dictionary through
+   trDialog, so these were finally worth writing ---- */
+"Start a new board?\n\n“{s}” is not saved — it will be gone.":
+  "להתחיל לוח חדש?\n\n„{1}” לא נשמר — הוא ייעלם.",
+"What does function {s} take in?\nComma-separated names, or leave empty for none:":
+  "מה הפונקציה {1} מקבלת?\nשמות מופרדים בפסיקים, או ריק אם כלום:",
+"Save function {s} as:":"לשמור את הפונקציה {1} בשם:",
 "Save 🔧 {s} ({n} blocks{n})":"שמור 🔧 {1} ({2} בלוקים{3})",
 "📚 Saved {s} — use it in any world or minigame.":
   "📚 {1} נשמר — אפשר להשתמש בו בכל עולם ובכל משחקון.",
@@ -1889,8 +2016,10 @@ const HE_T={
 "🪙 {s} on delivery":"🪙 {1} במסירה",
 "Sell the Bank — +{s} 🪙":"מכור את הבנק — +{1} 🪙",
 "{s} carries {s} now. Fewer trips home!":"{1} נושא עכשיו {2}. פחות נסיעות הביתה!",
+/* no brackets: "(x1.00" between Hebrew and a Latin x is three bidi
+   neutrals in a row, and the bracket landed on the wrong side of the number */
 "{s} runs code 25% faster. (x{n} now, max x2)":
-  "{1} מריץ קוד מהר ב-25%. (x{2} עכשיו, מקסימום x2)",
+  "{1} מריץ קוד מהר ב-25%. עכשיו פי {2}, מקסימום פי 2.",
 "⚡ {s} is faster!":"⚡ {1} מהיר יותר!",
 "🎒 {s} bag upgraded to {s}!":"🎒 התיק של {1} שודרג ל-{2}!",
 "💰 Bank sold for {s} 🪙":"💰 הבנק נמכר ב-{1} 🪙",
@@ -2008,9 +2137,15 @@ function trTemplate(core){
   return null;
 }
 
-/* one index, built once, keyed on the emoji-free form both ways */
+/* one index, built once, keyed on the emoji-free form. The VALUE keeps
+   the emoji in its middle: only the two ends are decoration, put back from
+   the live node. Stripping all of them turned "Open 🧩 Code and build: 🚶
+   Walk To 🌳 → 🪓 Chop. Then press ▶." into "…then press ." — 41 sentences,
+   the journey's first instructions among them, lost the icons they were
+   pointing at. */
+const body=s=>s.replace(/\s+/g," ").replace(EDGE,"").trim();
 const IDX={}, IDX_N={}, IDX_RAW={};
-for(const k in HE) IDX[norm(k)]=norm(HE[k]);
+for(const k in HE) IDX[norm(k)]=body(HE[k]);
 for(const k in HE_RAW) IDX_RAW[norm(k)]=HE_RAW[k];
 for(const k in HE_N) IDX_N[norm(k).replace(NUM,"{n}")]=HE_N[k];
 /* Every pattern is filed twice: once as written, emoji and all, and once
@@ -2040,6 +2175,16 @@ function rtlLead(s){
 }
 
 /* ---------- the swap ---------- */
+/* HE_RAW and pattern values are used as written, emoji and all, but the
+   SPACES at the node's two ends belong to the sentence around it. "<b>A
+   path</b> is directions you memorised" reaches us as " is directions…",
+   and dropping that space glued the Hebrew to the bold word: "מסלולהוא",
+   "עםאותה תוכנית", nine of them in the design guide alone. */
+const HAS_EM=/\p{Extended_Pictographic}/u;
+function keepWs(s,out){
+  const a=/^\s/.test(out)?"":s.match(/^\s*/)[0], z=/\s$/.test(out)?"":s.match(/\s*$/)[0];
+  return a+out+z;
+}
 function tr(s,el){
   const core=norm(s);
   if(!core)return null;
@@ -2051,7 +2196,12 @@ function tr(s,el){
   const edges=ends(s);
   const lead=edges[0], tail=edges[1];
   const raw=IDX_RAW[core];
-  if(raw)return raw;
+  /* A raw value is used as written, its emoji included — when the text it
+     replaces has them. Where the live text has none, its emoji are drawn
+     beside it already, and the raw value's end emoji were a second copy:
+     the designer's Flag tile read "🚩 דגל" under its own 🚩. Middle ones
+     stay; they are the sentence's. */
+  if(raw)return keepWs(s,HAS_EM.test(s)?raw:body(raw));
   const hit=IDX[core];
   if(hit)return lead+hit+tail;
   const nums=core.match(NUM);
@@ -2059,14 +2209,14 @@ function tr(s,el){
     const tmpl=IDX_N[core.replace(NUM,"{n}")];
     if(tmpl){
       let i=0;
-      return lead+norm(tmpl).replace(/\{n\}/g,()=>nums[i++])+tail;
+      return lead+body(tmpl).replace(/\{n\}/g,()=>nums[i++])+tail;
     }
   }
   /* A pattern value carries its own emoji, like HE_RAW, so it is used as
      written rather than wrapped in the node's own leading/trailing ones. */
   const whole=collapse(s);
   const pat=trTemplate(whole)||(whole===core?null:trTemplate(core));
-  if(pat!==null&&pat!==undefined)return pat;
+  if(pat!==null&&pat!==undefined)return keepWs(s,pat);
   return null;
 }
 /* ui-icons.js lifts every emoji out of the text into its own span, so
@@ -2187,6 +2337,27 @@ function off(){
   if(mo){mo.disconnect();mo=null;}
 }
 function i18nApply(){ (typeof lang!=="undefined"&&lang==="he")?on():off(); }
+
+/* confirm(), prompt() and alert() draw outside the page, where the
+   observer never looks. Their Hebrew was written — "Delete “{s}”?", the
+   warning about the name you sign challenges with — and every one of them
+   still came up in English. The message goes through the same dictionary
+   on its way out: the exact entry first, because a dialog's own line
+   breaks are in it, then the sentence, then line by line. A prompt's
+   default value is the player's text and is left alone. */
+function trDialog(m){
+  if(typeof m!=="string"||!document.documentElement.classList.contains("he"))return m;
+  const exact=HE[m]||HE_RAW[m]; if(exact)return rtlLead(exact);
+  const whole=tr(m,null); if(whole!==null)return rtlLead(whole);
+  if(m.indexOf("\n")<0)return m;
+  return m.split("\n").map(l=>{ if(!l.trim())return l;
+    const o=tr(l,null); return o!==null?rtlLead(o):l; }).join("\n");
+}
+const nConfirm=window.confirm.bind(window), nPrompt=window.prompt.bind(window),
+      nAlert=window.alert.bind(window);
+window.confirm=m=>nConfirm(trDialog(m));
+window.prompt=(m,d)=>d===undefined?nPrompt(trDialog(m)):nPrompt(trDialog(m),d);
+window.alert=m=>nAlert(trDialog(m));
 
 window.i18nApply=i18nApply;
 window.i18nOn=on; window.i18nOff=off;

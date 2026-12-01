@@ -42,6 +42,11 @@
      and you could see the sheet twitch between them. Whichever is smaller
      wins, everywhere. */
   --sheet-full:min(94vh,calc(100dvh - var(--sat) - 10px));
+  /* Half: 56% of the screen, but never less than leaves ~240px to work in
+     under a sheet's own rows (~280px). On a 932 phone that is the same 56%;
+     on an iPhone SE half used to leave one block of the program and a lesson's
+     board a 40px sliver. Every sheet's half is this one value. */
+  --sheet-half:max(56vh,min(520px,var(--sheet-full)));
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
 /* NO height:100%/overflow:hidden here: on iOS standalone (black-translucent)
@@ -59,15 +64,6 @@ button{font-family:inherit;border:none;cursor:pointer;color:var(--ink);}
 #game{display:block;background:#2c7fb8;}
 
 /* ---------- top bar ---------- */
-#topbar{position:fixed;top:calc(var(--sat) + 10px);left:10px;right:10px;display:flex;gap:8px;align-items:flex-start;justify-content:space-between;z-index:20;pointer-events:none;}
-#stats{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0;}
-#tbBtns{display:flex;gap:8px;flex:0 0 auto;}
-.chip{flex:0 0 auto;}
-.chip{pointer-events:auto;display:flex;align-items:center;gap:5px;
-  background:linear-gradient(180deg,rgba(60,49,102,.94),rgba(28,20,52,.94));backdrop-filter:blur(10px);
-  border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:7px 13px;font-weight:var(--fw-medium);font-size:var(--fs-md);
-  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.2), inset 0 -3px 0 rgba(0,0,0,.3), 0 4px 12px rgba(0,0,0,.28);}
-.chip small{font-weight:var(--fw-medium);color:var(--ink2);font-size:var(--fs-xs);}
 
 .iconbtn{pointer-events:auto;position:relative;width:44px;height:44px;border-radius:var(--r-card);
   background:linear-gradient(180deg,var(--panel3),var(--panel2));backdrop-filter:blur(10px);
@@ -135,8 +131,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:var(--ink);}
 #editor.max #edMax .ic-max{display:none;}
 #editor.max #edMax .ic-min{display:block;}
 .ed-head{display:flex;align-items:center;gap:8px;padding:6px 12px 4px;flex:0 0 auto;}
-#robotChips{display:flex;gap:6px;overflow-x:auto;flex:1;min-width:0;padding:2px 0;scrollbar-width:none;
-  mask-image:linear-gradient(90deg,#000 calc(100% - 18px),transparent);-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 18px),transparent);}
+#robotChips{display:flex;gap:6px;overflow-x:auto;flex:1;min-width:0;padding:2px 0;scrollbar-width:none;}
 #robotChips::-webkit-scrollbar{display:none;}
 .rchip{flex:0 0 auto;display:flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;font-size:var(--fs-sm);font-weight:var(--fw-medium);
   background:var(--panel2);border:2px solid transparent;color:var(--ink);white-space:nowrap;}
@@ -185,6 +180,20 @@ button{font-family:inherit;border:none;cursor:pointer;color:var(--ink);}
   50%{box-shadow:0 0 0 6px rgba(84,214,106,.15), inset 0 1.5px 0 rgba(255,255,255,.22)}}
 .blk .lbl{flex:1;}
 .blk .pbtn{background:rgba(0,0,0,.24);border-radius:8px;padding:4px 9px;font-size:var(--fs-sm);font-weight:var(--fw-bold);color:var(--ink);}
+/* 23px tall is a lot of block to aim at with a child's finger. The ring
+   below adds the missing reach without making the block one pixel taller;
+   inset stays under the 6px gap between two buttons, so neighbours never
+   share a touch. */
+.blk .pbtn{position:relative;}
+.blk .pbtn::after{content:"";position:absolute;inset:-9px -3px;}
+/* the same reach for the level's "More" (23px tall) and the lesson card's ✕
+   (25x21): both sit with room around them, so the ring touches nothing */
+#mgMore,.ls-x{position:relative;}
+#mgMore::after{content:"";position:absolute;inset:-9px 0;}
+/* the designer's "Guide" (25px) and the Tower's 3D / Plan switch (27px) */
+#mgTipGuide,.t3vbtn{position:relative;}
+#mgTipGuide::after,.t3vbtn::after{content:"";position:absolute;inset:-9px -2px;}
+.ls-x::after{content:"";position:absolute;inset:-10px -10px;}
 .blk .num{min-width:26px;text-align:center;font-weight:var(--fw-bold);color:var(--accent2);}
 .blk.c-basic{background:var(--c-basic);border-bottom-color:var(--c-basic-d);} .blk.c-basic.sel{background:#4d74d4;}
 .blk.c-loops{background:var(--c-loops);border-bottom-color:var(--c-loops-d);} .blk.c-loops.sel{background:#d48c2e;}
@@ -219,6 +228,12 @@ button{font-family:inherit;border:none;cursor:pointer;color:var(--ink);}
 .pblk{border-radius:var(--r-ctl);padding:7px 11px;font-size:var(--fs-sm);font-weight:var(--fw-bold);color:#fff;display:flex;gap:5px;align-items:center;
   transition:transform .08s;border-bottom:3.5px solid rgba(0,0,0,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.22);}
 .pblk:active{transform:translateY(2px);}
+/* the block is what a child taps more than anything in the app: 38px tall,
+   from 31, and its reach 3px further up and down — 44 — which the 6px
+   between rows leaves room for without one block taking another's tap */
+.pblk{min-height:38px;position:relative;}
+.pblk::after{content:"";position:absolute;inset:-3px 0;}
+#routineTabs .rtab.rlib{min-width:40px;justify-content:center;}
 .pblk.c-basic{background:var(--c-basic);border-bottom-color:var(--c-basic-d);}
 .pblk.c-loops{background:var(--c-loops);border-bottom-color:var(--c-loops-d);}
 .pblk.c-logic{background:var(--c-logic);border-bottom-color:var(--c-logic-d);}
@@ -230,10 +245,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:var(--ink);}
 /* how to unlock a group is information, not a reward: the secondary ink, not amber (design-audit stage 5) */
 .pcat .lockmsg{font-size:var(--fs-xs);color:var(--ink2);font-weight:var(--fw-medium);margin-top:3px;}
 
-/* python tab */
-#pyTab pre{flex:1;overflow:auto;background:#171230;border-radius:var(--r-card);padding:14px;margin:0;font-size:var(--fs-md);line-height:1.8;
-  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#cde3ff;white-space:pre;}
-#pyTab .pynote{font-size:var(--fs-sm);color:var(--ink2);padding:9px 4px 2px;line-height:1.45;}
+/* python tab: css/pyedit.css */
 
 /* ---------- mentor ---------- */
 #mentor{height:70vh;z-index:50;}
@@ -284,9 +296,24 @@ button{font-family:inherit;border:none;cursor:pointer;color:var(--ink);}
   background:linear-gradient(168deg,#7350d4 0%,#4a2f9e 46%,#241b56 100%);background-size:100% 170%;animation:sky 11s ease-in-out infinite alternate;
   display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;transition:opacity .5s;}
 @keyframes sky{from{background-position:50% 0}to{background-position:50% 80%}}
-#splash.hide{opacity:0;pointer-events:none;}
-#splash .bot{font-size:74px;animation:bob 2.6s ease-in-out infinite;filter:drop-shadow(0 12px 22px rgba(0,0,0,.35));}
+/* Gone means gone. It used to stop at opacity 0: a full-screen layer over
+   the whole game, its sky, its bobbing robot, its floating icons and the
+   glow on Play all still animating — style and paint on every frame of
+   the session, under every page and every page change. It fades, then
+   leaves the picture (visibility, after the fade), and its animations stop
+   where they are rather than jump. */
+#splash.hide{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .5s,visibility 0s .5s;}
+#splash.hide,#splash.hide *{animation-play-state:paused !important;}
+/* no filter: the robot carries its own shadow (.mbody, .mshadow), and a
+   filter on a moving element is drawn by iOS as a texture that goes soft */
+#splash .bot{font-size:74px;animation:bob 2.6s ease-in-out infinite;}
+/* the robot itself, drawn by the rig (boot.js, splashBot) */
+#splash .bot canvas{display:block;width:180px;height:160px;margin:0 auto;}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+/* the antenna light sits 32px above the body and the bob lifts it 10px
+   more: on a 568px phone the content starts at the top edge, and the
+   antenna was cut off by it */
+#splash .mascot{margin-top:42px;}
 #splash h1{font-size:var(--fs-brand);margin:8px 0 2px;background:linear-gradient(90deg,#ffd66b,#ff9d6b);-webkit-background-clip:text;background-clip:text;color:transparent;
   letter-spacing:1px;text-shadow:0 6px 22px rgba(255,180,60,.3);}
 #splash .tag{color:#cfc4f5;font-size:var(--fs-md);max-width:340px;line-height:1.55;margin:8px 0 26px;}
@@ -323,20 +350,6 @@ button{font-family:inherit;border:none;cursor:pointer;color:var(--ink);}
 @keyframes tin{from{transform:translateY(-14px);opacity:0}to{transform:translateY(0);opacity:1}}
 
 /* ---------- xp / quests / vars ---------- */
-#lvlChip{position:relative;padding-bottom:11px;}
-#xpBar{position:absolute;left:11px;right:11px;bottom:5px;height:3.5px;border-radius:2px;background:rgba(255,255,255,.15);overflow:hidden;}
-/* The fill is always full width and SCALED, not resized: a width
-   transition lays the HUD out again on every frame of it, scaleX only
-   composites. hud.js writes the scale. */
-#xpBar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ffd66b,#ffb830);border-radius:2px;
-  transform:scaleX(0);transform-origin:left center;transition:transform 250ms var(--ease-settle);}
-/* The shine used to sweep the bar every 2.4s for ever, saying nothing —
-   and a thing that never stops moving teaches the eye to stop looking at
-   it. It now sweeps ONCE, when XP is actually gained (hud.js adds .gain). */
-#xpBar::after{content:"";position:absolute;top:0;bottom:0;left:0;width:22px;opacity:0;pointer-events:none;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent);}
-#xpBar.gain::after{animation:xpshine 700ms var(--ease-settle) 1;}
-@keyframes xpshine{from{transform:translateX(-30px);opacity:1}to{transform:translateX(160px);opacity:0}}
 .iconbtn.badge::after{content:"";position:absolute;top:5px;right:5px;width:9px;height:9px;border-radius:50%;background:var(--red);
   animation:badgePulse 1.4s ease-in-out 3;}
 @keyframes badgePulse{0%,100%{box-shadow:0 0 4px #ff5d73}50%{box-shadow:0 0 10px #ff5d73}}
@@ -506,6 +519,11 @@ button{font-family:inherit;border:none;cursor:pointer;color:var(--ink);}
 .ls-badge{font-size:var(--fs-xs);font-weight:var(--fw-bold);letter-spacing:.06em;text-transform:uppercase;
   color:#c9b8ff;background:rgba(150,120,255,.18);padding:3px 9px;border-radius:999px;}
 .ls-x{background:none;border:0;color:var(--ink2);font-size:var(--fs-md);padding:2px 4px;cursor:pointer;}
+/* ➕ More blocks (dragdrop.js renderPalette): a block-shaped way to the rest,
+   in the palette's own quiet colour so it does not read as a block to run */
+#palette .pblk.pmore{background:var(--glass-hi);color:var(--ink2);border:1px dashed var(--hair);box-shadow:none;}
+/* the lesson's full explanation, first in its card (academy.js) */
+#mgLesson .ls-intro{font-size:var(--fs-md);line-height:1.45;color:var(--ink);margin:2px 0 10px;}
 .ls-sec{font-size:var(--fs-xs);font-weight:var(--fw-bold);letter-spacing:.05em;text-transform:uppercase;
   color:var(--accent);margin:11px 0 6px;}
 .ls-sec:first-of-type{margin-top:0;}
@@ -545,19 +563,53 @@ button{font-family:inherit;border:none;cursor:pointer;color:var(--ink);}
 #coach small{display:block;color:var(--ink2);font-weight:var(--fw-medium);font-size:var(--fs-sm);margin-top:3px;}
 .tut-pulse{animation:tpulse 1.2s ease-in-out infinite;}
 @keyframes tpulse{0%,100%{box-shadow:0 0 0 0 rgba(255,184,48,.9)}50%{box-shadow:0 0 0 11px rgba(255,184,48,0)}}
-.chip.flash{animation:coinflash .5s ease-out;}
-@keyframes coinflash{0%{transform:scale(1)}35%{transform:scale(1.22)}100%{transform:scale(1)}}
+/* ---- the lesson nudge (tutorial.js): the next tap, pointed at ----
+   A bubble over the control and a pulse on it — three times, then still,
+   because a thing that never stops moving teaches the eye to stop looking.
+   The bubble takes no taps: everything under it still works. */
+#nudge{position:fixed;left:0;top:0;z-index:95;display:none;pointer-events:none;
+  max-width:calc(100vw - 16px);padding:8px 13px;border-radius:14px;
+  background:#ffc530;color:#3a2800;font-size:var(--fs-md);font-weight:var(--fw-bold);
+  line-height:1.2;text-align:center;white-space:nowrap;box-shadow:0 6px 16px rgba(6,3,20,.35);}
+#nudge.show{display:block;animation:nudgeIn var(--dur-move) var(--ease-settle);}
+#nudge.below.show{animation-name:nudgeInB;}
+#nudge::after{content:"";position:absolute;left:var(--ax,50%);top:100%;margin-left:-7px;
+  border:7px solid transparent;border-top-color:#ffc530;}
+#nudge.below::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:#ffc530;}
+@keyframes nudgeIn{from{opacity:0;transform:translateY(6px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes nudgeInB{from{opacity:0;transform:translateY(-6px) scale(.94)}to{opacity:1;transform:none}}
+.nudge-on{animation:nudgePulse 1.2s ease-in-out 3;}
+@keyframes nudgePulse{0%,100%{box-shadow:0 0 0 0 rgba(255,197,48,.95)}50%{box-shadow:0 0 0 10px rgba(255,197,48,0)}}
+@media (prefers-reduced-motion:reduce){
+  .nudge-on{animation:none;outline:3px solid #ffc530;outline-offset:2px;}
+  #nudge.show{animation:none;}
+}
+/* one instruction at a time: while the world's coach is up, the journey
+   card (the same task, in a sentence) waits under it */
+body:has(#coach.show) #journey{visibility:hidden;}
 
 @media (max-width: 600px){
-  .chip{padding:6px 10px;font-size:var(--fs-sm);}
   .iconbtn{width:40px;height:40px;font-size:17px;border-radius:var(--r-ctl);}
-  #tbBtns{flex-direction:column;}
-  #stats{max-width:calc(100% - 52px);}
   /* one lane, still — but under where a full-height page's header ends
      (51px + the 71px header), so a toast never sits on a page's title
      (docs/design-audit.md, stage 3) */
   #toasts{top:calc(var(--sat) + 128px);}
   .toast{max-width:66vw;}
+/* With the editor up on a short phone its top edge is near 147px, and a
+   toast at 128px landed on the sheet's header, over the level's title and
+   its back button. Above the sheet the only free band is under the top pill,
+   between the screen's left edge and the tool column: the lane moves there
+   and narrows to it. A full sheet has no band above it: there the lane
+   stays at 128px, over the sheet's content and clear of its header — which
+   is also where it is on any phone with the sheet at full.
+   Every sheet opens at the same --sheet-half, so this is not the editor's
+   problem alone: "🤖 Robo-2 joined your team!" landed on the shop's title,
+   and a quest done with Quests open on its header. The maker is always
+   full height, so it keeps the 128px lane. */
+@media (max-width:600px) and (min-height:621px) and (max-height:760px){
+  body:not(.sheets-full):has(#editor.open,.sized.open:not(#maker),#shopWrap.open) #toasts{
+    top:calc(var(--sat) + 60px);padding:0 66px;}
+}
   .ed-btns{gap:5px;}
   .ed-btns button{width:33px;height:33px;font-size:var(--fs-md);border-radius:var(--r-ctl);}
 }
@@ -603,16 +655,28 @@ button{font-family:inherit;border:none;cursor:pointer;color:var(--ink);}
 .cc-conf{position:absolute;top:-24px;width:10px;height:13px;border-radius:3px;animation:cfall linear infinite;}
 @keyframes cfall{to{transform:translateY(110vh) rotate(560deg)}}
 /* ---------- v2 extras: splash mascot + returning state ---------- */
-.mascot{position:relative;width:104px;margin:0 auto;}
-.mascot .ant{position:absolute;left:50%;top:-16px;transform:translateX(-50%);width:4px;height:14px;background:#8a6210;border-radius:2px;}
-.mascot .antlight{position:absolute;left:50%;top:-24px;transform:translateX(-50%);width:11px;height:11px;border-radius:50%;
-  background:var(--green);box-shadow:0 0 5px #54d66a;animation:antblink 1.6s ease-in-out infinite;}
-@keyframes antblink{0%,100%{opacity:1}50%{opacity:.4}}
-.mascot .mbody{width:104px;height:92px;background:linear-gradient(180deg,#ffd066,#ffb830);border-radius:28px;border-bottom:7px solid #c47d10;
-  box-shadow:inset 0 3px 0 rgba(255,255,255,.4),0 12px 30px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;gap:12px;}
-.mascot .eye{width:24px;height:26px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;}
-.mascot .eye i{width:11px;height:12px;background:#241b45;border-radius:50%;margin-top:3px;}
-.mascot .mshadow{width:72px;height:12px;background:rgba(0,0,0,.28);border-radius:50%;filter:blur(4px);margin:10px auto 0;}
+/* The mascot is the robot on the home-screen icon (icon-512.png,
+   apple-touch-icon.png), measured off it: a body 1.38 times as wide as it
+   is tall, a quarter of its width rounded off each corner, an orange base
+   an eighth of its height, two big round eyes with centred pupils, and a
+   mint light on a short gold stalk. It was a squarer robot with small oval
+   eyes and a thin brown antenna — the old icon's — so the splash and the
+   icon a player taps to open it were two different robots. */
+.mascot{position:relative;width:116px;margin:0 auto;}
+.mascot .ant{position:absolute;left:50%;top:-10px;transform:translateX(-50%);width:7px;height:12px;
+  background:linear-gradient(180deg,#fdb11b,#feb825);border-radius:3px;}
+.mascot .antlight{position:absolute;left:50%;top:-32px;transform:translateX(-50%);width:23px;height:23px;border-radius:50%;
+  background:radial-gradient(circle at 36% 30%,#a8f5d2 0 16%,#67e7b1 42%,#41ce9e 100%);
+  box-shadow:0 0 8px rgba(90,223,173,.7);animation:antblink 1.6s ease-in-out infinite;}
+/* the light stays lit, as it is on the icon; only its glow breathes */
+@keyframes antblink{0%,100%{box-shadow:0 0 9px rgba(90,223,173,.75)}50%{box-shadow:0 0 2px rgba(90,223,173,.35)}}
+.mascot .mbody{width:116px;height:84px;padding-top:4px;background:linear-gradient(180deg,#fed43e,#ffcb2d 55%,#fec425);
+  border-radius:30px;border-bottom:11px solid #fda122;
+  box-shadow:inset 0 2px 0 rgba(255,236,150,.75),0 12px 30px rgba(0,0,0,.35);
+  display:flex;align-items:center;justify-content:center;gap:15px;}
+.mascot .eye{width:34px;height:34px;background:#fbfbfd;border-radius:50%;display:flex;align-items:center;justify-content:center;}
+.mascot .eye i{width:15.5px;height:15.5px;background:#1e185c;border-radius:50%;}
+.mascot .mshadow{width:84px;height:12px;background:rgba(0,0,0,.28);border-radius:50%;filter:blur(4px);margin:10px auto 0;}
 #contBtn{position:relative;z-index:1;margin-top:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);
   color:#e8e2ff;border-radius:999px;padding:10px 22px;font-size:var(--fs-md);font-weight:var(--fw-medium);}
 
@@ -629,6 +693,9 @@ button{font-family:inherit;border:none;cursor:pointer;color:var(--ink);}
   background:rgba(36,146,189,.28);box-shadow:0 0 0 1.5px rgba(36,146,189,.5);}
 /* how the cost grows with the input — O(n) vs O(n^2) without the notation */
 #mgCost{margin:8px 0 0;font-size:var(--fs-sm);font-weight:var(--fw-bold);color:var(--ink2);}
+/* a run fills these; empty, their margins were 17px of nothing above the
+   hint, pushing its last line under the edge of the board tab */
+#mgVars:empty,#mgCost:empty{display:none;}
 #mgCost .crow{display:flex;align-items:center;gap:7px;margin:3px 0;}
 #mgCost .clbl{min-width:74px;text-align:right;opacity:.8;}
 #mgCost .cbar{height:9px;border-radius:999px;background:linear-gradient(90deg,#54d66a,#ffb830);min-width:3px;}
@@ -692,6 +759,9 @@ button{font-family:inherit;border:none;cursor:pointer;color:var(--ink);}
 #authBox .authform{display:none;margin-top:8px;}
 #authBox.open .authform{display:flex;}
 #authBox .authbtn.out{flex:0 0 auto;}
+/* an email is one unbreakable word: a long one pushed Log out off a 375px
+   phone. It gives way instead, and the full address is its title */
+#authBox .authrow b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 
 /* --- run/creator bars: square icon buttons, setup folded behind ⚙ --- */
 /* the bar no longer carries .mg-top, so it needs its own button baseline */
@@ -724,8 +794,6 @@ button{font-family:inherit;border:none;cursor:pointer;color:var(--ink);}
 /* ---- 📈 the market ticker: prices, the live event and the 📋 order on the clock.
    It sits under the top bar in the world view only, and hides behind any sheet. ---- */
 /* right edge stops short of the vertical icon column, or the last chip hides under it */
-#ticker{position:fixed;left:0;right:66px;top:calc(var(--sat) + 58px);z-index:12;
-  padding:0 0 0 10px;pointer-events:none;display:flex;flex-direction:column;gap:5px;align-items:flex-start;}
 #ticker .tk-row{display:flex;flex-wrap:wrap;gap:5px;}
 #ticker .tk{display:inline-flex;align-items:center;gap:3px;background:rgba(23,17,48,.82);
   border:1.5px solid rgba(255,255,255,.09);border-radius:999px;padding:3px 9px;
@@ -758,22 +826,6 @@ button{font-family:inherit;border:none;cursor:pointer;color:var(--ink);}
   --lift:0 6px 18px rgba(0,0,0,.34);
 }
 
-/* ---- top: one status bar + one tool tray (was 8 floating objects) ---- */
-#topbar{align-items:center;gap:10px;}
-#topbar #stats{flex-wrap:nowrap;gap:0;padding:3px;border-radius:999px;pointer-events:auto;
-  background:var(--glass);backdrop-filter:blur(16px);border:1px solid var(--hair);box-shadow:var(--lift);}
-#stats .chip{position:relative;background:none;border:none;box-shadow:none;backdrop-filter:none;
-  border-radius:999px;padding:5px 12px;font-size:var(--fs-md);font-weight:var(--fw-bold);gap:5px;}
-#stats .chip+.chip::before{content:"";position:absolute;left:0;top:50%;margin-top:-8px;
-  width:1px;height:16px;background:var(--hair);}
-#stats #lvlChip{padding-bottom:10px;}
-#stats #xpBar{left:12px;right:12px;bottom:4px;height:3px;}
-#topbar #tbBtns{padding:3px;gap:3px;border-radius:var(--r-card);pointer-events:auto;
-  background:var(--glass);backdrop-filter:blur(16px);border:1px solid var(--hair);box-shadow:var(--lift);}
-#tbBtns .iconbtn{width:38px;height:38px;border-radius:var(--r-ctl);font-size:17px;color:var(--ink);
-  background:var(--glass-hi);border:none;box-shadow:none;backdrop-filter:none;
-  transition:transform .09s,background .12s;}
-#tbBtns .iconbtn:active{transform:scale(.93);background:var(--glass-on);}
 
 /* ---- bottom: Code|Build as ONE segmented control, FAB is the only accent ---- */
 #bottombar{gap:0;align-items:center;}
@@ -797,7 +849,8 @@ button{font-family:inherit;border:none;cursor:pointer;color:var(--ink);}
 #buildBar{background:var(--glass);backdrop-filter:blur(18px);border:1px solid var(--hair);
   border-radius:20px;box-shadow:var(--lift);padding:10px;}
 #buildBar .bb-cats{gap:3px;background:rgba(0,0,0,.24);border-radius:var(--r-ctl);padding:3px;}
-#buildBar .bb-cat{background:none;border:none;box-shadow:none;border-radius:var(--r-ctl);padding:8px 4px;}
+/* a segmented control is 40px tall wherever it is (Style's poses too) */
+#buildBar .bb-cat{background:none;border:none;box-shadow:none;border-radius:var(--r-ctl);padding:8px 4px;min-height:40px;}
 #buildBar .bb-cat:active{transform:none;background:var(--glass-hi);}
 #buildBar .bb-cat.sel{background:var(--glass-on);color:var(--ink);border:none;}
 #buildBar .bb-item{background:var(--glass-hi);border:1px solid transparent;border-radius:var(--r-card);}
@@ -844,7 +897,7 @@ button{font-family:inherit;border:none;cursor:pointer;color:var(--ink);}
 .blk{border-bottom-width:2.5px;border-radius:var(--r-ctl);}
 .pblk{border-bottom-width:2.5px;border-radius:var(--r-ctl);box-shadow:inset 0 1px 0 rgba(255,255,255,.16);}
 .pcat h4{font-size:var(--fs-xs);letter-spacing:1.4px;opacity:.8;}
-.pcat .row{gap:5px;}
+.pcat .row{gap:6px;}
 #programWrap{background:rgba(0,0,0,.2);border-radius:var(--r-card);}
 
 /* ---- dialogs & overlays ---- */
@@ -865,10 +918,6 @@ button{font-family:inherit;border:none;cursor:pointer;color:var(--ink);}
 
 /* ---- phones: the status bar stacks instead of overflowing ---- */
 @media (max-width: 600px){
-  #topbar #stats{flex-wrap:wrap;border-radius:var(--r-card);gap:1px;}
-  #stats .chip{padding:4px 10px;font-size:var(--fs-sm);}
-  #stats .chip+.chip::before{display:none;}
-  #tbBtns .iconbtn{width:36px;height:36px;font-size:16px;border-radius:var(--r-ctl);}
   #bottombar #codeBtn,#bottombar #buildBtn{height:46px;padding:0 15px;font-size:var(--fs-md);}
 }
 
@@ -900,18 +949,6 @@ button{font-family:inherit;border:none;cursor:pointer;color:var(--ink);}
 #buildBar .bb-res{color:var(--ink2);font-size:var(--fs-sm);}
 
 /* ---- the market handle: one row inside the top bar, panel folds out of it ---- */
-#topbar{flex-wrap:wrap;}
-#ticker{position:static;order:3;flex:0 0 100%;padding:0;margin-top:7px;gap:0;}
-#ticker .tk-btn{pointer-events:auto;display:inline-flex;align-items:center;gap:8px;font-family:inherit;
-  background:var(--glass);backdrop-filter:blur(16px);border:1px solid var(--hair);border-radius:999px;
-  padding:5px 12px;font-size:var(--fs-sm);font-weight:var(--fw-bold);color:var(--ink);box-shadow:var(--lift);
-  transition:transform .09s,border-color .15s;}
-#ticker .tk-btn:active{transform:scale(.96);}
-#ticker .tk-btn.live{border-color:rgba(255,184,48,.65);}
-#ticker .tk-btn .tk-ic{display:inline-flex;}
-#ticker .tk-btn .tk-rate{color:#bff3c8;}
-#ticker .tk-btn .tk-clk{color:var(--accent2);}
-#ticker .tk-btn .tk-car{color:var(--ink2);font-size:var(--fs-xs);margin-left:-2px;}
 #ticker .tk-panel{pointer-events:auto;margin-top:7px;width:min(300px,calc(100vw - 92px));
   background:var(--glass);backdrop-filter:blur(18px);border:1px solid var(--hair);border-radius:var(--r-card);
   box-shadow:var(--lift);padding:10px;display:flex;flex-direction:column;gap:8px;}
@@ -925,33 +962,6 @@ button{font-family:inherit;border:none;cursor:pointer;color:var(--ink);}
 #ticker .tk-order{background:var(--glass-hi);border-color:rgba(122,77,255,.45);border-radius:var(--r-ctl);
   flex-wrap:wrap;gap:6px 8px;backdrop-filter:none;}
 
-/* ---- top bar: market handle at the very top, resources right beneath it ----
-   Before: [stats | icon tray] shared one flex line and #ticker wrapped to a
-   third. On phones the tray is a vertical column 161px tall, so that first line
-   was 161px tall — the stats pill floated in the middle of it and the market
-   handle landed 178px down the screen, nowhere near the row it belongs with.
-   The tray comes out of flow and pins itself top-right; what is left is a simple
-   column: the resources flush at the top, the market handle directly under them. */
-#topbar{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;
-  flex-wrap:nowrap;gap:7px;padding-right:180px;}
-/* position:STATIC on purpose. Two reasons: the old fixed-position rule left a
-   top:58px behind, and any positioned value turns that leftover inset into a 58px
-   nudge (which was pushing the handle away from the resources); and static keeps
-   #topbar as the panel's containing block, so the panel can open below BOTH rows
-   instead of below the handle alone. */
-#topbar #ticker{order:1;position:static;top:auto;left:auto;right:auto;bottom:auto;
-  flex:none;width:auto;margin:0;}
-#topbar #stats{order:0;flex:none;}
-#topbar #tbBtns{position:absolute;top:0;right:0;}
-/* The panel is anchored to the BOTTOM OF THE TOP BAR (#topbar is position:fixed,
-   so it is the containing block), not to the handle. Two reasons: it never grows
-   the handle's row, so opening the market cannot shove the resources down; and it
-   opens below BOTH rows, so the handle and the resources both stay readable
-   while it is open. */
-#topbar .tk-panel{position:absolute;top:100%;left:0;margin-top:7px;z-index:2;}
-/* the tray is a 4-wide row above 600px and a narrow column below it, so the space
-   the two left-hand rows must keep clear of it differs */
-@media (max-width: 600px){ #topbar{padding-right:52px;} }
 
 /* ---- 📚 My Functions ---- */
 #funcLib{height:82vh;z-index:60;}
@@ -1111,6 +1121,11 @@ button{font-family:inherit;border:none;cursor:pointer;color:var(--ink);}
   border:1px solid rgba(255,214,107,.42);
   box-shadow:0 6px 20px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.10);}
 #journey .j-btn:active{transform:scale(.985);}
+/* The mission card sits where the build bar and an object's menu open, and
+   both are translucent: its words read through the tiles of one and stick
+   out either side of the other. While either is up, the card steps aside —
+   at once, not on renderJourney's next second. */
+body:has(#buildBar.on) #journey,body:has(#objMenu.open) #journey{display:none !important;}
 #journey .j-em{font-size:20px;line-height:1;flex:0 0 auto;}
 #journey .j-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;}
 #journey .j-tx b{font-size:var(--fs-sm);font-weight:var(--fw-bold);color:var(--ink);
@@ -1189,16 +1204,23 @@ button{font-family:inherit;border:none;cursor:pointer;color:var(--ink);}
 #agegate h2{font-size:var(--fs-xl);margin:2px 0 8px;color:#fff;}
 .age-sub{font-size:var(--fs-sm);line-height:1.55;color:#cfc4f5;margin:0 0 18px;}
 #ageSelects{display:flex;gap:8px;margin-bottom:16px;}
+/* The page keeps its layout in Hebrew (i18n.js on()), but month-then-year is
+   read, not reached for: a right-to-left reader meets the month first. */
+:root[lang="he"] #ageSelects{flex-direction:row-reverse;}
 #ageSelects select{flex:1;min-width:0;padding:13px 10px;border-radius:var(--r-card);font-size:var(--fs-md);font-weight:var(--fw-bold);
   color:var(--ink);background:rgba(0,0,0,.28);border:1px solid var(--hair);appearance:none;
   text-align:center;text-align-last:center;}
 #ageGo{width:100%;padding:14px;font-size:var(--fs-md);}
 #ageGo:disabled{opacity:.45;}
-.age-priv{display:inline-block;margin-top:16px;color:#b9a9ec;font-size:var(--fs-sm);
+/* a link a finger has to hit: 44px tall, the padding taken out of the margin
+   so nothing around it moves */
+.age-priv{display:inline-block;margin-top:4px;padding:12px 14px;color:#b9a9ec;font-size:var(--fs-sm);
   font-weight:var(--fw-medium);text-decoration:underline;text-underline-offset:3px;}
-.sp-priv{margin-top:10px;text-align:center;}
-.sp-priv a{color:#b9a9ec;font-size:var(--fs-sm);font-weight:var(--fw-medium);
+.sp-priv{margin-top:0;text-align:center;}
+.sp-priv a{display:inline-block;padding:12px 14px;color:#b9a9ec;font-size:var(--fs-sm);font-weight:var(--fw-medium);
   text-decoration:underline;text-underline-offset:3px;}
+/* a finger-sized link: 39px tall with its padding, now 44 */
+.age-priv,.sp-priv a{min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center;}
 .agenote{font-size:var(--fs-sm);font-weight:var(--fw-medium);line-height:1.55;color:#cfc4f5;
   padding:11px 13px;border-radius:var(--r-card);background:rgba(255,255,255,.07);
   border:1px solid rgba(255,255,255,.16);}
@@ -1231,3 +1253,10 @@ button{font-family:inherit;border:none;cursor:pointer;color:var(--ink);}
         mask-image:linear-gradient(to bottom,transparent,#000 22px);}
 .fade-t.fade-b{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 22px,#000 calc(100% - 26px),transparent);
         mask-image:linear-gradient(to bottom,transparent,#000 22px,#000 calc(100% - 26px),transparent);}
+/* the same for a row that scrolls sideways: only the edge with more beyond it */
+.fade-r{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);
+        mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);}
+.fade-l{-webkit-mask-image:linear-gradient(to right,transparent,#000 28px);
+        mask-image:linear-gradient(to right,transparent,#000 28px);}
+.fade-l.fade-r{-webkit-mask-image:linear-gradient(to right,transparent,#000 28px,#000 calc(100% - 28px),transparent);
+        mask-image:linear-gradient(to right,transparent,#000 28px,#000 calc(100% - 28px),transparent);}

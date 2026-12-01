@@ -129,7 +129,12 @@ const ICONS={/* ---- v3: the last of the UI emoji ---- */
 "🗺️":W('<rect x="4.4" y="4.4" width="15.2" height="15.2" rx="2.6" '+ST+' stroke-width="2.1"/><path d="M4.4 12 H19.6 M12 4.4 V19.6" '+ST+' stroke-width="2.1"/>'),
 "🐍":W('<path d="M9 5.5 L4.5 12 L9 18.5 M15 5.5 L19.5 12 L15 18.5" '+ST+' stroke-width="2.4"/>'),
 "🖌️":W('<path d="M13.8 4.2 l6 6 L12 18 l-6-6 Z" fill="#5ab8ff"/><path d="M5.6 12.4 l6 6 -1.4 1.4 c-2 2-6.6 2.2-6.6 2.2 s.2-4.6 2.2-6.6 Z" fill="#ffb830"/>'),
-"🤖":W('<rect x="5.4" y="8" width="13.2" height="10.8" rx="3.2" fill="#5ab8ff"/><circle cx="9.4" cy="12.6" r="1.7" fill="#241b45"/><circle cx="14.6" cy="12.6" r="1.7" fill="#241b45"/><path d="M10 16 h4" stroke="#241b45" stroke-width="1.8" stroke-linecap="round"/><rect x="11" y="4.4" width="2" height="3.4" rx="1" fill="#5ab8ff"/><circle cx="12" cy="3.8" r="1.5" fill="#ff5d73"/>'),
+/* the robot is the one on the home-screen icon (icon-512.png) and the
+   splash (.mascot in styles.css), at the same proportions: a wide gold
+   body on an orange base, big round eyes with centred pupils, a mint light
+   on a short gold stalk. Flat fills only — a gradient needs an id, and a
+   hundred inline copies of one id is a bug waiting in the DOM. */
+"🤖":W('<circle cx="2.9" cy="13.6" r="1.7" fill="#35325e"/><circle cx="21.1" cy="13.6" r="1.7" fill="#35325e"/><circle cx="2.5" cy="13.6" r=".8" fill="#ffe590"/><circle cx="21.5" cy="13.6" r=".8" fill="#ffe590"/><rect x="11.45" y="4.4" width="1.1" height="3.6" rx=".55" fill="#35325e"/><circle cx="12" cy="4" r="1.95" fill="#4fcfa6"/><circle cx="11.85" cy="3.8" r="1.6" fill="#86f2cc"/><circle cx="11.4" cy="3.4" r=".55" fill="#e2fff4"/><rect x="3" y="7.6" width="18" height="13.6" rx="5.4" fill="#ec961a"/><rect x="3" y="7.6" width="17" height="12.6" rx="5" fill="#ffc530"/><ellipse cx="11.8" cy="7.7" rx="2.2" ry=".85" fill="#35325e"/><rect x="5.3" y="10.1" width="12.8" height="8.2" rx="3.4" fill="#ec961a" opacity=".75"/><rect x="5.9" y="10.7" width="11.6" height="7" rx="3" fill="#171a44"/><rect x="8.1" y="11.8" width="2.2" height="3.4" rx="1.1" fill="#a8f8ff"/><rect x="13.1" y="11.8" width="2.2" height="3.4" rx="1.1" fill="#a8f8ff"/><path d="M10.5 16.2Q11.7 17.1 12.9 16.2" stroke="#a8f8ff" stroke-width=".8" stroke-linecap="round" fill="none"/>'),
 "✏️":W('<path d="M4.4 19.6 v-4.2 L15.4 4.4 a1.9 1.9 0 0 1 2.7 0 l1.5 1.5 a1.9 1.9 0 0 1 0 2.7 L8.6 19.6 Z" '+ST+' stroke-width="2.2"/>'),
 "🦉":W('<circle cx="12" cy="12.6" r="8.6" fill="#c98d4b"/><circle cx="8.9" cy="10.8" r="2.9" fill="#fff"/><circle cx="15.1" cy="10.8" r="2.9" fill="#fff"/><circle cx="8.9" cy="10.8" r="1.3" fill="#241b45"/><circle cx="15.1" cy="10.8" r="1.3" fill="#241b45"/><path d="M12 13 l-1.6 2.2 h3.2 Z" fill="#ffb830"/>'),
 "🚚":W('<rect x="2.8" y="6.8" width="11.2" height="8.8" rx="1.6" fill="#5ab8ff"/><path d="M14 9.8 h4.2 L20.8 13 v2.6 H14 Z" fill="#4aa3e8"/><circle cx="7.4" cy="17.2" r="2.1" fill="#241b45"/><circle cx="16.6" cy="17.2" r="2.1" fill="#241b45"/>'),
@@ -227,8 +232,17 @@ function svgFor(ch){
   return null;
 }
 const SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,PRE:1,svg:1,SVG:1,CANVAS:1,INPUT:1};
+/* A <pre> or a field is code or the player's own text. walk() skips them
+   on the way down, but a text node that ARRIVES inside one reaches
+   processText directly — and an emoji swapped for an icon in the Python
+   listing is a different width from the one in the field typed over it. */
+function inSkipped(n){
+  for(let p=n.parentNode;p&&p.nodeType===1;p=p.parentNode)if(p.tagName==="PRE"||p.tagName==="TEXTAREA")return true;
+  return false;
+}
 function processText(tn){
   if(!tn.parentNode)return; // node was detached before this batched mutation ran
+  if(inSkipped(tn))return;
   const s=tn.nodeValue; if(!s)return;
   RX.lastIndex=0; if(!RX.test(s))return;
   const frag=document.createDocumentFragment();
@@ -250,7 +264,7 @@ function processText(tn){
 }
 function walk(node){
   if(node.nodeType===3){processText(node);return;}
-  if(node.nodeType!==1||SKIP[node.tagName])return;
+  if(node.nodeType!==1||SKIP[node.tagName]||inSkipped(node))return;
   if(node.classList&&node.classList.contains('ui-emoji'))return;
   const kids=[...node.childNodes];
   for(const k of kids)walk(k);

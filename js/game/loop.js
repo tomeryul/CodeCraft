@@ -1,5 +1,10 @@
 "use strict";
 /* ---------------- simulation loop ---------------- */
+// one tick of this robot, in ms: its speed upgrade, the agility perk, a full bag and its kind's pace
+function robotStepMs(r){
+  const heavy=r.cap>0&&typeof bagCount==="function"&&bagCount(r)>=r.cap;
+  return ROBOT_STEP_MS*(heavy?HEAVY_SLOW:1)/(r.speed||1)/(1+(typeof skills!=="undefined"?skills.agility.lvl*.015:0))/(kindOf(r).pace||1);
+}
 let last=0, slowAcc=0, started=false, simTime=0;
 function loop(t){
   requestAnimationFrame(loop);
@@ -9,8 +14,13 @@ function loop(t){
   simTime+=dt;now=simTime;lastDtSec=dt/1000;
   for(const r of robots){
     if(!r.nextAct)r.nextAct=simTime;
-    const step=340/r.speed/(1+skills.agility.lvl*.015); // agility skill perk
-    while(simTime>=r.nextAct){r.nextAct+=step;tickRobot(r);}
+    const step=robotStepMs(r);
+    while(simTime>=r.nextAct){
+      r.nextAct+=step;
+      const a0=r.anim;tickRobot(r);
+      // a swing takes longer than a step (WORK_TICKS)
+      if(r.anim!==a0&&r.anim&&WORK_ACTS[r.anim.type])r.nextAct+=step*(workTicks(r,r.anim.type)-1);
+    }
   }
   // slow world tick (1s): growth, respawns, animals hud
   slowAcc+=dt;
@@ -55,7 +65,10 @@ function loop(t){
 /* Looked at ten times a second, not on every frame, and never trusted
    while a sheet is moving: a sheet being dragged or springing shows the
    world again from its first pixel, so it is drawn again at once. A press
-   anywhere may be the start of that, so it draws for a moment regardless. */
+   where a drag can start — a sheet's header, the edge a Back swipe comes
+   from — may be the start of that, so it draws for a moment regardless.
+   Not a press anywhere: a tap on a menu tile used to buy half a second of
+   world drawn under an opaque page, in the frames of its own transition. */
 let worldCovered=false, coverChk=0;
 function worldHidden(){
   if(document.getElementById("ccCele"))return true;
@@ -67,11 +80,15 @@ function worldHidden(){
   }
   return false;
 }
-addEventListener("pointerdown",()=>{worldCovered=false;coverChk=30;},true);
+addEventListener("pointerdown",e=>{
+  const t=e.target, head=t&&t.closest&&t.closest(".m-head,.v5-head,.ed-head");
+  if(head||e.clientX<28){worldCovered=false;coverChk=30;}
+},true);
 function updateExecHighlight(){
   if(!$("editor").classList.contains("open"))return;
   const r=R();
-  const on=r.running&&r.curUid?document.querySelector('#programEl .blk[data-uid="'+r.curUid+'"]'):null;
+  /* r.peek: the time machine is standing on an earlier step of a board run */
+  const on=(r.running||r.peek)&&r.curUid?document.querySelector('#programEl .blk[data-uid="'+r.curUid+'"]'):null;
   document.querySelectorAll("#programEl .blk.exec").forEach(el=>{if(el!==on)el.classList.remove("exec");});
   if(on&&!on.classList.contains("exec"))on.classList.add("exec");
   /* rebuilt only when a value changed: this runs three times a second */

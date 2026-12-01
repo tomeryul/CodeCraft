@@ -61,6 +61,13 @@ chrome.stderr.on("data", d => { chromeErr += d; if (chromeErr.length > 2000) chr
 chrome.on("error", e => { chromeErr += "\nspawn failed: " + e.message; });
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+/* A ▶ run on a board is paced to be watched (340ms a step, a swing one
+   tick more), so a real-time run is waited for, not timed: poll until
+   `expr` is true, at most `max` ms. */
+async function until(expr, max) {
+  for (let t = 0; t < max; t += 250) { if (await ev(expr) === true) return true; await sleep(250); }
+  return false;
+}
 function get(p) {
   return new Promise((res, rej) => {
     http.get({ host: "127.0.0.1", port: PORT, path: p }, r => {
@@ -304,7 +311,10 @@ async function ev(expr) {
     renderProgram(); mgUpdateCount(); mgRun();
     return 'running';
   })()`);
-  await sleep(7000);
+  /* a ▶ run is paced to be watched (340ms a step, a swing one tick more):
+     the house is ~14s of robot, so wait for it rather than a fixed time */
+  await until("player.projects.house === 1", 30000);
+  await sleep(1500);   // and the card that follows the win
   check("house project completed", await ev("player.projects.house") === 1, await ev("JSON.stringify(player.projects)"));
   check("monument placed in the world", await ev(`[...objects.values()].some(o=>o.type==='proj'&&o.em==='🏡')`) === true);
   /* the level stays on screen under its card until the player moves on
@@ -381,7 +391,7 @@ async function ev(expr) {
     renderProgram();mgRun();
     return 'running';
   })()`);
-  await sleep(2500);
+  await until("!!mgState && mgState.solved === true", 12000);
   check("creator solve marks challenge as proven", await ev("mgState && mgState.solved === true") === true, await ev("mgState&&JSON.stringify({solved:mgState.solved,bricks:[...mgState.robot.bricks]})"));
   check("offline publish is blocked gracefully", await ev(`(()=>{document.getElementById('mgPublish').click();return mgState!==null;})()`) === true);
   await ev(`mgExit(false); document.getElementById('editor').classList.remove('open','max'); 'ok'`);
@@ -421,6 +431,73 @@ async function ev(expr) {
   await sleep(700);
   check("a worn-out robot is too tired to work", await ev("R().tired") === true, await ev("JSON.stringify({e:R().energy,tired:R().tired})"));
   check("Rest restores energy", await ev(`(()=>{const r=R();stopRobot(r);r.energy=5;doAction(r,{t:'rest',n:2});return r.energy;})()`) >= 60);
+
+  console.log("▶ robot moments: what an action came to is what the robot plays");
+  /* A step into the edge of the world, into water, into a rock; a bag
+     that will not take one more; an empty battery; a sale; a program that
+     ran out. Each becomes r.anim — a clip render.js plays (RIG_OF) — and a
+     full bag makes the walk home a slog, on the clock as well as on screen. */
+  const MOM = JSON.parse(await ev(`(()=>{
+    const r=R(), o={};
+    stopRobot(r); r.anim=null; r.energy=100; for(const k in r.inv)r.inv[k]=0;
+    const at=(x,y,d)=>{r.x=x;r.y=y;r.rx=x;r.ry=y;r.dir=d;r.blocked=false;r.anim=null;};
+    const clear=(x,y)=>{objects.delete(key(x,y));terrain[key(x,y)]=T_GRASS;};
+    // the edge of the world, on land
+    clear(W-1,10); at(W-1,10,1); doAction(r,{t:'move'}); o.edge=r.anim&&r.anim.type; o.edgeStay=r.x===W-1;
+    // water ahead
+    clear(20,10); terrain[key(21,10)]=T_WATER; objects.delete(key(21,10)); at(20,10,1);
+    doAction(r,{t:'move'}); o.water=r.anim&&r.anim.type; o.waterStay=r.x===20;
+    // a rock ahead
+    clear(20,12); objects.set(key(21,12),{type:'rock'}); terrain[key(21,12)]=T_GRASS; at(20,12,1);
+    doAction(r,{t:'move'}); o.rock=r.anim&&r.anim.type;
+    // a bag that is full, at a tree
+    clear(20,14); objects.set(key(21,14),{type:'tree',stage:2}); at(20,14,1);
+    const step0=robotStepMs(r); r.inv.wood=r.cap; const step1=robotStepMs(r);
+    doAction(r,{t:'chop'}); o.full=r.anim&&r.anim.type; o.slower=step1/step0; o.heavyK=HEAVY_SLOW;
+    r.inv.wood=0;
+    // no battery for it
+    r.energy=1; doAction(r,{t:'chop'}); o.flat=r.anim&&r.anim.type; r.energy=100;
+    // a sale
+    r.inv.wood=3; sellInv(r); o.sale=r.anim&&r.anim.type;
+    // a program that ran to its end
+    at(20,16,2); r.program=[{t:'turnL',uid:1}]; startRobot(r); tickRobot(r); tickRobot(r);
+    o.end=r.anim&&r.anim.type; o.stopped=!r.running;
+    // a wave for the player, only from a robot with nothing to do
+    stopRobot(r); r.anim=null; robotHello(r); o.hello=r.anim&&r.anim.type;
+    // a cheer is not cut short by the next action
+    r.anim=null; r.running=true; robotsCheer(); o.cheer=r.anim&&r.anim.type;
+    doAction(r,{t:'turnR'}); o.kept=r.anim&&r.anim.type; stopRobot(r); r.anim=null;
+    // every moment is a clip the rig has
+    o.missing=Object.keys(RIG_OF).filter(k=>!CC_RIG.anim[RIG_OF[k]]);
+    o.timed=['bump','edge','teeter','stuff','slump','sell','done','hello','cheer'].every(k=>animMs(k,420)>=300);
+    return JSON.stringify(o);
+  })()`));
+  check("a step off the edge of the world is a bump into it, and goes nowhere",
+    MOM.edge === 'edge' && MOM.edgeStay === true, MOM);
+  check("a step into water is a teeter on the edge, not a swim", MOM.water === 'teeter' && MOM.waterStay === true, MOM);
+  check("a step into a rock is a bump", MOM.rock === 'bump', MOM);
+  check("a bag that will not take one more is stuffed, and pops back", MOM.full === 'stuff', MOM);
+  check("a full bag slows the walk home", MOM.heavyK > 1 && Math.abs(MOM.slower - MOM.heavyK) < .001, MOM);
+  check("an empty battery sags instead of swinging", MOM.flat === 'slump', MOM);
+  check("a sale plays the sale", MOM.sale === 'sell', MOM);
+  check("a program that runs out ends in a little hop", MOM.end === 'done' && MOM.stopped === true, MOM);
+  check("an idle robot waves when it is picked", MOM.hello === 'hello', MOM);
+  check("a level up cheers, and the next action does not cut it short",
+    MOM.cheer === 'cheer' && MOM.kept === 'cheer', MOM);
+  check("every moment is a clip the rig has, with a length", MOM.missing.length === 0 && MOM.timed === true, MOM);
+  /* It stands where the trees and rocks stand on their tiles — feet in the
+     lower part of its own tile, not on the line to the next one. */
+  const FEET = JSON.parse(await ev(`(async()=>{
+    const r=R(); stopRobot(r); r.anim=null; r.x=30;r.y=30;r.rx=30;r.ry=30;
+    cam.x=30.5*TILE; cam.y=30.5*TILE; follow=false;
+    document.querySelectorAll('.sheet.open').forEach(e=>e.classList.remove('open'));
+    document.querySelectorAll('#ccCele').forEach(e=>e.remove());
+    for(let k=0;k<12;k++)await new Promise(f=>requestAnimationFrame(f));   // the world is drawn again
+    const g=CC_RIG.botFor(r).anchors.ground;
+    return JSON.stringify({foot:CC_RIG.FOOT,y:g&&(g.y/TILE-30),x:g&&(g.x/TILE-30)});
+  })()`));
+  check("the robot's feet stand inside its own tile, low, like a tree's",
+    FEET.y > .6 && FEET.y < .9 && Math.abs(FEET.x - .5) < .05, FEET);
 
   console.log("▶ scoop water");
   const water = await ev(`(()=>{
@@ -642,6 +719,28 @@ async function ev(expr) {
   })()`);
   const RTS = JSON.parse(rtSort);
   check("saved sort challenge replays with its 3 numbered bricks", RTS.bricks===3 && RTS.nums==='2,3,1', rtSort);
+
+  /* Saving a tweak used to add another copy each time: Save, Save was two
+     levels, and picking the draft back up and saving was a third. */
+  console.log("▶ saving a level again updates it — it does not add a copy");
+  const sv = JSON.parse(await ev(`(()=>{
+    window.confirm=()=>true; player.myChallenges=[];
+    mgEnterCreator(); const p=mgState.proj; p.cells=[[2,1]]; p.start={x:0,y:1,dir:1}; p.name='Twice';
+    mgState.solved=true; saveMyChallenge();
+    mgState.solved=true; saveMyChallenge();
+    const twice=player.myChallenges.length;
+    mgExit(false); mgResumeDraft(); mgState.proj.maxBlocks=5; mgState.solved=true; saveMyChallenge();
+    const resumed=player.myChallenges.map(c=>c.maxBlocks).join(',');
+    mgExit(false); mgNewChallenge(); const q=mgState.proj; q.cells=[[2,1]]; q.start={x:0,y:1,dir:1}; q.name='Other';
+    mgState.solved=true; saveMyChallenge();
+    const fresh=player.myChallenges.map(c=>c.name).join(',');
+    mgExit(false); document.getElementById('editor').classList.remove('open','max');
+    player.myChallenges=[]; player.draft=null;
+    return JSON.stringify({twice,resumed,fresh});
+  })()`));
+  check("Save, Save is still one level", sv.twice===1, sv);
+  check("saving after Continue updates that level", sv.resumed==='5', sv);
+  check("a new board is a new level", sv.fresh==='Twice,Other', sv);
 
   console.log("▶ community row → challenge carries pre-placed bricks");
   const cc = await ev(`(()=>{
@@ -1384,7 +1483,7 @@ async function ev(expr) {
   check("...and picks a reachable target when the nearest is walled off", WT.wentRound === true, walkTo);
   check("nothing in range reads as blocked 🚧", WT.noneBlocks === true, walkTo);
   check("Walk To is the world's Basic movement block, and generates Python",
-    WT.inPalette === true && /walk_to_nearest\("iron"\)/.test(WT.py), walkTo);
+    WT.inPalette === true && /walk_to\("iron"\)/.test(WT.py), walkTo);
   check("...and step-by-step blocks are gone from the world palette but still RUN",
     WT.noStepping === true && WT.stepsStillRun === true, walkTo);
 
@@ -2034,7 +2133,7 @@ async function ev(expr) {
     OR.gotTheRightThing === true && OR.neverToldIt === true, ord);
   check("it reads as Python",
     /what = market\.order_wants\(\)/.test(OR.py) &&
-    /robot\.walk_to_nearest\(what\)/.test(OR.py), ord);
+    /robot\.walk_to\(what\)/.test(OR.py), ord);
   check("🔁 Repeat's variable chip asks once and leaves the block alone",
     OR.repeatHasNameChip === true && OR.promptedOnce === true &&
     OR.repeatStayedClean === true, ord);
@@ -2107,7 +2206,8 @@ async function ev(expr) {
       return Promise.resolve([]);
     };
     player.blocked=[];player.reported=[];
-    $("projects").classList.add("open");
+    // on the Community page — the one place its list is built now (projWant)
+    hubPage("community");
     await loadCommunity();
     const names=()=>[...document.querySelectorAll("#ccList .pcard")].map(c=>c.textContent);
     out.allThree=names().length;
@@ -2251,7 +2351,7 @@ async function ev(expr) {
     mgRun();
     return 'running';
   })()`);
-  await sleep(2500);
+  await until("!!mgState && mgState.solved === true", 12000);
   check("custom challenge solved via count-loop + if in the challenge VM", await ev("mgState && mgState.solved === true") === true, await ev("mgState && JSON.stringify([...mgState.robot.bricks])"));
   await ev(`mgExit(false); document.getElementById('editor').classList.remove('open','max'); 'ok'`);
 
@@ -2384,8 +2484,14 @@ async function ev(expr) {
   const CC_FIELD_HI = 160;  // js/game/wear-code.js FIELD.w.hi
   const CC_PAD_TIP = "Space INSIDE, between its border and whatever it is holding."; // js/game/wear-code.js FIELD.pad.tip
   const RENDER_SRC = fs.readFileSync(path.resolve(__dirname, "..", "js", "game", "render.js"), "utf8");
+  const RIG_SRC = fs.readFileSync(path.resolve(__dirname, "..", "js", "game", "robot-rig.js"), "utf8");
+  /* the robot is drawn by robot-rig.js now: the hat is painted inside the
+     head's own save/restore, so it inherits the nod, tilt, lean and squash */
+  const HEAD_SRC = (RIG_SRC.match(/\n  head\(g,ah,P\)\{[\s\S]*?\n  \}\n/) || [''])[0];
+  /* a shop hat (hatDraw) and a painted one (else) are both drawn before
+     the head's own last restore */
   check("the hat is drawn inside the robot's transform tree",
-    /if\(r\.hat[\s\S]{0,80}?\)\{[\s\S]{0,220}?ctx\.restore\(\);/.test(RENDER_SRC) &&
+    /if\(hat\)\{if\(hfront>=-\.12\)hatDraw\(\);\}[\s\S]{0,600}?CW\.hat\(g,W\.hat\)[\s\S]{0,300}?\n    \}\n    g\.restore\(\);\n  \}\n$/.test(HEAD_SRC) &&
     !/ctx\.translate\(cx\+2,cy\+bobY/.test(RENDER_SRC));
   /* the pieces reach the canvas: a dressed robot must not paint the same
      pixels as a bare one */
@@ -2437,9 +2543,23 @@ async function ev(expr) {
     makerOpen('outfit',null); mkSave();
     out.emptyRejected = player.myWear.length===1;
     makerExit();
+    /* deleting one asks first, and cancelling keeps it */
+    const conf=window.confirm;
+    window.confirm=()=>false; makerOpen('hat',id); mkDelete();
+    out.keptOnCancel = player.myWear.length===1;
+    makerExit();
     /* deleting one takes it off the robot it was on */
-    makerOpen('hat',id); mkDelete();
+    window.confirm=()=>true; makerOpen('hat',id); mkDelete();
+    window.confirm=conf;
     out.deleted = player.myWear.length===0 && robots[selRobot].hat===null;
+    /* a piece made from Style goes on the robot Style is dressing, which
+       need not be the one selected in the world */
+    const extra=makeRobot(homePos.x+1,homePos.y+1,'Dressee'); robots.push(extra);
+    const sel0=selRobot; styleOpen(); styleSel=robots.length-1; renderStyle();
+    makerOpen('hat',null); const id2=mkId;
+    mkAddPart(); mkSave();
+    out.dressedStyled = extra.hat===id2 && robots[sel0].hat!==id2;
+    styleClose(); robots.pop(); player.myWear=[]; robots[sel0].hat=null;
     /* a save someone else wrote is re-encoded, never trusted */
     const dirty=JSON.parse(JSON.stringify(buildSave()));
     dirty.player.myWear=[
@@ -2457,7 +2577,9 @@ async function ev(expr) {
   check("a built piece reaches the canvas", MADE.paints === true, JSON.stringify(MADE));
   check("a built piece survives buildSave → applySave", MADE.rt === true, JSON.stringify(MADE));
   check("a piece with nothing in it is not saved", MADE.emptyRejected === true, JSON.stringify(MADE));
+  check("deleting a piece asks first, and cancelling keeps it", MADE.keptOnCancel === true, JSON.stringify(MADE));
   check("deleting a piece takes it off the robot wearing it", MADE.deleted === true, JSON.stringify(MADE));
+  check("a piece made from Style goes on the robot Style was dressing", MADE.dressedStyled === true, JSON.stringify(MADE));
   /* the grid is the only thing a made piece can carry: a foreign save gets
      its markup stripped, its unknown slots dropped and its grid re-encoded
      to exactly 144 palette characters */
@@ -3166,9 +3288,9 @@ async function ev(expr) {
     return JSON.stringify({
       three:idle!==walk&&walk!==work&&idle!==work,
       posedDiffers:idle!==bare, moves:moves,
-      workLeans:Math.abs(P.rot)>1, workHasTool:!!P.TL,
-      /* the pose driver reads the same tables the world robot animates on */
-      sameTables:P.TL===ACT_TL.chop
+      workLeans:Math.abs(P.lean)>.05, workHasTool:P.tool==='axe',
+      /* the pose driver plays the same clip the world robot plays */
+      sameTables:JSON.stringify(P)===JSON.stringify(CC_RIG.pose('chop',((500/CC_RIG.anim.chop.dur)%1+1)%1,500,{fs:1}))
     });
   })()`));
   check("the preview strikes three different poses",
@@ -3180,11 +3302,56 @@ async function ev(expr) {
     POSE.workLeans === true && POSE.workHasTool === true, JSON.stringify(POSE));
   check("the preview animates on the world robot's own keyframes",
     POSE.sameTables === true, JSON.stringify(POSE));
-  /* the Academy board is the one caller that must NOT get a pose: it draws
-     the same token it always has */
-  check("the Academy board robot is still drawn without a pose",
-    /drawBoardRobot\([^;]*rw\?\{hat:rw\.hat,outfit:rw\.outfit,shoes:rw\.shoes\}:null\);/
-      .test(fs.readFileSync(path.resolve(__dirname, "..", "js", "game", "challenges.js"), "utf8")));
+  /* The board robot is the world robot, alive: it walks from cell to cell
+     across the tick, swings on a build, bumps the edge and jumps when the
+     level is solved. None of it may change what a program does: ⏭ Step
+     and anything calling mgTick itself still get one action per call. */
+  const BLOOK = JSON.parse(await ev(`(()=>{
+    const origSI=window.setInterval; window.setInterval=(fn,ms)=>{window.__lookMs=ms;return 0;};
+    const lvl=()=>({id:'look_'+Math.random(),em:'🧱',name:'L',desc:'',gw:5,gh:3,maxBlocks:9,
+      allowed:CHALLENGE_BLOCKS,coins:0,xp:0,mine:true,start:{x:0,y:1,dir:1},cells:[[2,1]],initial:[],tiles:[]});
+    const o={};
+    player.mgSpeed=1; mgEnter(lvl()); setTab('board');
+    mgRobot.program=[{t:'move',uid:1},{t:'move',uid:2},{t:'build',uid:3}];
+    mgRun(); o.ms=window.__lookMs;
+    const T0=now;
+    mgRunTick();                                   // one step
+    o.ruleX=mgState.robot.x;
+    const mid=mgLookStep(T0+o.ms*.5); o.midX=mid.x; o.walking=mid.wb>0||mid.gp>0;
+    mgRunTick(); mgRunTick();                      // the second step, then the build
+    o.buildClip=mgLk.anim&&mgLk.anim.clip; o.hold=mgState.hold;
+    o.bricks=mgState.robot.bricks.size;
+    mgRunTick(); o.heldBoard=mgState.running&&mgState.hold===0;   // the swing's extra tick
+    mgRunTick();                                   // and it is done
+    o.won=!mgState.running; o.endClip=mgLk.anim&&mgLk.anim.clip;
+    mgExit(false);
+    // a step into the edge is a bump; ⏭ Step never holds the board
+    mgEnter(lvl()); setTab('board');
+    mgRobot.program=[{t:'turnL',uid:1},{t:'move',uid:2},{t:'move',uid:3},{t:'build',uid:4}];
+    mgStep(); o.turnClip=mgLk.anim&&mgLk.anim.clip;
+    mgStep(); mgStep(); o.bumpClip=mgLk.anim&&mgLk.anim.clip; o.stillY=mgState.robot.y;
+    mgStep(); o.stepHold=mgState.hold;
+    mgStop(); mgExit(false);
+    // an open pit ahead: a teeter on its edge, not a bump
+    mgEnter(Object.assign(lvl(),{tiles:[[1,1,'pit']]})); setTab('board');
+    mgRobot.program=[{t:'move',uid:1}];
+    mgStep(); o.pitClip=mgLk.anim&&mgLk.anim.clip; o.pitStay=mgState.robot.x;
+    mgStop(); mgExit(false);
+    window.setInterval=origSI;
+    return JSON.stringify(o);
+  })()`));
+  check("a ▶ run is slow enough to see: a step is a third of a second",
+    BLOOK.ms === 340, JSON.stringify(BLOOK));
+  check("between two cells the board robot is drawn between them, walking",
+    BLOOK.ruleX === 1 && BLOOK.midX > .2 && BLOOK.midX < .8 && BLOOK.walking === true, JSON.stringify(BLOOK));
+  check("a build swings the hammer and holds the board one tick for it",
+    BLOOK.buildClip === 'build' && BLOOK.hold === 1 && BLOOK.bricks === 1 && BLOOK.heldBoard === true, JSON.stringify(BLOOK));
+  check("a solved level ends in a jump for joy",
+    BLOOK.won === true && BLOOK.endClip === 'celebrate', JSON.stringify(BLOOK));
+  check("a turn turns, and a step into the edge is a bump that goes nowhere",
+    BLOOK.turnClip === 'turn' && BLOOK.bumpClip === 'bump' && BLOOK.stillY === 0, JSON.stringify(BLOOK));
+  check("⏭ Step never holds the board for a swing", BLOOK.stepHold === 0, JSON.stringify(BLOOK));
+  check("a step toward an open pit teeters on its edge", BLOOK.pitClip === 'teeter' && BLOOK.pitStay === 0, JSON.stringify(BLOOK));
 
   check("a foreign save's pieces are re-encoded, not trusted",
     Array.isArray(MADE.clean) && MADE.clean.length === 1 &&

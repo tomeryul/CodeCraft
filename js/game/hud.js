@@ -5,33 +5,97 @@
    replaced the text node 60x a second, so the observer rebuilt every chip
    icon each frame. Write only when the string actually changed. */
 function setTxt(el,s){s=String(s);if(el.textContent!==s)el.textContent=s;}
-/* The XP fill is scaled, not resized (see #xpBar in styles.css), and this
-   runs every frame, so it writes only when the value moved. A rise within
-   the same level earns the one sweep of shine; a level-up resets the bar
-   and does not. */
+/* The XP ring round the ⭐ (css/hud.css) is --p, 0..1. updateHud runs
+   every tick, so it is written only when it moved. */
+function hudRing(el,p,snap){
+  const q=Math.round(Math.max(0,Math.min(1,p))*1000)/1000;
+  if(el._p===q)return false;
+  el._p=q; el.classList.toggle("lvup",!!snap); el.style.setProperty("--p",q);
+  return true;
+}
+/* An icon that changes (⚡ to 😴) is an emoji ui-icons.js swaps for SVG,
+   so the element's text is never the emoji again: remember what was set. */
+function hudIcon(el,s){ if(el._s!==s){el._s=s;el.textContent=s;} }
+/* 79882 is a number a child has to count the digits of; 79,882 is one
+   they can read. Commas in both languages. */
+function hudNum(n){ return Math.round(Number(n)||0).toLocaleString("en-US"); }
+/* XP is the ring round the ⭐. A rise within the same level earns the one
+   ripple (.gain); a level-up starts the ring again from empty without
+   unwinding it the whole way round (.lvup). */
 let hudXpWas=-1, hudLvlWas=-1;
 function hudXp(f){
   const q=Math.round(f*1000)/1000;
   if(q===hudXpWas&&player.level===hudLvlWas)return;
   const rose=hudXpWas>=0&&player.level===hudLvlWas&&q>hudXpWas;
+  const lvup=hudLvlWas>=0&&player.level!==hudLvlWas;
   hudXpWas=q; hudLvlWas=player.level;
-  $("xpFill").style.transform="scaleX("+q+")";
-  if(rose){ const b=$("xpBar"); b.classList.remove("gain"); void b.offsetWidth; b.classList.add("gain"); }
+  const sk=$("lvlChip").querySelector(".sk");
+  hudRing(sk,q,lvup);
+  if(rose){ sk.classList.remove("gain"); void sk.offsetWidth; sk.classList.add("gain"); }
 }
 function updateHud(){
-  setTxt($("coinsEl"),coins);
+  setTxt($("coinsEl"),hudNum(coins));
   setTxt($("lvlEl"),player.level);
   hudXp(Math.min(1,player.xp/xpNeed(player.level)));
   const r=R();
   // was: the top-2 inventory emoji appended here, so the chip's width changed
   // on every collect and the row it sits in could not hold a fixed shape. The
   // bag's contents live in the 🎒 sheet.
-  setTxt($("bagEl"),bagCount(r)+"/"+r.cap);
+  const n=bagCount(r), cap=Math.max(1,r.cap);
+  setTxt($("bagEl"),n+"/"+r.cap);
+  /* the number warns before the bag is full: a full bag is the robot
+     walking home, so it is worth seeing coming */
+  const bag=$("bagChip");
+  bag.classList.toggle("near",n<cap&&n/cap>=.75);
+  bag.classList.toggle("full",n>=cap);
   const en=Math.round(r.energy==null?100:r.energy);
-  setTxt($("energyEl"),(r.tired?"😴":"⚡")+en);
-  /* .low is still what the 359px-and-under rule keys on, where the row is
-     too narrow to carry energy unless it is worth acting on */
+  hudIcon($("energyIc"),r.tired?"😴":"⚡");
+  setTxt($("energyEl"),en);
+  /* .low shows the battery on the narrowest phones at all; .crit keeps it
+     whatever folds, because it is about to stop the robot */
   $("energyChip").classList.toggle("low",en<100);
+  $("energyChip").classList.toggle("crit",en<=20||!!r.tired);
+  hudFit();
+}
+/* The pill fits by measuring, not by guessing. A long game brings
+   five-digit coins, a 47/112 bag, a three-digit 🪙/min and an order clock
+   all at once, and the pill once ran 85px under the tool column on a 393px
+   phone. So once it is laid out, if it still overflows, it folds what
+   matters least, one at a time, and stops the moment it fits: the battery
+   (unless it is about to stop the robot), then the rate's number, then the
+   level, and last — only a 320px phone with the battery nearly flat gets
+   here — the 📈 handle itself, while the order clock stays.
+   Measured only when the text or the screen width changed — it is called
+   from the tick. */
+let hudFitSig="";
+function hudFit(){
+  const st=$("stats"); if(!st)return;
+  /* the clock ticks every second in tabular figures and the XP ring fills
+     without changing a width: neither is a reason to measure */
+  const sig=st.innerHTML.replace(/\d+:\d\d/g,"0:00").replace(/width:[^;"]*/g,"").replace(/--p:[^;"]*/g,"")+
+    "|"+innerWidth+"|"+(($("ticker")||{}).style||{}).display;
+  if(sig===hudFitSig)return;
+  hudFitSig=sig;
+  const folds=["fit-en","fit-rate","fit-lvl","fit-tk"];
+  st.classList.remove(...folds);
+  for(const f of folds){
+    if(st.scrollWidth<=st.clientWidth+1)break;
+    st.classList.add(f);
+  }
+}
+addEventListener("resize",()=>{hudFitSig="";hudFit();});
+/* and whenever a part changes size for any other reason — the game font
+   arriving after the first measure widens every number without changing a
+   character. Next frame, so a fold is never measured mid-resize. */
+if(typeof ResizeObserver==="function"){
+  let fitRaf=0;
+  const ro=new ResizeObserver(()=>{
+    if(fitRaf)return;
+    fitRaf=requestAnimationFrame(()=>{fitRaf=0;hudFitSig="";hudFit();});
+  });
+  ro.observe($("statCap"));
+  ro.observe($("ticker"));
+  ro.observe($("topbar"));
 }
 function updateFab(){
   const r=R(), f=$("fabRun");
@@ -41,13 +105,17 @@ function updateFab(){
   const live=(typeof mgState!=="undefined"&&mgState)?!!mgState.running:!!r.running;
   $("editor").classList.toggle("running",live);
 }
+/* typed Python with a mistake in it is answered before anything runs
+   (pyHold in pyedit.js) — never skipped past to run the older blocks */
+const runHeld=()=>typeof pyHold==="function"&&pyHold();
 $("fabRun").addEventListener("click",()=>{
-  if(mgState){mgState.running?mgStop():mgRun();return;}
-  const r=R();r.running?stopRobot(r):startRobot(r);
+  if(mgState){ if(mgState.running)mgStop(); else if(!runHeld())mgRun(); return; }
+  const r=R();
+  if(r.running)stopRobot(r); else if(!runHeld())startRobot(r);
 });
-$("runBtn").addEventListener("click",()=>{if(mgState)mgRun();else startRobot(R());});
+$("runBtn").addEventListener("click",()=>{if(runHeld())return;if(mgState)mgRun();else startRobot(R());});
 $("stopBtn").addEventListener("click",()=>{if(mgState)mgStop();else stopRobot(R());});
-$("mgStepBtn").addEventListener("click",()=>mgStep());
+$("mgStepBtn").addEventListener("click",()=>{if(!(mgState&&mgState.running)&&runHeld())return;mgStep();});
 $("mgSpeedBtn").addEventListener("click",()=>mgSpeedCycle());
 $("mgResetBtn").addEventListener("click",()=>{
   mgStop();

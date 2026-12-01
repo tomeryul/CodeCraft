@@ -81,7 +81,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ck('the sheets move on --ease-settle, by name',
      tok.sheet === 'cubic-bezier(0.32, 0.9, 0.35, 1)' && tok.dur === '0.28s', tok);
   const literals = ['css/styles.css', 'css/codecraft-v4.css', 'css/codecraft-v5.css',
-                    'css/codecraft-v6.css', 'css/codecraft-v7.css']
+                    'css/codecraft-v7.css', 'css/hud.css']
     .filter(f => fs.existsSync(path.join(ROOT, f)))
     .map(f => [f, (fs.readFileSync(path.join(ROOT, f), 'utf8').match(/cubic-bezier\(/g) || []).length])
     .filter(([, n]) => n > 0);
@@ -146,17 +146,21 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   const V = await pg.evaluate(async () => {
     const wait = ms => new Promise(r => setTimeout(r, ms));
     const out = {};
-    /* XP: scaled on the GPU, and the shine plays on a gain — not for ever */
-    const fill = $('xpFill'), bar = $('xpBar');
-    out.fillTransition = getComputedStyle(fill).transitionProperty;
-    out.fillWidthStyle = fill.style.width;
+    /* XP: a ring round the ⭐ (css/hud.css), filled by --p — a registered
+       number, so it can be transitioned at all; what it repaints is one 30px
+       socket, and only when XP moves. A gain plays one ripple, and a
+       level-up starts the ring again without unwinding it */
+    const sk = $('lvlChip').querySelector('.sk');
+    out.ringTransition = getComputedStyle(sk).transitionProperty;
     player.xp = 0; updateHud(); await wait(30);
-    bar.classList.remove('gain');
+    sk.classList.remove('gain');
     player.xp = Math.round(xpNeed(player.level) * 0.5); updateHud(); await wait(30);
-    out.scaled = /scaleX\(0\.5\)/.test(fill.style.transform);
-    out.shineOnGain = bar.classList.contains('gain');
-    const sh = getComputedStyle(bar, '::after');
-    out.shineCount = sh.animationIterationCount;
+    out.ringP = sk.style.getPropertyValue('--p');
+    out.shineOnGain = sk.classList.contains('gain');
+    out.shineCount = getComputedStyle(sk).animationIterationCount;
+    const lv = player.level; player.level = lv + 1; player.xp = 0; updateHud(); await wait(30);
+    out.lvupSnaps = sk.classList.contains('lvup') && getComputedStyle(sk).transitionProperty === 'none';
+    player.level = lv; player.xp = 0; updateHud();
     /* the other shines and pulses are finite */
     const probe = cls => { const d = document.createElement('div'); d.className = cls;
       document.body.appendChild(d); const c = getComputedStyle(d);
@@ -180,9 +184,10 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     navHome(); await wait(200);
     return out;
   });
-  ck('the XP fill is scaled, not resized', V.fillTransition === 'transform' && V.fillWidthStyle === '', V);
-  ck('and it lands where the XP says', V.scaled === true, V);
-  ck('a gain plays the shine, once', V.shineOnGain === true && V.shineCount === '1', V);
+  ck('the XP ring fills by --p, not by a resize', V.ringTransition === '--p', V);
+  ck('and it lands where the XP says', V.ringP === '0.5', V);
+  ck('a gain plays the ripple, once', V.shineOnGain === true && V.shineCount === '1', V);
+  ck('a level-up starts the ring again without unwinding it', V.lvupSnaps === true, V);
   ck('the quest button shines twice and then rests', V.quest === '2', V.quest);
   ck('the notification dot pulses three times and then rests', V.badge === '3', V.badge);
   const menuScale = (+V.menuShutScale.slice(7).split(',')[0]);
@@ -194,7 +199,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 
   /* No press anywhere re-lays out the page: the bevel does not shrink. */
   const pressLayout = ['css/styles.css', 'css/codecraft-v4.css', 'css/codecraft-v5.css',
-                       'css/codecraft-v6.css', 'css/codecraft-v7.css']
+                       'css/codecraft-v7.css', 'css/hud.css']
     .filter(f => fs.existsSync(path.join(ROOT, f)))
     .flatMap(f => (fs.readFileSync(path.join(ROOT, f), 'utf8')
       .match(/:active\{[^}]*border-bottom-width[^}]*\}|transition:[^;}]*border-bottom-width/g) || [])

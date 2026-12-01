@@ -150,9 +150,21 @@ function addBlock(t){
 function renderRoutineTabs(){
   const el=$("routineTabs"); if(!el)return;
   const r=R(), R2=robotRoutines(r);
+  /* Functions are shown when they are in reach: a level that hands out the
+     🔧 Call block, a world that has unlocked them, or a robot that already
+     has one written. Lesson 1 hands out ⬆️ Move and nothing else, and it
+     used to open on "Main · A() · B() · 📚" — three things to wonder about
+     before the one block it teaches. Only the row goes: its Main tab with
+     nothing beside it says nothing the block count does not. */
+  const fnOn=(typeof mgState!=="undefined"&&mgState
+      ? (mgState.proj.allowed||CHALLENGE_BLOCKS).indexOf("call")>=0
+      : !!(typeof unlocks!=="undefined"&&unlocks.vars))
+    || ROUTINE_IDS.some(id=>countBlocks(routineOf(r,id).body)>0);
+  el.hidden=!fnOn;
+  if(!fnOn){ if(edTarget!=="main"){edTarget="main";selBlock=null;elseSel=null;} el.innerHTML=""; return; }
   const inCur=uid=>uid!=null&&!!byUid(curList(),uid);
   const tab=(id,label,list)=>{
-    const running=r.running&&r.curUid!=null&&byUid(list,r.curUid);
+    const running=(r.running||r.peek)&&r.curUid!=null&&byUid(list,r.curUid);
     return '<button class="rtab'+(edTarget===id?" on":"")+'" data-rt="'+id+'">'+
       label+' <span class="rn">'+countBlocks(list)+'</span>'+(running?' ●':'')+'</button>';
   };
@@ -191,10 +203,13 @@ function emptyMain(r){
   const d=document.createElement("div");d.className="empty";
   const line=t=>{const p=document.createElement("div");p.textContent=t;d.appendChild(p);};
   if(typeof mgState!=="undefined"&&mgState&&mgState.proj){
-    line("Tap blocks below to write your program.");
-    const n=mgState.proj.maxBlocks|0;
-    line(n?n+" blocks is the whole budget — a 🔁 Repeat is how a short program does a long job."
-          :"Then press ▶ to run it on the board.");
+    /* one line a child acts on; the budget and the 🔁 that stretches it are
+       said only on a level that hands out 🔁 Repeat — lesson 1 has Move and
+       nothing else, and used to be told about Repeat before anything */
+    line("👇 Tap a block below to add it.");
+    const n=mgState.proj.maxBlocks|0, allow=mgState.proj.allowed||CHALLENGE_BLOCKS;
+    if(n&&allow.indexOf("repeat")>=0)
+      line(n+" blocks is the whole budget — a 🔁 Repeat is how a short program does a long job.");
   }else{
     line("Tap blocks below to program "+r.name+"!");
     line("Try: 🚶 Walk To 🌳 → 🪓 Chop → 🚶 Walk To 🏪 → ⤵️ Drop.");
@@ -399,7 +414,7 @@ function renderList(list,parent){
           else if(p==="ainc")av.n=(av.n|0)+1;
         }
         if(p==="vname")b.name=promptName(b.name);
-        if(p==="vkind")b.val=b.val.k==="num"?{k:"str",s:"Hello!"}:b.val.k==="str"?{k:"var",name:"x"}:{k:"num",n:5};
+        if(p==="vkind")b.val=b.val.k==="num"?{k:"str",s:lang==="he"?"שלום!":"Hello!"}:b.val.k==="str"?{k:"var",name:"x"}:{k:"num",n:5};
         if(p==="vdec")b.val.n--;
         if(p==="vinc")b.val.n++;
         if(p==="vtxt"){const s=prompt("Text:",b.val.s);if(s!==null)b.val.s=s.slice(0,30);}

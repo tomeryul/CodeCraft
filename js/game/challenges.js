@@ -113,7 +113,7 @@ function renderAuthBox(){
   if(!sbReady()){box.innerHTML='<div class="authnote">🔌 Online accounts & shared challenges are coming online soon — everything else works offline!</div>';return;}
   if(!ageOk()){box.innerHTML='<div class="agenote">'+AGE_NOTE+'</div>';return;}
   if(sbUser){
-    box.innerHTML='<div class="authrow">🟢 <b>'+esc(sbUser.email)+'</b><span class="spacer"></span></div>';
+    box.innerHTML='<div class="authrow">🟢 <b title="'+esc(sbUser.email).replace(/"/g,"&quot;")+'">'+esc(sbUser.email)+'</b><span class="spacer"></span></div>';
     const out=document.createElement("button");out.className="authbtn out";out.textContent="Log out";
     out.addEventListener("click",sbLogout);
     box.firstChild.appendChild(out);
@@ -734,9 +734,24 @@ function mgDesignLayout(){
        by id, and an element that is not in the document is not findable */
     bar.appendChild(modes);
   }
+  /* The three kinds of board as one choice, the current one lit. There was
+     no 2D button at all: on a flat board the row offered "3D · Cyber" with
+     nothing lit, and the way back to flat was tapping the lit mode again. */
+  let flat=$("flatBtn");
+  if(!flat){
+    flat=document.createElement("button");flat.id="flatBtn";flat.type="button";flat.className="ibtn wide";
+    flat.textContent="🗺️ 2D";flat.title="A flat 2D board";flat.setAttribute("aria-label","A flat 2D board");
+    /* the lit mode's own button already asks before clearing its board */
+    flat.addEventListener("click",()=>{
+      const t3=typeof on3d==="function"&&on3d(), cy=typeof onCyP==="function"&&onCyP();
+      const b=$(t3?"t3Btn":cy?"cyBtn":""); if(b)b.click();
+    });
+  }
+  if(flat.parentNode!==modes)modes.insertBefore(flat,modes.firstChild);
   for(const id of ["t3Btn","cyBtn"]){
     const b=$(id); if(b&&b.parentNode!==modes)modes.appendChild(b);
   }
+  flat.classList.toggle("on",!(typeof on3d==="function"&&on3d())&&!(typeof onCyP==="function"&&onCyP()));
   const proj=(mgState&&mgState.proj)||{};
   for(const sec of MG_SECTIONS){
     let el=$(sec.id);
@@ -813,6 +828,10 @@ function mgTipUI(em,label,tip,guide){
   el.style.display=(mgState&&mgState.creator)?"":"none";
   const g=$("mgTipGuide"); if(g)g.style.display=guide?"":"none";
   const tx=el.querySelector(".cy-tip-t"); if(!tx)return;
+  /* the box keeps its height so the board never moves, and scrolls when a
+     tool's sentence is longer: its bottom edge fades then, the app's one
+     way of saying "there is more", or the rest was simply never found */
+  if(typeof edgeFade==="function")edgeFade(tx);
   tx.textContent="";
   const b=document.createElement("b");b.textContent=em+" "+label;
   tx.appendChild(b);
@@ -890,7 +909,7 @@ function mgStepArg(d){
    Rechecked a few times a second rather than per frame: the 3D loop runs
    at 60fps and layout is not a per-frame question. */
 let mgFitAt=0, mgFitW=0;
-function mgFitBoard(aspect){
+function mgFitBoard(aspect,cols,rows){
   const cv=$("mgCanvas"), panel=cv&&cv.parentNode; if(!panel)return;
   const t=Date.now();
   if(t-mgFitAt<250&&mgFitW)return;
@@ -899,11 +918,16 @@ function mgFitBoard(aspect){
      scrollport's — the visible part of the board tab */
   const ph=(panel.parentNode&&panel.parentNode.clientHeight)||panel.clientHeight;
   if(ph<40)return;
-  let used=0;
+  /* every row's margins too, and the board's own, and the tab's padding:
+     a flat "-8" stood in for 16px of them, and the strip under the board
+     came out 6-15px past the tab, its last line cut by the fade */
+  const mg=el=>{const c=getComputedStyle(el);return (parseFloat(c.marginTop)||0)+(parseFloat(c.marginBottom)||0);};
+  const tab=getComputedStyle(panel.parentNode);
+  let used=mg(cv)+(parseFloat(tab.paddingTop)||0)+(parseFloat(tab.paddingBottom)||0);
   for(const el of panel.children){
     // the rotate buttons beside a Tower board share the board's row
     if(el===cv||el.id==="mgRead"||!el.offsetParent||el.classList.contains("t3side-btn"))continue;
-    used+=el.getBoundingClientRect().height;
+    used+=el.getBoundingClientRect().height+mg(el);
   }
   /* What is left after the fixed rows is shared. The reading area keeps a
      line of itself on screen — but only as much as it actually has to say,
@@ -911,7 +935,7 @@ function mgFitBoard(aspect){
      board's height to an empty panel, and never more than its share, so a
      191px board tab on a small phone does not end up with an 8px scroller
      under a board too tall to fit beside it. */
-  const room=Math.max(60,ph-used-8);
+  const room=Math.max(60,ph-used);
   const bt=$("boardTab"); if(bt&&bt._fade)requestAnimationFrame(bt._fade);
   /* a strip of what is under the board stays in view, so the scroll
      announces itself — but only as much as there is to say, and never more
@@ -964,7 +988,23 @@ function mgFitBoard(aspect){
   const capH=Math.max(72,room-want);
   /* no floor under the width: a floor here would put the height back over
      the cap it was just given, which is the whole point of the cap */
-  const capW=Math.floor(capH/Math.max(.2,aspect));
+  let capW=Math.floor(capH/Math.max(.2,aspect));
+  /* A flat board is drawn in whole cells (cell = floor(width / columns)), so
+     its box has to be whole cells too. A 305px cap left 303px inside the
+     border: the board was drawn 300px wide and stretched across 303 — the
+     grid no longer the grid. It held only while the cap happened to land on
+     a multiple (the lesson's text above the board was two lines then). */
+  /* The border is part of the box on both axes: the cell is the largest
+     that fits the width AND the height left once the border is paid for —
+     a board 2px over its height budget pushed the strip under it into the
+     tab's fade (test/design.js, on a Cyber Lab level). */
+  if(cols&&rows){
+    const cs=getComputedStyle(cv), bb=cs.boxSizing==="border-box";
+    const ew=bb?(parseFloat(cs.borderLeftWidth)||0)+(parseFloat(cs.borderRightWidth)||0):0;
+    const eh=bb?(parseFloat(cs.borderTopWidth)||0)+(parseFloat(cs.borderBottomWidth)||0):0;
+    const cell=Math.max(1,Math.floor(Math.min((capH-eh)/rows,(Math.min(capW,panel.clientWidth)-ew)/cols)));
+    capW=cell*cols+ew;
+  }
   if(capW!==mgFitW){ mgFitW=capW; cv.style.maxWidth=capW+"px"; }
 }
 window.mgFitBoard=mgFitBoard;
@@ -1595,7 +1635,13 @@ function saveMyChallenge(){
       entry.id=editId;
       const i=player.myChallenges.findIndex(x=>x.id===editId);
       if(i>=0)player.myChallenges[i]=entry; else player.myChallenges.push(entry);
-    }else player.myChallenges.push(entry);
+    }else{
+      player.myChallenges.push(entry);
+      /* From here on this board IS that saved level: saving again — or after
+         picking the draft back up — updates it. Without this every Save of a
+         tweak added another copy to My Challenges. */
+      mgState.editingId=entry.id;
+    }
     saveNow();
     toast((editId?"✅ Updated ":doneMsg)); sfx(760,.06);
   };
@@ -1861,8 +1907,10 @@ function mgEnter(proj0){
   // play (the test-case loop does) would corrupt the built-in level for the session,
   // or worse, mutate persisted save data.
   const proj=JSON.parse(JSON.stringify(proj0));
+  if(window.tmClear)tmClear();   // a recording belongs to the level it was made on
   mgRobot=makeRobot(0,0,proj.name);
   applyProg(mgRobot,player.projPrograms[proj.id]);
+  if(typeof pyUnstash==="function")pyUnstash(proj.id,mgRobot);   // …and its Python, as it was typed
   // a level may HAND the player a starter routine (e.g. a ready-made 🔧 Swap) so the
   // exercise is writing the algorithm, not re-deriving its primitive. Only applied
   // when they have nothing of their own saved for this level yet.
@@ -1889,7 +1937,7 @@ function mgEnter(proj0){
      markup. */
   (function(){
     const g=$("mgGoal"); g.textContent="";
-    g.appendChild(document.createTextNode(proj.desc||""));
+    g.appendChild(document.createTextNode(proj.brief||proj.desc||""));   // a lesson's short brief (academy.js)
     if(proj.question){
       const q=document.createElement("span");
       q.className="mg-q";
@@ -1923,7 +1971,9 @@ function mgEnter(proj0){
 function mgExit(reopen){
   if(!mgState)return;
   mgStop();
+  if(window.tmClear)tmClear();
   player.projPrograms[mgState.proj.id]=packProg(mgRobot);
+  if(typeof pyStash==="function")pyStash(mgState.proj.id,mgRobot);
   mgSaveDraft();          // leaving is the commonest way work was lost
   mgState=null;mgRobot=null;
   $("boardTabBtn").style.display="none";
@@ -1958,6 +2008,7 @@ function mgExit(reopen){
 }
 function mgReset(){
   if(!mgState)return;
+  if(window.tmReset)tmReset();   // the time machine lets go of the board it was showing
   const p=mgState.proj;
   const rs={x:p.start.x,y:p.start.y,dir:p.start.dir};mgSeed(rs,p);
   mgState.robot=rs;
@@ -1970,6 +2021,7 @@ function mgUpdateCount(){
   const el=$("mgCount");
   el.textContent="🧩 "+n+"/"+mgState.proj.maxBlocks;
   el.style.color=over?"#ff5d73":"";
+  if(window.tmProg)tmProg();     // a recording of the old program is not this program's
   updateChips(); // keep the block budget visible on the challenge chip while coding
 }
 /* ---------------- test cases: one program, many inputs ----------------
@@ -2023,10 +2075,15 @@ function mgStartCase(fast){
   st.running=true;mgRobot.running=true;
   clearInterval(st.timer);st.timer=null;
   // ⏭ Step mode drives mgTick by hand, so no timer at all
+  /* 1× is a step a third of a second: slow enough to see the robot walk
+     and swing. A later input re-runs quick (fast) — it has been seen. */
+  st.hold=0;st.fast=!!fast;st.tickMs=0;
   if(!st.stepping){
-    const base=fast?60:170;
-    st.timer=setInterval(mgTick,Math.max(25,Math.round(base/(player.mgSpeed||1))));
+    const base=fast?60:340;
+    st.tickMs=Math.max(25,Math.round(base/(player.mgSpeed||1)));
+    st.timer=setInterval(mgRunTick,st.tickMs);
   }
+  if(window.tmBegin)tmBegin(st);   // js/game/timemachine.js: step 0 of this input
   mgCaseStrip();mgVarsUI();
 }
 /* ---------------- the instruments ----------------
@@ -2091,7 +2148,10 @@ function mgCaseStrip(){
     const cls=r===true?"ok":r===false?"bad":(i===st.ci&&st.running)?"now":"";
     const mark=r===true?"✓":r===false?"✗":(i===st.ci&&st.running)?"▶":"○";
     const lab=(c&&c.hidden)?"?":esc(mgCaseLabel(c,i));
-    return '<span class="lvchip casechip '+cls+'">'+mark+" "+lab+'</span>';
+    /* after a run an input can be tapped to put ITS run on the time
+       machine — never the secret one, which stays unseen */
+    const tm=window.tmCase?tmCase(i):"";
+    return '<span class="lvchip casechip '+cls+(tm?" "+tm+'" role="button" tabindex="0" data-ci="'+i:"")+'">'+mark+" "+lab+'</span>';
   }).join("");
 }
 // Undo the board-swapping a creator run does: a run overlays every input onto the
@@ -2109,7 +2169,7 @@ function mgRun(){
   // the next stroke would be recorded into the wrong input.
   if(mgState.running){mgStop();mgRestoreDraft();return;}
   const prog=mgRobot.program;
-  if(!prog.length){toast("🧩 Add some blocks first!");return;}
+  if(!prog.length){toast("🧩 Add some blocks first!");if(typeof nudgeEmptyRun==="function")nudgeEmptyRun();return;}
   const n=progSize(mgRobot);
   if(n>mgState.proj.maxBlocks){toast("🚫 Too many blocks ("+n+"/"+mgState.proj.maxBlocks+") — squeeze more into loops! 🔁");return;}
   setTab("board"); // watch the robot build
@@ -2131,11 +2191,24 @@ function mgStop(){
   clearInterval(mgState.timer);mgState.timer=null;
   mgState.running=false;
   if(mgRobot){mgRobot.running=false;mgRobot.curUid=null;}
+  if(window.tmStop)tmStop();
   updateChips();updateFab();
+}
+/* ▶ Run's timer. A swing — a block set down, a tree felled — holds the
+   board for a tick more than a step does (mgLookAct says how long), so it
+   can be seen. Only the timer waits: ⏭ Step, and anything that calls
+   mgTick itself, gets one action per call exactly as before. */
+function mgRunTick(){
+  const st=mgState;
+  if(st&&st.running&&st.hold>0){st.hold--;return;}
+  mgTick();
 }
 function mgTick(){
   const st=mgState;
   if(!st||!st.running)return;
+  // the time machine may be showing an earlier step: the run carries on from
+  // where it really is, never from the step being looked at
+  if(window.tmLive)tmLive();
   // Runaway guard. It has to scale with the level's own block budget: a
   // straight-line program executes every block at least once, so a 999-block level
   // could never finish under a flat 500. ×20 leaves generous room for loops, and
@@ -2151,7 +2224,7 @@ function mgTick(){
     if(st.cases&&st.cases.length>1){mgFinish();return;}
     toast("♾️ Your program ran too long — something is looping forever!");return;
   }
-  if(st.wait>0){st.wait--;mgDraw();return;} // ⏱️ Wait holds the robot still for n ticks
+  if(st.wait>0){st.wait--;if(window.tmRec)tmRec(st,null,null);mgDraw();return;} // ⏱️ Wait holds the robot still for n ticks
   let guard=0;
   while(guard++<60){
     const fr=st.frames[st.frames.length-1];
@@ -2227,6 +2300,8 @@ function mgTick(){
     }
     mgRobot.curUid=b.uid;
     const rb=st.robot;
+    // what the board was, so the look can tell a step from a bump
+    const was={x:rb.x,y:rb.y,z:rb.z||0,held:rb.held,items:rb.items?rb.items.size:0,trees:rb.trees?rb.trees.size:0};
     // 3D levels handle their own actions before anything falls through
     // to the flat-board rules. Answers false off 3D levels, and no-ops when the
     // file isn't loaded.
@@ -2236,7 +2311,7 @@ function mgTick(){
     else if(b.t==="move")mgMoveAhead(st,rb);
     // 🚶 Walk To takes one tile a tick, so the same block stays current
     // until it arrives
-    else if(b.t==="goNear"&&mgWalkTick(st,b,fr)){mgDraw();mgVarsUI();return;}
+    else if(b.t==="goNear"&&mgWalkTick(st,b,fr)){if(window.tmRec)tmRec(st,b,was);mgLookAct(st,b.t,was);mgDraw();mgVarsUI();return;}
     else if(b.t==="turnL")rb.dir=(rb.dir+3)%4;
     else if(b.t==="turnR")rb.dir=(rb.dir+1)%4;
     else if(b.t==="build"){const kk=rb.x+"_"+rb.y;if(!rb.bricks.has(kk)){rb.bricks.add(kk);rb.brickNo[kk]=rb.nextNo++;}sfx(430,.03);}
@@ -2265,6 +2340,10 @@ function mgTick(){
     else if(b.t==="wait")st.wait=Math.max(0,(b.n|0)-1); // this tick counts as the first
     // any remaining world-only action is a harmless no-op on the challenge grid
     fr.i++;
+    // one action, one step on the time machine's track — taken before the
+    // goal is judged, so the step that wins a level is on it too
+    if(window.tmRec)tmRec(st,b,was);
+    mgLookAct(st,b.t,was);
     mgDraw();mgVarsUI();
     // A ♾️ Forever program never runs out of blocks, so the goal can't be checked
     // when the stack empties — check it after every action instead. This is also
@@ -2409,6 +2488,7 @@ function mgFinish(){
   // suite drives mgTick/mgFinish by hand in a dozen places)
   if(!st.cases){st.cases=mgCases(st.proj);st.ci=0;st.results=[];st.costs=[];st.failAt=-1;}
   const r=mgCheck(st);
+  if(window.tmEnd)tmEnd(st,r.ok);
   st.results[st.ci]=r.ok;
   st.costs[st.ci]=st.steps;
   if(!r.ok&&st.failAt<0){st.failAt=st.ci;st.failMsg=r.msg;}
@@ -2422,6 +2502,10 @@ function mgFinish(){
   mgCostUI(); // every input has run — show what each one cost
   mgRestoreDraft(); // give the author their working board back (see mgRun)
   const total=st.cases.length, passed=st.results.filter(Boolean).length;
+  /* before the robot reacts: the time machine may put the input that FAILED
+     back on the board, and the shrug belongs to the robot standing there */
+  if(window.tmDone)tmDone(st);
+  mgLookEnd(passed===total);
   if(passed===total){mgSuccess();return;}
   if(total>1){
     const c=st.cases[st.failAt];
@@ -2483,8 +2567,19 @@ function mgSuccess(){
     mgWinCard("🌍","CHALLENGE SOLVED!",proj.name,(first?"+"+proj.coins+" 🪙 +"+proj.xp+" ⭐ — ":"")+"You beat a challenge made by another player!","Sweet! 🎉",{onClose:mgLeaveAfter(mgState)});
     return;
   }
+  const first=!player.projects[proj.id];
   player.projects[proj.id]=1;
   player.projPrograms[proj.id]=packProg(mgRobot);
+  /* A build happens once. Solving it again used to pay the reward again AND
+     put another copy of the building beside home — every replay of the Big
+     House added a house — which is a coin farm and one more way the world
+     filled up. A replay is practice now: the card says so, nothing is paid,
+     nothing is placed. (worldTidy heals a world that already has copies.) */
+  if(!first){
+    confetti();saveNow();
+    mgWinCard(proj.em,"SOLVED AGAIN!",proj.name,"It already stands next to your home base — this run was practice.","Nice! 🎉",{onClose:mgLeaveAfter(mgState)});
+    return;
+  }
   // a level opened outside its pack has no reward of its own — never let that
   // turn the player's coin total into NaN
   coins+=(proj.coins|0);addXP(proj.xp|0);qProg("proj");
@@ -2511,15 +2606,197 @@ function mgCanvasSize(cv,W,H,dpr){
   else if(g.reset)g.reset();
   else{g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);g.globalAlpha=1;g.globalCompositeOperation="source-over";
     g.shadowBlur=0;g.shadowColor="rgba(0,0,0,0)";g.setLineDash([]);g.lineWidth=1;g.textAlign="start";g.textBaseline="alphabetic";}
-  const sh=H+"px"; if(cv.style.height!==sh)cv.style.height=sh;
+  /* the height is the drawing's PLUS the border: border-box took the 2px out
+     of the drawing, which came out squeezed (read once — .slab changes only
+     the border's colour) */
+  if(cv._edgeH==null){const c=getComputedStyle(cv);
+    cv._edgeH=c.boxSizing==="border-box"?(parseFloat(c.borderTopWidth)||0)+(parseFloat(c.borderBottomWidth)||0):0;}
+  const sh=(H+cv._edgeH)+"px"; if(cv.style.height!==sh)cv.style.height=sh;
   g.setTransform(dpr,0,0,dpr,0,0);
   return g;
+}
+/* ---------------- the board robot, alive ----------------
+   The rules move the robot a whole cell at a time, and that is all a
+   program or the checker ever sees. What the player sees is this: a robot
+   that walks from cell to cell across the tick, turns on the spot, swings
+   its hammer, lifts the block, bumps into the wall and jumps when the
+   level is solved — the world robot's own rig and clips (robot-rig.js).
+   It lives beside the board, never in it, so nothing here can change what
+   a program does or how a level is judged. The Tower draws it too
+   (mgLookPos). */
+const MG_CLIP={turnL:"turn",turnR:"turn",build:"build",pickUp:"lift",drop:"drop",chop:"chop",collect:"collect",dig:"mine"};
+const MG_HOLD={build:1,pickUp:1,drop:1,chop:1,collect:1,dig:1,say:1};
+const MG_STEPS={move:1,goNear:1,climb:1,descend:1,jump:1};
+let mgLk=null;
+function mgClock(){return typeof now!=="undefined"?now:Date.now();}
+function mgCalm(){try{return matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(_){return false;}}
+// the look for the board as it stands — a reset or a new level starts a new one
+function mgLook(){
+  const st=mgState, rb=st&&st.robot;
+  if(!rb||!window.CC_RIG)return null;
+  if(!mgLk||mgLk.rb!==rb){
+    const B=(mgLk&&mgLk.st===st)?mgLk.B:new CC_RIG.Bot(ROBOT_COLORS[0],rb.dir);
+    B.face(rb.dir,true);
+    const z=rb.z||0;
+    mgLk={st,rb,B,x:rb.x,y:rb.y,z,fx:rb.x,fy:rb.y,fz:z,tx:rb.x,ty:rb.y,tz:z,m0:-1e9,md:1,arc:0,
+      anim:null,gp:0,wb:0,runk:0,mt:-1e9,lt:null,px:rb.x,py:rb.y,waitTo:0,sayAt:-1e9,P:null,ap:0,nx:0,ny:0,starT:null};
+  }
+  return mgLk;
+}
+/* An action just ran: walk to where it went, or play its clip. Returns
+   nothing; sets how many ticks a ▶ run holds for it (mgRunTick). */
+function mgLookAct(st,t,was){
+  const L=mgLook();if(!L)return;
+  const rb=L.rb, T=mgClock(), ms=st.tickMs||340, quick=st.stepping||st.fast;
+  const z=rb.z||0, d=Math.abs(rb.x-was.x)+Math.abs(rb.y-was.y);
+  if(d>0){
+    // a step, a climb, a jump two cells along the facing: walked. A portal is not.
+    const along=d<=2&&(rb.x-was.x)*DX[rb.dir]+(rb.y-was.y)*DY[rb.dir]===d;
+    if(along){L.fx=L.x;L.fy=L.y;L.fz=L.z;L.m0=T;L.md=ms*.96*(d>1?1.3:1);L.arc=d>1?.9:z!==was.z?.35:0;}
+    else{L.fx=L.x=rb.x;L.fy=L.y=rb.y;L.fz=L.z=z;L.m0=-1e9;}
+  }
+  L.tx=rb.x;L.ty=rb.y;L.tz=z;
+  const bump=MG_STEPS[t]&&t!=="goNear"&&d===0;
+  /* what it walked into: an open pit is an edge it nearly falls into, the
+     rest — a wall, a shut door, the side of the board — it bonks */
+  const ak=(rb.x+DX[rb.dir])+"_"+(rb.y+DY[rb.dir]);
+  const pit=bump&&window.CC_TILES&&CC_TILES.openPit&&CC_TILES.openPit(rb,ak);
+  const clip=bump?(pit?"teeter":"bump"):MG_CLIP[t];
+  if(bump&&!pit)L.starT=T;
+  const hold=quick?0:(bump||MG_HOLD[t])?1:0;
+  if(clip){
+    const dur=clip==="turn"?Math.max(220,Math.min(560,ms*.9)):clip==="teeter"?Math.max(700,Math.min(1000,ms*2.6)):
+      Math.max(320,Math.min(1250,ms*(1+hold)*.95));
+    /* a reach that comes back with nothing shows nothing in the hands */
+    const empty=t==="pickUp"?rb.held==null:t==="drop"?(was.held==null||rb.held!=null):
+      t==="collect"?!(rb.items&&rb.items.size<was.items):false;
+    L.anim={clip,t0:T,dur,turn:t==="turnR"?-1:1,empty};
+  }
+  if(t==="say")L.sayAt=T;
+  if(t==="wait")L.waitTo=T+ms*((st.wait|0)+1);
+  st.hold=hold;
+}
+/* The time machine steps forward by one: stand where the step began and
+   let the look play it as it did the first time, at the pace of a 1x run —
+   a walk, a swing, the bonk and the stars. Nothing here touches the rules. */
+function mgLookReplay(st,t,prev){
+  const L=mgLook();if(!L||!prev)return;
+  const z=prev.z||0;
+  L.x=L.fx=L.tx=L.px=prev.x;L.y=L.fy=L.ty=L.py=prev.y;L.z=L.fz=L.tz=z;L.m0=-1e9;
+  L.B.face(prev.dir,true);
+  const keep=[st.tickMs,st.fast,st.stepping,st.hold];
+  st.tickMs=340;st.fast=false;st.stepping=false;
+  mgLookAct(st,t,{x:prev.x,y:prev.y,z,held:prev.held,items:prev.items?prev.items.size:0,trees:prev.trees?prev.trees.size:0});
+  st.tickMs=keep[0];st.fast=keep[1];st.stepping=keep[2];st.hold=keep[3];
+}
+// the run is over: a jump for joy, or a shrug
+function mgLookEnd(won){
+  const L=mgLook();if(!L)return;
+  L.anim={clip:won?"celebrate":"oops",t0:mgClock(),dur:won?2000:1600,turn:1};
+}
+/* advance the look to time T, once per T however many times it is asked */
+function mgLookStep(T){
+  const L=mgLook();if(!L)return null;
+  const st=L.st, rb=L.rb, B=L.B;
+  if(L.lt===T&&L.P)return L;
+  // moved by something that is not an action (a designer drag): just be there
+  const z=rb.z||0;
+  if(L.tx!==rb.x||L.ty!==rb.y||L.tz!==z){L.fx=L.x=L.tx=rb.x;L.fy=L.y=L.ty=rb.y;L.fz=L.z=L.tz=z;L.m0=-1e9;B.face(rb.dir,true);}
+  const dt=L.lt==null?16:Math.max(0,Math.min(60,T-L.lt)), ds=dt/1000;L.lt=T;
+  const k=Math.max(0,Math.min(1,(T-L.m0)/L.md));
+  L.x=L.fx+(L.tx-L.fx)*k;L.y=L.fy+(L.ty-L.fy)*k;
+  L.z=L.fz+(L.tz-L.fz)*k+L.arc*Math.sin(Math.PI*k);
+  // the walk is driven by the distance covered, so the feet keep pace with the cell
+  const spd=Math.hypot(L.x-L.px,L.y-L.py);L.px=L.x;L.py=L.y;
+  if(spd>.0005){L.gp=(L.gp+spd/1.3)%1;L.mt=T;}
+  if(ds>0){
+    L.runk+=(Math.max(0,Math.min(1,(spd/ds-3.5)/3.5))-L.runk)*Math.min(1,ds*6);
+    L.wb+=((T-L.mt<160?1:0)-L.wb)*Math.min(1,ds*8);
+  }
+  const c={fs:DX[rb.dir]||0,dir:rb.dir,turn:1};
+  let A=L.anim, ap=0, P, key;
+  if(A){ap=Math.max(0,(T-A.t0)/A.dur);if(ap>=1){L.anim=A=null;}else c.turn=A.turn;}
+  if(A){
+    P=CC_RIG.pose(A.clip,ap,T-A.t0,c);key=A.clip;
+    if(A.empty)P.carry=null;
+    else if(P.carry==="crate")P.carry="brick";      // what a board sets down is a block
+    if(A.clip==="lift"&&ap>.72)P.carry=null;          // and up it goes, overhead (below)
+    // reduced motion: the joy without the spin and the leap
+    if(A.clip==="celebrate"&&mgCalm()){P.yawAdd=0;P.lift*=.25;}
+  }
+  else if(L.wb>.02){
+    let w=CC_RIG.pose("walk",0,L.gp*620,c);
+    if(L.runk>.02)w=CC_RIG.mix(w,CC_RIG.pose("run",0,L.gp*420,c),L.runk);
+    P=L.wb<.98?CC_RIG.mix(CC_RIG.pose("idle",0,T,c),w,L.wb):w;key="walk";
+  }
+  else if(T<L.waitTo&&st.running){P=CC_RIG.pose("wait",0,T,c);key="wait";}
+  else{P=CC_RIG.pose("idle",0,T,c);key="idle";}
+  if(key==="idle"||key==="walk"||key==="wait")P.bulb=st.running?"run":"idle";
+  if(T-L.sayAt<1000&&key!=="celebrate"&&key!=="oops"){P.expr="talk";P.talk=1;}
+  const n=A&&A.clip==="bump"?CC_RIG.nudge(ap):A&&A.clip==="teeter"?CC_RIG.teeter(ap):0;L.nx=DX[rb.dir]*n;L.ny=DY[rb.dir]*n;
+  B.color=ROBOT_COLORS[0];B.face(rb.dir);
+  L.P=B.blend(P,key,dt);L.ap=ap;
+  B.update(dt,L.P);
+  return L;
+}
+// where the Tower should stand it this frame (null: not the board's robot)
+function mgLookPos(r){
+  if(!mgState||mgState.robot!==r)return null;
+  return mgLookStep(mgClock());
+}
+/* the flat board's robot, the block it holds overhead and what it said.
+   Answers false when there is no rig, and the caller draws the token. */
+function mgLookDraw(g,cell,T,wear,CW){
+  const L=mgLookStep(T);if(!L)return false;
+  // where the world robot stands on its tile, and its size there (CC_RIG.FOOT, UNIT)
+  const rb=L.rb, rs=cell*CC_RIG.UNIT;
+  const cx=(L.x+L.nx+.5)*cell, gy=(L.y+L.ny+.5)*cell+cell*CC_RIG.FOOT;
+  L.B.draw(g,L.P,cx,gy,rs,{t:T,glow:false,wear:wear||{}});
+  // dazed for a second after a bump
+  const an=L.B.anchors;
+  if(L.starT!=null&&T-L.starT<1300&&an.valid&&an.hat)
+    CC_RIG.stars(g,an.hat.x,an.hat.y,rs,T,Math.min(1,(1300-(T-L.starT))/350));
+  let top=gy-(wear&&wear.hat?CC_RIG.TALL_HAT:CC_RIG.TALL)*rs;
+  // the block being carried rides above the head; a fresh one rises up from the hands
+  if(rb.held!=null){
+    const A=L.anim, lifting=A&&A.clip==="lift"&&!A.empty;
+    if(!lifting||L.ap>.72){
+      const hs=cell*.52, up=lifting?(L.ap-.72)/.28:1, e=1-Math.pow(1-up,3);
+      const hy=top-hs*.2-hs+Math.sin(T/260)*2;
+      const hold=CC_RIG.HOLD*rs, y=lifting?gy-hold-hs/2+(hy-(gy-hold-hs/2))*e:hy;
+      const sz=hs*(lifting?.6+.4*e:1);
+      drawBoardBrick(g,cx-sz/2,y+(hs-sz)/2,sz,true,rb.held);
+      top=Math.min(top,hy);
+    }
+  }
+  // 💬 what it said, the way the world robot says it
+  const said=mgRobot&&mgRobot.say;
+  if(said&&said.txt!==""){
+    const fs=Math.max(10,Math.round(cell*.22));
+    g.font="bold "+fs+'px "Fredoka",sans-serif';g.textAlign="center";g.textBaseline="middle";
+    const tw=g.measureText(said.txt).width, bw=tw+fs, bh=fs*1.6;
+    const bx=Math.max(2,Math.min((CW||cx*2)-bw-2,cx-bw/2)), by=Math.max(2,top-bh-fs*.5);
+    g.fillStyle="#fff";rr(g,bx,by,bw,bh,bh/2);g.fill();
+    const tx=Math.max(bx+bh/2,Math.min(bx+bw-bh/2,cx));
+    g.beginPath();g.moveTo(tx-4,by+bh-1);g.lineTo(tx+4,by+bh-1);g.lineTo(tx,by+bh+5);g.closePath();g.fill();
+    g.fillStyle="#241b45";g.fillText(said.txt,bx+bw/2,by+bh/2+1);
+    g.textBaseline="alphabetic";
+  }
+  return true;
+}
+/* a flat board stands on a face of soil; the 3D scene, which is a view of
+   a sky, does not. Written only when it changes: this is called per frame. */
+function mgSlab(cv,on){
+  if(cv._slab===on)return;
+  cv._slab=on;cv.classList.toggle("slab",on);
+  cv._edgeH=null;           // the slab has no border; mgCanvasSize reads it again
 }
 function mgDraw(){
   if(!mgState)return;
   if($("boardTab").style.display==="none")return; // board hidden — nothing to draw
   const cv=$("mgCanvas"),st=mgState,p=st.proj;
-  mgFitBoard(p.gh/p.gw);
+  mgSlab(cv,true);          // before the fit: the slab's face takes room under the board
+  mgFitBoard(p.gh/p.gw,p.gw,p.gh);
   const cw=cv.clientWidth||300;
   const cell=Math.floor(cw/p.gw);
   const CW=p.gw*cell, CH=p.gh*cell;
@@ -2542,10 +2819,14 @@ function mgDraw(){
     g.fillRect(px+h3*(cell-6)+2,py+h1*(cell-8)+2,2,4);
     if(h2<.14){g.fillStyle="rgba(255,255,255,.5)";g.fillRect(px+h3*(cell-8)+3,py+h2*(cell-8)+3,3,3);}
   }
-  // vignette so the board reads as a framed little world (CSS-px space)
-  const vg=g.createRadialGradient(CW/2,CH/2,cell,CW/2,CH/2,Math.max(CW,CH)*.72);
-  vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,.14)");
-  g.fillStyle=vg;g.fillRect(0,0,CW,CH);
+  /* The board is a piece of the world's ground, lifted out: the same greens
+     with nothing laid over them (it had a dark vignette, which the world
+     never had, and the two grasses did not match), light along the edge
+     furthest away and the turf's darker rim along the nearest, above the
+     face of soil it stands on. The face is the canvas's own shadow
+     (.slab in css/codecraft-v7.css), so the grid is not a pixel smaller. */
+  g.fillStyle="rgba(255,255,255,.16)";g.fillRect(0,0,CW,2);
+  g.fillStyle="#5fa83a";g.fillRect(0,CH-2.5,CW,2.5);
   // ---- puzzle terrain (walls, pits) — under the plan so targets read on top ----
   if(window.CC_TILES)CC_TILES.draw(g,st.robot,cell);
   // ---- blueprint target outlines (unbuilt cells) ----
@@ -2593,19 +2874,27 @@ function mgDraw(){
      just unlocked shows up in the Academy too. Not mgRobot: that is a scratch
      robot made for this board and never wears anything. */
   const rw=(typeof robots!=="undefined"&&robots[selRobot])||null;
-  drawBoardRobot(g,rb.x*cell+cell/2,rb.y*cell+cell/2,cell*.72,rb.dir,ROBOT_COLORS[0],!!mgState.running,T,
-    rw?{hat:rw.hat,outfit:rw.outfit,shoes:rw.shoes}:null);
-  // brick being carried, floating above the robot's head
-  if(rb.held!=null){
-    const hs=cell*0.52, cxp=rb.x*cell+cell/2, hy=rb.y*cell+cell/2-cell*.55-hs+Math.sin(T/260)*2;
-    drawBoardBrick(g,cxp-hs/2,hy,hs,true,rb.held);
+  const wear=rw?{hat:rw.hat,outfit:rw.outfit,shoes:rw.shoes}:null;
+  if(!mgLookDraw(g,cell,T,wear,CW)){
+    drawBoardRobot(g,rb.x*cell+cell/2,rb.y*cell+cell/2,cell*.72,rb.dir,ROBOT_COLORS[0],!!mgState.running,T,wear);
+    if(rb.held!=null){
+      const hs=cell*0.52, cxp=rb.x*cell+cell/2, hy=rb.y*cell+cell/2-cell*.55-hs+Math.sin(T/260)*2;
+      drawBoardBrick(g,cxp-hs/2,hy,hs,true,rb.held);
+    }
   }
 }
+/* Which bands of the list to build. The list is one page of the menu at a
+   time (hub.js sets window.projWant to that page's bands), and building all
+   seven to show one was most of what a tap on a menu tile cost: four times
+   the nodes, each one walked by the icon and language observers, and a
+   Community fetch on every page. null builds everything. */
+function projWants(k){const w=window.projWant;return !w||w.indexOf(k)>=0;}
 function renderProjects(){
   renderAuthBox();
   const el=$("projList");el.innerHTML="";
-  if(typeof renderAcademySection==="function")renderAcademySection(el); // 🎓 starter tutorials first
-  if(typeof renderPuzzleSection==="function")renderPuzzleSection(el);   // 🧩 then the puzzle campaign
+  if(projWants("academy")&&typeof renderAcademySection==="function")renderAcademySection(el); // 🎓 starter tutorials first
+  if(projWants("puzzles")&&typeof renderPuzzleSection==="function")renderPuzzleSection(el);   // 🧩 then the puzzle campaign
+  if(projWants("builds")){
   const bh=document.createElement("h4");bh.className="qsec";bh.textContent="🏗️ Build Projects";el.appendChild(bh);
   // Nothing here is locked. `needs` used to bar the door; it now only orders the
   // list and prints a "play X first" suggestion, so a player who wants the hard
@@ -2621,6 +2910,8 @@ function renderProjects(){
       badge:done?"✅":"▶",
       onTap:()=>mgEnter(p)});
   }
+  }
+  if(projWants("mine")){
   // player's own saved challenges (incl. sorting games) — persisted + cloud-synced
   const mh=document.createElement("h4");mh.className="qsec";mh.textContent="🛠️ My Challenges";el.appendChild(mh);
   /* The creator reopens on whatever you were last building, so this card
@@ -2656,9 +2947,10 @@ function renderProjects(){
       if(!confirm("Delete “"+p.name+"”?"))return;
       player.myChallenges=player.myChallenges.filter(x=>x!==p);saveNow();renderProjects();});
   }
+  }
   // Below the cutoff the community list is not shown at all — not greyed out,
   // not empty: user-made content simply is not part of that player's game.
-  if(!ageOk())return;
+  if(!ageOk()||!projWants("community"))return;
   const hh=document.createElement("h4");hh.className="qsec";
   hh.innerHTML='🌍 Community <button id="ccRefresh" class="secbtn" title="Refresh">↻</button>';
   el.appendChild(hh);

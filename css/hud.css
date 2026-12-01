@@ -1,0 +1,189 @@
+/* =====================================================================
+   The top of the world: the HUD (index.html #topbar, js/game/hud.js)
+   ---------------------------------------------------------------------
+   This file is the whole of it. It replaced five layers of rules spread
+   over styles.css, codecraft-v4.css and codecraft-v6.css, each patching
+   the one before.
+
+   The medallion (chosen from mock-ups, v229). Three tries got here:
+   - the old bar: one dark strip of chips with hairlines, a ⭐ with a 3px
+     bar under it, a brown dot for the market — three looks, none the
+     tab bar's;
+   - v227 split it into a capsule and a second row of buttons: too much
+     of the screen for two buttons;
+   - v228 was one row again, but the same pill as the old bar in a new
+     colour — it read as no change at all.
+   So the shape itself is new, and still one row:
+   - the LEVEL is a gold medallion at the corner, its number on the coin,
+     a ring round it filling with XP (hud.js writes --p, 0..1, on .sk);
+   - a slim bar of what you HAVE runs out of it: 🪙 coins with commas,
+     🎒 the bag — amber near full, red when full — and ⚡ the battery
+     where there is room;
+   - then what you can OPEN, raised like the Run button so they read as
+     buttons: 📈 the market (round) and ⏱ the order (violet). They open
+     two different screens, so they are two buttons with a gap;
+   - 💡 and 🎯, the same raised round buttons, in the column on the right.
+
+   The bar is the tab bar's material (tabbar.css). No blur: the HUD gave
+   that up in codecraft-v5.css §M (iOS samples it into the status bar).
+   ===================================================================== */
+
+/* --p animates: the XP ring fills, it does not jump */
+@property --p{syntax:"<number>";inherits:false;initial-value:0;}
+
+:root{
+  --hud-h:44px;         /* the row, and the medallion */
+  --hud-bar:32px;       /* the bar and the buttons in the row */
+  --hud-tool:40px;      /* 💡 and 🎯 */
+  --hud-gap:8px;
+  --hud-bg:rgba(43,33,80,.95);                   /* the tab bar's surface */
+  --hud-edge:rgba(255,255,255,.13);
+  --hud-btn:#3d3272;                             /* a raised HUD button */
+  /* raised, like Run: a darker lip under, light on the top edge */
+  --hud-lip:inset 0 -3px 0 rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.16),0 4px 10px rgba(6,3,20,.3);
+}
+
+#topbar{position:fixed;top:calc(var(--sat) + 10px);left:10px;right:10px;z-index:20;
+  display:block;pointer-events:none;
+  /* the tool column and its gap: the row stops short of it */
+  padding-right:calc(var(--hud-tool) + var(--hud-gap));}
+
+/* ---- the row ---- */
+/* no `position`: #topbar is the price panel's containing block, so the
+   panel opens under the row, not inside it */
+#stats{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;
+  width:max-content;max-width:100%;min-width:0;height:var(--hud-h);box-sizing:border-box;
+  /* the medallion stands 6px proud of the bar's left end */
+  padding:0 0 0 6px;pointer-events:none;}
+
+/* ---- the bar, and the medallion at its end ---- */
+#statCap{position:relative;display:flex;align-items:center;flex:none;
+  height:var(--hud-bar);box-sizing:border-box;
+  /* room for the medallion, which sits over the bar's rounded end */
+  padding:0 8px 0 32px;
+  border-radius:calc(var(--hud-bar) / 2);
+  background:var(--hud-bg);border:1px solid var(--hud-edge);
+  box-shadow:0 4px 12px rgba(6,3,20,.3),inset 0 1px 0 rgba(255,255,255,.1);
+  /* a tap on it is not a tap on the world underneath */
+  pointer-events:auto;}
+#statCap .chip{display:flex;align-items:center;gap:4px;height:100%;padding:0 5px;flex:0 0 auto;
+  font-size:var(--fs-md);font-weight:var(--fw-bold);line-height:1;color:var(--ink);
+  white-space:nowrap;font-variant-numeric:tabular-nums;}
+#topbar .sk{display:grid;place-items:center;flex:0 0 auto;}
+#topbar .sk .ui-emoji{width:18px;height:18px;vertical-align:0;}
+/* the coin's art is drawn small in its own box */
+#coinChip .sk .ui-emoji{width:20px;height:20px;}
+#statCap #coinChip{margin-left:6px;}
+
+/* the medallion: a gold coin with the level on it, in a ring of XP */
+#statCap #lvlChip{position:absolute;left:-6px;top:50%;width:var(--hud-h);height:var(--hud-h);
+  margin-top:calc(var(--hud-h) / -2);padding:0;display:grid;place-items:center;}
+#lvlChip .sk{position:absolute;inset:0;border-radius:50%;
+  background:
+    radial-gradient(closest-side,#ffd24a 0,#f4a821 calc(100% - 5px),transparent calc(100% - 4.5px)),
+    conic-gradient(#7cf0c4 calc(var(--p) * 1turn),rgba(30,22,60,.96) 0);
+  box-shadow:0 3px 8px rgba(6,3,20,.35);
+  transition:--p var(--dur-move) var(--ease-settle);}
+#lvlChip .sk .ui-emoji{display:none;}   /* the medallion IS the star */
+#lvlEl{position:relative;color:#4a2a00;font-size:var(--fs-lg);font-weight:var(--fw-bold);}
+/* a new level starts the ring again from empty: it jumps there rather
+   than unwinding the whole way round */
+#lvlChip .sk.lvup{transition:none;}
+/* XP gained: one ripple off the medallion, once — not a shine for ever */
+#lvlChip .sk.gain{animation:hudGain 700ms var(--ease-settle) 1;}
+@keyframes hudGain{
+  from{box-shadow:0 3px 8px rgba(6,3,20,.35),0 0 0 0 rgba(124,240,196,.75);}
+  to  {box-shadow:0 3px 8px rgba(6,3,20,.35),0 0 0 9px rgba(124,240,196,0);}
+}
+/* coins in: the coin hops (interpreter.js coinFlash) */
+#coinChip.flash .sk .ui-emoji{animation:hudCoin .5s var(--ease-settle) 1;}
+@keyframes hudCoin{0%{transform:scale(1)}35%{transform:scale(1.3)}100%{transform:scale(1)}}
+/* the bag warns before it is full */
+#bagChip.near #bagEl{color:#ffcf6b;}
+#bagChip.full #bagEl{color:#ff8a9b;}
+/* the battery is a number you can see when there is room for it; under
+   384px only once it is below full (hud.js .low), and hudFit folds it
+   first if the row still does not fit — unless it is about to stop the
+   robot (.crit) */
+#statCap #energyChip{display:flex;}
+#energyChip.crit #energyEl{color:#ff8a9b;}
+@media (max-width:383px){
+  #statCap #energyChip{display:none;}
+  #statCap #energyChip.low{display:flex;}
+}
+
+/* ---- the buttons: raised, like Run ---- */
+#topbar #ticker{display:flex;flex-direction:row;align-items:center;gap:6px;height:100%;
+  position:static;flex:none;width:auto;margin:0;padding:0;pointer-events:none;}
+#ticker .tk-btn,#ticker .tk-ord{position:relative;pointer-events:auto;display:inline-flex;
+  align-items:center;justify-content:center;gap:4px;
+  height:var(--hud-bar);min-width:var(--hud-bar);box-sizing:border-box;padding:0 10px;margin:0;
+  border:none;border-radius:999px;box-shadow:var(--hud-lip);
+  font:inherit;font-size:var(--fs-md);font-weight:var(--fw-bold);line-height:1;color:#fff;
+  white-space:nowrap;font-variant-numeric:tabular-nums;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  transition:transform var(--dur-quick) var(--ease-settle),filter var(--dur-quick) linear;}
+/* a 32px button is reached from 44: the finger's target, not the paint.
+   Up and down only — reaching sideways would spill past the row's end,
+   and hudFit would read that as a row that does not fit. */
+#ticker .tk-btn::after,#ticker .tk-ord::after{content:"";position:absolute;inset:-6px 0;}
+#ticker .tk-btn{background-color:var(--hud-btn);}
+/* the Orders sheet's own violet: the two open two different screens */
+#ticker .tk-ord{background-color:#7448f0;background-image:linear-gradient(#8a62ff,#6a3fe6);}
+#ticker .tk-btn:active,#ticker .tk-ord:active{transform:scale(.92);filter:brightness(1.15);}
+#ticker .tk-btn[aria-expanded="true"]{filter:brightness(1.25);}
+/* the market: an icon, and what it earns once it earns */
+#ticker .tk-btn .tk-ic{display:grid;place-items:center;}
+#ticker .tk-btn .tk-ic .ui-emoji{width:18px;height:18px;vertical-align:0;}
+#ticker .tk-btn .tk-rate{color:#bff3c8;font-size:var(--fs-sm);}
+#ticker .tk-btn .tk-car{display:none;}       /* the caret costs 14px and says nothing */
+/* 🪙/min only once it is earning; with no number the button is a circle */
+#ticker .tk-btn.q0 .tk-rate{display:none;}
+#ticker .tk-btn.q0{padding:0;width:var(--hud-bar);}
+/* an event on: the market says so even while its panel is folded */
+#ticker .tk-btn.live{box-shadow:var(--hud-lip),0 0 0 2px #ffb830;}
+#ticker .tk-ord .tk-clk{color:#fff;}
+#ticker .tk-ord .tk-clk .ui-emoji{width:16px;height:16px;}
+#ticker .tk-btn:focus-visible,#ticker .tk-ord:focus-visible,#tbBtns .iconbtn:focus-visible{
+  outline:2px solid var(--accent2);outline-offset:2px;}
+
+/* the price panel opens under the row, on the bar's material */
+#topbar .tk-panel{position:absolute;top:100%;left:0;margin-top:var(--hud-gap);z-index:2;
+  background:var(--hud-bg);border:1px solid var(--hud-edge);
+  box-shadow:0 8px 22px rgba(6,3,20,.36),inset 0 1px 0 rgba(255,255,255,.1);}
+
+/* ---- the tools: the same raised round buttons, in a column ---- */
+#tbBtns{position:absolute;top:calc((var(--hud-h) - var(--hud-tool)) / 2);right:0;
+  display:flex;flex-direction:column;gap:6px;pointer-events:none;}
+#tbBtns .iconbtn{pointer-events:auto;width:var(--hud-tool);height:var(--hud-tool);padding:0;
+  border:none;border-radius:50%;display:grid;place-items:center;color:var(--ink);
+  background:var(--hud-btn);box-shadow:var(--hud-lip);
+  -webkit-tap-highlight-color:transparent;
+  transition:transform var(--dur-quick) var(--ease-settle),filter var(--dur-quick) linear;}
+#tbBtns .iconbtn .ui-emoji{width:20px;height:20px;vertical-align:0;}
+#tbBtns .iconbtn[hidden]{display:none;}
+/* on the press, not the release (input.js keeps :active alive on iOS) */
+#tbBtns .iconbtn:active{transform:scale(.9);filter:brightness(1.15);}
+
+/* ---- whatever the numbers, it fits (hud.js hudFit folds, least first) ---- */
+#stats.fit-en #energyChip:not(.crit){display:none;}
+#stats.fit-rate #ticker .tk-rate{display:none;}
+#stats.fit-rate #ticker .tk-btn{padding:0;width:var(--hud-bar);}
+/* with the medallion folded the bar is a plain bar again */
+#stats.fit-lvl{padding-left:0;}
+#stats.fit-lvl #lvlChip{display:none;}
+#stats.fit-lvl #statCap{padding-left:8px;}
+#stats.fit-lvl #statCap #coinChip{margin-left:0;}
+#stats.fit-tk #ticker .tk-btn{display:none;}
+/* the last thing a 320px phone gives up, with the battery about to stop the
+   robot: the ⏱ beside the order's numbers — still the violet clock */
+#stats.fit-tk #ticker .tk-ord .ui-emoji{display:none;}
+
+/* a 320px phone: the same parts, a little closer together — enough that
+   folding the medallion is all it takes, and the 📈 stays */
+@media (max-width:340px){
+  #statCap{padding-right:6px;}
+  #statCap .chip{padding:0 3px;}
+  #stats,#topbar #ticker{gap:4px;}
+  #ticker .tk-ord{padding:0 8px;}
+}

@@ -120,13 +120,14 @@ b,strong{font-weight:var(--fw-bold);}
    --------------------------------------------------------------------- */
 @media (prefers-reduced-transparency:reduce){
   *{backdrop-filter:none !important;-webkit-backdrop-filter:none !important;}
-  #topbar #stats,#topbar #tbBtns,#stats .chip,#tbBtns .iconbtn,
+  #statCap,#tbBtns .iconbtn,#ticker .tk-btn,#ticker .tk-ord,
   #bottombar #codeBtn,#bottombar #buildBtn,#buildBar,#actionBar,
   #objMenu,#shopWrap,#splashAuth,#splashAuth .sp-card,
-  #ticker .tk,#ticker .tk-btn,#ticker .tk-order,#ticker .tk-panel,
-  #mgBrickStp,#coach,.toast,.chip,.iconbtn{
+  #ticker .tk,#ticker .tk-order,#ticker .tk-panel,
+  #mgBrickStp,#coach,.toast,.iconbtn,#tabbar,.me-card{
     background-color:var(--panel,#241c46) !important;
   }
+  .me-card{background-image:none !important;}
   /* the win card's veil: solid, so no level text reads through the card */
   #ccCele{background:rgb(16,10,38) !important;}
   #fabRun{background-image:none !important;background-color:#3ca85a !important;}
@@ -141,7 +142,7 @@ b,strong{font-weight:var(--fw-bold);}
    --------------------------------------------------------------------- */
 @media (prefers-contrast:more){
   .sheet,.pcard,.hub-tile,.toast,#actionBar,#objMenu,#shopWrap,
-  #mgCreatorBar .blkrow,.dsec{
+  #mgCreatorBar .blkrow,.dsec,#tabbar,.me-card,.me-st{
     border:1px solid var(--ink2,#b9b0d8) !important;
   }
   .blk{outline:1px solid rgba(0,0,0,.45);outline-offset:-1px;}
@@ -294,6 +295,16 @@ b,strong{font-weight:var(--fw-bold);}
    So the subtitle is one line, and says it in one line. */
 .sheet > .m-head,#shopWrap .m-head,#editor .v5-head{ height:calc(var(--grip-zone) + 51px); min-height:0; box-sizing:border-box; }
 .m-head p,#editor .v5-head small{ -webkit-line-clamp:1 !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block !important; }
+/* and a level's name that does not fit its row takes the next size down
+   (v5-ui.js adds .long only when it would be cut) */
+#editor .v5-head b.long{ font-size:var(--fs-md); }
+/* Where half height IS full height (--sheet-half, below 620px tall) the
+   size control does nothing, and it was costing every header 48px — the
+   width the titles and subtitles were being cut for. It goes where it is
+   dead; the maker's own size control, which moves its canvas, stays. */
+@media (max-width:919px) and (max-height:620px){
+  #edMax,.sheet:not(#maker) > .m-head .iconbtn.size{ display:none !important; }
+}
 /* and a title is words: the emoji in front of some (not others) made a
    header a different shape on every page */
 .m-head h3 .ui-emoji,#editor .v5-head b .ui-emoji{ display:none; }
@@ -447,3 +458,97 @@ textarea, select{
   animation-delay:calc(min(var(--i,0),8) * 35ms);
 }
 @keyframes hubTileIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* ...from the world only. Coming Back from a page the menu takes that
+   page's place (nav.js swap) and its contents step in as one; a stagger
+   on top made the menu fill in for half a second every time. */
+#hub.open.swap-in .hub-tile{animation:none;}
+
+/* No frosted glass inside a page. A header button blurred an opaque panel
+   — nothing to see through — and paid for it on every frame the page
+   moved: the whole page fades during a page change, and the blur under a
+   fading layer is redrawn each frame. */
+.sheet .iconbtn,#shop .iconbtn{-webkit-backdrop-filter:none;backdrop-filter:none;}
+
+/* One end gap for every list a sheet scrolls. Scrolled to the bottom, the
+   last row sat 8px from the edge under Settings, 13 under Quests and 28
+   under the guide: the same gesture landing somewhere different on every
+   page. 20px plus whatever margin the last row carries. */
+#hubBody,#projList,#shopItems,#settingsList,#questList,#guideBody,#funcLibBody,#ordBody,#styleBody{padding-bottom:20px;}
+
+/* One inset under the header. The first thing on a page started anywhere
+   from on the header's line (Account, Settings, every level's goal) to
+   14px below it (Shop, Style, the guide). 12px, on whatever comes first. */
+#hubBody,#projList,#shopItems,#settingsList,#chat,#ordBody{padding-top:12px;}
+#guideBody,#funcLibBody,#styleBody{padding-top:0;}   /* their first row brings its own 12-14px */
+#projects #authBox{padding-top:12px;}
+#projects[data-page="account"] #projList{padding-top:4px;}
+#statsBox{padding-top:12px;}
+#boardTab,#pyTab{padding-top:12px;}
+#blocksTab .v5-edrow{margin-top:8px;}
+
+/* The designer's own lines live in the strip under the board, and leaving
+   the designer left them there: every level played afterwards opened with
+   the designer's status line under its board, and after the Tower designer
+   its edit row, counters and warning too — 112px of somebody else's
+   screen. They show only while designing, whichever way a level opens. */
+body:not(:has(#mgCreatorBar.on)) :is(#mgStatus,#t3EdRow,#t3Warn,#t3Hint){display:none !important;}
+
+/* ---- the designer ---- */
+/* A tool's sentence: three lines down to a 621px phone (it was two at 700,
+   which hid one to four lines of most tools on a 667px phone in a box that
+   scrolled by itself), two below that. Its bottom fades when there is more
+   (fx.js edgeFade), over 10px, not the 26 a page uses — the box is two or
+   three lines tall. */
+@media (max-height:620px){ #mgTip .cy-tip-t,.cy-tip .cy-tip-t{height:calc(1.42em * 2);} }
+.cy-tip .cy-tip-t.fade-b{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 10px),transparent);
+        mask-image:linear-gradient(to bottom,#000 calc(100% - 10px),transparent);}
+/* On a short phone the tools are 42px, and a two-word name (Keypad + Key,
+   Sealed note, One-way) was cut under its icon. The icon gives the room. */
+@media (max-height:700px){
+  #mgDock .tool{gap:1px;}
+  #mgDock .tool .tl-em{font-size:14px;}
+  #mgDock .tool .tl-em .ui-emoji{width:15px;height:15px;}
+  #mgDock .tool .tl-lb{line-height:1.1;}
+}
+/* One stepper: 36px (32 in a short phone's dock), and every one reaches 44.
+   The Design tab's were 30, the dock's 36 or 30. */
+#mgCreatorBar .stp button{width:36px;height:36px;}
+#mgCreatorBar .stp button,#mgDock .stp button{position:relative;}
+#mgCreatorBar .stp button::after,#mgDock .stp button::after{content:"";position:absolute;inset:-4px;}
+@media (max-height:700px){ #mgDock .stp button{width:32px;height:32px;} #mgDock .stp button::after{inset:-6px;} }
+/* the kind of board: one look for "this one", the designer's own (the tool
+   tiles'). Tower's lit button was a blue gradient and Cyber's purple. */
+#dsModes .ibtn.on,#mgCreatorBar #dsModes #t3Btn.on{background:rgba(255,184,48,.2);color:var(--accent2);
+  border-color:transparent;box-shadow:inset 0 0 0 1.5px rgba(255,214,107,.7);}
+
+/* ---- Style and the maker ---- */
+/* Which robot you are dressing: the same 40px chip as the editor's robot
+   chips (29 here). The poses are a segmented control, 40 like every other
+   one (36 here). */
+#styleBody .rchip{min-height:40px;}
+#styleBody .st-mode{min-height:40px;}
+/* the maker's stage starts 12px under the header, as every page does (6) */
+#maker .mk-stage-fixed{padding-top:12px;}
+/* the breadcrumb is a button in the header, the header's height (32) */
+#maker .mk-crumb-b{min-height:40px;}
+
+/* One side inset for every page's list: 14px. Style's content ran to the
+   sheet's edges (2px), Orders sat at 6, Settings 13, the menu 16. */
+#hubBody,#settingsList,#styleBody,#ordBody{padding-left:14px;padding-right:14px;}
+
+/* ---- the rest of the sheets ---- */
+/* a card's side buttons (load into A or B, delete; edit, delete): 36px from
+   32, and their reach 44 wide and 42 tall, all the 6px between them allows */
+.pcard .pside{width:36px;height:36px;position:relative;}
+.pcard .pside::after{content:"";position:absolute;inset:-3px -4px;}
+/* Byte's question chips: 40px, the height of a control row (33) */
+#chips button{min-height:40px;}
+/* Report and Delete account ran edge to edge (2px): the same 14px inset */
+#report .rep-note,#delacc .del-note{margin-left:14px;margin-right:14px;}
+#repBody,#delList,#delacc .del-actions,#delMsg{padding-left:14px;padding-right:14px;}
+/* Width and height side by side need about 170px each with the English
+   labels; at 375 they had 159 and squeezed their − and + to 31px. They
+   stack below 400px, in both languages, so the layout does not depend on
+   the language. */
+@media (max-width:399px){ #mgCreatorBar .stprow{grid-template-columns:1fr;} }
+#mgCreatorBar .stp button{flex:0 0 auto;}

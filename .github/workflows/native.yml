@@ -45,7 +45,13 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      # The action's default package list still asks for 'tools', which
+      # Google removed from the SDK repository; sdkmanager then fails with
+      # "Failed to find package 'tools'". platform-tools is all Gradle needs
+      # from it; the build pulls the compileSdk platform itself.
       - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
 
       - run: npm ci
       - name: Stage the web app and sync

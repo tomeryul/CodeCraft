@@ -142,6 +142,64 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   });
   ck('opening the designer: no layout shift once the tap is answered', C.late < 0.02, C);
 
+  /* The Orders sheet was rewritten every second while open, which replaced
+     its buttons under the finger: a press held across a rewrite ended on a
+     different element and was no click at all. The clock ticks in place. */
+  const O = await pg.evaluate(async () => {
+    if (mgState) mgExit(false); navHome();
+    marketReady(); market.order = { need: { wood: 12 }, got: {}, until: now + 300000, reward: 99, shape: 'spread', at: now };
+    ordersOpen();
+    const clk = () => (document.querySelector('#ordBody .ord-clk') || {}).textContent;
+    const btn = $('ordCode'), t0 = clk();
+    await new Promise(r => setTimeout(r, 2300));
+    const out = { sameButton: $('ordCode') === btn, t0, t1: clk() };
+    ordersClose(); market.order = null;
+    return out;
+  });
+  ck('the Orders sheet keeps its buttons while its clock ticks', O.sameButton === true && O.t0 !== O.t1, O);
+
+  /* Quests rebuilt its list on every robot step while a walk quest was on
+     it: with three robots walking, a 600ms press on Claim paid 0 times in
+     5. A step moves the numbers; the list only changes shape when a quest
+     becomes claimable. */
+  const Q = await pg.evaluate(() => {
+    player.quests = [{ id: 'say1', prog: 1, noted: true }, { id: 'walk150', prog: 3, noted: false }, { id: 'wood10', prog: 0, noted: false }];
+    renderQuests(); $('quests').classList.add('open');
+    const btn = document.querySelector('#questList .quest button');
+    for (let i = 0; i < 5; i++) qProg('walk');
+    const out = { sameButton: document.querySelector('#questList .quest button') === btn,
+      shown: [...document.querySelectorAll('#questList .qn')].map(n => n.textContent) };
+    qProg('walk', null, 200);
+    out.claimable = document.querySelectorAll('#questList .quest button').length;
+    $('quests').classList.remove('open');
+    return out;
+  });
+  ck('a robot step moves the quest numbers, not the Claim button under the finger',
+     Q.sameButton === true && Q.shown[1] === '8/150', Q);
+  ck('and a quest that becomes claimable still gets its button', Q.claimable === 2, Q);
+
+  /* Build mode: picking a piece rebuilt the bar and threw the row back to
+     its start; and a placed piece's menu opened on top of the bar. */
+  const BB = await pg.evaluate(async () => {
+    navHome(); $('buildBtn').click(); await new Promise(r => setTimeout(r, 300));
+    const row = () => document.querySelector('#buildBar .bb-items');
+    const fadeAtStart = row().classList.contains('fade-r') && !row().classList.contains('fade-l');
+    row().scrollLeft = 1e4; await new Promise(r => setTimeout(r, 100));
+    const items = [...row().querySelectorAll('.bb-item')]; items[items.length - 1].click();
+    await new Promise(r => setTimeout(r, 150));
+    const sel = row().querySelector('.bb-item.sel').getBoundingClientRect(), rr = row().getBoundingClientRect();
+    const out = { fadeAtStart, kept: sel.left >= rr.left - 1 && sel.right <= rr.right + 1,
+      fadeAtEnd: row().classList.contains('fade-l') && !row().classList.contains('fade-r') };
+    const k = [...objects.keys()].find(k => objects.get(k).type === 'chest');
+    openObjMenu(k, objects.get(k), innerWidth / 2, innerHeight / 2); await new Promise(r => setTimeout(r, 350));
+    out.menuAbove = $('objMenu').getBoundingClientRect().bottom <= $('buildBar').getBoundingClientRect().top + 1;
+    closeObjMenu(); $('buildBtn').click();
+    return out;
+  });
+  ck('a picked build piece stays where the row was scrolled', BB.kept === true, BB);
+  ck('the row fades only on the side with more beyond it', BB.fadeAtStart && BB.fadeAtEnd, BB);
+  ck("a placed piece's menu opens above the build bar, not on it", BB.menuAbove === true, BB);
+
   ck('no uncaught exceptions', errs.length === 0, errs.slice(0, 3));
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   await b.close();

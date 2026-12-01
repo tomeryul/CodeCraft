@@ -174,3 +174,35 @@ What it still found, and what was done:
 - The audit's own lesson step clicked a dot the Academy page no longer has
   (v187), so steps 19–22 never opened a lesson. Fixed.
 `test/pages.js`, `test/first-session.js`.
+
+---
+
+## Third pass (v223 audit)  ✅ v224
+Re-run after the tab bar, the new robot and its family (390×844, first
+run). The numbers were already healthy — 60fps in every state, layout shift
+**0.059**, **1** notification and it answers the player's own tap — so what
+it found was the experience itself:
+
+- **Pages were half a phone.** Every page under Play, Create and Me opens
+  at the shared size, and at half that leaves ~350px of list under the
+  world. v224 made every page a full screen with no size button. **Owner
+  decision (v225): keep the half screen.** The size button is back on every
+  page, and pages follow the one size the levels share, as before — do not
+  take the half size away from pages again.
+- **The Academy counted four ways.** "Six short lessons" printed beside
+  "0/9" — the journey's own step count, read by a child as nine lessons —
+  then "0/10 done", "basics 0/6" and "Lesson 1 of 10". The journey's pill
+  now shows the step's own progress where it has one (`journeyBadge`: the
+  Academy's basics, "0/6", the count its page shows) and an arrow where it
+  has none.
+- **Lesson 1 opened on four things it does not teach.** "Main · A() · B()
+  · 📚" stood over the one ⬆️ Move it hands out. The function row is shown
+  when functions are in reach — a level that hands out 🔧 Call, a world
+  that has unlocked them, a robot that already has one (`renderRoutineTabs`).
+- **The first screen was the old robot.** The splash's CSS mascot and the
+  🤖 icon (the age gate, toasts) were the white-eyed robot the game no
+  longer has. The splash robot is drawn by the rig and waves, only while
+  the splash is up and uncovered; the 🤖 icon is the new Robo.
+
+After (v224): 60fps in every state, layout shift **0.045**, 1 notification.
+The other three findings stay as shipped in v224.

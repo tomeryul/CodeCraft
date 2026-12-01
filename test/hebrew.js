@@ -197,6 +197,82 @@ async function boot(pg,he){
   ck('a sentence written into an element already on the page is translated',
      HEB.test(inPlace) && !/Walk up|Chop to clear/.test(inPlace), inPlace);
 
+  /* The dictionary is keyed emoji-free, and its Hebrew values used to be
+     stored emoji-free too, so only the two ENDS were put back. Every icon
+     inside a sentence vanished: the journey's first step read "…then press ." */
+  const icons = await pg.evaluate(async () => {
+    const host=document.createElement('div'); host.id='__icons';
+    host.style.position='absolute'; host.style.left='-9999px';
+    document.body.appendChild(host);
+    await new Promise(r=>setTimeout(r,60));
+    host.innerHTML='<small>Open \ud83e\udde9 Code and build: \ud83d\udeb6 Walk To \ud83c\udf33 \u2192 \ud83e\ude93 Chop. Then press \u25b6.</small>';
+    await new Promise(r=>setTimeout(r,300));
+    return { text:host.textContent,
+             icons:[...host.querySelectorAll('.ui-emoji')].map(e=>e.getAttribute('data-e')) };
+  });
+  ck('a sentence with icons in its middle is translated',
+     HEB.test(icons.text) && !/Walk To|Chop/.test(icons.text), icons);
+  ck('and keeps every icon it points at',
+     ['\ud83e\udde9','\ud83d\udeb6','\ud83c\udf33','\ud83e\ude93','\u25b6'].every(e=>icons.icons.includes(e)), icons);
+
+  /* confirm() and prompt() draw outside the page, so the observer never
+     saw them: every dialog came up in English, the warning about the name
+     you sign your challenges with among them. A prompt's default value is
+     the player's own text and must come through untouched. */
+  const dlg = [];
+  const onDlg = async d => { dlg.push({ m: d.message(), v: d.defaultValue() }); await d.dismiss(); };
+  pg.on('dialog', onDlg);
+  await pg.evaluate(() => {
+    confirm('Really erase your world, robots and coins?');
+    prompt('Pick a name to sign your challenges with.\n\nOther players will see this \u2014 don\'t use your real name, your school or anything private.', 'Robo Sam');
+    confirm('Delete \u201cwalk(n)\u201d from your library?');
+  });
+  await pg.waitForTimeout(200);
+  pg.off('dialog', onDlg);
+  ck('a confirm() dialog is Hebrew', dlg[0] && HEB.test(dlg[0].m) && !/erase/.test(dlg[0].m), dlg[0]);
+  ck('a prompt() keeps its line breaks in Hebrew, and its default value as typed',
+     dlg[1] && HEB.test(dlg[1].m) && /\n\n/.test(dlg[1].m) && dlg[1].v === 'Robo Sam', dlg[1]);
+  ck('a name in quotes is carried into the Hebrew sentence',
+     dlg[2] && HEB.test(dlg[2].m) && dlg[2].m.includes('walk(n)'), dlg[2]);
+
+  /* Byte only knew English keywords: a question typed in Hebrew — even
+     the words of its own chip — got the "interesting question!" fallback. */
+  const byte = await pg.evaluate(() => {
+    const fallback = mentorAnswer('zzz');
+    const qs = ['למה הרובוט שלי לא זז?', 'תסביר לי לולאות', 'איך מרוויחים מטבעות?', 'מה זה פייתון?', 'איך בונים גשר?'];
+    return { missed: qs.filter(q => mentorAnswer(q) === fallback), why: mentorAnswer(qs[0]).slice(0, 2) };
+  });
+  ck('Byte answers a question typed in Hebrew', byte.missed.length === 0, byte);
+  ck('and "why isn\'t it moving" in Hebrew gets the check on the robot', byte.why === '🔍', byte);
+
+  /* A HE_RAW or pattern value is used as written, and that dropped the
+     space at the node's edge: "<b>A path</b> is directions…" came out as
+     "מסלולהוא" — the Hebrew glued to the bold word beside it. */
+  const glue = await pg.evaluate(async () => {
+    const host = document.createElement('div'); host.style.position = 'absolute'; host.style.left = '-9999px';
+    document.body.appendChild(host);
+    await new Promise(r => setTimeout(r, 60));
+    host.innerHTML = '<p><b>A path</b> is directions you memorised.</p>';
+    await new Promise(r => setTimeout(r, 300));
+    const p = host.querySelector('p'); const t = p.textContent; host.remove();
+    return { t, after: p.lastChild.nodeValue };
+  });
+  ck('a translated piece keeps the space beside a bold word',
+     HEB.test(glue.after) && /^\s/.test(glue.after), glue);
+
+  /* A raw value's emoji are for text that has them. The designer's tool
+     names are bare words beside their own icon, and "Flag" came out
+     "🚩 דגל" under the tile's 🚩. */
+  const tl = await pg.evaluate(async () => {
+    const host = document.createElement('div'); host.style.position = 'absolute'; host.style.left = '-9999px';
+    document.body.appendChild(host); await new Promise(r => setTimeout(r, 60));
+    host.innerHTML = '<span class="a">Wall</span><span class="b">Start</span>';
+    await new Promise(r => setTimeout(r, 300));
+    const out = [...host.children].map(e => ({ t: e.textContent, icons: e.querySelectorAll('.ui-emoji').length })); host.remove(); return out;
+  });
+  ck('a bare word is translated without its emoji from a fuller entry',
+     tl.every(x => HEB.test(x.t) && x.icons === 0), tl);
+
   /* A lesson row is "<b>Move</b> — One step forward…", so the sentence
      arrives with a leading em-dash and a <b> beside it. The dash is edge
      decoration; the <b> is real markup and has to survive. */

@@ -10,25 +10,61 @@ function checkUnlocks(){
 }
 
 /* ---------------- shop ---------------- */
+/* Every robot bought used to appear on the tile under home, whatever was
+   there: on a rock, in a building, on top of the last robot bought. The
+   nearest tile a robot could walk onto and nobody stands on, the old spot
+   first. */
+function robotSpot(){
+  const hx=homePos.x, hy=homePos.y;
+  const free=(x,y)=>canWalk(x,y)&&!robots.some(r=>r.x===x&&r.y===y);
+  if(free(hx,hy+1))return {x:hx,y:hy+1};
+  for(let d=1;d<12;d++)
+    for(let dy=-d;dy<=d;dy++)for(let dx=-d;dx<=d;dx++){
+      if(Math.max(Math.abs(dx),Math.abs(dy))!==d)continue;
+      if(free(hx+dx,hy+dy))return {x:hx+dx,y:hy+dy};
+    }
+  return {x:hx,y:hy+1};
+}
 function openShop(){renderShop();$("shopWrap").classList.add("open");}
+/* The family, one row each: what each one is good and bad at is the
+   canvas's own line "in the game", and the picture is the robot itself —
+   drawn by the rig, in the colour the next robot will get. */
+const KIND_LINE={
+  robo:"The first of all. Does a bit of everything.",
+  timber:"The lumberjack. Chops trees twice as fast.",
+  rocky:"The miner. Mines twice as fast, but its tracks are slow.",
+  tipi:"The water man. Floats on water, so it has routes no one else has.",
+  sabli:"The porter. A double bag and fewer trips home, but heavy and slow.",
+  zoom:"The flying scout. The fastest, and flies over everything — but its bag is small."
+};
+function shopKindPic(em,kind){
+  if(!window.CC_RIG)return;
+  em.textContent="";
+  const cv=document.createElement("canvas");em.appendChild(cv);
+  const g=styleFit(cv,42,42);if(!g)return;
+  g.save();g.beginPath();g.rect(0,0,42,42);g.clip();
+  CC_RIG.drawStill(g,21,39,.36,.35,ROBOT_COLORS[robots.length%ROBOT_COLORS.length],CC_RIG.pose("idle",0,0,{fs:0}),{t:0,kind,noShadow:true});
+  g.restore();
+}
 function renderShop(){
   const r=R(), el=$("shopItems");
   const stashSum=Object.keys(stash).reduce((s,k2)=>s+stash[k2]*RES[k2].price,0);
-  const items=[
-    {em:"🤖",b:"New Robot — 100 🪙",s:"More robots = more automation! It spawns at your home base.",
-     can:coins>=100,fn(){coins-=100;const nr=makeRobot(homePos.x,homePos.y+1);robots.push(nr);selRobot=robots.length-1;toast("🤖 "+nr.name+" joined your team!");checkUnlocks();}},
+  const items=Object.keys(ROBOT_KINDS).map(k=>{const K=ROBOT_KINDS[k];return{kind:k,em:"🤖",b:K.name+" — "+K.price+" 🪙",s:KIND_LINE[k],
+     can:coins>=K.price,fn(){coins-=K.price;const p=robotSpot(),nr=makeRobot(p.x,p.y,null,k);robots.push(nr);selRobot=robots.length-1;toast("🤖 "+nr.name+" joined your team!");checkUnlocks();}};}).concat([
     {em:"🎒",b:"Bigger Bag +4 — 60 🪙",s:esc(r.name)+" carries "+r.cap+" now. Fewer trips home!",
      can:coins>=60,fn(){coins-=60;r.cap+=4;toast("🎒 "+r.name+" bag upgraded to "+r.cap+"!");}},
     {em:"⚡",b:"Speed Boost — 80 🪙",s:esc(r.name)+" runs code 25% faster. (x"+r.speed.toFixed(2)+" now, max x2)",
      can:coins>=80&&r.speed<2,fn(){coins-=80;r.speed=Math.min(2,r.speed*1.25);toast("⚡ "+r.name+" is faster!");}},
-    {em:"🏦",b:"Sell the Bank — +"+stashSum+" 🪙",s:"Bank: "+RES.wood.em+stash.wood+" "+RES.stone.em+stash.stone+" "+RES.iron.em+stash.iron+" "+RES.crystal.em+stash.crystal+(stash.water?" "+RES.water.em+stash.water:"")+" — or keep it and let robots 🔨 Build from it!",
+    {em:"🏦",b:"Sell the Bank — +"+stashSum+" 🪙",go:"Sell",s:"Bank: "+RES.wood.em+stash.wood+" "+RES.stone.em+stash.stone+" "+RES.iron.em+stash.iron+" "+RES.crystal.em+stash.crystal+(stash.water?" "+RES.water.em+stash.water:"")+" — or keep it and let robots 🔨 Build from it!",
      can:stashSum>0,fn(){coins+=stashSum;totals.earned+=stashSum;stash={wood:0,stone:0,iron:0,crystal:0,water:0};toast("💰 Bank sold for "+stashSum+" 🪙");sfx(880,.1);checkUnlocks();}},
-  ];
+  ]);
   el.innerHTML="";
   for(const it of items){
     const d=document.createElement("div");d.className="shopitem";
     d.innerHTML='<div class="em">'+it.em+'</div><div class="tx"><b>'+it.b+'</b><small>'+it.s+'</small></div>';
-    const btn=document.createElement("button");btn.textContent="Get";btn.disabled=!it.can;
+    if(it.kind)shopKindPic(d.querySelector(".em"),it.kind);
+    /* the bank row sells: a "Get" on it read as buying the bank */
+    const btn=document.createElement("button");btn.textContent=it.go||"Get";btn.disabled=!it.can;
     btn.addEventListener("click",()=>{it.fn();updateHud();updateChips();renderShop();saveSoon();});
     d.appendChild(btn);el.appendChild(d);
   }
@@ -63,7 +99,15 @@ $("importFile").addEventListener("change",e=>{
       const d=JSON.parse(rd.result,(k,v)=>
         (k==="__proto__"||k==="constructor"||k==="prototype")?undefined:v);
       if(d.v!==1&&d.v!==2)throw 0;
+      /* The reload below fires visibilitychange, whose saveNow wrote the
+         world still in memory straight back over the file just imported —
+         so an import never took. saveOff is the switch account deletion
+         uses for the same race. And a signed-in player's next start loads
+         the CLOUD world, which would undo the import a second way: the
+         flag tells that start to keep this one and send it up instead. */
+      saveOff=true; clearTimeout(saveT);
       localStorage.setItem(SAVE_KEY,JSON.stringify(d));
+      try{ sessionStorage.setItem("cc_keep_local","1"); }catch(_){}
       location.reload();
     }catch(_){toast("⚠️ That file isn't a CodeCraft world.");}
   };
@@ -97,12 +141,6 @@ function styleOpen(){
 }
 function styleClose(){ $("style").classList.remove("open"); }
 
-/* the limb colour render.js strokes legs with, so a shoe swatch stands on the
-   same leg the robot does */
-function styleLimb(hex){
-  try{const n=parseInt(safeColor(hex).slice(1),16);const f=c=>Math.max(0,Math.round(c*.72));
-    return "rgb("+f(n>>16&255)+","+f(n>>8&255)+","+f(n&255)+")";}catch(e){return hex;}
-}
 function styleFit(c,w,h){
   const d=Math.min(2,window.devicePixelRatio||1);
   if(c.width!==Math.round(w*d)){c.width=Math.round(w*d);c.height=Math.round(h*d);}
@@ -124,10 +162,15 @@ function stylePlay(){
          narrow sheet */
       const w=Math.max(200,Math.round(cv.clientWidth||330));
       /* 186 tall, with the pose chips in the bottom 40: the robot stands
-         above them rather than behind them */
+         above them rather than behind them, its feet at 130, and a size at
+         which the light on the antenna still clears the top */
       const g=styleFit(cv,w,186);
-      if(g)drawBoardRobot(g,w/2,78,70,"E",safeColor(r.color),false,ts||0,
-        {hat:r.hat,outfit:r.outfit,shoes:r.shoes},styleMode);
+      /* a soft light behind it: a top hat and a cap are dark, and the sheet is too */
+      if(g){const L=g.createRadialGradient(w/2,74,4,w/2,74,86);
+        L.addColorStop(0,"rgba(170,150,255,.3)");L.addColorStop(1,"rgba(170,150,255,0)");
+        g.fillStyle=L;g.fillRect(0,0,w,186);}
+      if(g)drawBoardRobot(g,w/2,89,62,"E",safeColor(r.color),false,ts||0,
+        {hat:r.hat,outfit:r.outfit,shoes:r.shoes},styleMode,r.kind);
     }
     styleRaf=requestAnimationFrame(step);
   };
@@ -148,25 +191,21 @@ function stylePaintSwatch(c,kind,id,color){
     g.restore();return;
   }
   if(kind==="hat"){
-    const hp=sprite(id,30);
-    g.drawImage(hp,23-hp.lw/2,25-hp.lw/2,hp.lw,hp.lw);
+    /* the hat the robot wears, by the painter that puts it on the head */
+    if(window.CC_WEAR&&CC_WEAR.hats&&CC_WEAR.hats[id]){g.translate(23,35);g.scale(1.45,1.45);CC_WEAR.hatArt(g,id,{t:0,a:0,v:0});}
+    else{const hp=sprite(id,30);g.drawImage(hp,23-hp.lw/2,25-hp.lw/2,hp.lw,hp.lw);}
   }else if(kind==="outfit"){
-    g.translate(23,25);g.scale(.78,.78);
-    const S=TILE*0.72;
-    const grd=g.createLinearGradient(0,-S/2,0,S/2);
-    grd.addColorStop(0,window.CC_EXTRAS?CC_EXTRAS.lighten(col,.3):col);grd.addColorStop(1,col);
-    /* a cape is worn behind the body, so the swatch shows it behind the body */
-    if(window.CC_WEAR&&CC_WEAR.back[id])CC_WEAR.back(g,id,0,.25);
-    g.fillStyle=grd;rr(g,-S/2,-S/2,S,S,11);g.fill();
-    g.save();rr(g,-S/2,-S/2,S,S,11);g.clip();
-    if(window.CC_WEAR)CC_WEAR.outfit(g,id,col);
-    g.fillStyle="rgba(0,0,0,.25)";g.fillRect(-S/2,S/2-6,S,6);
-    g.restore();
+    /* the outfit on the head it is made for, by the rig that wears it: face
+       on, or from behind for a cape — so the swatch is what you will see */
+    if(window.CC_RIG){
+      const back=!!(window.CC_WEAR&&CC_WEAR.backs&&CC_WEAR.backs[id]), k=.6;
+      g.beginPath();g.rect(0,0,46,46);g.clip();
+      CC_RIG.drawStill(g,23,24+31*k,k,back?2.75:.3,col,CC_RIG.pose("idle",0,0,{fs:0}),{t:0,wear:{outfit:id},noShadow:true});
+    }
   }else{
-    g.translate(23,20);g.scale(2.1,2.1);
-    g.strokeStyle=styleLimb(col);g.lineWidth=5;g.lineCap="round";
-    g.beginPath();g.moveTo(0,-5.5);g.lineTo(0,0);g.stroke();
-    if(window.CC_WEAR)CC_WEAR.shoe(g,id,styleLimb(col),false,0);
+    /* a shoe is a foot now: the whole shoe, the part the head hides too */
+    g.translate(23,36);g.scale(2.1,2.1);
+    if(window.CC_WEAR)CC_WEAR.shoe(g,id,{w:12,side:1,moving:false,t:0});
   }
   g.restore();
 }
@@ -187,6 +226,7 @@ function renderStyle(){
       crew.appendChild(b);
     });
     body.appendChild(crew);
+    if(typeof edgeFade==="function")edgeFade(crew,"x");
   }
 
   /* live preview */
@@ -207,9 +247,19 @@ function renderStyle(){
   pv.appendChild(modes);
 
   /* three slots */
+  /* a slot this robot's kind does not take says so in one line: Robo wears a
+     hat, and the others are known by their own (robot-rig.js, KIND) */
+  const can=window.CC_RIG&&CC_RIG.kindWear?CC_RIG.kindWear(r.kind):{hat:1,outfit:1,shoes:1};
+  const SLOT_NOTE={hat:"Only Robo wears a hat.",outfit:"This robot doesn't wear clothes.",shoes:"This robot has no feet for shoes."};
   const slot=(kind,label,list,label4)=>{
     const cur=r[kind];
     const wrap=document.createElement("div");wrap.className="st-slot";
+    if(!can[kind]){
+      const lab=document.createElement("div");lab.className="st-lab";
+      lab.innerHTML='<span class="st-name">'+esc(label)+'</span>';
+      const note=document.createElement("p");note.className="st-note";note.textContent=SLOT_NOTE[kind];
+      wrap.appendChild(lab);wrap.appendChild(note);body.appendChild(wrap);return;
+    }
     const found=list.find(x=>(x.id||x.em)===cur)||wearFind(cur);
     const owned=list.filter(x=>x.lvl<=player.level).length;
     const lab=document.createElement("div");lab.className="st-lab";
@@ -256,6 +306,7 @@ function renderStyle(){
     add.addEventListener("click",()=>makerOpen(kind,null));
     row.appendChild(add);
     wrap.appendChild(row);body.appendChild(wrap);
+    if(typeof edgeFade==="function")edgeFade(row,"x");
     /* The row is wider than the sheet, and the piece you are wearing — or
        have just made, which lands at the far end — is often the one past the
        right edge. A picker that hides your own choice is not a picker. */
