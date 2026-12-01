@@ -126,11 +126,20 @@ async function answer(pg, month, year){
      JSON.stringify(solo)===JSON.stringify(soloAdult), {kid:solo, adult:soloAdult});
 
   // ------------------------------------------------------- the boundary itself
-  const edge = await pg.evaluate(m=>{
-    const now=new Date(), y=now.getFullYear(), mo=now.getMonth()+1;
-    return { exactlyToday: ageFrom(mo, y-13),        // turns 13 this month
-             monthEarly:   ageFrom(mo===12?1:mo+1, y-13), // birthday not yet reached
-             dayAfter:     ageFrom(mo, y-14) };
+  // Read on a fixed mid-year day. On the real clock December has no month
+  // "later this year", so the check went red every December.
+  const edge = await pg.evaluate(()=>{
+    const Real=Date, fixed=new Real(2030,5,15).getTime();   // 15 June 2030
+    globalThis.Date=class extends Real{
+      constructor(...a){ if(a.length) super(...a); else super(fixed); }
+      static now(){ return fixed; }
+    };
+    try{
+      const y=2030, mo=6;
+      return { exactlyToday: ageFrom(mo, y-13),    // turns 13 this month
+               monthEarly:   ageFrom(mo+1, y-13),  // birthday not yet reached
+               dayAfter:     ageFrom(mo, y-14) };
+    }finally{ globalThis.Date=Real; }
   });
   ck('someone who turns 13 this month counts as 13', edge.exactlyToday===13, edge);
   ck('a birthday later this year has not happened yet', edge.monthEarly===12, edge);
