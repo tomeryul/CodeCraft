@@ -30,6 +30,7 @@ const ck=(n,ok,d)=>{ok?pass++:fail++; console.log((ok?'  ✅ ':'  ❌ ')+n+(ok?'
     title:document.title,
     h2:[...document.querySelectorAll('h2')].map(h=>h.textContent.trim()),
     body:document.body.innerText,
+    mail:[...document.querySelectorAll('a[href^="mailto:"]')].map(a=>a.getAttribute('href')),
     horizScroll:document.documentElement.scrollWidth>document.documentElement.clientWidth+1
   }));
   ck('the policy page renders', /Privacy Policy/i.test(page.title));
@@ -91,9 +92,10 @@ const ck=(n,ok,d)=>{ok?pass++:fail++; console.log((ok?'  ✅ ':'  ❌ ')+n+(ok?'
   ck('the policy is cached, so it opens offline',
      /"\.\/privacy\.html"/.test(fs.readFileSync(path.join(ROOT,'sw.js'),'utf8')));
 
-  // the contact placeholder must be impossible to miss before submission
-  ck('the unfilled contact address is flagged as a TODO',
-     /TODO before submitting/i.test(page.body), 'contact section');
+  // App Review: a privacy policy has to give people a way to reach a human
+  ck('the policy gives a real contact address',
+     page.mail.some(h=>/^mailto:[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(h)) &&
+     !/TODO|your-domain/i.test(page.body), page.mail);
 
   console.log('  pageerrors:', errs.length?errs.slice(0,3).join(' | '):'none');
   ck('no uncaught exceptions', errs.length===0);
