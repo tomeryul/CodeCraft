@@ -34,6 +34,7 @@ const num=fn=>{try{const v=fn();return v==null?null:v;}catch(_){return null;}};
    The band keys come from bandKey() below. */
 const PAGES={
   academy  :{em:"🎓",title:"Academy",     sub:"A lesson for every block.",bands:["academy"]},
+  python   :{em:"🐍",title:"Python",      sub:"No blocks. Type real code.",bands:["python"]},
   puzzles  :{em:"🧩",title:"Puzzle Chapters",sub:"One new trick a chapter.",bands:["puzzles"]},
   builds   :{em:"🏗️",title:"Build Projects",sub:"Each joins your world.",bands:["builds"]},
   tower    :{em:"🧊",title:"Tower Mode — 3D",sub:"The board, with height.",bands:["tower"]},
@@ -55,6 +56,9 @@ const GROUPS=[
   {name:"Play",tab:"play",tiles:[
     {em:"🎓",name:"Academy",tag:"lessons",page:"academy",
      meta:()=>num(()=>academyDoneCount()+"/"+TUTS.length)},
+    /* the lessons you type (pytrack.js): beside the Academy, the lessons you drag */
+    {em:"🐍",name:"Python",tag:"real code",page:"python",
+     meta:()=>num(()=>pyTrackDone()+"/"+PY_TRACK.length)},
     {em:"🧩",name:"Puzzle Chapters",tag:"2D",page:"puzzles"},
     {em:"🏗️",name:"Build Projects",tag:"2D",page:"builds",
      meta:()=>num(()=>PROJECTS.filter(p=>player.projects[p.id]).length+"/"+PROJECTS.length)},
@@ -107,7 +111,7 @@ const TABS={
 };
 const TAB_ORDER=["world","play","create","me"];
 /* which tab a page belongs to, so Back from it lands on that tab */
-const PAGE_TAB={academy:"play",puzzles:"play",builds:"play",tower:"play",cyber:"play",
+const PAGE_TAB={academy:"play",python:"play",puzzles:"play",builds:"play",tower:"play",cyber:"play",
   community:"play",mine:"create",account:"me",village:"me"};
 let hubTab="play";
 
@@ -239,6 +243,7 @@ function hubRender(){
 function meSolved(){
   let n=0;
   try{ n+=academyDoneCount(); }catch(_){}
+  try{ n+=pyTrackDone(); }catch(_){}
   const P=player.projects||{}; for(const k in P)if(P[k])n++;
   return n;
 }
@@ -292,6 +297,7 @@ function meDraw(cv){
    .t3sec is its own band because tower3d builds it as a single block. */
 function bandKey(t){
   if(/academy/i.test(t))return "academy";
+  if(/python/i.test(t))return "python";
   if(/puzzle/i.test(t))return "puzzles";
   if(/build\s*projects/i.test(t))return "builds";
   if(/my\s*challenges/i.test(t))return "mine";

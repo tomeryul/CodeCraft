@@ -1929,6 +1929,7 @@ function mgEnter(proj0){
   $("boardTabBtn").style.display="";
   $("designTabBtn").style.display="none";   // creators turn it on below
   $("editor").classList.add("mg");    // reveals RESET/STEP in the bottom action bar
+  $("editor").classList.remove("pyl"); // a 🐍 Python lesson turns it back on (pytrack.js)
   $("mgTitle").textContent=proj.em+" "+proj.name;
   /* Two nodes, not one string. Joining the goal to its question made a
      sentence that exists nowhere in the source, so the Hebrew dictionary —
@@ -1985,7 +1986,7 @@ function mgExit(reopen){
   mgBlocksUI();
   /* the creator borrowed full height; hand the player's own size back */
   (window.ccSizeFlip||(f=>f()))(()=>$("editor").classList.toggle("max",!!sheetFull));
-  $("editor").classList.remove("mg");
+  $("editor").classList.remove("mg","pyl");
   { const pn=$("mgCanvas")&&$("mgCanvas").parentNode; if(pn)pn.classList.remove("t3side"); }  // the Tower designer's board row
   $("mgCreatorBar").classList.remove("on");
   $("mgPanel").classList.remove("mk");
@@ -2095,7 +2096,7 @@ function mgStep(){
   const st=mgState;
   if(!st.running){                       // first tap: set the run up, then advance once
     const prog=mgRobot.program;
-    if(!progSize(mgRobot)){toast("🧩 Add some blocks first!");return;}
+    if(!progSize(mgRobot)){toast(st.proj.pyl?"🐍 Type your program first!":"🧩 Add some blocks first!");return;}
     setTab("board");
     st.cases=mgCases(st.proj);st.ci=0;st.results=[];st.failMsg=null;st.failAt=-1;st.costs=[];
     st.stepping=true;
@@ -2169,9 +2170,12 @@ function mgRun(){
   // the next stroke would be recorded into the wrong input.
   if(mgState.running){mgStop();mgRestoreDraft();return;}
   const prog=mgRobot.program;
-  if(!prog.length){toast("🧩 Add some blocks first!");if(typeof nudgeEmptyRun==="function")nudgeEmptyRun();return;}
+  /* a 🐍 Python lesson has no blocks to add, and its budget is lines */
+  const py=!!mgState.proj.pyl;
+  if(!prog.length){toast(py?"🐍 Type your program first!":"🧩 Add some blocks first!");if(typeof nudgeEmptyRun==="function")nudgeEmptyRun();return;}
   const n=progSize(mgRobot);
-  if(n>mgState.proj.maxBlocks){toast("🚫 Too many blocks ("+n+"/"+mgState.proj.maxBlocks+") — squeeze more into loops! 🔁");return;}
+  if(n>mgState.proj.maxBlocks){toast(py?"🚫 Too long ("+n+"/"+mgState.proj.maxBlocks+") — let a loop do the repeating! 🔁"
+    :"🚫 Too many blocks ("+n+"/"+mgState.proj.maxBlocks+") — squeeze more into loops! 🔁");return;}
   setTab("board"); // watch the robot build
   mgState.cases=mgCases(mgState.proj);
   mgState.ci=0;mgState.results=[];mgState.failMsg=null;mgState.failAt=-1;mgState.costs=[];
@@ -2542,6 +2546,7 @@ function mgSuccess(){
      on the same frame as the sound and the confetti. */
   if(typeof ccFeel==="function")ccFeel("success");
   if(proj.tut){academySolved(proj);return;} // Academy stage: record + advance to the next lesson
+  if(proj.pyl&&typeof pyTrackSolved==="function"){pyTrackSolved(proj);return;} // 🐍 Python lesson
   if(mgState.packCtx){packStageSolved();return;} // multi-level pack: advance to the next level
   if(mgState.creator){
     // creator proved their level is solvable — this UNLOCKS Save / Add level /
@@ -2893,6 +2898,7 @@ function renderProjects(){
   renderAuthBox();
   const el=$("projList");el.innerHTML="";
   if(projWants("academy")&&typeof renderAcademySection==="function")renderAcademySection(el); // 🎓 starter tutorials first
+  if(projWants("python")&&typeof renderPyTrackSection==="function")renderPyTrackSection(el);   // 🐍 lessons you type
   if(projWants("puzzles")&&typeof renderPuzzleSection==="function")renderPuzzleSection(el);   // 🧩 then the puzzle campaign
   if(projWants("builds")){
   const bh=document.createElement("h4");bh.className="qsec";bh.textContent="🏗️ Build Projects";el.appendChild(bh);
