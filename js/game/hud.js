@@ -236,7 +236,7 @@ $("edMax").addEventListener("click",()=>{
 $("centerBtn").addEventListener("click",()=>{follow=true;toast("🎯 Following "+R().name);});
 document.querySelectorAll("#tabs button").forEach(b=>b.addEventListener("click",()=>{
   const tab=b.dataset.tab;
-  document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));
+  $("tabs").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));
   $("blocksTab").style.display=tab==="blocks"?"flex":"none";
   $("pyTab").style.display=tab==="python"?"flex":"none";
   $("boardTab").style.display=tab==="board"?"flex":"none";

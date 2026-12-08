@@ -252,6 +252,8 @@ const HE={
 "🧩 Block budget":"🧩 תקציב בלוקים","↔️ Width":"↔️ רוחב","↕️ Height":"↕️ גובה",
 "Nothing on the board yet — pick a tool below and tap tiles.":
   "עדיין אין כלום על הלוח — תבחר כלי למטה ותלחץ על משבצות.",
+"Nothing on the board yet — go to the 🗺️ Board tab and tap tiles.":
+  "עדיין אין כלום על הלוח — תעבור ללשונית 🗺️ לוח ותלחץ על משבצות.",
 "Now write it in 🧩 Blocks and press ▶ — a level counts as a level once you have solved it yourself.":
   "עכשיו תכתוב את זה ב-🧩 בלוקים ותלחץ ▶ — שלב נחשב שלב רק אחרי שפתרת אותו בעצמך.",
 "✅ Solved — 💾 Save it, ➕ Add another level, or 🌍 Publish it.":

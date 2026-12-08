@@ -336,6 +336,16 @@ b,strong{font-weight:var(--fw-bold);}
    stays under the finger (resize() in sheet-drag.js). Last, so it beats
    the editor's own height curve just above. */
 .sheet.sheet-resize,#editor.sheet-resize{ transition:none; }
+/* A sheet that SHRINKS keeps its top edge and glides down from there, so
+   for the length of that glide its bottom edge stands above the screen's —
+   and the world, its bar and its Run button showed through the gap under
+   it. Its own fill carries on below it instead, as it does on iOS when a
+   sheet is pulled up past its top: there is never a gap under a sheet.
+   Only while the spring or a finger has it (the two classes below): at
+   rest a sheet's bottom IS the screen's, and a skirt standing below it
+   would count as content the sheet cannot show (test/layout.js). */
+.sheet.sheet-anim::after,.sheet.sheet-drag::after{ content:""; position:absolute; left:0; right:0;
+  top:calc(100% - 1px); height:100vh; background:inherit; pointer-events:none; }
 
 /* Nothing is thrown when the setting says nothing should be: the drag
    still tracks, but the release lands instantly (handled in JS) and the
@@ -552,3 +562,118 @@ body:not(:has(#mgCreatorBar.on)) :is(#mgStatus,#t3EdRow,#t3Warn,#t3Hint){display
    the language. */
 @media (max-width:399px){ #mgCreatorBar .stprow{grid-template-columns:1fr;} }
 #mgCreatorBar .stp button{flex:0 0 auto;}
+
+/* ---------------------------------------------------------------------
+   10. The Design tab: a settings screen, not a pile of boxes
+   ---------------------------------------------------------------------
+   "Create my challenge" looked bad, and it was not one thing. Every row
+   was a box inside a box (a dark well holding outlined buttons holding
+   pills); the three kinds of board were three small squares pushed to one
+   side; the steppers did not line up with each other; and the end of it —
+   the part that says the level is done — was a dim square beside a dashed
+   hole, with nothing saying why either was dim or what to do next.
+
+   So it is laid out the way a phone's own settings are: a card per topic,
+   plain rows inside it with a hairline between them, each row's control at
+   its far end, and at the bottom one clear button that says what it does,
+   with the reason above it while it cannot be pressed yet. Every id the
+   code and the tests read is where it was; this is only how they look.
+   --------------------------------------------------------------------- */
+#designTab{gap:12px;padding:12px 14px 20px;}
+#designTab #mgCreatorBar{gap:12px;}
+/* the card: one surface a step lighter than the sheet, and no edge — the
+   rows on it are flat, so it is the only box */
+#designTab .dsec{background:var(--panel2);border:0;}
+#designTab #mgCreatorBar .dsec .ds-head{align-items:center;gap:12px;padding:12px 14px;min-height:60px;}
+/* the topic's icon on a tile of its own, the way a settings row carries one */
+#designTab .dsec .ds-em{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;
+  border-radius:var(--r-ctl);background:rgba(255,255,255,.08);line-height:1;}
+#designTab .dsec .ds-em .ui-emoji{width:19px;height:19px;}
+#designTab .dsec .ds-t{gap:2px;}
+#designTab .dsec .ds-t p{line-height:1.35;}
+#designTab .dsec .ds-sum,#designTab .dsec .ds-chev{margin-top:0;}
+#designTab .dsec .ds-in{gap:0;padding:0 14px;}
+#designTab .dsec:not(.shut) .ds-in{padding-top:0;padding-bottom:14px;}
+
+/* ---- the kind of board: one segmented control across the card ---- */
+#designTab #mgCreatorBar #dsModes{display:flex;flex-wrap:nowrap;gap:4px;padding:4px;margin-top:2px;
+  background:rgba(0,0,0,.28);border-radius:var(--r-ctl);}
+#designTab #mgCreatorBar #dsModes button{flex:1 1 0;min-width:0;width:auto;height:44px;padding:0 8px;
+  display:flex;flex-direction:row;align-items:center;justify-content:center;gap:7px;
+  background:transparent !important;border:0 !important;box-shadow:none !important;border-radius:9px !important;
+  color:var(--ink2) !important;font-size:var(--fs-md);font-weight:var(--fw-bold);
+  transition:background var(--dur-quick) var(--ease-settle),color var(--dur-quick) var(--ease-settle);}
+#designTab #mgCreatorBar #dsModes button .ui-emoji{width:18px;height:18px;}
+/* lit: the designer's own "this one" (the tool tiles'), raised off the track */
+#designTab #mgCreatorBar #dsModes button.on{background:rgba(255,184,48,.2) !important;color:var(--accent2) !important;
+  box-shadow:inset 0 0 0 1.5px rgba(255,214,107,.7),0 1px 3px rgba(0,0,0,.3) !important;}
+#designTab #mgCreatorBar #dsModes button:not(.on):active{background:rgba(255,255,255,.07) !important;}
+
+/* ---- a row: a name at the start, its control at the end ---- */
+#designTab #mgCreatorBar #mgSizeRow{display:flex;flex-direction:column;gap:0;}
+#designTab #mgCreatorBar #mgSizeRow .stp{display:flex;align-items:center;gap:8px;min-width:0;
+  min-height:56px;padding:8px 0;background:transparent;border-radius:0;border-top:1px solid var(--hair);}
+#designTab #mgCreatorBar #mgSizeRow .stp .clab{flex:1 1 auto;min-width:0;margin:0;display:flex;align-items:center;gap:8px;
+  font-size:var(--fs-md);font-weight:var(--fw-medium);color:var(--ink);white-space:nowrap;}
+#designTab #mgCreatorBar #mgSizeRow .stp .clab .ui-emoji{width:18px;height:18px;}
+/* the stepper: two round keys and the number between them, the same width
+   on every row so the three line up in a column */
+#designTab #mgCreatorBar #mgSizeRow .stp button{width:36px;height:36px;border-radius:50% !important;
+  background:rgba(255,255,255,.1) !important;border:0 !important;}
+#designTab #mgCreatorBar #mgSizeRow .stp button:active{background:rgba(255,255,255,.2) !important;}
+#designTab #mgCreatorBar #mgSizeRow .stp .num{width:44px;min-width:44px;font-size:var(--fs-lg);}
+#designTab #mgCreatorBar .ds-in > .rowbtn,#designTab #mgCreatorBar #mgDiff{
+  min-height:56px;padding:8px 0;gap:10px;justify-content:flex-start;
+  background:transparent !important;border:0 !important;border-top:1px solid var(--hair) !important;border-radius:0 !important;
+  font-size:var(--fs-md);font-weight:var(--fw-medium);color:var(--ink) !important;text-align:left;}
+#designTab #mgCreatorBar .ds-in > .rowbtn .ui-emoji{width:18px;height:18px;flex:0 0 auto;}
+#designTab #mgCreatorBar .ds-in > .rowbtn:active,#designTab #mgCreatorBar #mgDiff:active{
+  background:rgba(255,255,255,.05) !important;transform:none;}
+/* a row that opens or changes something says so at its end */
+#designTab #mgCreatorBar .ds-in > .rowbtn::after{content:"";flex:0 0 auto;margin-left:auto;margin-right:4px;
+  width:7px;height:7px;border-top:2px solid var(--ink2);border-right:2px solid var(--ink2);transform:rotate(45deg);opacity:.7;}
+#designTab #mgCreatorBar #mgDiff{justify-content:space-between;}
+#designTab #mgCreatorBar #mgDiff .lb{font-size:var(--fs-md);font-weight:var(--fw-medium);color:var(--ink);}
+#designTab #mgCreatorBar #mgDiff b{padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.1);
+  font-size:var(--fs-sm);display:flex;align-items:center;gap:4px;}
+#designTab #mgCreatorBar #mgDiff b .ui-emoji{width:14px;height:14px;}
+/* the rows the section shows only now and then, on the same edge */
+#designTab #mgCreatorBar .ds-in > .cb-note,#designTab #mgCreatorBar .ds-in > .cb-row:not(#dsModes):not(#mgActRow){
+  padding:10px 0;border-top:1px solid var(--hair);}
+/* the block list is a list of its own: it starts under the head's line */
+#designTab #mgCreatorBar #mgBlocks{padding-top:12px;border-top:1px solid var(--hair);}
+
+/* ---- the end: where it stands, then one button that says what it does ---- */
+#designTab #mgCreatorBar #dsReady{margin:2px 0 12px;}
+#designTab #mgCreatorBar #dsReady:empty{display:none;}
+#designTab #mgCreatorBar #mgActRow{display:flex;flex-wrap:wrap;gap:8px;padding-top:2px;}
+#designTab #mgCreatorBar #mgActRow button{flex:1 1 0;min-width:0;width:auto;height:48px;min-height:48px;padding:0 14px;
+  display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;
+  border-radius:999px !important;font-size:var(--fs-md);font-weight:var(--fw-bold);}
+#designTab #mgCreatorBar #mgActRow button .ui-emoji{width:18px;height:18px;}
+/* Save is the reason the tab exists: the whole width, and the one button in
+   the accent. It stays where it is while it cannot be pressed yet — dimmed,
+   under the line that says what is missing — rather than looking broken. */
+#designTab #mgCreatorBar #mgActRow #mgSave{flex:1 1 100%;height:52px;
+  background:linear-gradient(180deg,#ffc95a,var(--accent)) !important;color:var(--accent-text) !important;
+  border:0 !important;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18) !important;}
+#designTab #mgCreatorBar #mgActRow #mgSave .tl-em,#designTab #mgCreatorBar #mgActRow #mgSave .tl-lb{
+  font-size:var(--fs-md);font-weight:var(--fw-bold);color:inherit;line-height:1;
+  text-transform:none;letter-spacing:0;}
+#designTab #mgCreatorBar #mgActRow #mgSave .tl-em{display:flex;}
+#designTab #mgCreatorBar #mgActRow #mgSave:active{transform:scale(.98);}
+#designTab #mgCreatorBar #mgActRow #mgAddStage,#designTab #mgCreatorBar #mgActRow #mgPublish{
+  background:rgba(255,255,255,.1) !important;border:0 !important;box-shadow:none !important;color:var(--ink) !important;}
+#designTab #mgCreatorBar #mgActRow #mgAddStage:active,#designTab #mgCreatorBar #mgActRow #mgPublish:active{
+  background:rgba(255,255,255,.18) !important;}
+/* ⚙️ Setup is the way TO this tab; on it, it is nothing */
+#designTab #mgCreatorBar #mgActRow #mgSetup{display:none !important;}
+/* Not yet is a calm grey, not the accent at 40% — a muddy brown read as
+   broken. The line above it says what is missing. */
+#designTab #mgCreatorBar #mgActRow button.locked,#designTab #mgCreatorBar #mgActRow #mgSave.locked,
+#designTab #mgCreatorBar #mgActRow #mgAddStage.locked{opacity:1 !important;
+  background:rgba(255,255,255,.07) !important;color:var(--ink2) !important;box-shadow:none !important;}
+#designTab #mgCreatorBar #mgActRow button.locked .ui-emoji{opacity:.55;}
+/* difficulty changes in place: its value sits at the end, with no arrow */
+#designTab #mgCreatorBar #mgDiff::after{display:none;}
+#designTab #mgCreatorBar #mgDiff b{margin-left:auto;}
