@@ -32,7 +32,7 @@ const PAGES = [
   ['the menu', 'hubOpen()'],
   /* the tab bar's other two pages, and the bar itself on the world */
   ['tab: create', "hubOpen('create')"], ['tab: me', "hubOpen('me')"],
-  ...['academy', 'puzzles', 'builds', 'tower', 'cyber', 'mine', 'community', 'account', 'village'].map(k => ['page: ' + k, `hubOpen();hubPage('${k}')`]),
+  ...['academy', 'python', 'puzzles', 'builds', 'tower', 'cyber', 'mine', 'community', 'account', 'village'].map(k => ['page: ' + k, `hubOpen();hubPage('${k}')`]),
   /* the Robot Village while it is being built (the Forge: every kind of row and
      button), and once it is done */
   ['the village, building', "player.village={open:1,n:3,got:{wood:4}};stash.iron=3;robots.length=Math.min(robots.length,2);villageSync();hubOpen();hubPage('village')"],
@@ -52,6 +52,11 @@ const PAGES = [
   ['a level', 'packEnter(PUZZLE_PACKS[1],0)'], ['its blocks', "packEnter(PUZZLE_PACKS[1],0);setTab('blocks')"],
   ['its python', "packEnter(PUZZLE_PACKS[1],0);setTab('python')"],
   ['a lesson, full height', "academyEnter(2);$('edMax').click()"],
+  /* a 🐍 Python lesson: its card says things about code (pytrack.js keeps
+     both languages), and its empty editor names the first line */
+  ['a python lesson', 'pyTrackEnter(0)'],
+  ['a python lesson, full height', "pyTrackEnter(6);$('edMax').click()"],
+  ['a python lesson, its editor', "pyTrackEnter(3);setTab('python');CC_PY.type('# x\\n')"],
   ['a tower level', 't3Enter(TOWER_LEVELS[1])'], ['a cyber level', 'CC_CYBER.enter(CC_CYBER.levels[0])'],
   ['an errand', "packEnter(PUZZLE_PACKS.find(p=>p.id==='errands'),0)"],
   /* 🐞 a Bug Hunt level: its own line under the board, and once the program

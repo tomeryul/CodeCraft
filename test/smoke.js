@@ -3406,8 +3406,9 @@ async function ev(expr) {
     const ac=document.querySelector('#projList .pcard.acad-card');
     out.hasCard=!!ac;
     out.acadMeta=ac?ac.querySelector('.pmeta').textContent.replace(/\\s+/g,' ').trim():null;
-    // every lesson is a row of its own on the Academy page now (not a dot)
-    out.acadTrack=document.querySelectorAll('#projList .pcard.acad-lesson').length;
+    // every lesson is a row of its own on the Academy page now (not a dot);
+    // the 🐍 Python track's rows share the look and carry data-pylesson instead
+    out.acadTrack=document.querySelectorAll('#projList .pcard.acad-lesson[data-lesson]').length;
     out.oldMarkup=document.querySelectorAll('#projList .quest.proj').length; // must be zero
     const packCards=[...document.querySelectorAll('#projList .pcard:not(.acad-card):not(.acad-lesson)')]
       .filter(c=>c.querySelector('.acad-track'));

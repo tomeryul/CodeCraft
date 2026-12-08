@@ -50,7 +50,7 @@ function tutFinish(){
 const NUDGE_SOON=600, NUDGE_IDLE=7000;
 let nudgeT=0, nudgeOnEl=null, nudgeKey="";
 function nudgeLesson(){
-  return typeof mgState!=="undefined"&&!!mgState&&!!mgState.proj&&!!mgState.proj.tut;
+  return typeof mgState!=="undefined"&&!!mgState&&!!mgState.proj&&!!(mgState.proj.tut||mgState.proj.pyl);
 }
 function nudgeTarget(){
   if(!nudgeLesson()||mgState.running||mgState.solved||$("ccCele"))return null;
@@ -59,12 +59,21 @@ function nudgeTarget(){
   for(const s of document.querySelectorAll(".sheet.open"))if(s.id!=="editor")return null;
   const on=document.querySelector("#tabs button.on"), tab=on&&on.dataset.tab;
   const empty=!(typeof mgRobot!=="undefined"&&mgRobot&&mgRobot.program&&mgRobot.program.length);
+  /* a 🐍 Python lesson is typed: the way in is the 🐍 tab, and once there
+     the editor itself says what the first line is (#pyHint) */
+  if(mgState.proj.pyl){
+    if(empty&&tab!=="python")
+      return {el:document.querySelector('#tabs button[data-tab="python"]'),txt:"Tap 🐍 Python",start:true};
+    if(empty)return null;
+    return {el:$("runBtn"),txt:"Ready? Press ▶ Run",start:false};
+  }
   if(empty&&tab!=="blocks")
     return {el:document.querySelector('#tabs button[data-tab="blocks"]'),txt:"Tap 🧩 Blocks",start:true};
   if(empty)return {el:$("palette").querySelector(".pblk"),txt:"Tap this block",start:true};
   return {el:$("runBtn"),txt:"Ready? Press ▶ Run",start:false};
 }
 function nudgeEarly(){
+  if(nudgeLesson()&&mgState.proj.pyl)return typeof pyTrackIndex==="function"&&pyTrackIndex(mgState.proj.id)<1;
   return nudgeLesson()&&typeof academyIndex==="function"&&academyIndex(mgState.proj.id)<2;
 }
 function nudgeHide(){

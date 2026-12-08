@@ -248,13 +248,16 @@ function renderAcademySection(el){
    explanation you need is rarely the one you needed thirty seconds ago. */
 function renderLessonCard(proj){
   const el=$("mgLesson"); if(!el)return;
-  if(!proj||!proj.tut||(!proj.teach&&!proj.steps)){el.innerHTML="";el.style.display="none";return;}
+  /* a 🐍 Python lesson (pytrack.js) has the same card: its words have code
+     in them, so pyLessonBody builds the inside out of text and <code> */
+  const py=!!(proj&&proj.pyl&&typeof pyLessonBody==="function");
+  if(!proj||!(proj.tut||py)||(!proj.teach&&!proj.steps)){el.innerHTML="";el.style.display="none";return;}
   el.style.display="";
-  const i=academyIndex(proj.id);
-  const teach=(proj.teach||[]).map(t=>
+  const i=py?pyTrackIndex(proj.id):academyIndex(proj.id), of=py?PY_TRACK.length:TUTS.length;
+  const teach=py?"":(proj.teach||[]).map(t=>
     '<div class="ls-block"><span class="ls-em">'+t.em+'</span>'+
       '<span><b>'+esc(t.name)+'</b> — '+esc(t.txt)+'</span></div>').join("");
-  const steps=(proj.steps||[]).map((t,n)=>
+  const steps=py?"":(proj.steps||[]).map((t,n)=>
     '<li><span class="ls-n">'+(n+1)+'</span><span>'+esc(t)+'</span></li>').join("");
   /* At half height the reading area under the board is one line tall, so
      the card showed its badge and ✕ and nothing a child could act on — the
@@ -264,13 +267,14 @@ function renderLessonCard(proj){
   el.innerHTML=
     '<button type="button" class="ls-peek" id="lsPeek"><span class="ls-pk-ic">📖</span>'+
       '<span class="ls-pk-t">How do I do this?</span>'+
-      '<span class="ls-badge">Lesson '+(i+1)+' of '+TUTS.length+'</span>'+
+      '<span class="ls-badge">Lesson '+(i+1)+' of '+of+'</span>'+
       '<span class="ls-pk-go" aria-hidden="true">›</span></button>'+
-    '<div class="ls-head"><span class="ls-badge">Lesson '+(i+1)+' of '+TUTS.length+'</span>'+
+    '<div class="ls-head"><span class="ls-badge">Lesson '+(i+1)+' of '+of+'</span>'+
       '<button class="ls-x" id="lsClose" title="Hide">✕</button></div>'+
-    (proj.brief&&proj.desc?'<div class="ls-intro">'+esc(proj.desc)+'</div>':"")+
+    (!py&&proj.brief&&proj.desc?'<div class="ls-intro">'+esc(proj.desc)+'</div>':"")+
     (teach?'<div class="ls-sec">🧩 What these blocks do</div>'+teach:"")+
     (steps?'<div class="ls-sec">👣 What to do</div><ol class="ls-steps">'+steps+'</ol>':"");
+  if(py)pyLessonBody(proj,el);
   const pk=$("lsPeek");
   if(pk)pk.addEventListener("click",()=>{ const ed=$("editor"), mx=$("edMax"); if(!ed.classList.contains("max")&&mx)mx.click(); });
   const x=$("lsClose");

@@ -1918,6 +1918,36 @@ const HE_RAW={
 "Program robots. Build your world.":"תכנת רובוטים. בנה את העולם שלך.",
 "Tap this block":"לחץ על הבלוק הזה",
 "Ready? Press ▶ Run":"מוכן? לחץ על ▶ הרצה",
+/* ---- 🐍 the Python track (pytrack.js). What a lesson says ABOUT code is
+   written in pytrack.js in both languages, like PY_MSG; only the words with
+   no code in them are here. ---- */
+"Tap 🐍 Python":"לחץ על 🐍 פייתון",
+"Hello, Robot":"שלום, רובוט","Left and Right":"שמאלה וימינה","Loop It":"בלולאה",
+"Only on the Plan":"רק לפי התוכנית","Keep Going":"להמשיך ללכת","Count the Blocks":"לספור בלוקים",
+"Your Own Command":"פקודה משלך","The Biggest Number":"המספר הגדול ביותר",
+"Type the code that walks the robot to the 🚩":"תקליד את הקוד שמביא את הרובוט ל-🚩",
+"Go round the wall to the 🚩":"תעקוף את הקיר עד ה-🚩",
+"Chop all five 🌳 with only 3 lines":"תכרות את כל חמשת ה-🌳 עם 3 שורות בלבד",
+"🔨 Build on the 🎯 tiles, and nowhere else":"🔨 תבנה על משבצות ה-🎯, ולא בשום מקום אחר",
+"Walk to the 🚩 — the wall is somewhere else every time":"תגיע ל-🚩 — הקיר נמצא כל פעם במקום אחר",
+"Count the 🧱 blocks, then say how many":"תספור את ה-🧱 בלוקים, ואז תגיד כמה",
+"Build three pairs: write the job once":"תבנה שלושה זוגות: תכתוב את העבודה פעם אחת",
+"Say the biggest number in the row":"תגיד את המספר הגדול ביותר בשורה",
+"🐍 What this code does":"🐍 מה הקוד הזה עושה",
+"No blocks. Type real code.":"בלי בלוקים. מקלידים קוד אמיתי.",
+"real code":"קוד אמיתי",
+"🐍 Python — type real code":"🐍 פייתון — מקלידים קוד אמיתי",
+"Python Track":"מסלול פייתון",
+"💡 easier after the Academy":"💡 קל יותר אחרי האקדמיה",
+"Every lesson typed, not dragged. Replay any of them any time.":
+  "כל שיעור הוקלד, לא נגרר. אפשר לשחק שוב כל אחד מהם מתי שרוצים.",
+"Eight lessons with no blocks at all: you type real Python, the language programmers use, and the robot runs it.":
+  "שמונה שיעורים בלי בלוקים בכלל: מקלידים פייתון אמיתי, השפה שמתכנתים משתמשים בה, והרובוט מריץ אותה.",
+"🐍 Type your program first!":"🐍 קודם תקליד את התוכנית שלך!",
+"PYTHON TRACK COMPLETE!":"מסלול הפייתון הושלם!",
+"You write real Python now":"אתה כותב פייתון אמיתי עכשיו",
+"Every lesson in the track is done. Replay any of them any time.":
+  "כל השיעורים במסלול הושלמו. אפשר לשחק שוב כל אחד מהם מתי שרוצים.",
 /* ---- academy ---- */
 "The blocks inside 🔧 A are counted ONCE, however many times you call it. That's the whole point of a function.":
   "הבלוקים שבתוך 🔧 A נספרים פעם אחת, כמה פעמים שלא תקרא לה. זו כל הנקודה של פונקציה.",
@@ -2002,6 +2032,10 @@ const HE_T={
 "🙈 Input {n} is now a secret test.":"🙈 קלט {1} הוא עכשיו מבחן סודי.",
 "🚧 The robot can't start on {s} — pick an open tile!":
   "🚧 הרובוט לא יכול להתחיל על {1} — בחר משבצת פנויה!",
+"🚫 Too long ({n}/{s}) — let a loop do the repeating! 🔁":
+  "🚫 ארוך מדי ({1}/{2}) — תן ללולאה לעשות את החזרות! 🔁",
+"{s}You typed every lesson yourself. Try the 🐍 tab out in the world too!":
+  "{1}הקלדת כל שיעור בעצמך. תנסה גם את לשונית ה-🐍 בעולם!",
 "🚫 Too many blocks ({n}/{s}) — squeeze more into loops! 🔁":
   "🚫 יותר מדי בלוקים ({1}/{2}) — תדחוס עוד לתוך לולאות! 🔁",
 "🧪 Passed {s}/{s} — failed on {s}. One program has to solve them all!":

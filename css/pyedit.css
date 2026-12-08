@@ -173,6 +173,29 @@ html.he #pyHint{direction:rtl;text-align:right;left:auto;right:16px;}
 #editor.kb #tabs{display:none;}
 #editor.kb #actionBar{padding-bottom:7px;}
 
+/* ---- a 🐍 Python lesson (js/game/pytrack.js) ----
+   The program is typed or it is nothing: no Blocks tab, no block chips (the
+   two indent keys stay), no "blocks only" button. The empty editor says
+   what this lesson's first line is instead of "tap a block below". */
+#editor.pyl #tabs button[data-tab="blocks"],#editor.pyl #edFocus,#editor.pyl #pySnips .pblk{display:none;}
+#pyHint .ph-les{display:none;}
+#editor.pyl #pyHint .ph-gen{display:none;}
+#editor.pyl #pyHint .ph-les{display:inline;}
+/* code in a sentence: the hint over the editor and the lesson card's words.
+   Always left to right, even in the middle of a Hebrew sentence. */
+#pyHint code,#mgLesson .ls-intro code,#mgLesson .ls-tx code,#mgLesson .ls-steps code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:var(--fs-sm);
+  font-weight:var(--fw-regular);color:var(--accent2);background:rgba(0,0,0,.28);border-radius:5px;
+  padding:1px 4px;white-space:pre-wrap;overflow-wrap:anywhere;direction:ltr;unicode-bidi:isolate;}
+/* the lesson card: each piece of code on its own, coloured as the editor
+   colours it, with what it means underneath */
+#mgLesson .ls-py{flex-direction:column;gap:5px;}
+#mgLesson .ls-code{margin:0;padding:6px 9px;border-radius:var(--r-ctl);background:var(--py-bg,#171230);
+  color:#cde3ff;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:var(--fs-sm);font-weight:var(--fw-regular);line-height:1.55;
+  white-space:pre;overflow-x:auto;direction:ltr;text-align:left;unicode-bidi:isolate;align-self:stretch;}
+html.he #mgLesson .ls-intro,html.he #mgLesson .ls-tx,html.he #mgLesson .ls-steps li{direction:rtl;text-align:right;}
+
 @media (prefers-reduced-motion:reduce){
   #pySay.on,#pySay.top.on{animation:none;}
   #pyMarks .new.go{animation:none;display:none;}

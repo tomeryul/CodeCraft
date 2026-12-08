@@ -230,8 +230,9 @@ function commit(r,p){
   r.py.base=pyCanon(r); r.py.gen=false;
   selBlock=null; elseSel=null;
   programChanged();
-  /* once, ever: say out loud that the two tabs are one program */
-  if(typed&&!player.pyTyped&&progSize(r)>0){
+  /* once, ever: say out loud that the two tabs are one program — not in
+     a 🐍 Python lesson, which has no Blocks tab to point at */
+  if(typed&&!player.pyTyped&&progSize(r)>0&&!ed.classList.contains("pyl")){
     player.pyTyped=true;
     toast("🐍 You typed it — and its block is in 🧩 Blocks now. They are one program.");
   }

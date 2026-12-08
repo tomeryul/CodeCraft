@@ -321,6 +321,24 @@ own line, so nothing has to be typed at all. ▶ asks `pyHold()` first: on
 the Python tab a mistake is answered, never skipped past to run the older
 blocks. None of the keyboard part can be tested without a real phone.
 
+## 🐍 The Python track
+
+Eight lessons solved by TYPING (`js/game/pytrack.js`, `test/pytrack.js`), a
+page of its own on the Play tab beside the Academy. A lesson is a board like
+an Academy lesson with `pyl:true`: `#editor.pyl` takes away the 🧩 Blocks
+tab, the block chips and "blocks only" (`css/pyedit.css`), so the keyboard
+is the only way in — the same editor, parser and rules as everywhere else,
+never a second way to run. `mgEnter` and `mgExit` take the class off; only
+`pyTrackEnter` puts it on.
+
+**What a lesson says about code is in `pytrack.js`, in both languages**
+(`[en, he]`, backticks for code), the way `PY_MSG` is — the dictionary would
+miss a sentence split round a `<code>`. Names and briefs have no code and
+are in `i18n.js`. Every lesson carries `py`, the program a child would type:
+the suite types it in and runs every input, and checks that the version
+without the lesson's idea loses. A new lesson needs both languages, the
+same code in each, and a `py` that wins.
+
 ## ⏪ The time machine
 
 Every run on a board is kept, one snapshot per action, and a bar under the
