@@ -176,8 +176,9 @@ const beat=()=>60/track.bpm;
 const stepDur=()=>beat()/4;
 const loopLen=()=>track.bars*16;
 
+let rendering=false;
 function tick(){
-  if(!playing)return;
+  if(!playing||rendering)return;
   /* muted is the game-wide sound switch and musicOff is music only; both
      are plain globals, so they are read here rather than subscribed to. */
   if(muted||musicOff||document.hidden){ suspend(); return; }
@@ -265,6 +266,11 @@ function render(secs,which){
   const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
   if(!OC)return Promise.resolve(null);
   const keep={A,bus,mGain,echo,noise,track,step};
+  /* The live scheduler must sit out the render. A, bus and mGain point at
+     the offline context until it resolves, so a tick in between wrote the
+     LIVE track's next notes into the offline buffer — test/music.js read a
+     louder mix than the one it scheduled, or not, depending on the clock. */
+  rendering=true;
   const oc=new OC(1,Math.ceil(44100*secs),44100);
   bus=mGain=echo=noise=null;
   build(oc); mGain.gain.value=VOL;
@@ -276,8 +282,12 @@ function render(secs,which){
     let peak=0,sum=0;
     for(let k=0;k<d.length;k++){const v=Math.abs(d[k]);if(v>peak)peak=v;sum+=d[k]*d[k];}
     A=keep.A;bus=keep.bus;mGain=keep.mGain;echo=keep.echo;noise=keep.noise;
-    track=keep.track;step=keep.step;
+    track=keep.track;step=keep.step;rendering=false;
     return {peak:+peak.toFixed(4),rms:+Math.sqrt(sum/d.length).toFixed(4),notes:i};
+  },e=>{
+    A=keep.A;bus=keep.bus;mGain=keep.mGain;echo=keep.echo;noise=keep.noise;
+    track=keep.track;step=keep.step;rendering=false;
+    throw e;
   });
 }
 

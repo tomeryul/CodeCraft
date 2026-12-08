@@ -112,7 +112,10 @@ function draw(t){
   ctx.setTransform(DPR,0,0,DPR,0,0);
   ctx.fillStyle="#2c7fb8";ctx.fillRect(0,0,w,h);
   if(follow){
-    const r=R();
+    /* the WORLD's robot, never R(): inside a level R() is the level's robot,
+       made at (0,0), so the camera drifted to the corner of the map behind
+       every level and flew the whole map back on the way out */
+    const r=robots[selRobot]||R();
     let ty=(r.ry+.5)*TILE;
     // keep the robot visible above the editor sheet on mobile (not when maximized — the world is intentionally hidden then)
     const ed=$("editor");

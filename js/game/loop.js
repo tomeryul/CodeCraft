@@ -92,7 +92,7 @@ function updateExecHighlight(){
   const r=R();
   /* r.peek: the time machine is standing on an earlier step of a board run */
   const on=(r.running||r.peek)&&r.curUid?document.querySelector('#programEl .blk[data-uid="'+r.curUid+'"]'):null;
-  document.querySelectorAll("#programEl .blk.exec").forEach(el=>{if(el!==on)el.classList.remove("exec");});
+  $("programEl").querySelectorAll(".blk.exec").forEach(el=>{if(el!==on)el.classList.remove("exec");});
   if(on&&!on.classList.contains("exec"))on.classList.add("exec");
   /* rebuilt only when a value changed: this runs three times a second */
   const vw=$("varWatch"), ks=Object.keys(r.vars||{});

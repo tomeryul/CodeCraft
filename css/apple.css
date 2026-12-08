@@ -336,6 +336,16 @@ b,strong{font-weight:var(--fw-bold);}
    stays under the finger (resize() in sheet-drag.js). Last, so it beats
    the editor's own height curve just above. */
 .sheet.sheet-resize,#editor.sheet-resize{ transition:none; }
+/* A sheet that SHRINKS keeps its top edge and glides down from there, so
+   for the length of that glide its bottom edge stands above the screen's —
+   and the world, its bar and its Run button showed through the gap under
+   it. Its own fill carries on below it instead, as it does on iOS when a
+   sheet is pulled up past its top: there is never a gap under a sheet.
+   Only while the spring or a finger has it (the two classes below): at
+   rest a sheet's bottom IS the screen's, and a skirt standing below it
+   would count as content the sheet cannot show (test/layout.js). */
+.sheet.sheet-anim::after,.sheet.sheet-drag::after{ content:""; position:absolute; left:0; right:0;
+  top:calc(100% - 1px); height:100vh; background:inherit; pointer-events:none; }
 
 /* Nothing is thrown when the setting says nothing should be: the drag
    still tracks, but the release lands instantly (handled in JS) and the

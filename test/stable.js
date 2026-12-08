@@ -200,6 +200,49 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ck('the row fades only on the side with more beyond it', BB.fadeAtStart && BB.fadeAtEnd, BB);
   ck("a placed piece's menu opens above the build bar, not on it", BB.menuAbove === true, BB);
 
+  /* Leaving a level, three things moved with nobody touching them. The
+     world's camera flew from the corner of the map back to the robot: in a
+     level it had been following the LEVEL's robot, made at (0,0). The level
+     sank showing the world editor's contents, because mgExit hands the
+     editor back to the world before it has left (nav.js edGhost). And a
+     sheet shrinking from full to half lifted its bottom edge off the screen
+     with the world showing under it. */
+  const LV = await pg.evaluate(async () => {
+    const w = ms => new Promise(r => setTimeout(r, ms));
+    const frame = () => new Promise(r => requestAnimationFrame(r));
+    HELD.length = 0; document.querySelectorAll('#ccCele').forEach(e => e.remove());
+    if (mgState) mgExit(false); navHome(); follow = true; await w(1500);
+    const before = { x: cam.x, y: cam.y };
+    packEnter(PUZZLE_PACKS[1], 0); await w(1500);
+    const out = { jump: Math.round(Math.hypot(cam.x - before.x, cam.y - before.y)) };
+    $('edClose').click();
+    const g = document.querySelector('.ed-ghost');
+    out.copy = !!g && g.classList.contains('mg') && !!g.querySelector('canvas') && g.getAttribute('aria-hidden') === 'true';
+    out.realFirst = document.getElementById('runBtn') === $('editor').querySelector('#runBtn');
+    await frame(); await frame();
+    out.realHidden = getComputedStyle($('editor')).visibility === 'hidden';
+    await w(700);
+    out.gone = !document.querySelector('.ed-ghost') && getComputedStyle($('editor')).visibility !== 'hidden';
+    /* the shrink: while the spring has it, its own fill runs on below it */
+    if (!$('editor').classList.contains('max')) $('edMax').click();
+    $('editor').classList.add('open'); await w(700);
+    $('edMax').click(); await frame();
+    const ed = $('editor'), sk = getComputedStyle(ed, '::after');
+    const bot = ed.getBoundingClientRect().bottom;
+    out.skirt = { moving: ed.classList.contains('sheet-anim'), lifted: bot < innerHeight - 50,
+      covered: bot + (parseFloat(sk.height) || 0) >= innerHeight, content: sk.content };
+    await w(900);
+    out.rest = getComputedStyle(ed, '::after').content;
+    ed.classList.remove('open'); navHome(); await w(400);
+    return out;
+  });
+  ck('a level open does not take the world camera off the robot', LV.jump < 300, LV);
+  ck('a level leaves showing itself, not the world editor', LV.copy && LV.realFirst && LV.realHidden, LV);
+  ck('and the copy it left with is gone once it has left', LV.gone === true, LV);
+  ck('a sheet gliding down to half has no gap under it while it moves',
+     LV.skirt.moving && LV.skirt.lifted && LV.skirt.covered, LV);
+  ck('and at rest it carries nothing below its edge', LV.rest === 'none', LV);
+
   ck('no uncaught exceptions', errs.length === 0, errs.slice(0, 3));
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   await b.close();

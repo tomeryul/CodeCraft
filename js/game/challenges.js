@@ -457,14 +457,18 @@ function mgSelectFirstCase(){
    the same three colours — see check() in js/game/tower-editor.js. */
 function mgStatus(has,solved,banked){
   const el=$("mgStatus"); if(!el)return;
-  if(typeof on3d==="function"&&on3d()){ el.style.display="none"; return; }
-  el.style.display="";
-  if(!has&&!banked){ el.className="t3warn bad";
-    el.textContent="Nothing on the board yet — pick a tool below and tap tiles."; return; }
-  if(!solved&&has){ el.className="t3warn hmm";
-    el.textContent="Now write it in 🧩 Blocks and press ▶ — a level counts as a level once you have solved it yourself."; return; }
-  el.className="t3warn ok";
-  el.textContent="✅ Solved — 💾 Save it, ➕ Add another level, or 🌍 Publish it.";
+  /* the Design tab carries the same line over its Save button */
+  const both=(f)=>{ f(el); const d=$("dsReady"); if(d)f(d); };
+  if(typeof on3d==="function"&&on3d()){ both(e=>{e.style.display="none";}); return; }
+  both(e=>{e.style.display="";});
+  /* `away` is the same line as read on the Design tab, where the tools are
+     not "below" — they are a tab away */
+  const say=(cls,txt,away)=>both(e=>{ const t=(e===el||!away)?txt:away;
+    e.className="t3warn "+cls; if(e.textContent!==t)e.textContent=t; });
+  if(!has&&!banked){ say("bad","Nothing on the board yet — pick a tool below and tap tiles.",
+    "Nothing on the board yet — go to the 🗺️ Board tab and tap tiles."); return; }
+  if(!solved&&has){ say("hmm","Now write it in 🧩 Blocks and press ▶ — a level counts as a level once you have solved it yourself."); return; }
+  say("ok","✅ Solved — 💾 Save it, ➕ Add another level, or 🌍 Publish it.");
 }
 function mgSetBtn(id,on){const b=$(id);if(!b)return;b.style.opacity=on?"":".4";b.classList.toggle("locked",!on);}
 // The creator's tool strip: the fixed board tools plus one chip per terrain type,
@@ -696,7 +700,7 @@ const MG_SECTIONS=[
    has:["cyEdRow","mgAddCase","mgCaseNow","mgPreset","mgCaseEdit","mgLevels","mgStageInfo"]},
   {id:"dsDone",  em:"🏁", name:"When it is ready",
    sub:"Save keeps it for you. Publish puts it in front of everybody.",
-   has:["mgActRow"]}
+   has:["dsReady","mgActRow"]}
 ];
 /* Which sections the author has shut, for this session. Not in the save:
    it is a view preference, and a save format is a thing you have to keep
@@ -752,6 +756,14 @@ function mgDesignLayout(){
     const b=$(id); if(b&&b.parentNode!==modes)modes.appendChild(b);
   }
   flat.classList.toggle("on",!(typeof on3d==="function"&&on3d())&&!(typeof onCyP==="function"&&onCyP()));
+  /* Save was a dim square at the bottom of this tab and the reason it was
+     dim was on ANOTHER tab, under the board. The same line (mgStatus) is
+     written here too, right above the button it explains. */
+  if(!$("dsReady")){
+    const rd=document.createElement("div");rd.id="dsReady";rd.className="t3warn";
+    rd.setAttribute("role","status");
+    bar.appendChild(rd);
+  }
   const proj=(mgState&&mgState.proj)||{};
   for(const sec of MG_SECTIONS){
     let el=$(sec.id);
@@ -1992,8 +2004,12 @@ function mgExit(reopen){
      creator is gone, so a list left standing is the next session's stale
      list — which is the bug this whole arrangement exists to prevent. */
   mgBlocksUI();
-  /* the creator borrowed full height; hand the player's own size back */
-  (window.ccSizeFlip||(f=>f()))(()=>$("editor").classList.toggle("max",!!sheetFull));
+  /* the creator borrowed full height; hand the player's own size back —
+     with no glide when the level is leaving under a copy of itself
+     (edGhost in nav.js): a spring started on a sheet that is closing held
+     it on screen, as the world's editor, until the spring ran out */
+  const flip=(window.edGhostUp&&edGhostUp())?(f=>f()):(window.ccSizeFlip||(f=>f()));
+  flip(()=>$("editor").classList.toggle("max",!!sheetFull));
   $("editor").classList.remove("mg","pyl");
   { const pn=$("mgCanvas")&&$("mgCanvas").parentNode; if(pn)pn.classList.remove("t3side"); }  // the Tower designer's board row
   $("mgCreatorBar").classList.remove("on");

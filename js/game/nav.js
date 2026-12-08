@@ -159,7 +159,7 @@ function swap(A,B){
   /* the old contents are gone in a blink and the new ones start a beat
      later, so the two pages are never read on top of each other */
   const MOVE=calm?160:(parseFloat(css.getPropertyValue("--dur-move"))||.28)*1000, FADE=calm?120:110, LAG=calm?40:50, STEP=24;
-  const L={anims:[],undo:[],after:[]}; live=L;
+  const L={anims:[],undo:[],after:[],A}; live=L;
   /* a page taking another's place does not make its entrance again: the
      menu's tiles do not re-stagger in on the way Back (apple.css §9). It
      stays on until the page closes — taken off sooner, the entrance would
@@ -279,6 +279,88 @@ function mirrorSize(){
   document.body.classList.toggle("sheets-full",
     $("editor").classList.contains("max"));
 }
+
+/* =====================================================================
+   A level leaves as itself
+   ---------------------------------------------------------------------
+   The editor is one element with two jobs — a level, and the world's own
+   editor — and mgExit hands it back to the world in the same task that
+   closes it. So a level sank (✕) or faded (‹) showing the WORLD editor's
+   contents: the board gone, Run stretched across the bar, the tabs laid
+   out again, all in the first frame of the exit.
+
+   The editor cannot keep the level's contents — the world needs it back
+   at once, and every caller and test reads it straight after. What
+   leaves instead is a copy of it, taken before anything changes: it is
+   laid over the real one and makes the real one's exit — a slide to the
+   world, a fade when a page takes its place (swap above) — and is then
+   thrown away. Inert and hidden from the accessibility tree; after the
+   real editor in the document, so every lookup by id still finds the
+   real one. Decided before the first paint: when the editor did not
+   close after all (one lesson straight into the next), the copy goes
+   without ever being drawn.
+   ===================================================================== */
+let ghost=null;
+function edGhost(){
+  const ed=$("editor");
+  if(ghost||!ed||!ed.classList.contains("open")||!ed.classList.contains("mg"))return;
+  const r=ed.getBoundingClientRect();
+  if(r.height<2||r.top>innerHeight-2||r.left>innerWidth-2)return;   // nothing on screen to keep
+  const g=ed.cloneNode(true);
+  g.classList.remove("open","sheet-drag","sheet-anim","sheet-resize");
+  g.classList.add("ed-ghost");
+  g.setAttribute("aria-hidden","true");
+  g.inert=true;
+  const t=getComputedStyle(ed).transform;
+  g.style.transform=t==="none"?"none":t;   // where it IS, mid-glide or not
+  g.style.transition="none";
+  g.style.pointerEvents="none";
+  ed.after(g);
+  /* what a copy does not carry: the boards' pixels, and how far each
+     list was scrolled */
+  const a=ed.getElementsByTagName("*"), b=g.getElementsByTagName("*");
+  for(let i=0;i<a.length&&i<b.length;i++){
+    const s=a[i];
+    if(s.tagName==="CANVAS"&&s.width&&s.height){ try{ b[i].getContext("2d").drawImage(s,0,0); }catch(_){} }
+    if(s.scrollTop||s.scrollLeft){ b[i].scrollTop=s.scrollTop; b[i].scrollLeft=s.scrollLeft; }
+  }
+  ghost=g;
+  requestAnimationFrame(()=>{
+    ghost=null;
+    if(ed.classList.contains("open")){ g.parentNode.removeChild(g); return; }   // the editor stayed: nothing to cover
+    /* the real one is the world's editor by now, making the same exit
+       underneath: seen through a fading copy, it was two editors at once */
+    const vis=ed.style.visibility;
+    ed.style.visibility="hidden";
+    const drop=()=>{
+      if(g.parentNode)g.parentNode.removeChild(g);
+      if(ed.style.visibility==="hidden")ed.style.visibility=vis;
+    };
+    // a swap lifts the old page above the new one; the copy stands where it stands
+    g.style.zIndex=getComputedStyle(ed).zIndex;
+    if(live&&live.A===ed){
+      const f=g.animate([{opacity:1},{opacity:0}],{duration:reduced()?120:110,easing:"linear",fill:"forwards"});
+      f.finished.then(drop,drop);
+      return;
+    }
+    /* out to the world: the closed place the stylesheet gives the editor —
+       down on a phone, off to the side on a desktop — on its own curve */
+    const ms=(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--dur-move"))||.28)*1000;
+    const tm=setTimeout(drop,ms+150);
+    g.addEventListener("transitionend",e=>{ if(e.target===g&&e.propertyName==="transform"){ clearTimeout(tm); drop(); } });
+    g.style.transition="";
+    void getComputedStyle(g).transform;
+    g.style.transform="";
+  });
+}
+/* the outermost mgExit (tower3d.js and cyber.js wrap it before this file
+   loads), so the copy is taken before even their bars are put away */
+/* true while mgExit runs under a copy: what the real editor does then is
+   not seen, so a size it gives back needs no glide (challenges.js) */
+window.edGhostUp=()=>!!ghost;
+const exitLevel=window.mgExit;
+if(typeof exitLevel==="function")
+  window.mgExit=function(reopen){ try{edGhost();}catch(_){} return exitLevel.apply(this,arguments); };
 
 function wire(){
   SHEETS.forEach(fit);

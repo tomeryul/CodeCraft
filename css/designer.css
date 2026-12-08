@@ -196,3 +196,12 @@
 #designTab #mgCreatorBar #mgActRow #mgSave .tl-lb{font-size:var(--fs-md);font-weight:var(--fw-bold);
   letter-spacing:0;text-transform:none;color:var(--ink);}
 #designTab #mgCreatorBar #mgActRow button:active{transform:scale(.98);}
+
+/* where it stands, over the buttons: a dimmed Save with nothing saying why
+   read as broken, so the line that says what is missing (#dsReady, written
+   with the Board tab's own status by mgStatus) stands right above it */
+#designTab #mgCreatorBar #dsReady{margin:0;}
+#designTab #mgCreatorBar #dsReady:empty{display:none;}
+/* an empty board is where every challenge starts, not a mistake: on this
+   tab it is said in the rows' own quiet fill, not in the error red */
+#designTab #mgCreatorBar #dsReady.bad{background:rgba(255,255,255,.06);border-color:transparent;color:var(--ink2);}

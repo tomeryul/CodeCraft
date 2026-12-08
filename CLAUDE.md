@@ -96,6 +96,16 @@ the side (right going deeper, left coming Back). So close-then-open
 must be synchronous — a `setTimeout` between them brings the crossing
 back. Only arriving from the world and leaving to it still slide.
 
+**A level leaves as itself.** `mgExit` empties `#editor` back into the
+world's code editor before the sheet has gone, so a level used to slide
+out showing somebody else's program. `edGhost` in `nav.js` (the outermost
+`mgExit` wrapper) leaves a still copy of the level in its place that does
+the leaving — sliding down, or fading when `swap()` hands the place to a
+page — and the real editor stays hidden under it. And the camera follows
+`robots[selRobot]`, never `R()`: inside a level that is the level's robot
+at (0,0), and the world flew across the map on the way out.
+`test/stable.js` holds both.
+
 **A tap on a page costs one page.** "Pressing a button feels stuck" was
 five costs stacked on every tap, and each has a guard in `test/perf.js`:
 the splash, once hidden, kept animating full-screen forever (it is
