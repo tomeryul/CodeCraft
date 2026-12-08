@@ -96,6 +96,16 @@ the side (right going deeper, left coming Back). So close-then-open
 must be synchronous — a `setTimeout` between them brings the crossing
 back. Only arriving from the world and leaving to it still slide.
 
+**A level leaves as itself.** `mgExit` empties `#editor` back into the
+world's code editor before the sheet has gone, so a level used to slide
+out showing somebody else's program. `edGhost` in `nav.js` (the outermost
+`mgExit` wrapper) leaves a still copy of the level in its place that does
+the leaving — sliding down, or fading when `swap()` hands the place to a
+page — and the real editor stays hidden under it. And the camera follows
+`robots[selRobot]`, never `R()`: inside a level that is the level's robot
+at (0,0), and the world flew across the map on the way out.
+`test/stable.js` holds both.
+
 **A tap on a page costs one page.** "Pressing a button feels stuck" was
 five costs stacked on every tap, and each has a guard in `test/perf.js`:
 the splash, once hidden, kept animating full-screen forever (it is
@@ -146,6 +156,15 @@ next one, fix it, re-run `scripts/ux-audit.js`, record the numbers there.
 number: `test/design.js` walks the pages and fails on any text off the
 scale. Emoji and icon glyphs are sized to their box and are not type.
 `docs/design-audit.md` is the page-by-page audit and its plan.
+
+**The challenge maker's 🛠️ Design tab is `css/designer.css`**, every rule
+scoped to `#designTab` — two ids out-rank the creator bar's rules in four
+older stylesheets and the blanket `!important`s in `apple.css`. A control in
+a card is a ROW (one fill, 52px, name on the left, its value at the same
+right edge as every other row's); the kind of level is one segmented
+control; Publish is the one gold commit, Save and Add level share the row
+under it. The owner called the old one "really bad" (v238) — four nested
+surfaces, bold explanations, steppers out of line; do not bring those back.
 
 A new game is quiet on purpose (topic 7): the market sleeps — no orders,
 events, news or ticker — until the Academy is graduated or level 3

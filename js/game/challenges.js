@@ -1071,11 +1071,14 @@ function mgActLabels(){
   const say=(id,txt)=>{
     const b=$(id); if(!b||b.dataset.lb)return;
     b.dataset.lb="1";
-    /* the glyph is MOVED in, not re-read as text: by now ui-icons.js has
-       swapped the 💾 for its drawn icon, whose text is nothing, and Save
-       had been a word with no picture */
+    /* the glyph is MOVED, not re-read as text: by the time this runs
+       ui-icons.js has usually swapped the 💾 for its own <span>, whose
+       textContent is empty — and Save lost its icon that way */
     const e=document.createElement("span");e.className="tl-em";
-    while(b.firstChild)e.appendChild(b.firstChild);
+    while(b.firstChild){
+      const n=b.firstChild;
+      if(n.nodeType===3&&!n.nodeValue.trim())b.removeChild(n); else e.appendChild(n);
+    }
     const l=document.createElement("span");l.className="tl-lb";l.textContent=txt;
     b.appendChild(e);b.appendChild(l);
   };
@@ -1101,9 +1104,11 @@ function mgCreatorUI(){
   const df=$("mgDiff");
   if(df){
     df.textContent="";
+    /* its own icon, like every other row of the board card (designer.css) */
+    const ic=document.createElement("span");ic.className="df-ic";ic.textContent="🔥";
     const l=document.createElement("span");l.className="lb";l.textContent="Difficulty";
     const v=document.createElement("b");v.textContent=dl[p.diff||1];
-    df.appendChild(l);df.appendChild(v);
+    df.appendChild(ic);df.appendChild(l);df.appendChild(v);
   }
   const banked=(mgState.stages&&mgState.stages.length)||0, editing=mgState.editIndex!=null;
   // Edit mode used to be invisible (this element was `hidden`), so after tapping
