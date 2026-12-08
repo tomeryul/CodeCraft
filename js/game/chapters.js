@@ -22,6 +22,9 @@ const CH_WALK=["move","turnL","turnR","goNear","repeat","if"];
 const CH_ERRAND=["move","turnL","turnR","goNear","pickUp","drop","repeat","if"];
 // terse level builders so the data below stays readable
 const mv={t:"move"},tL={t:"turnL"},tR={t:"turnR"},pk={t:"pickUp"},dr={t:"drop"},bd={t:"build"};
+// a 🔨 Build the player will SEE (a Bug Hunt program is handed out): the
+// palette's own shape, or its label reads "undefined"
+const bdSeen={t:"build",opt:"sapling"};
 const chGo=to=>({t:"goNear",opt:to});
 const rep=(n,body)=>({t:"repeat",n,body});
 const rd=(name,src)=>({t:"read",name,src:src||"here"});
@@ -204,11 +207,80 @@ const PUZZLE_PACKS=[
      sol:[chGo("block"),pk,chGo("plate"),dr,chGo("flag")]},
    ]},
 
-  /* ---------- 6. algorithms: one program, every input ----------
+  /* ---------- 6. bug hunt: the program is written, and it is wrong ----------
+     Every level hands the player a program that ALMOST works (`preset`, the
+     same door the Sort level's Swap comes through) and the job is to find
+     the step where it goes wrong and change as little as it takes. The tool
+     is the time machine under the board: run, drag back, and the Blocks tab
+     lights the block that had just run. Each level is one KIND of bug — a
+     wrong turn, a wrong number, a missing step, two in the wrong order, one
+     outside its loop, one in the wrong branch — and the last has two, the
+     second showing only once the first is fixed.
+
+     `bug` is how many there are. The budget is the size of the right
+     program, so writing it again from nothing is no easier than fixing it.
+     test/bug-hunt.js proves each preset really fails, each `sol` really
+     passes, and the two are no more than two edits apart per bug. Before
+     algorithms on purpose: those are long programs, and long programs are
+     where a child first needs to know how to find a mistake. */
+  {id:"bugs",em:"🐞",name:"Bug Hunt",diff:2,coins:400,xp:200,needs:"errands",
+   desc:"Every program here is already written — and every one has a bug. Run it, slide back in time to the step where it goes wrong, and fix it.",
+   stages:[
+    {em:"↪️",name:"Wrong Turn",diff:1,bug:1,maxBlocks:11,gw:6,gh:3,allowed:CH_MOVE,
+     start:{x:0,y:1,dir:1},tiles:[[2,1,"wall",0]],cells:[],initial:[],
+     goal:[5,1],goalType:"reach",
+     desc:"This program should take the robot round the wall to the 🚩 — but ONE turn goes the wrong way. Find the step where the robot gets stuck and fix that turn.",
+     preset:[mv,tL,mv,tR,mv,mv,tL,mv,tL,mv,mv],
+     sol:[mv,tL,mv,tR,mv,mv,tR,mv,tL,mv,mv]},
+    {em:"🔢",name:"One Step Short",diff:1,bug:1,maxBlocks:5,gw:7,gh:3,allowed:CH_MOVE,
+     start:{x:0,y:0,dir:1},
+     tiles:[[1,1,"wall",0],[2,1,"wall",0],[3,1,"wall",0],[4,1,"wall",0],[5,1,"wall",0]],
+     cells:[],initial:[],goal:[6,2],goalType:"reach",
+     desc:"The robot turns one tile too early and walks into the wall. Every block here is the right block — the bug is a NUMBER.",
+     preset:[rep(5,[mv]),tR,mv,mv],
+     sol:[rep(6,[mv]),tR,mv,mv]},
+    // the plate is two tiles from its gate, so standing on it cannot hold the
+    // gate open on the way through: only the block left behind can
+    {em:"✊",name:"Something's Missing",diff:2,bug:1,maxBlocks:7,gw:6,gh:3,allowed:CH_CARRY,
+     start:{x:0,y:1,dir:1},tiles:[[1,1,"plate",1],[3,1,"gate",1]],cells:[],initial:[[0,1]],
+     goal:[5,1],goalType:"reach",
+     desc:"The 🚧 gate only opens while its 🔘 plate is pressed, so the robot should leave the 🟧 block on the plate. It tries to — but one step is MISSING from the program.",
+     preset:[mv,dr,mv,mv,mv,mv],
+     sol:[pk,mv,dr,mv,mv,mv,mv]},
+    {em:"🔀",name:"Wrong Order",diff:2,bug:1,maxBlocks:7,gw:6,gh:3,allowed:CH_CARRY,
+     start:{x:0,y:1,dir:1},tiles:[[2,1,"pit",0]],cells:[],initial:[[1,1]],
+     goal:[5,1],goalType:"reach",
+     desc:"Every block in this program is the right one — but two of them are in the wrong ORDER. Watch what the robot tries to do at the 🕳️ hole.",
+     preset:[mv,pk,mv,dr,mv,mv,mv],
+     sol:[mv,pk,dr,mv,mv,mv,mv]},
+    {em:"🔁",name:"Outside the Loop",diff:2,bug:1,maxBlocks:11,gw:8,gh:3,allowed:CH_MOVE,
+     start:{x:0,y:1,dir:1},tiles:[[2,1,"wall",0],[5,1,"wall",0]],cells:[],initial:[],
+     goal:[7,1],goalType:"reach",
+     desc:"The dodge is right and so is the 🔁 Repeat — but one block is on the wrong side of the loop, so it runs once instead of every time.",
+     preset:[mv,rep(2,[tL,mv,tR,mv,mv,tR,mv,tL]),mv],
+     sol:[mv,rep(2,[tL,mv,tR,mv,mv,tR,mv,tL,mv])]},
+    {em:"❓",name:"The Wrong Branch",diff:3,bug:1,maxBlocks:4,gw:7,gh:2,allowed:CH_BUILD,
+     start:{x:0,y:1,dir:1},tiles:[],cells:[[1,1],[3,1],[4,1],[6,1]],initial:[],
+     desc:"The robot should 🔨 Build on every 🎯 target and nowhere else — but it builds in all the wrong places. Check what the ❓ If does when the answer is yes, and when it is no.",
+     preset:[rep(6,[mv,iff("onTarget",[],[bdSeen])])],
+     sol:[rep(6,[mv,iff("onTarget",[bdSeen])])]},
+    // two bugs, and the second cannot be seen until the first is gone: the
+    // wrong turn walks the robot off the bottom edge long before the short
+    // count could leave it one tile from the flag
+    {em:"🐞",name:"Two Bugs",diff:3,bug:2,maxBlocks:9,gw:7,gh:3,allowed:CH_MOVE,
+     start:{x:0,y:1,dir:1},
+     tiles:[[1,1,"key",1],[1,2,"key",2],[2,1,"door",1],[4,1,"door",2]],cells:[],initial:[],
+     goal:[6,1],goalType:"reach",
+     desc:"This one has TWO bugs, and the second hides behind the first. Fix one, run it again, and see what the robot does next — real programmers work exactly like this.",
+     preset:[mv,tR,mv,tL,tR,mv,tR,rep(4,[mv])],
+     sol:[mv,tR,mv,tL,tL,mv,tR,rep(5,[mv])]},
+   ]},
+
+  /* ---------- 7. algorithms: one program, every input ----------
      These are the levels the whole language work was for. Each ships several
      inputs, so a hardcoded answer cannot pass — the program has to READ the row,
      decide, and be right every time. */
-  {id:"algo",em:"🧠",name:"Algorithms",diff:3,coins:500,xp:260,needs:"errands",
+  {id:"algo",em:"🧠",name:"Algorithms",diff:3,coins:500,xp:260,needs:"bugs",
    desc:"Now the real thing: write ONE program that is right for every row we give it — including one you never see.",
    stages:[
     {em:"🔍",name:"Find the Biggest",diff:2,maxBlocks:10,gw:6,gh:2,allowed:CH_ALGO,
@@ -324,3 +396,36 @@ function renderPuzzleSection(el){
     card.querySelector(".pmain").appendChild(tr);
   }
 }
+
+/* ---------------- 🐞 a bug level, under its board ----------------
+   "Tap Blocks to write your program" is wrong on a level whose program is
+   already written, so a bug level says what to do instead: press ▶, then
+   drag the time machine back to the step where it goes wrong. The line
+   steps aside once the bar is there (css: #mgPanel.tm), as the usual hint
+   does. And once the player has changed the program, a way back to the
+   buggy one — undo only reaches as far as this visit, and a level left
+   half-fixed yesterday is today's mess. */
+const bugSig=p=>JSON.stringify(p||[],(k,v)=>k==="uid"?undefined:v);
+function bugHuntOn(){
+  const p=typeof mgState!=="undefined"&&mgState&&mgState.proj;
+  return !!(p&&p.bug&&p.preset&&!mgState.creator);
+}
+function bugHuntSync(){
+  const on=bugHuntOn(), panel=$("mgPanel"), back=$("mgBugBack");
+  if(panel&&panel.classList.contains("bug")!==on)panel.classList.toggle("bug",on);
+  if(!back)return;
+  const hide=!on||!mgRobot||bugSig(packProg(mgRobot))===bugSig(mgState.proj.preset);
+  if(back.hidden!==hide)back.hidden=hide;
+}
+(function(){
+  const back=$("mgBugBack"); if(!back)return;
+  back.addEventListener("click",()=>{
+    if(!bugHuntOn()||!mgRobot)return;
+    if(mgState.running)mgStop();
+    pushUndo();                        // ↶ takes it back again
+    applyProg(mgRobot,mgState.proj.preset);
+    selBlock=null;elseSel=null;
+    programChanged();
+    toast("🐞 The buggy program is back.");
+  });
+})();

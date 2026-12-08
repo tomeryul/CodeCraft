@@ -541,6 +541,15 @@ button{font-family:inherit;border:none;cursor:pointer;color:var(--ink);}
   font-size:var(--fs-sm);font-weight:var(--fw-bold);color:#c9b8ff;cursor:pointer;
   background:rgba(122,92,255,.10);border:1px solid rgba(150,120,255,.30);}
 #mgBoardHint{color:var(--ink2);font-size:var(--fs-sm);text-align:center;padding:10px 6px 2px;line-height:1.4;}
+/* 🐞 a Bug Hunt level (chapters.js): its program is already written, so its
+   own line stands in for the hint, and steps aside for the time machine the
+   same way. The way back to the buggy program stays. */
+#mgBug{display:none;}
+#mgPanel.bug #mgBug{display:block;}
+#mgPanel.bug #mgBoardHint,#mgPanel.tm #mgBug .bug-hint{display:none;}
+#mgBug .bug-hint{color:var(--ink2);font-size:var(--fs-sm);text-align:center;padding:10px 6px 2px;line-height:1.4;}
+#mgBug .ls-show{margin-top:8px;}
+#mgBugBack[hidden]{display:none;}
 #tabs #boardTabBtn{background:linear-gradient(180deg,#c07c22,#9a5f15);color:#fff;}
 #tabs #boardTabBtn.on{background:linear-gradient(180deg,#d8912f,#b06f1a);}
 /* ---------- world object action menu ---------- */

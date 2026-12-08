@@ -608,6 +608,17 @@ window.tmClear=guard(()=>drop(false));
 /* the run has stopped, however it stopped: say everything about where it is */
 window.tmStop=guard(()=>{if(T&&T.st===mgState&&el&&!el.box.hidden)paint(!T.live);});
 window.tmCase=caseClass;
+/* Going to Blocks while the bar stands on an earlier step: the block that
+   had just run is lit there — and on a phone at half height the list shows
+   three blocks, so the light was usually below them. Brought into view in
+   the list's own scroller, never the sheet's. */
+window.tmReveal=guard(()=>{
+  if(!T||T.st!==mgState||!mgRobot||!mgRobot.peek||!mgRobot.curUid)return;
+  const wrap=$("programWrap"), b=wrap&&wrap.querySelector('.blk[data-uid="'+mgRobot.curUid+'"]');
+  if(!b)return;
+  const w=wrap.getBoundingClientRect(), r=b.getBoundingClientRect();
+  if(r.top<w.top||r.bottom>w.bottom)wrap.scrollTop+=Math.round(r.top-w.top-Math.max(0,(w.height-r.height)/2));
+});
 /* for the suites: where the bar stands, and a way to stand it somewhere */
 window.tmState=()=>{
   if(!T)return null;

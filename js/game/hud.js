@@ -242,6 +242,7 @@ document.querySelectorAll("#tabs button").forEach(b=>b.addEventListener("click",
   $("boardTab").style.display=tab==="board"?"flex":"none";
   $("designTab").style.display=tab==="design"?"flex":"none";
   if(tab==="python")renderPy();
+  if(tab==="blocks"&&window.tmReveal)tmReveal();   // the step the time machine stands on
   if(tab==="board")mgDraw();
   if(tab==="design"&&typeof mgCreatorUI==="function")mgCreatorUI();
 }));

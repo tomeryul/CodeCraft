@@ -54,6 +54,10 @@ const PAGES = [
   ['a lesson, full height', "academyEnter(2);$('edMax').click()"],
   ['a tower level', 't3Enter(TOWER_LEVELS[1])'], ['a cyber level', 'CC_CYBER.enter(CC_CYBER.levels[0])'],
   ['an errand', "packEnter(PUZZLE_PACKS.find(p=>p.id==='errands'),0)"],
+  /* 🐞 a Bug Hunt level: its own line under the board, and once the program
+     has been changed, the way back to the buggy one */
+  ['a bug hunt', "packEnter(PUZZLE_PACKS.find(p=>p.id==='bugs'),6)"],
+  ['a bug hunt, changed', "packEnter(PUZZLE_PACKS.find(p=>p.id==='bugs'),0);mgRobot.program.pop();programChanged();setTab('board')"],
   ['the designer', "window.confirm=()=>true;mgEnterCreator();setTab('board')"],
   ['the designer, design tab', "window.confirm=()=>true;mgEnterCreator();setTab('design')"],
   ['the designer in 3D', "window.confirm=()=>true;mgEnterCreator();setTab('board');t3SetMode(true)"],

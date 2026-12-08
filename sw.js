@@ -1,4 +1,4 @@
-const CACHE = "codecraft-v235";
+const CACHE = "codecraft-v236";
 const ASSETS = [
   "./",
   "./index.html",

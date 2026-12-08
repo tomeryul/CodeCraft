@@ -896,7 +896,7 @@ function mgStepArg(d){
      a line of itself, and that line has to be the help, not the variable
      watch — which, a little taller at the type scale's sizes, pushed the
      help below the fold (design-audit stage 2) */
-  for(const id of ["mgLesson","mgVars","mgCost","mgBoardHint"]){
+  for(const id of ["mgLesson","mgVars","mgCost","mgBoardHint","mgBug"]){
     const el=$(id); if(el)read.appendChild(el);
   }
   read.appendChild(dock);
@@ -1976,6 +1976,7 @@ function mgExit(reopen){
   if(typeof pyStash==="function")pyStash(mgState.proj.id,mgRobot);
   mgSaveDraft();          // leaving is the commonest way work was lost
   mgState=null;mgRobot=null;
+  if(typeof bugHuntSync==="function")bugHuntSync();
   $("boardTabBtn").style.display="none";
   $("designTabBtn").style.display="none";
   $("designTab").style.display="none";
@@ -2022,6 +2023,7 @@ function mgUpdateCount(){
   el.textContent="🧩 "+n+"/"+mgState.proj.maxBlocks;
   el.style.color=over?"#ff5d73":"";
   if(window.tmProg)tmProg();     // a recording of the old program is not this program's
+  if(typeof bugHuntSync==="function")bugHuntSync();   // 🐞 a bug level's line under the board
   updateChips(); // keep the block budget visible on the challenge chip while coding
 }
 /* ---------------- test cases: one program, many inputs ----------------
