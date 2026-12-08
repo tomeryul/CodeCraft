@@ -1,0 +1,198 @@
+/* =====================================================================
+   The 🛠️ Design tab of a challenge you are making
+   ---------------------------------------------------------------------
+   "It looks really bad" (tomer, v238). It was right in substance and wrong
+   to look at, and the reasons could be counted:
+
+   - four surfaces stacked inside each other: a dark well of a card, a
+     lighter pill inside it, a darker stepper inside that, and circles on
+     top — every row read as a hole in a hole;
+   - the explanation under every heading was set as bold as the heading,
+     in the heading's purple, so six cards were six walls of bold text;
+   - the − of Width, Height and Budget sat at three different x positions,
+     because each stepper was as wide as its own label;
+   - the kind of level was three small tiles huddled at the left of a
+     full-width card, with the space beside them empty;
+   - and the card the whole tab is FOR — Save, Publish — ended in a 64px
+     grey "SAVE" in capitals beside a ghost of "Add level".
+
+   So: one surface per level of depth (the card, then its rows), every row
+   the same height with its value at the same right edge, the explanation
+   set quietly, the kind of level a segmented control the width of the
+   card, and the finishing card with real buttons — Publish the one gold
+   commit, Save and Add level beside each other under it.
+
+   Everything is scoped to #designTab: the creator bar's controls have
+   rules in four older stylesheets (styles.css, codecraft-v4/v5/v7.css)
+   and two blanket ones with !important in apple.css, and two ids out-rank
+   all of them without touching anything that is not this tab.
+   The layout stays left-to-right in Hebrew too, like the rest of the game
+   (see the note on unicode-bidi in codecraft-v5.css).
+   ===================================================================== */
+
+#designTab{padding:12px 14px 18px;}
+#designTab #mgCreatorBar{gap:12px;margin-top:0;}
+
+/* ---- a section: a card, its head the first row ---- */
+#designTab #mgCreatorBar .dsec{
+  background:rgba(255,255,255,.04);border:1px solid var(--hair);border-radius:var(--r-card);}
+#designTab #mgCreatorBar .dsec .ds-head{align-items:center;gap:12px;padding:12px 14px;min-height:62px;}
+#designTab #mgCreatorBar .dsec .ds-head:active{background:rgba(255,255,255,.05);}
+/* The icon sits on a tile of its own, tinted per topic, so the six cards
+   are told apart at a glance and every title starts at the same x. */
+#designTab .dsec .ds-em{width:34px;height:34px;border-radius:10px;flex:0 0 34px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;line-height:1;background:rgba(255,255,255,.08);}
+#designTab .dsec .ds-em .ui-emoji{width:19px;height:19px;vertical-align:0;}
+#designTab #dsKind   .ds-em{background:rgba(90,184,255,.18);}
+#designTab #dsBoard  .ds-em{background:rgba(40,179,148,.2);}
+#designTab #dsBlocks .ds-em{background:rgba(84,214,106,.18);}
+#designTab #dsWords  .ds-em{background:rgba(177,132,255,.2);}
+#designTab #dsHard   .ds-em{background:rgba(255,93,115,.18);}
+#designTab #dsDone   .ds-em{background:rgba(255,184,48,.2);}
+#designTab .dsec .ds-t{gap:2px;}
+#designTab .dsec .ds-t h4{font-size:var(--fs-md);font-weight:var(--fw-bold);color:var(--ink);line-height:1.3;}
+/* the explanation is read once and then skimmed past: quiet, not bold */
+#designTab .dsec .ds-t p{font-size:var(--fs-sm);font-weight:var(--fw-regular);line-height:1.38;
+  color:var(--ink2);}
+#designTab .dsec .ds-sum{margin-top:0;}
+#designTab .dsec .ds-chev{width:14px;height:14px;margin-top:0;opacity:.8;}
+#designTab .dsec .ds-in{padding:0 14px;gap:8px;}
+#designTab .dsec:not(.shut) .ds-in{padding-top:2px;padding-bottom:14px;}
+
+/* ---- one row: the shape every control in a card takes ----
+   The same height, the same fill, the same inset, the same corner: a
+   name on the left, its value or its way in on the right. */
+#designTab #mgCreatorBar .rowbtn,
+#designTab #mgCreatorBar #mgSizeRow .stp,
+#designTab #mgCreatorBar .t3edrow{
+  min-height:52px;padding:0 14px;gap:12px;
+  background:rgba(255,255,255,.06) !important;border:0 !important;border-radius:var(--r-ctl) !important;
+  box-shadow:none !important;}
+#designTab #mgCreatorBar .rowbtn{display:flex;align-items:center;width:100%;text-align:left;
+  font-size:var(--fs-md);font-weight:var(--fw-medium);color:var(--ink) !important;
+  transition:background var(--dur-quick) var(--ease-settle);}
+#designTab #mgCreatorBar .rowbtn:active{background:rgba(255,255,255,.11) !important;transform:none;}
+#designTab #mgCreatorBar .rowbtn > .ui-emoji{width:20px;height:20px;flex:0 0 20px;vertical-align:0;}
+#designTab #mgCreatorBar .rowbtn > span:not(.ui-emoji){flex:1 1 auto;min-width:0;}
+/* a row that opens something says so with a chevron at its end */
+#designTab #mgCreatorBar :is(#mgName,#mgGuide,#t3Hint,#cyHint,#mgAddCase,#mgPreset)::after{
+  content:"";flex:0 0 auto;width:7px;height:7px;margin:0 3px 0 auto;
+  border-top:2px solid var(--ink2);border-right:2px solid var(--ink2);transform:rotate(45deg);opacity:.8;}
+
+/* The strips that come and go under "Make it harder" — the inputs, the
+   banked levels, the level being edited — are rows too: a name on the
+   left, their chips after it. */
+#designTab #mgCreatorBar :is(#mgLevels,#mgCaseEdit,#mgStageInfo){
+  min-height:52px;padding:8px 10px 8px 14px;gap:8px;flex-wrap:wrap;
+  background:rgba(255,255,255,.06);border-radius:var(--r-ctl);}
+#designTab #mgCreatorBar :is(#mgLevels,#mgCaseEdit) > .clab{display:flex;align-items:center;gap:12px;
+  margin:0 4px 0 0;font-size:var(--fs-md);font-weight:var(--fw-medium);color:var(--ink);white-space:nowrap;}
+#designTab #mgCreatorBar :is(#mgLevels,#mgCaseEdit) > .clab .ui-emoji{width:20px;height:20px;vertical-align:0;}
+#designTab #mgCreatorBar :is(#mgLevels,#mgCaseEdit) .lvchip{min-height:34px;padding:3px 4px 3px 10px;}
+#designTab #mgCreatorBar :is(#mgLevels,#mgCaseEdit) .lvchip button{width:28px;height:28px;}
+#designTab #mgCreatorBar #mgCaseNow{padding:0 4px;font-size:var(--fs-sm);color:var(--ink2);}
+
+/* the Cyber Lab's strikes: the choice on one line, the level's counts of
+   keypads and notes on the line under it — they never fit beside it on a
+   phone, and wrapped one count at a time */
+#designTab #mgCreatorBar #cyEdRow{flex-wrap:wrap;row-gap:8px;padding:10px 14px;}
+#designTab #mgCreatorBar #cyEdRow .spacer{flex:1 0 100%;height:0;}
+#designTab #mgCreatorBar #cyEdRow .cy-strk-l{display:flex;align-items:center;gap:12px;margin-right:auto;
+  font-size:var(--fs-md);font-weight:var(--fw-medium);color:var(--ink);}
+#designTab #mgCreatorBar #cyEdRow .cy-strk-l .ui-emoji{width:20px;height:20px;vertical-align:0;}
+#designTab #mgCreatorBar #cyEdRow .spacer + .t3stat{margin-left:32px;}
+
+/* ---- the kind of level: one control the width of the card ---- */
+#designTab #mgCreatorBar #dsModes{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;
+  background:rgba(0,0,0,.26);border-radius:var(--r-ctl);}
+#designTab #mgCreatorBar #dsModes button{width:auto;min-width:0;height:44px;padding:0 8px;margin:0;
+  display:flex;flex-direction:row;align-items:center;justify-content:center;gap:7px;
+  border-radius:8px !important;border:0 !important;box-shadow:none !important;
+  background:transparent !important;color:var(--ink2) !important;
+  font-size:var(--fs-md);font-weight:var(--fw-bold);}
+#designTab #mgCreatorBar #dsModes button .ui-emoji{width:18px;height:18px;vertical-align:0;}
+#designTab #mgCreatorBar #dsModes button:active{background:rgba(255,255,255,.06) !important;transform:none;}
+/* the designer's one look for "this one" (the tool tiles') */
+#designTab #mgCreatorBar #dsModes button.on{background:rgba(255,184,48,.2) !important;color:var(--accent2) !important;
+  box-shadow:inset 0 0 0 1.5px rgba(255,214,107,.7) !important;}
+
+/* ---- the board: three numbers and a difficulty, in one column ----
+   The name takes the room that is left, so every − and every + lands on
+   the same x down the card whatever the label (and whatever the language).
+   On a 320px phone a long name wraps to two lines rather than being cut. */
+/* nowrap: a column that may wrap sizes each line to its widest row, so a
+   row stretched to the line ran past the card on a 320px phone */
+#designTab #mgCreatorBar #mgSizeRow{display:flex;flex-direction:column;flex-wrap:nowrap;gap:8px;}
+#designTab #mgCreatorBar #mgSizeRow .stp{display:flex;align-items:center;justify-content:flex-start;
+  padding:0 8px 0 14px;min-width:0;}
+#designTab #mgCreatorBar #mgSizeRow .stp .clab{flex:1 1 auto;min-width:0;margin:0;
+  display:flex;align-items:center;gap:12px;white-space:normal;line-height:1.2;
+  font-size:var(--fs-md);font-weight:var(--fw-medium);color:var(--ink);}
+#designTab #mgCreatorBar #mgSizeRow .stp .clab .ui-emoji{width:20px;height:20px;flex:0 0 20px;vertical-align:0;}
+#designTab #mgCreatorBar #mgSizeRow .stp button{width:36px;height:36px;flex:0 0 36px;padding:0;
+  border-radius:50% !important;background:rgba(255,255,255,.1) !important;border:0 !important;
+  display:flex;align-items:center;justify-content:center;color:var(--ink) !important;}
+#designTab #mgCreatorBar #mgSizeRow .stp button:active{background:rgba(255,255,255,.2) !important;transform:none;}
+#designTab #mgCreatorBar #mgSizeRow .stp button .ui-emoji{width:16px;height:16px;}
+#designTab #mgCreatorBar #mgSizeRow .num{flex:0 0 44px;width:44px;min-width:0;text-align:center;
+  font-size:var(--fs-lg);font-weight:var(--fw-bold);color:var(--ink);}
+/* the budget can also be typed: a tap on the number asks for one */
+#designTab #mgCreatorBar #mgBudget{text-decoration:underline dotted rgba(255,255,255,.35);text-underline-offset:4px;}
+#designTab #mgCreatorBar #mgDiff .df-ic{flex:0 0 20px;display:flex;justify-content:center;}
+#designTab #mgCreatorBar #mgDiff .df-ic .ui-emoji{width:20px;height:20px;vertical-align:0;}
+#designTab #mgCreatorBar #mgDiff .lb{flex:1 1 auto;font-size:var(--fs-md);font-weight:var(--fw-medium);color:var(--ink);}
+#designTab #mgCreatorBar #mgDiff b{display:flex;align-items:center;gap:6px;
+  font-size:var(--fs-md);font-weight:var(--fw-bold);color:var(--accent2);}
+#designTab #mgCreatorBar #mgDiff b .ui-emoji{width:16px;height:16px;}
+
+/* ---- the blocks the player gets ----
+   Each block is still a row that says what it does; given or not is now
+   a switch at its end, the control everybody already knows for on/off,
+   instead of a ✓ in a pill. A block the board cannot do without says
+   "always" where the switch would be. */
+#designTab #mgCreatorBar #mgBlocks{gap:6px;}
+#designTab #mgCreatorBar .blkrow{align-items:center;gap:12px;padding:12px 12px 12px 14px;min-height:52px;
+  background:rgba(255,255,255,.04);border:1px solid var(--hair);border-left-width:1px;border-radius:var(--r-ctl);}
+#designTab #mgCreatorBar .blkrow.on{background:rgba(84,214,106,.1);border-color:rgba(143,240,160,.28);}
+#designTab #mgCreatorBar .blkrow:not(.on){opacity:.6;}
+#designTab #mgCreatorBar .blkrow:active{border-color:rgba(255,214,107,.6);}
+#designTab #mgCreatorBar .blkrow .br-ic{align-self:flex-start;width:20px;text-align:center;margin-top:1px;}
+#designTab #mgCreatorBar .blkrow .br-mid b{font-size:var(--fs-md);}
+#designTab #mgCreatorBar .blkrow .br-tip{font-weight:var(--fw-regular);line-height:1.38;}
+#designTab #mgCreatorBar .blkrow:not(.lock) .br-sw{position:relative;flex:0 0 42px;width:42px;height:26px;padding:0;
+  border-radius:999px;background:rgba(255,255,255,.16);color:transparent;overflow:hidden;
+  font-size:var(--fs-xs);line-height:26px;}
+#designTab #mgCreatorBar .blkrow:not(.lock) .br-sw > *{display:none;}
+#designTab #mgCreatorBar .blkrow:not(.lock) .br-sw::before{content:"";position:absolute;top:3px;left:3px;
+  width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);}
+#designTab #mgCreatorBar .blkrow.on:not(.lock) .br-sw{background:var(--green);}
+#designTab #mgCreatorBar .blkrow.on:not(.lock) .br-sw::before{transform:translateX(16px);}
+#designTab #mgCreatorBar .blkrow.lock .br-sw{background:rgba(255,255,255,.08);color:var(--ink2);}
+#designTab #mgCreatorBar .blkrow.on .br-mid b{color:#d4f8da;}
+
+/* ---- when it is ready ----
+   Publish is the one gold commit and takes the whole width; Save and Add
+   level share the row under it. Under 13 there is no Publish, and the two
+   that are left fill the row on their own. */
+#designTab #mgCreatorBar #mgActRow{display:flex;flex-wrap:wrap;gap:8px;}
+/* gold, raised on a lip like Run's — a blanket rule in apple.css had
+   turned it into dark glass with a gold line under it */
+#designTab #mgCreatorBar #mgActRow #mgPublish{flex:1 1 100%;order:-1;height:52px;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  background:linear-gradient(180deg,var(--accent2),var(--accent)) !important;color:var(--accent-text) !important;
+  border:0 !important;border-bottom:3px solid var(--accent-deep) !important;
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45) !important;border-radius:var(--r-ctl) !important;
+  font-size:var(--fs-md);font-weight:var(--fw-bold);}
+#designTab #mgCreatorBar #mgActRow #mgPublish .ui-emoji{width:18px;height:18px;}
+#designTab #mgCreatorBar #mgActRow #mgSave,
+#designTab #mgCreatorBar #mgActRow #mgAddStage{flex:1 1 0;width:auto;min-width:0;height:48px;padding:0 12px;
+  display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;
+  background:rgba(255,255,255,.08) !important;border:1px solid var(--hair) !important;
+  border-radius:var(--r-ctl) !important;box-shadow:none !important;color:var(--ink) !important;
+  font-size:var(--fs-md);font-weight:var(--fw-bold);}
+#designTab #mgCreatorBar #mgActRow #mgSave .tl-em{font-size:18px;line-height:1;}
+#designTab #mgCreatorBar #mgActRow #mgSave .tl-em .ui-emoji{width:18px;height:18px;}
+#designTab #mgCreatorBar #mgActRow #mgSave .tl-lb{font-size:var(--fs-md);font-weight:var(--fw-bold);
+  letter-spacing:0;text-transform:none;color:var(--ink);}
+#designTab #mgCreatorBar #mgActRow button:active{transform:scale(.98);}
