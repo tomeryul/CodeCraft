@@ -113,6 +113,15 @@ const FINE = [
       out.sols++;
       if (!p.ok) out.solBad.push(pack.id + (i + 1) + ': ' + pyErrText(p.err, 'en'));
       else if (pyCanonOf(p) !== pyCanon(mgRobot)) out.solBad.push(pack.id + (i + 1) + ': not the same program');
+      /* a level that hands out a program (a Bug Hunt level's buggy one, the
+         Sort level's Swap) is what the Python tab shows first */
+      if (pack.stages[i].preset) {
+        applyProg(mgRobot, pack.stages[i].preset);
+        const q = pyParse(pyDoc(mgRobot));
+        out.sols++;
+        if (!q.ok) out.solBad.push(pack.id + (i + 1) + ' preset: ' + pyErrText(q.err, 'en'));
+        else if (pyCanonOf(q) !== pyCanon(mgRobot)) out.solBad.push(pack.id + (i + 1) + ' preset: not the same program');
+      }
       mgExit(false);
     }
     /* …and programs nobody wrote: every block type, every field at its

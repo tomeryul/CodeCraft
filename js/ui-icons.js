@@ -12,6 +12,8 @@ const ST='stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" f
 const ICONS={/* ---- v3: the last of the UI emoji ---- */
 "→":W('<path d="M4.5 12 H18 M13.2 7.2 L18 12 L13.2 16.8" '+ST+' stroke-width="2.4"/>'),
 "🔧":W('<path d="M14.6 3.4 a4.6 4.6 0 0 0 -1.3 7.6 L5.6 18.7 a1.8 1.8 0 0 0 2.5 2.5 l7.7-7.7 a4.6 4.6 0 0 0 5.4-6.3 l-2.6 2.6 -2.4-.6 -.6-2.4 Z" fill="#b8bec9"/>'),
+/* the Bug Hunt chapter: a ladybird, because a child knows what one is */
+"🐞":W('<path d="M9.4 4.2 L10.6 6.4 M14.6 4.2 L13.4 6.4" stroke="#3a3150" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="7.6" r="2.9" fill="#3a3150"/><ellipse cx="12" cy="14.2" rx="7.2" ry="6.6" fill="#ff5d73"/><path d="M12 8.4 V20.6" stroke="#3a3150" stroke-width="1.5"/><circle cx="8.9" cy="12.4" r="1.35" fill="#3a3150"/><circle cx="15.1" cy="12.4" r="1.35" fill="#3a3150"/><circle cx="9.5" cy="16.8" r="1.15" fill="#3a3150"/><circle cx="14.5" cy="16.8" r="1.15" fill="#3a3150"/>'),
 "🏦":W('<path d="M12 3.2 L21.4 8 H2.6 Z" fill="#cfd4e0"/><rect x="4.2" y="9.4" width="2.6" height="8" fill="#aab2c4"/><rect x="10.7" y="9.4" width="2.6" height="8" fill="#aab2c4"/><rect x="17.2" y="9.4" width="2.6" height="8" fill="#aab2c4"/><rect x="2.8" y="18" width="18.4" height="2.6" rx="1.3" fill="#cfd4e0"/>'),
 "🚩":W('<path d="M6.4 3.4 V20.6" stroke="#9aa1b0" stroke-width="2.4" stroke-linecap="round"/><path d="M7.8 4.4 h10.4 l-2.6 3.8 2.6 3.8 H7.8 Z" fill="#ff5d73"/>'),
 "✊":W('<rect x="5" y="7.6" width="14" height="11.6" rx="4.2" fill="#ffd6a8"/><path d="M8.4 11.6 h7.2 M8.4 15 h7.2" stroke="#e0a86f" stroke-width="1.7" stroke-linecap="round"/>'),

@@ -822,6 +822,31 @@ const HE={
 "Locked Machine":"מכונה נעולה",
 "Locked Vault":"כספת נעולה",
 "Errands":"שליחויות","Fetch the Key":"להביא את המפתח","Nearest First":"הקרוב קודם",
+/* 🐞 the Bug Hunt chapter */
+"Bug Hunt":"ציד באגים",
+"Every program here is already written — and every one has a bug. Run it, slide back in time to the step where it goes wrong, and fix it.":
+  "כל תוכנית כאן כבר כתובה — ובכל אחת יש באג. תריץ אותה, תחזור אחורה בזמן לצעד שבו היא משתבשת, ותתקן אותה.",
+"Wrong Turn":"פנייה שגויה","One Step Short":"חסר צעד אחד","Something's Missing":"משהו חסר",
+"Wrong Order":"סדר הפוך","Outside the Loop":"מחוץ ללולאה","The Wrong Branch":"הענף הלא נכון",
+"Two Bugs":"שני באגים",
+"This program should take the robot round the wall to the 🚩 — but ONE turn goes the wrong way. Find the step where the robot gets stuck and fix that turn.":
+  "התוכנית הזאת אמורה להוביל את הרובוט מסביב לקיר אל ה-🚩 — אבל פנייה אחת הולכת לכיוון הלא נכון. תמצא את הצעד שבו הרובוט נתקע ותתקן את הפנייה הזאת.",
+"The robot turns one tile too early and walks into the wall. Every block here is the right block — the bug is a NUMBER.":
+  "הרובוט פונה משבצת אחת מוקדם מדי ונתקע בקיר. כל הבלוקים כאן נכונים — הבאג הוא מספר.",
+"The 🚧 gate only opens while its 🔘 plate is pressed, so the robot should leave the 🟧 block on the plate. It tries to — but one step is MISSING from the program.":
+  "ה-🚧 שער נפתח רק כל עוד ה-🔘 לחצן שלו לחוץ, אז הרובוט צריך להשאיר את ה-🟧 בלוק על הלחצן. הוא מנסה — אבל צעד אחד חסר בתוכנית.",
+"Every block in this program is the right one — but two of them are in the wrong ORDER. Watch what the robot tries to do at the 🕳️ hole.":
+  "כל בלוק בתוכנית הזאת נכון — אבל שניים מהם בסדר הלא נכון. תסתכל מה הרובוט מנסה לעשות ליד ה-🕳️ חור.",
+"The dodge is right and so is the 🔁 Repeat — but one block is on the wrong side of the loop, so it runs once instead of every time.":
+  "ההתחמקות נכונה וגם ה-🔁 חזור — אבל בלוק אחד נמצא בצד הלא נכון של הלולאה, אז הוא רץ פעם אחת במקום בכל פעם.",
+"The robot should 🔨 Build on every 🎯 target and nowhere else — but it builds in all the wrong places. Check what the ❓ If does when the answer is yes, and when it is no.":
+  "הרובוט צריך 🔨 לבנות על כל 🎯 יעד ובשום מקום אחר — אבל הוא בונה בדיוק במקומות הלא נכונים. תבדוק מה ה-❓ אם עושה כשהתשובה היא כן, וכשהיא לא.",
+"This one has TWO bugs, and the second hides behind the first. Fix one, run it again, and see what the robot does next — real programmers work exactly like this.":
+  "בתוכנית הזאת יש שני באגים, והשני מתחבא מאחורי הראשון. תתקן אחד, תריץ שוב, ותראה מה הרובוט עושה אחר כך — ככה בדיוק עובדים מתכנתים אמיתיים.",
+"🐞 Press ▶ to see the bug happen. Then drag the time bar back to the step where it goes wrong.":
+  "🐞 תלחץ ▶ כדי לראות את הבאג קורה. אחר כך תגרור את פס הזמן אחורה לצעד שבו זה משתבש.",
+"🐞 Start over from the buggy program":"🐞 להתחיל מחדש מהתוכנית עם הבאג",
+"🐞 The buggy program is back.":"🐞 התוכנית עם הבאג חזרה.",
 "Delivery":"משלוח","Hold the Gate":"להחזיק את השער",
 "Stop counting steps. Name WHERE to go and the robot finds its own way — then think about what to fetch, and in which order.":
   "די לספור צעדים. תגיד לאן ללכת והרובוט ימצא לבד את הדרך — ואז תחשוב מה להביא, ובאיזה סדר.",
@@ -1236,6 +1261,10 @@ const SCOPED=[
   /* Scoped to a block on purpose: "is" is two letters and could be a word in
      anyone's challenge name or robot name. Inside a block it is the is/is-not
      switch and nothing else. */
+  /* the row under an ❓ If where its "otherwise" blocks go. One word that
+     anywhere else could be a name, and no screen a test opened had an If
+     on it until the Bug Hunt handed one out */
+  [".elserow",       {"Else":"אחרת"}],
   [".blk",           {"is":"כן","is not":"לא",
                       /* Walk To / Face Nearest targets the global table lacked */
                       "tree":"עץ","rock":"סלע","home":"בית","market":"שוק","chest":"תיבה",

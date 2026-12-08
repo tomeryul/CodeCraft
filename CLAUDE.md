@@ -260,6 +260,20 @@ chapter. The author also picks its destinations (`proj.goTargets`). A
 single level's row has no column for either, so a level that hands it
 out publishes as a one-level pack. `test/walk-to.js`.
 
+## 🐞 The Bug Hunt
+
+A chapter of `PUZZLE_PACKS` (`js/game/chapters.js`, between Errands and
+Algorithms) where the program is handed out WRONG: each level's `preset` is a
+program that almost works, `bug` says how many bugs it holds, and `sol` is the
+fix. The time machine is the tool — run, drag back, and the Blocks tab lights
+the block that ran (`tmReveal` scrolls it into view on the way there).
+`test/bug-hunt.js` holds a level to it: the preset fits the budget and really
+fails, the time machine marks where, `sol` passes, and the two are at most
+two edits apart per bug. The budget is the size of `sol`, so a rewrite is no
+easier than a fix. Under the board a bug level shows its own line instead of
+"tap Blocks to write your program" (`#mgPanel.bug`, `bugHuntSync`), and once
+the program has changed, a way back to the buggy one (undoable).
+
 ## Python you can type
 
 The 🐍 tab is an editor: type a line and its block appears, change a block

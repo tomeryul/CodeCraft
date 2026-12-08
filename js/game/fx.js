@@ -47,7 +47,13 @@ function toast(t){
   const same=small.find(d=>d.dataset.msg===t);
   if(same){
     const n=(+same.dataset.n||1)+1;
-    same.dataset.n=n;same.textContent=t+"  ×"+n;
+    same.dataset.n=n;
+    /* the count is a node of its own. The Hebrew layer matches WHOLE text
+       nodes, and a sentence with "  ×2" glued to its end matched nothing —
+       so a message said twice in a row came back in English. */
+    let c=same.querySelector(".tn");
+    if(!c){c=document.createElement("span");c.className="tn";same.appendChild(c);}
+    c.textContent="  ×"+n;
     tArm(same,2600,3100);
     return;
   }
