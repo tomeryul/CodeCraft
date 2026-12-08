@@ -56,6 +56,7 @@ js/
     loop.js         Fixed-step simulation loop
     save.js         localStorage save/load (+ offline fast-forward)
     boot.js         New-game/load, wire the Play button, register the service worker
+    village.js      🏘️ The Robot Village: the six buildings after the journey, the build site, the page
 sw.js               PWA service worker (network-first, precache list generated from the files)
 manifest.json       PWA manifest
 supabase/migrations Online challenges table + RLS

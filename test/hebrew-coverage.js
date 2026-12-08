@@ -32,7 +32,12 @@ const PAGES = [
   ['the menu', 'hubOpen()'],
   /* the tab bar's other two pages, and the bar itself on the world */
   ['tab: create', "hubOpen('create')"], ['tab: me', "hubOpen('me')"],
-  ...['academy', 'puzzles', 'builds', 'tower', 'cyber', 'mine', 'community', 'account'].map(k => ['page: ' + k, `hubOpen();hubPage('${k}')`]),
+  ...['academy', 'puzzles', 'builds', 'tower', 'cyber', 'mine', 'community', 'account', 'village'].map(k => ['page: ' + k, `hubOpen();hubPage('${k}')`]),
+  /* the Robot Village while it is being built (the Forge: every kind of row and
+     button), and once it is done */
+  ['the village, building', "player.village={open:1,n:3,got:{wood:4}};stash.iron=3;robots.length=Math.min(robots.length,2);villageSync();hubOpen();hubPage('village')"],
+  ['the village, done', "player.village={open:1,n:6,got:{}};villageSync();hubOpen();hubPage('village')"],
+  ['the village on the bar', "player.village={open:1,n:1,got:{}};villageSync();JOURNEY.forEach(s=>journeyState().claimed[s.id]=1);navHome();renderJourney()"],
   ['the shop', 'openShop()'], ['style', 'styleOpen()'], ['settings', 'openSettings()'],
   ['orders', 'ordersOpen()'], ['quests', "renderQuests();$('quests').classList.add('open')"],
   ['my functions', 'openFuncLib()'], ['the design guide', 'openGuide()'], ['Byte', "$('mentor').classList.add('open')"],

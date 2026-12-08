@@ -32,8 +32,10 @@ const BUILD_LBL={sapling:"🌱 sapling (1🪵)",bridge:"🌉 bridge (2🪨)",che
 // Everywhere 🚶 Walk To / 🧭 Face Nearest can send a robot. Water is TERRAIN, not
 // an object, and market/home/chest are places you go to finish a job — all four
 // were missing, so half the world was unreachable by name.
-const TARGETS=["tree","rock","iron","crystal","water","market","home","chest"];
-const TGT_EM={tree:"🌳",rock:"🪨",iron:"⛓️",crystal:"💎",water:"💧",market:"🏪",home:"🏠",chest:"📦",
+/* 🏗️ site is the Robot Village's build site (village.js): a robot walks
+   there and ⤵️ Drops what the next building needs. */
+const TARGETS=["tree","rock","iron","crystal","water","market","home","chest","site"];
+const TGT_EM={tree:"🌳",rock:"🪨",iron:"⛓️",crystal:"💎",water:"💧",market:"🏪",home:"🏠",chest:"📦",site:"🏗️",
   target:"🎯",block:"🟧",flag:"🚩",key:"🔑",door:"🚪",plate:"🔘"};
 /* …and everywhere it can send a robot on a challenge BOARD, where there are
    no trees or markets but there are targets, blocks, a flag, keys, doors and

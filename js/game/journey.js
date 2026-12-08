@@ -131,6 +131,19 @@ function journeyStep(){
     if(!ok)return s; }
   return null;
 }
+/* What the bar shows: the journey's next step, and once there is none,
+   the Robot Village's next building (village.js) — the bar used to just
+   vanish at the end, which said "you are done here" to a child who had
+   only just learned enough to start. */
+function journeyNext(){
+  const vs=typeof villageStep==="function"?villageStep:()=>null;
+  /* A step's own condition is live — a robot reprogrammed without a loop
+     makes "Do it again — with a loop" untrue again. Once every step has
+     been claimed that is history, not a step: the village is what's next. */
+  const st=journeyState();
+  if(JOURNEY.every(s=>st.claimed[s.id])&&typeof villageIsOpen==="function"&&villageIsOpen())return vs();
+  return journeyStep()||vs();
+}
 function journeyProgress(){
   let n=0;
   for(const s of JOURNEY){ try{ if(s.done())n++; }catch(_){} }
@@ -181,7 +194,7 @@ function renderJourney(){
                $("quests").classList.contains("open")||
                $("shopWrap").classList.contains("open")||
                ($("splash")&&!$("splash").classList.contains("hide"));
-  const s=journeyStep();
+  const s=journeyNext();
   if(hidden||!s){el.style.display="none";return;}
   el.style.display="";
   const html='<button class="j-btn" type="button">'+
@@ -193,7 +206,7 @@ function renderJourney(){
 }
 $("journey").addEventListener("click",e=>{
   if(!e.target.closest(".j-btn"))return;
-  const s=journeyStep(); if(!s)return;
+  const s=journeyNext(); if(!s)return;
   if(typeof sfx==="function")sfx(560,.04);
   toast(s.em+" "+s.where);
   try{s.go();}catch(_){}

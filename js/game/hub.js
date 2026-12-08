@@ -40,7 +40,10 @@ const PAGES={
   cyber    :{em:"🔐",title:"Cyber Lab",     sub:"Locks, codes, lying notes.",bands:["cyber"]},
   mine     :{em:"🛠️",title:"My Challenges",sub:"Levels you designed.",bands:["mine","tower"]},
   community:{em:"🌍",title:"Community",   sub:"Levels by other players.",bands:["community"]},
-  account  :{em:"👤",title:"Account & save",sub:"Your world on any device.",bands:["account"],auth:true}
+  account  :{em:"👤",title:"Account & save",sub:"Your world on any device.",bands:["account"],auth:true},
+  /* the long goal after the journey (village.js): like Account, it owns
+     no band of the catalogue and draws its own rows */
+  village  :{em:"🏘️",title:"Robot Village",sub:"Six buildings. Your robots build them.",bands:["village"]}
 };
 
 /* ---------------- the menu ----------------
@@ -80,6 +83,8 @@ const GROUPS=[
     {em:"📘",name:"How to design",tag:"guide",go:()=>{hubClose();openGuide();}}
   ]},
   {name:"Your world",tab:"me",tiles:[
+    {em:"🏘️",name:"Robot Village",tag:"the big goal",page:"village",
+     meta:()=>num(()=>villageMeta())},
     {em:"🛒",name:"Shop",tag:"robots & upgrades",go:()=>{hubClose();openShop();}},
     {em:"🎩",name:"Style",tag:"dress your robots",go:()=>{hubClose();styleOpen();}},
     {em:"⚙️",name:"Settings",tag:"sound & world",go:()=>{hubClose();openSettings();}},
@@ -103,7 +108,7 @@ const TABS={
 const TAB_ORDER=["world","play","create","me"];
 /* which tab a page belongs to, so Back from it lands on that tab */
 const PAGE_TAB={academy:"play",puzzles:"play",builds:"play",tower:"play",cyber:"play",
-  community:"play",mine:"create",account:"me"};
+  community:"play",mine:"create",account:"me",village:"me"};
 let hubTab="play";
 
 /* the tab's own glyph, from its button, in the header's face */
@@ -163,7 +168,7 @@ function hubClose(){
    tap in the game, and rebuilding fourteen tiles that had not changed —
    each walked again by the icon and language observers — was most of it. */
 function hubSig(){
-  const s=typeof journeyStep==="function"?journeyStep():null;
+  const s=typeof journeyNext==="function"?journeyNext():null;
   const parts=[hubTab,s&&hubTab==="play"?s.title+"|"+s.hint+"|"+journeyProgress()+"|"+journeyBadge(s):"",
     (typeof lang!=="undefined"?lang:"")];
   if(hubTab==="me")parts.push(meSig());
@@ -182,8 +187,8 @@ function hubRender(){
   /* The journey's next step, at the top. The hub is where you come when
      you don't know what to do, so the answer goes above the menu — not
      as a fourteenth tile competing with the rest. */
-  if(hubTab==="play"&&typeof journeyStep==="function"){
-    const s=journeyStep();
+  if(hubTab==="play"&&typeof journeyNext==="function"){
+    const s=journeyNext();
     if(s){
       const w=document.createElement("div");w.className="hub-next";
       w.innerHTML='<div class="hub-nlab">Next up</div>'+
@@ -299,6 +304,7 @@ function bands(){
   for(const n of [...el.children]){
     /* the bolted-on sections each build one .t3sec of their own, so which
        one it is comes from the class beside it rather than from its text */
+    if(n.classList&&n.classList.contains("vil-sec")){out.push({key:"village",nodes:[n]});cur=null;continue;}
     if(n.classList&&n.classList.contains("t3sec")){
       out.push({key:n.classList.contains("cy-sec")?"cyber":"tower",nodes:[n]});cur=null;continue;}
     if(n.tagName==="H4"&&n.classList.contains("qsec")){
@@ -403,6 +409,7 @@ if(typeof renderProjects==="function"){
     const r=_rp.apply(this,arguments);
     const key=$("projects").dataset.page;
     if(key==="account")accountRows();
+    if(key==="village"&&has("villageRows"))villageRows();
     if(key&&PAGES[key]&&$("projects").classList.contains("open"))hubFilter(key);
     return r;
   };

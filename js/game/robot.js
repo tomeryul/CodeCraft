@@ -88,7 +88,7 @@ function hitNode(r,a,k,o){
   const got=NODE_YIELD[o.type];
   objects.delete(k);
   // a seam's node is gone when it is mined — only the world's own nodes regrow
-  if(!o.lode)respawnQ.push({at:now+NODE_RESPAWN[o.type],x:a.x,y:a.y,type:o.type});
+  if(!o.lode)respawnQ.push({at:now+NODE_RESPAWN[o.type]*(o.type==="tree"&&typeof villageTreeMul==="function"?villageTreeMul():1),x:a.x,y:a.y,type:o.type});
   r.inv[got]++;totals.collected++;addPop(a.x,a.y,"+1 "+RES[got].em);
   addXP(o.type==="crystal"?4:2);qProg("collect",got);
   const sk=o.type==="tree"?"wood":"mine";

@@ -21,7 +21,7 @@ function sprite(ch,size){
 
 /* ---------------- render ---------------- */
 const GRASS=["#79c34e","#71ba47","#7fc957"],SANDC="#ecd9a0",ROCKC=["#a9a9b4","#b3b3be","#9f9faa"],WATERC=["#3f9fd8","#48a8e0"];
-const OBJ_EM={rock:"🪨",iron:"⛓️",crystal:"💎",home:"🏠",market:"🏪",chest:"📦",bridge:"🌉",flower:"🌼",gift:"🎁"};
+const OBJ_EM={rock:"🪨",iron:"⛓️",crystal:"💎",home:"🏠",market:"🏪",chest:"📦",bridge:"🌉",flower:"🌼",gift:"🎁",site:"🏗️"};
 let now=0, lastDtSec=0.016;
 /* The ground, kept in pieces. A chunk is 16x16 tiles drawn once into a
    canvas of its own (js/game/terrain.js draws it) and then only copied to
@@ -156,6 +156,8 @@ function draw(t){
   const es=TILE*.88;
   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
     const o=objects.get(key(x,y));if(!o)continue;
+    // the Robot Village: its build site and its buildings (village.js)
+    if(o.type==="site"||o.type==="vill"){if(typeof villageDraw==="function")villageDraw(o,x,y,t,es);continue;}
     let ch=null,sz=es;
     if(o.type==="tree")ch=o.stage===0?"🌱":o.stage===1?"🌿":"🌳";
     else if(o.type==="item"){ch=RES[o.item].em;sz=es*.6;}

@@ -1,0 +1,56 @@
+/* =====================================================================
+   🏘️ The Robot Village page (js/game/village.js)
+   ---------------------------------------------------------------------
+   One page of the Projects sheet. Its card and its rows are the Market
+   Orders board's (.ord-card, .ord-row, .ord-bar in styles.css) — the same
+   idea, "this many of that, delivered" — so this file only adds what the
+   village has and the board does not: the strip of six buildings across
+   the top, a building's own head, and the list of the ones already built.
+   ===================================================================== */
+.vil-sec{display:flex;flex-direction:column;gap:10px;padding:2px 0 6px;}
+
+/* the six, in order, on one line: built, being built, still to come */
+.vil-strip{display:flex;align-items:center;justify-content:space-between;gap:4px;
+  position:relative;padding:4px 2px 2px;}
+.vil-strip::before{content:"";position:absolute;left:22px;right:22px;top:50%;height:3px;
+  margin-top:1px;border-radius:2px;background:var(--hair);}
+.vil-dot{position:relative;flex:0 0 auto;width:40px;height:40px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1;
+  background:var(--panel2);border:2px solid var(--hair);opacity:.45;}
+.vil-dot .ui-emoji svg{width:26px;height:26px;}
+.vil-dot.done{opacity:1;background:rgba(84,214,106,.16);border-color:rgba(84,214,106,.7);}
+.vil-dot.now{opacity:1;background:rgba(255,214,107,.16);border-color:var(--accent2);
+  box-shadow:0 0 0 4px rgba(255,214,107,.16);}
+
+/* the building being built: its picture, its name, what it will give */
+.vil-head{display:flex;align-items:center;gap:12px;}
+.vil-em{flex:0 0 auto;width:52px;height:52px;border-radius:var(--r-ctl);display:flex;
+  align-items:center;justify-content:center;font-size:34px;line-height:1;background:rgba(0,0,0,.22);}
+.vil-em .ui-emoji svg{width:40px;height:40px;}
+.vil-hd{display:flex;flex-direction:column;gap:3px;min-width:0;}
+.vil-hd b{font-size:var(--fs-md);font-weight:var(--fw-bold);color:var(--ink);}
+.vil-hd small{font-size:var(--fs-sm);font-weight:var(--fw-medium);color:var(--ink2);line-height:1.4;}
+.vil-pay{font-size:var(--fs-sm);font-weight:var(--fw-bold);color:var(--accent2);}
+.vil-btns{display:flex;flex-wrap:wrap;gap:8px;}
+.vil-btns .ord-go{padding:8px 14px;}
+
+/* before the journey is over, and after the last building */
+.vil-lock,.vil-done{display:flex;flex-direction:column;align-items:center;gap:6px;
+  border-radius:var(--r-card);background:rgba(0,0,0,.2);border:1px solid var(--hair);}
+.vil-big{font-size:40px;line-height:1;}
+.vil-big .ui-emoji svg{width:48px;height:48px;}
+.vil-t{font-size:var(--fs-md);font-weight:var(--fw-bold);color:var(--ink);}
+.vil-lock small,.vil-done small{margin-top:0;max-width:300px;line-height:1.45;}
+.vil-jn{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:var(--fs-sm);
+  font-weight:var(--fw-bold);color:var(--ink2);}
+.vil-jn b{color:var(--ink);font-variant-numeric:tabular-nums;}
+.vil-lock .ord-code{margin-top:8px;}
+
+/* what stands already, under a section title in the house style
+   (h4.qsec, apple.css — which also keeps Hebrew untracked) */
+.vil-sec h4.vil-sub{margin:6px 2px 0;}
+.vil-list{display:flex;flex-direction:column;gap:6px;}
+.vil-built{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:var(--r-ctl);
+  background:rgba(84,214,106,.08);border:1px solid rgba(84,214,106,.22);}
+.vil-built .vil-em{width:40px;height:40px;font-size:26px;}
+.vil-built .vil-em .ui-emoji svg{width:32px;height:32px;}

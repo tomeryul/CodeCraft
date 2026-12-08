@@ -1086,6 +1086,56 @@ const HE={
 "Blocks only — hide everything else":"בלוקים בלבד — להסתיר את כל השאר",
 "Show everything again":"להציג הכול שוב",
 "Blocks only":"בלוקים בלבד",
+/* ---- 🏘️ the Robot Village (village.js). The six buildings' names are
+   short words a challenge could be called, so they are in SCOPED. ---- */
+"Robot Village":"כפר הרובוטים",
+"Six buildings. Your robots build them.":"שישה מבנים. הרובוטים שלך בונים אותם.",
+"the big goal":"המטרה הגדולה",
+"Me ▸ Robot Village":"אני ▸ כפר הרובוטים",
+"The builders move in. The village starts here!":"הבונים עוברים לגור כאן. מכאן הכפר מתחיל!",
+"Trees grow back twice as fast.":"עצים צומחים מחדש מהר פי שניים.",
+"Robots recharge their ⚡ battery twice as fast.":"הרובוטים מטעינים את סוללת ה-⚡ מהר פי שניים.",
+"Every robot's bag holds 2 more.":"התיק של כל רובוט מחזיק עוד 2.",
+"A free robot rolls off the line: Sabli the porter.":"רובוט במתנה יוצא מפס הייצור: סבלי הסבל.",
+"The village is finished — and you are its founder!":"הכפר גמור — ואתה המייסד שלו!",
+"Build the Builders' Camp":"לבנות את מחנה הבונים",
+"Build the Sawmill":"לבנות את המנסרה",
+"Build the Charging Station":"לבנות את תחנת הטעינה",
+"Build the Forge":"לבנות את הנפחייה",
+"Build the Robot Factory":"לבנות את מפעל הרובוטים",
+"Build the Town Hall":"לבנות את בניין העירייה",
+"Bring 30 🪵 to the 🏗️ site: 🚶 Walk To 🏗️, then ⤵️ Drop.":"תביא 30 🪵 לאתר 🏗️: 🚶 לך אל 🏗️, ואז ⤵️ הנח.",
+"It needs wood and stone. Give each to a different robot.":"צריך עץ ואבן. תן כל אחד מהם לרובוט אחר.",
+"Stone, iron and water. 🪣 Scoop water at the shore.":"אבן, ברזל ומים. 🪣 תשאב מים על החוף.",
+"A big one: it needs a fleet of 3 robots.":"מבנה גדול: צריך בשבילו צי של 3 רובוטים.",
+"💎 Crystals are rare: send a scout to find them.":"גבישים נדירים: תשלח סייר שימצא אותם.",
+"The last and biggest. Every robot, every loop.":"האחרון והגדול מכולם. כל רובוט, כל לולאה.",
+"One robot can build this one. Gather wood until the bag is full, then 🚶 Walk To 🏗️ and ⤵️ Drop — and put it all inside ♾️ Forever so it never stops.":
+  "רובוט אחד יכול לבנות את זה. תאסוף עץ עד שהתיק מלא, ואז 🚶 לך אל 🏗️ ו-⤵️ הנח — ותשים את הכול בתוך ♾️ לתמיד כדי שזה אף פעם לא ייעצר.",
+"Two things at once: one robot gathers wood and another gathers stone, each running its own loop. That is a fleet working in parallel.":
+  "שני דברים בבת אחת: רובוט אחד אוסף עץ ורובוט אחר אוסף אבן, כל אחד בלולאה משלו. ככה צי עובד במקביל.",
+"Water is gathered with 🚶 Walk To 💧 and then 🪣 Scoop. Tipi floats on water, so its trips are the shortest.":
+  "אוספים מים עם 🚶 לך אל 💧 ואז 🪣 שאב. טיפי צף על המים, אז הדרכים שלו הכי קצרות.",
+"Give a third robot the same loop. 🚶 Walk To already sends each robot to a different tree or rock, so the fleet spreads out on its own.":
+  "תן לרובוט שלישי את אותה לולאה. 🚶 לך אל כבר שולח כל רובוט לעץ או לסלע אחר, אז הצי מתפזר לבד.",
+"Crystals hide among the rocks and come back slowly. Let one robot hunt for 💎 while the others keep bringing stone and iron.":
+  "גבישים מתחבאים בין הסלעים וחוזרים לאט. תן לרובוט אחד לחפש 💎 בזמן שהאחרים ממשיכים להביא אבן וברזל.",
+"Everything you have learned, at once: a fleet of four, each on its own loop. What you put in the 🏦 Bank can go straight to the site too.":
+  "כל מה שלמדת, בבת אחת: צי של ארבעה, כל אחד בלולאה משלו. גם מה ששמת ב-🏦 בנק יכול ללכת ישר לאתר.",
+"The village opens after your journey.":"הכפר נפתח אחרי המסע שלך.",
+"Six buildings, built by your robot fleet. Finish the journey first — the bar in the world always shows its next step.":
+  "שישה מבנים שצי הרובוטים שלך בונה. קודם תסיים את המסע — הפס בעולם תמיד מראה את הצעד הבא שלו.",
+"The next step":"הצעד הבא",
+"Your village is complete!":"הכפר שלך גמור!",
+"Six buildings, built by your robot fleet. You are its founder.":"שישה מבנים שצי הרובוטים שלך בנה. אתה המייסד שלו.",
+"Use the bank":"להשתמש בבנק",
+"Buy a robot":"לקנות רובוט",
+"Robots deliver: 🚶 Walk To 🏗️ site, then ⤵️ Drop. The site takes only what it still needs.":
+  "הרובוטים מוסרים כך: 🚶 לך אל 🏗️ אתר, ואז ⤵️ הנח. האתר לוקח רק מה שעוד חסר לו.",
+"Add 🚶 Walk To 🏗️ then ⤵️ Drop at the end of your program.":"תוסיף 🚶 לך אל 🏗️ ואז ⤵️ הנח בסוף התוכנית שלך.",
+"🏘️ A new goal: the Robot Village! Your robots build it, one building at a time.":
+  "מטרה חדשה: כפר הרובוטים! הרובוטים שלך בונים אותו, מבנה אחרי מבנה.",
+"BUILT!":"נבנה!","VILLAGE COMPLETE!":"הכפר הושלם!","Hooray!":"הידד!",
 };
 
 /* ui-icons.js also rewrites text nodes: it lifts each emoji into its own
@@ -1142,6 +1192,10 @@ const HE_N={
   "Tipi — {n}":"טיפי — {n}","Sabli — {n}":"סבלי — {n}","Zoom — {n}":"זום — {n}",
   "Speed Boost — {n}":"האצה — {n}",
   "Sell the Bank — +{n}":"למכור את הבנק — +{n}",
+  /* 🏘️ the Robot Village */
+  "Stage {n} of {n}":"שלב {n} מתוך {n}",
+  "Everything is here — it just needs {n} robots.":"הכול כבר כאן — חסרים רק {n} רובוטים.",
+  "{n} from the bank went to the build site.":"{n} מהבנק הלכו לאתר הבנייה.",
   "Hats, outfits and shoes — {n} of {n} unlocked.":"כובעים, תלבושות ונעליים — {n} מתוך {n} נפתחו.",
   "Unlocks at level {n}":"נפתח ברמה {n}",
   "Colour {n}":"צבע {n}",
@@ -1184,7 +1238,15 @@ const SCOPED=[
      switch and nothing else. */
   [".blk",           {"is":"כן","is not":"לא",
                       /* Walk To / Face Nearest targets the global table lacked */
-                      "tree":"עץ","rock":"סלע","home":"בית","market":"שוק","chest":"תיבה"}],
+                      "tree":"עץ","rock":"סלע","home":"בית","market":"שוק","chest":"תיבה",
+                      "site":"אתר בנייה"}],
+  /* 🏘️ the Robot Village's page and its celebration card: the buildings'
+     names and three one-word labels, which anywhere else could be a
+     challenge's or a robot's name */
+  [".vil-sec,#ccCele .cc-title",
+                     {"Builders' Camp":"מחנה הבונים","Sawmill":"מנסרה","Charging Station":"תחנת טעינה",
+                      "Forge":"נפחייה","Robot Factory":"מפעל רובוטים","Town Hall":"בניין העירייה",
+                      "Journey":"המסע","robots":"רובוטים","Built":"נבנו"}],
   /* The three preview poses. "Chop" is already a block label — the
      imperative "כרות" a child taps to make the robot swing — and a row of
      poses wants a noun beside standing and walking, so these three are read
@@ -1555,6 +1617,8 @@ const HE_RAW={
   "🏦 הבנק הוא האחסון המשותף שלך — הוא לא נמכר לעולם אלא אם אתה מוכר אותו (🛒 חנות).\n\n• בלוק 🏦 הפקד הכול מאחסן את כל התיק של רובוט\n• הפלה לתוך תיבה 📦 גם מפקידה\n• כל רובוט יכול 🔨 לבנות מחומרי הבנק כשהתיק שלו מתרוקן — אז תצבור עץ, ואז תשלח בנאי להקים שתילים, גשרים ותיבות מהמאגר!",
 "💰 Earning coins:\n1️⃣ Collect resources (wood 2🪙, stone 3🪙, iron 6🪙, crystal 15🪙)\n2️⃣ Walk your robot next to the market 🏪 (near your home)\n3️⃣ Face it and use ⤵️ Drop — or the 💰 Sell All smart block\n\nSpend coins in the 🛒 shop on robots and upgrades!":
   "💰 להרוויח מטבעות:\n1️⃣ תאסוף חומרים (עץ 2🪙, אבן 3🪙, ברזל 6🪙, גביש 15🪙)\n2️⃣ תוביל את הרובוט שלך ליד השוק 🏪 (קרוב לבית שלך)\n3️⃣ תפנה אליו ותשתמש ב-⤵️ הנח — או בבלוק החכם 💰 מכור הכול\n\nתוציא מטבעות ב-🛒 חנות על רובוטים ושדרוגים!",
+"🏘️ The Robot Village is the big goal after your journey: six buildings — a Builders' Camp, a Sawmill, a Charging Station, a Forge, a Robot Factory and a Town Hall.\n\nOne 🏗️ build site stands in your world at a time. Send robots there with 🚶 Walk To 🏗️ and ⤵️ Drop — the site takes what it still needs. Every building gives your fleet a new power. Tap 🏘️ Robot Village in the Me tab to see the plan!":
+  "🏘️ כפר הרובוטים הוא המטרה הגדולה אחרי המסע: שישה מבנים — מחנה הבונים, מנסרה, תחנת טעינה, נפחייה, מפעל רובוטים ובניין העירייה.\n\nבכל פעם עומד בעולם שלך אתר בנייה 🏗️ אחד. תשלח לשם רובוטים עם 🚶 לך אל 🏗️ ו-⤵️ הנח — האתר לוקח את מה שעוד חסר לו. כל מבנה נותן לצי שלך כוח חדש. תלחץ על 🏘️ כפר הרובוטים בלשונית אני כדי לראות את התוכנית!",
 "🔓 You unlock powers by PLAYING:\n• 🔁 Loops — collect 5 resources\n• ❓ Logic — sell anything at the market\n• 🧭 Smart blocks — earn 150 🪙 total or own 2 robots\n\nNo lessons, no levels — just build stuff!":
   "🔓 אתה פותח כוחות על ידי משחק:\n• 🔁 לולאות — תאסוף 5 חומרים\n• ❓ לוגיקה — תמכור משהו בשוק\n• 🧭 בלוקים חכמים — תרוויח 150 🪙 בסך הכול או שיהיו לך 2 רובוטים\n\nבלי שיעורים, בלי שלבים — פשוט תבנה דברים!",
 "🔨 Build creates things on the tile ahead:\n• 🌱 Sapling (1 wood) — grows into a tree. Renewable farming!\n• 🌉 Bridge (2 stone) — cross water into new lands!\n• 📦 Chest (5 wood) — Drop while facing a chest to store items, then sell storage in the shop.":
