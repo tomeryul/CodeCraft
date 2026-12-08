@@ -147,6 +147,15 @@ number: `test/design.js` walks the pages and fails on any text off the
 scale. Emoji and icon glyphs are sized to their box and are not type.
 `docs/design-audit.md` is the page-by-page audit and its plan.
 
+**The challenge maker's 🛠️ Design tab is `css/designer.css`**, every rule
+scoped to `#designTab` — two ids out-rank the creator bar's rules in four
+older stylesheets and the blanket `!important`s in `apple.css`. A control in
+a card is a ROW (one fill, 52px, name on the left, its value at the same
+right edge as every other row's); the kind of level is one segmented
+control; Publish is the one gold commit, Save and Add level share the row
+under it. The owner called the old one "really bad" (v238) — four nested
+surfaces, bold explanations, steppers out of line; do not bring those back.
+
 A new game is quiet on purpose (topic 7): the market sleeps — no orders,
 events, news or ticker — until the Academy is graduated or level 3
 (`marketAwake()` in `js/game/economy.js`), and day one's gift is the
