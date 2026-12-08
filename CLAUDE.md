@@ -222,6 +222,33 @@ may stick out past the row's right end, not even an invisible hit area, or
 Code|Build|Run row, the journey card, the build palette, an object's menu
 and the coach are placed from `--tb-space`, never from `--sab` alone.
 
+## 🏘️ The Robot Village
+
+The long goal after the journey (`js/game/village.js`, `css/village.css`,
+`test/village.js`). When the journey's last step is done the bar in the
+world does not vanish: it asks for the next of six buildings — Builders'
+Camp, Sawmill, Charging Station, Forge, Robot Factory, Town Hall — and the
+village page (a page of `#projects`, on the Me tab) shows the plan.
+
+**One build site at a time.** The site is an object on the map
+(`type:"site"`), solid, and a 🚶 Walk To target (`"site"` in `TARGETS`,
+`robot.walk_to("site")`); ⤵️ Drop facing it hands over only what the
+building still needs and the robot keeps the rest. The page can also send
+what the 🏦 Bank holds. When nothing is missing — and, for the Forge and the
+Town Hall, the fleet is big enough — the site turns into the building
+(`type:"vill"`) in place and the next site goes up. Where each stands is
+`VIL_SPOT`, round the house, never beside home, market or chest.
+
+**The powers are read where the rule lives**, never written into it once:
+`villageTreeMul` (robot.js, loop.js), `villageCharge` (loop.js),
+`villageBag` (shop.js). The Factory's free robot and the Forge's +2 on the
+bags that exist are the only one-off changes. State is `player.village`,
+read through `villageState()` because a save can come from a file;
+`villageSync()` puts the map back in line with it.
+
+The amounts are set so a fleet running loops gets there and one robot
+driven by hand does not — that is the point. Change them with that in mind.
+
 ## 🚶 Walk To on a board
 
 A challenge board can hand out the world's 🚶 Walk To (`goNear`): it

@@ -373,7 +373,8 @@ function renderList(list,parent){
         if(p==="build")b.opt=BUILDS[(BUILDS.indexOf(b.opt)+1)%BUILDS.length];
         if(p==="tgt"){
           // on a board, only the destinations this level's author allowed
-          const L=(mgState&&typeof mgGoList==="function")?mgGoList(mgState.proj):TARGETS;
+          const L=(mgState&&typeof mgGoList==="function")?mgGoList(mgState.proj):
+            (typeof villageTargets==="function"?villageTargets():TARGETS);
           b.opt=L[(L.indexOf(b.opt)+1)%L.length];
         }
         if(p==="tmode")b.src=b.src?null:"what";

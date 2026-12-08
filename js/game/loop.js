@@ -27,10 +27,13 @@ function loop(t){
   if(slowAcc>=1000){
     slowAcc=0;
     // robots slowly catch their breath even without resting (kids never get permanently stuck)
-    for(const r2 of robots){r2.energy=Math.min(MAX_ENERGY,(r2.energy==null?MAX_ENERGY:r2.energy)+3);if(r2.energy>15)r2.tired=false;}
+    // 🔋 the village's Charging Station doubles it (village.js)
+    const charge=typeof villageCharge==="function"?villageCharge():3;
+    for(const r2 of robots){r2.energy=Math.min(MAX_ENERGY,(r2.energy==null?MAX_ENERGY:r2.energy)+charge);if(r2.energy>15)r2.tired=false;}
+    const grow=20000*(typeof villageTreeMul==="function"?villageTreeMul():1);
     for(const [k2,o] of objects){
       if(o.type==="tree"&&o.stage<2&&o.growAt!==undefined&&now>=o.growAt){
-        o.stage++;o.growAt=now+20000;if(o.stage>=2)delete o.growAt;
+        o.stage++;o.growAt=now+grow;if(o.stage>=2)delete o.growAt;
       }
     }
     for(let i=respawnQ.length-1;i>=0;i--){
@@ -39,7 +42,7 @@ function loop(t){
         respawnQ.splice(i,1);
         const k2=key(e.x,e.y);
         if(!objects.has(k2)){
-          if(e.type==="tree")objects.set(k2,{type:"tree",stage:0,growAt:now+20000});
+          if(e.type==="tree")objects.set(k2,{type:"tree",stage:0,growAt:now+grow});
           else objects.set(k2,{type:e.type});
         }
       }

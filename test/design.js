@@ -96,6 +96,7 @@ const WEIGHTS = ['400', '600', '700'];
     ['world', 'navHome()'], ['menu', 'hubOpen()'], ['me', "hubOpen('me')"], ['create', "hubOpen('create')"],
     ['academy', "hubOpen();hubPage('academy')"], ['chapters', "hubOpen();hubPage('puzzles')"],
     ['cyber', "hubOpen();hubPage('cyber')"], ['account', "hubOpen();hubPage('account')"],
+    ['village', "player.village={open:1,n:3,got:{wood:4}};stash.iron=3;villageSync();hubOpen();hubPage('village')"],
     ['shop', 'openShop()'], ['style', 'styleOpen()'], ['settings', 'openSettings()'],
     ['orders', 'ordersOpen()'], ['quests', "renderQuests();$('quests').classList.add('open')"],
     ['functions', 'openFuncLib()'], ['guide', 'openGuide()'], ['mentor', "$('mentor').classList.add('open')"],

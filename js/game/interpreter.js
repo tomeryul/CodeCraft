@@ -8,7 +8,7 @@ function solidObj(o){
   // and robots strolled through your house. Structure and bulky props block now;
   // ground you stand on (path/floor/rug), doorways and flat trinkets do not.
   if(o.type==="decor")return !!(DECOR_BY[o.deco]&&DECOR_BY[o.deco].solid);
-  return o.type==="rock"||o.type==="iron"||o.type==="crystal"||o.type==="home"||o.type==="market"||o.type==="chest"||o.type==="gift"||o.type==="proj"||(o.type==="tree"&&o.stage>=1);
+  return o.type==="rock"||o.type==="iron"||o.type==="crystal"||o.type==="home"||o.type==="market"||o.type==="chest"||o.type==="gift"||o.type==="proj"||o.type==="site"||o.type==="vill"||(o.type==="tree"&&o.stage>=1);
 }
 /* r is optional: without it, the rule for a robot on two feet. Tipi
    floats, so water is ground to it; Zoom is always in the air, so only the
@@ -232,6 +232,8 @@ function doAction(r,b){
     case "drop":{
       if(o&&o.type==="chest"){ for(const res in r.inv){stash[res]=(stash[res]||0)+r.inv[res];r.inv[res]=0;} r.pop=1;addPop(r.x,r.y,"🏦");sfxIf(r,500,.06);updateHud(); break;}
       if(o&&o.type==="market"){ sellInv(r); break;}
+      /* the village's build site takes what the next building still needs */
+      if(o&&o.type==="site"){ if(typeof villageDrop==="function")villageDrop(r,a.x,a.y); else r.blocked=true; break;}
       const order=Object.keys(r.inv).sort((p,q)=>r.inv[q]-r.inv[p]);
       const it=order.find(x=>r.inv[x]>0);
       if(!it){r.blocked=true;break;}
@@ -488,6 +490,10 @@ function findNearestList(r,what,max){
   // just inside the 14-tile scan window
   if(what==="market"&&!out.length&&marketPos)out.push({x:marketPos.x,y:marketPos.y,d:0,taken:0});
   if(what==="home"&&!out.length&&homePos)out.push({x:homePos.x,y:homePos.y,d:0,taken:0});
+  // …and so is the village's build site, however far the robot has wandered
+  if(what==="site"&&!out.length&&typeof villageSiteKey==="function"){
+    const sk=villageSiteKey(); if(sk>=0)out.push({x:sk%W,y:(sk/W)|0,d:0,taken:0});
+  }
   out.sort((a,b)=>a.taken-b.taken||a.d-b.d);
   return out.slice(0,max||6);
 }

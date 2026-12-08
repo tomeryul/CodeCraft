@@ -46,7 +46,8 @@ const shownBands = () => [...document.getElementById('projList').children]
   // ------------------------------------------------ four tabs, one page each
   /* The ☰ and its menu of three groups became a tab bar: World, and one tab
      per group. Every destination the menu held is still one tap from the
-     bar — 17 tiles across the three tabs that have pages. */
+     bar — 18 tiles across the three tabs that have pages (the Robot Village
+     made it 18). */
   const tabs={};
   for (const k of ['play','create','me']) {
     await pg.click('#tab'+k[0].toUpperCase()+k.slice(1)); await pg.waitForTimeout(500);
@@ -64,7 +65,7 @@ const shownBands = () => [...document.getElementById('projList').children]
   ck('each tab raises its own page, titled and lit', ['play','create','me'].every(k=>
      tabs[k].open && tabs[k].lit.join()===k) &&
      tabs.play.title==='Play' && tabs.create.title==='Create' && tabs.me.title==='Me', tabs);
-  ck('every destination is on a tab', all.length===17 && new Set(all).size===17, all);
+  ck('every destination is on a tab', all.length===18 && new Set(all).size===18 && all.indexOf('Robot Village')>=0, all);
   ck('every tile carries a dimension tag', ['play','create','me'].every(k=>tabs[k].tagged), tabs);
   ck('"Next up" answers what to do, on Play', tabs.play.next && !tabs.create.next && !tabs.me.next, tabs);
   ck('Me opens on who you are', tabs.me.me && !tabs.play.me, tabs);

@@ -50,7 +50,7 @@ function renderShop(){
   const r=R(), el=$("shopItems");
   const stashSum=Object.keys(stash).reduce((s,k2)=>s+stash[k2]*RES[k2].price,0);
   const items=Object.keys(ROBOT_KINDS).map(k=>{const K=ROBOT_KINDS[k];return{kind:k,em:"🤖",b:K.name+" — "+K.price+" 🪙",s:KIND_LINE[k],
-     can:coins>=K.price,fn(){coins-=K.price;const p=robotSpot(),nr=makeRobot(p.x,p.y,null,k);robots.push(nr);selRobot=robots.length-1;toast("🤖 "+nr.name+" joined your team!");checkUnlocks();}};}).concat([
+     can:coins>=K.price,fn(){coins-=K.price;const p=robotSpot(),nr=makeRobot(p.x,p.y,null,k);if(typeof villageBag==="function")nr.cap+=villageBag();robots.push(nr);selRobot=robots.length-1;toast("🤖 "+nr.name+" joined your team!");checkUnlocks();}};}).concat([
     {em:"🎒",b:"Bigger Bag +4 — 60 🪙",s:esc(r.name)+" carries "+r.cap+" now. Fewer trips home!",
      can:coins>=60,fn(){coins-=60;r.cap+=4;toast("🎒 "+r.name+" bag upgraded to "+r.cap+"!");}},
     {em:"⚡",b:"Speed Boost — 80 🪙",s:esc(r.name)+" runs code 25% faster. (x"+r.speed.toFixed(2)+" now, max x2)",
