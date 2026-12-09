@@ -1085,10 +1085,25 @@ body:has(#coach.show) #journey{visibility:hidden;}
 /* the verdict line: green while the plan is buildable, amber when not */
 .t3warn{font-size:var(--fs-sm);font-weight:var(--fw-medium);line-height:1.4;padding:7px 10px;border-radius:var(--r-ctl);
   text-wrap:pretty;}
-/* the creator's status strip keeps room for two lines whether it needs one
-   or two, for the same reason the tip line does: what is under the board
-   decides how much board there is */
-#mgStatus{min-height:calc(1.4em * 2);}
+/* The designer's lines under the board (#mgStatus, the Tower's #t3Warn) are
+   one height in every state, for the same reason the tip line is: what is
+   under the board decides how much board there is. It was a min-height of
+   "two lines" that, with this box's padding inside it, held one line and a
+   bit — so placing the first tile wrapped the line to two and the board
+   shrank under the author's finger. Now the box is one grid cell holding
+   every sentence it usually says, hidden (.st-z, written by mgSteady in
+   challenges.js), so it is as tall as the tallest of them at this width and
+   in this language. The sentence on show (.st-t) adds no height of its own:
+   a shorter one sits in the middle, a longer one scrolls, its foot faded. */
+:is(#mgStatus,#t3Warn).t3warn{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;}
+:is(#mgStatus,#t3Warn) > *{grid-area:1 / 1;min-width:0;}
+:is(#mgStatus,#t3Warn) > .st-z{visibility:hidden;}
+:is(#mgStatus,#t3Warn) > .st-t{contain:size;align-self:stretch;display:flex;flex-direction:column;
+  overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;}
+:is(#mgStatus,#t3Warn) > .st-t::-webkit-scrollbar{display:none;}
+:is(#mgStatus,#t3Warn) .st-in{margin:auto 0;}
+:is(#mgStatus,#t3Warn) > .st-t.fade-b{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 10px),transparent);
+  mask-image:linear-gradient(to bottom,#000 calc(100% - 10px),transparent);}
 .t3warn.ok{background:rgba(67,184,98,.14);color:#8ff0ab;border:1px solid rgba(67,184,98,.3);}
 .t3warn.hmm{background:rgba(233,140,32,.14);color:#ffcf8a;border:1px solid rgba(233,140,32,.34);}
 .t3warn.bad{background:rgba(226,59,87,.15);color:#ffb0bd;border:1px solid rgba(226,59,87,.36);}
