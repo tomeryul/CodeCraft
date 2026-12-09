@@ -1,0 +1,57 @@
+/* ---------------- ⭐ three stars a level (js/game/stars.js) ----------------
+   A star is a shape, not the ⭐ emoji: the emoji already means XP ("+70 ⭐")
+   and was a chapter's difficulty, and an empty star has to be drawn too.
+   `.star` is a box; its ::before is the empty star, its ::after the lit one,
+   each clipped to the same shape — so the lit star can grow out of the
+   empty one without the clip cutting off its pop. */
+:root{
+  --star-shape:polygon(50% 0%,61.8% 34.5%,97.6% 34.5%,68.6% 56.2%,79.4% 91%,50% 69.6%,20.6% 91%,31.4% 56.2%,2.4% 34.5%,38.2% 34.5%);
+  --star-gold:linear-gradient(180deg,#ffe28f 0%,#ffc23a 55%,#f5a623 100%);
+}
+.star{position:relative;display:inline-block;flex:0 0 auto;width:14px;height:14px;font-style:normal;}
+.star::before,.star.on::after{content:"";position:absolute;inset:0;clip-path:var(--star-shape);}
+.star::before{background:rgba(255,255,255,.2);}
+.star.on::after{background:var(--star-gold);}
+
+/* over the board of a chapter level: one line that never wraps, so the
+   board is the same size from the first look to the win */
+#mgStars{display:none;align-items:center;gap:8px;min-width:0;margin:6px 0 2px;
+  font-size:var(--fs-sm);font-weight:var(--fw-medium);color:var(--ink2);line-height:1.3;white-space:nowrap;}
+#mgStars.on{display:flex;}
+#mgStars .star-row{display:inline-flex;gap:2px;flex:0 0 auto;}
+#mgStars .star{width:16px;height:16px;}
+#mgStars .star-next{overflow:hidden;text-overflow:ellipsis;min-width:0;}
+
+/* a chapter card: the stars it has, beside its levels and its coins */
+.pcard .pmeta .star-sum{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;
+  font-weight:var(--fw-bold);color:var(--accent2);}
+.pcard .pmeta .star-sum .star{width:13px;height:13px;}
+/* …and under each level's dot, its three, hanging off the dot's lower
+   edge like a badge (the track makes room for them) */
+.pcard .acad-track.star-track{margin-bottom:6px;}
+.pcard .acad-track.star-track .acad-dot{position:relative;}
+.acad-dot .star-mini{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);
+  display:flex;gap:0;pointer-events:none;}
+.acad-dot .star-mini .star{width:8px;height:8px;}
+.acad-dot .star-mini .star::before{background:rgba(255,255,255,.3);}
+
+/* the solved level's card: three stars that fill one after another. The
+   card is the one place --ease-celebrate is for (apple.css), and these are
+   part of it; reduced motion drops the delays and they are simply there. */
+.star-card{display:block;margin:0 0 12px;}
+.star-win{display:flex;justify-content:center;align-items:flex-end;gap:8px;margin:2px 0 10px;}
+.star-win .star{width:42px;height:42px;}
+.star-win .star:nth-child(2){width:54px;height:54px;margin-bottom:10px;}
+.star-win .star.on{filter:drop-shadow(0 0 10px rgba(255,194,58,.55));}
+.star-win .star.on::after{animation:starFill .5s var(--ease-celebrate) both;}
+.star-win .star.on:nth-child(1)::after{animation-delay:.55s;}
+.star-win .star.on:nth-child(2)::after{animation-delay:.8s;}
+.star-win .star.on:nth-child(3)::after{animation-delay:1.05s;}
+@keyframes starFill{from{transform:scale(0) rotate(-35deg);}to{transform:none;}}
+.star-why,.star-pay{display:block;font-size:var(--fs-md);line-height:1.45;}
+.star-pay{font-weight:var(--fw-bold);color:var(--accent2);}
+
+/* an empty star has to be seen to be wanted */
+@media (prefers-contrast:more){
+  .star::before{background:rgba(255,255,255,.5);}
+}
