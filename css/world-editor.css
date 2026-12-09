@@ -10,67 +10,111 @@
 .vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
 
 /* ---------------- the fleet, as faces ----------------
-   A face is the robot (the rig draws it, world-editor.js wedFace) with its
-   name under it, its colour as a bar along the bottom and a green light
-   while it runs. Narrow enough that four robots and ＋ fit beside the
-   header's buttons on a phone — two name pills used to fill the row. */
-#editor:not(.mg) .v5-head #robotChips{gap:4px;padding:0;align-items:center;}
-#editor:not(.mg) .v5-head .rchip.face{position:relative;flex:0 0 auto;flex-direction:column;justify-content:center;gap:0;
-  width:50px;height:58px;min-height:0;padding:2px 0 5px;border-radius:var(--r-ctl);overflow:hidden;
-  font-size:var(--fs-xs);line-height:1.1;}
-#editor:not(.mg) .v5-head .rchip.face .rf{display:block;width:38px;height:38px;flex:0 0 auto;}
-#editor:not(.mg) .v5-head .rchip.face .rn{display:block;max-width:46px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-#editor:not(.mg) .v5-head .rchip.face .dot{position:absolute;left:12px;right:12px;bottom:2px;width:auto;height:3px;border-radius:2px;}
-#editor:not(.mg) .v5-head .rchip.face .live{position:absolute;top:4px;right:5px;width:10px;height:10px;border-radius:50%;
+   A face is the robot (the rig draws it, world-editor.js wedFace) on a
+   round plate, with its name under it and a green light while it runs.
+   No tile round each one: four grey boxes in a row read as four buttons
+   of chrome, not as the team. The one being programmed is the plate with
+   the gold ring, and its name is the one in full white. The robot's shell
+   already carries its team colour, so the colour bar under the name is
+   not drawn (the .dot stays in the markup). Four faces and ＋ fit beside
+   the header's three buttons on a 390px phone. */
+#editor:not(.mg) .v5-head #robotChips{gap:2px;padding:0;align-items:center;}
+#editor:not(.mg) .v5-head .rchip.face{position:relative;isolation:isolate;flex:0 0 auto;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;
+  width:44px;height:60px;min-height:0;padding:3px 0 0;border:none;border-radius:var(--r-ctl);background:none;box-shadow:none;overflow:visible;
+  color:var(--ink2);font-size:var(--fs-xs);font-weight:var(--fw-medium);line-height:1.15;}
+/* the plate is behind the picture, not a clip on it: a mitt or an axe
+   that reaches past the round edge is still drawn */
+#editor:not(.mg) .v5-head .rchip.face::before{content:"";position:absolute;top:3px;left:2px;width:40px;height:40px;border-radius:50%;z-index:-1;
+  background:var(--glass-hi);box-shadow:inset 0 0 0 1px var(--hair);
+  transition:box-shadow var(--dur-quick) var(--ease-settle),background var(--dur-quick) var(--ease-settle);}
+#editor:not(.mg) .v5-head .rchip.face.add::before{display:none;}
+#editor:not(.mg) .v5-head .rchip.face .rf{display:block;width:40px;height:40px;flex:0 0 auto;}
+#editor:not(.mg) .v5-head .rchip.face .rn{display:block;max-width:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#editor:not(.mg) .v5-head .rchip.face .dot{display:none;}
+#editor:not(.mg) .v5-head .rchip.face.sel{background:none;color:var(--ink);font-weight:var(--fw-bold);}
+#editor:not(.mg) .v5-head .rchip.face.sel::before{background:rgba(255,184,48,.16);box-shadow:0 0 0 2px var(--accent);}
+#editor:not(.mg) .v5-head .rchip.face .live{position:absolute;top:2px;right:1px;width:11px;height:11px;border-radius:50%;
   background:var(--green);box-shadow:0 0 0 2px var(--panel);}
-#editor:not(.mg) .v5-head .rchip.face.add{width:40px;color:var(--ink2);}
-#editor:not(.mg) .v5-head .rchip.face.add .rf-add{display:flex;align-items:center;justify-content:center;width:26px;height:26px;
-  margin-bottom:3px;border-radius:50%;background:var(--glass-on);font-size:var(--fs-lg);font-weight:var(--fw-bold);}
+#editor:not(.mg) .v5-head .rchip.face.add{width:32px;color:var(--ink-dim);}
+#editor:not(.mg) .v5-head .rchip.face.add .rf-add{display:flex;align-items:center;justify-content:center;flex:0 0 auto;width:30px;height:30px;
+  margin:5px 0;border-radius:50%;border:1.5px dashed rgba(255,255,255,.3);background:none;font-size:var(--fs-md);font-weight:var(--fw-bold);}
+#editor:not(.mg) .v5-head .rchip.face.add .rf-add .ui-emoji{width:14px;height:14px;}
 #editor:not(.mg) .v5-head .rchip.face:active{transform:scale(.94);transition:transform var(--dur-quick) var(--ease-settle);}
+
+/* ---------------- the routine row ----------------
+   In the world it is a quiet row under the fleet. The routine being edited
+   was a violet gradient, the loudest thing on the sheet after Run; it is a
+   tinted pill with a ring now, the way a chosen face is a ringed plate.
+   Undo and redo are two buttons like the rest of the row, not a dark well. */
+#editor:not(.mg) #blocksTab .v5-edrow #routineTabs .rtab.on{background:rgba(122,77,255,.26);border-bottom-color:transparent;
+  box-shadow:inset 0 0 0 1.5px rgba(167,135,255,.75);color:#fff;}
+#editor:not(.mg) #blocksTab .v5-edrow .ed-btns{gap:6px;padding:0;background:none;border:none;}
+#editor:not(.mg) #blocksTab .v5-edrow .ed-btns button{border-radius:50%;background:var(--glass-hi);}
+#editor:not(.mg) #blocksTab .v5-edrow .ed-btns button:active{background:var(--glass-on);}
 
 /* ---------------- the program has the sheet ----------------
    The palette is in the ＋ picker, so nothing shares the Blocks tab with
-   the program but the routine row. */
-#editor:not(.mg) #blocksTab #programWrap{flex:1 1 0;}
-#editor:not(.mg) #programEl{padding-top:6px;}
+   the program but the routine row — and the program needs no frame of its
+   own inside the sheet: the blocks stand on the sheet itself, edge to edge
+   with the rows above and below. */
+#editor:not(.mg) #blocksTab #programWrap{flex:1 1 0;padding:0;border-color:transparent;background:none;}
+/* the left 24px are the rail the ＋ seams stand on (below) */
+#editor:not(.mg) #programEl{padding:10px 0 8px 24px;}
+#editor:not(.mg) #programEl:has(> .empty){padding-left:0;}
 
 /* a ＋ on every seam: no height of its own, so the program is exactly as
-   tall as before; a 22px disc on the line between two blocks, with a
-   44px-wide target. It sits at the START of its own list, so the ＋ at the
-   end of a loop's blocks is indented with them and the ＋ after the loop
-   is not — the two were on top of each other when both were centred. A
+   tall as before. It stands on the RAIL, not on the blocks: inside a loop
+   or an If that is the line its blocks hang from, and in the program
+   itself a column of its own in the 24px on the left — a ＋ over the
+   corner of every block read as a badge on each one. A 20px disc in the
+   sheet's own colour, so it cuts the line it stands on, with a 44px-wide
+   target. A ＋ at the end of a loop's blocks and the ＋ after the loop are
+   on two different rails, so they can never be on top of each other. A
    loop with blocks in it keeps a strip at its end for its own ＋. */
-#editor:not(.mg) #programEl .nest:has(> .blk){padding-bottom:12px;}
+#editor:not(.mg) #programEl .nest:has(> .blk){padding-bottom:14px;}
 #editor:not(.mg) #programEl .wgap{position:relative;height:0;z-index:2;}
-#editor:not(.mg) #programEl .wplus{position:absolute;left:0;top:-14px;width:44px;height:28px;margin:0;padding:0;
+#editor:not(.mg) #programEl .wplus{position:absolute;left:-31.5px;top:-16.5px;width:44px;height:28px;margin:0;padding:0;
   display:flex;align-items:center;justify-content:center;isolation:isolate;
-  background:none;border:none;box-shadow:none;color:#2a1f4a;font-family:inherit;font-size:var(--fs-md);font-weight:var(--fw-bold);line-height:1;}
-#editor:not(.mg) #programEl .wplus::before{content:"";position:absolute;left:11px;top:3px;width:22px;height:22px;border-radius:50%;z-index:-1;
-  background:#efeaff;box-shadow:0 1px 3px rgba(0,0,0,.35);
-  transition:transform var(--dur-quick) var(--ease-settle),background var(--dur-quick) var(--ease-settle);}
-#editor:not(.mg) #programEl .wplus .ui-emoji{width:13px;height:13px;}
-#editor:not(.mg) #programEl .wplus:active::before{transform:scale(.86);}
-#editor:not(.mg) #programEl .wgap.on .wplus::before{background:var(--accent);box-shadow:0 0 0 4px rgba(255,184,48,.35);}
+  background:none;border:none;box-shadow:none;color:var(--ink2);font-family:inherit;font-size:var(--fs-sm);font-weight:var(--fw-bold);line-height:1;}
+#editor:not(.mg) #programEl > .wgap .wplus{left:-34px;}
+#editor:not(.mg) #programEl > .wgap:first-child .wplus{top:-12px;}
+#editor:not(.mg) #programEl .wplus::before{content:"";position:absolute;left:12px;top:4px;width:20px;height:20px;border-radius:50%;z-index:-1;
+  background:var(--panel);box-shadow:inset 0 0 0 2px rgba(255,255,255,.28);
+  transition:transform var(--dur-quick) var(--ease-settle),background var(--dur-quick) var(--ease-settle),box-shadow var(--dur-quick) var(--ease-settle);}
+#editor:not(.mg) #programEl .wplus .ui-emoji{width:11px;height:11px;}
+#editor:not(.mg) #programEl .wplus:active{color:var(--ink);}
+#editor:not(.mg) #programEl .wplus:active::before{transform:scale(.86);background:var(--panel3);}
+#editor:not(.mg) #programEl .wgap.on .wplus{color:var(--accent-text);}
+#editor:not(.mg) #programEl .wgap.on .wplus::before{background:var(--accent);box-shadow:0 0 0 4px rgba(255,184,48,.3);}
 /* the end of the program: the one place a child aims for */
 #editor:not(.mg) #programEl .wadd{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;
-  min-height:50px;margin:12px 0 4px;padding:0 14px;border-radius:var(--r-ctl);
-  border:2px dashed rgba(255,255,255,.24);background:var(--glass-hi);box-shadow:none;
+  min-height:48px;margin:12px 0 4px;padding:0 14px;border-radius:var(--r-ctl);
+  border:1.5px dashed rgba(255,255,255,.22);background:var(--glass-hi);box-shadow:none;
   color:var(--ink);font-family:inherit;font-size:var(--fs-md);font-weight:var(--fw-bold);
   transition:transform var(--dur-quick) var(--ease-settle),background var(--dur-quick) var(--ease-settle);}
 #editor:not(.mg) #programEl .wadd .wa-plus{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
   width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-text);font-size:var(--fs-md);}
 #editor:not(.mg) #programEl .wadd .wa-plus .ui-emoji{width:14px;height:14px;}
-#editor:not(.mg) #programEl .wadd.in{min-height:40px;margin:6px 0;font-size:var(--fs-sm);}
-#editor:not(.mg) #programEl .wadd.in .wa-plus{width:22px;height:22px;}
+#editor:not(.mg) #programEl .wadd.in{min-height:40px;margin:6px 0;font-size:var(--fs-sm);color:var(--ink2);background:none;}
+#editor:not(.mg) #programEl .wadd.in .wa-plus{width:22px;height:22px;background:var(--glass-on);color:var(--ink);}
+#editor:not(.mg) #programEl .wadd.in .wa-plus .ui-emoji{width:12px;height:12px;}
 #editor:not(.mg) #programEl .wadd:active{transform:scale(.97);background:var(--glass-on);}
 #editor:not(.mg) #programEl .wadd.on{border-color:var(--accent);background:rgba(255,184,48,.12);}
-/* the empty program's two lines sit over the ＋ that answers them */
-#editor:not(.mg) #programEl .empty{padding:18px 12px 6px;}
+#editor:not(.mg) #programEl .wadd.in.on .wa-plus{background:var(--accent);color:var(--accent-text);}
+/* the empty program: two lines over the ＋ that answers them, with no
+   dashed box of their own — one dashed target, not two stacked */
+#editor:not(.mg) #programEl .empty{margin:4px 0 0;padding:22px 16px 4px;border:none;background:none;
+  color:var(--ink2);font-size:var(--fs-sm);line-height:1.6;text-wrap:balance;}
+#editor:not(.mg) #programEl .empty > div:first-child{margin-bottom:6px;color:var(--ink);font-size:var(--fs-md);font-weight:var(--fw-bold);}
+#editor:not(.mg) #programEl:has(> .empty) .wadd{margin-top:14px;}
 /* while the picker is up, the program can scroll the ＋ you pressed clear
    of it (world-editor.js wedKeepInView) */
 #editor:not(.mg).wpick #programEl{padding-bottom:var(--wp-h,0px);}
 
-/* ---------------- the picker ---------------- */
+/* ---------------- the picker ----------------
+   It answers the block that opened it, so its badge wears that block's
+   colour: blue for a 🚶 Walk To's place, purple for an ❓ If's question,
+   gold for a new block. */
 #wedPick{position:absolute;left:0;right:0;bottom:0;z-index:40;display:flex;flex-direction:column;
   max-height:min(64%,600px);background:var(--panel);border-top:1px solid var(--hair);
   border-radius:var(--r-sheet) var(--r-sheet) 0 0;box-shadow:0 -12px 32px rgba(0,0,0,.45);
@@ -79,13 +123,17 @@
   transition:transform var(--dur-move) var(--ease-settle),visibility 0s linear var(--dur-move);}
 #wedPick.open{transform:none;visibility:visible;transition:transform var(--dur-move) var(--ease-settle),visibility 0s;}
 #editor.mg #wedPick{display:none;}
-#wedPick .wp-head{display:flex;align-items:center;gap:10px;padding:12px 12px 8px 14px;flex:0 0 auto;}
-#wedPickIc{display:flex;align-items:center;justify-content:center;flex:0 0 auto;width:32px;height:32px;border-radius:50%;
-  background:var(--glass-on);font-size:var(--fs-md);font-weight:var(--fw-bold);}
+#wedPick .wp-head{display:flex;align-items:center;gap:10px;padding:14px 12px 10px 14px;flex:0 0 auto;}
+#wedPickIc{display:flex;align-items:center;justify-content:center;flex:0 0 auto;width:34px;height:34px;border-radius:10px;
+  background:var(--accent);color:var(--accent-text);box-shadow:inset 0 -2.5px 0 rgba(0,0,0,.22);
+  font-size:var(--fs-md);font-weight:var(--fw-bold);}
+#wedPick[data-mode="tgt"] #wedPickIc{background:var(--c-basic);color:#fff;}
+#wedPick[data-mode="cond"] #wedPickIc{background:var(--c-logic);color:#fff;}
 #wedPickIc .ui-emoji{width:18px;height:18px;}
 #wedPickT{flex:1;min-width:0;font-size:var(--fs-lg);font-weight:var(--fw-bold);}
 #wedPickX{flex:0 0 auto;width:40px;height:40px;padding:0;border-radius:50%;border:none;background:var(--glass-hi);box-shadow:none;
-  color:var(--ink);font-size:var(--fs-md);display:flex;align-items:center;justify-content:center;}
+  color:var(--ink2);font-size:var(--fs-md);display:flex;align-items:center;justify-content:center;}
+#wedPickX .ui-emoji{width:15px;height:15px;}
 #wedPickX:active{transform:scale(.92);background:var(--glass-on);}
 #wedPick .wp-body{flex:1 1 auto;min-height:0;overflow-y:auto;padding:2px 12px 14px;overscroll-behavior:contain;}
 #wedPick[data-mode="blocks"] #wedGrid{display:none;}
@@ -93,56 +141,73 @@
 /* the palette, as pictures: the same buttons, the same categories, the
    same ➕ More blocks and locked line — laid out as tiles */
 #wedPickBody #palette{flex:none;max-height:none;overflow:visible;padding:0;}
-#wedPickBody .pcat{margin-bottom:10px;}
-#wedPickBody .pcat .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;}
-#wedPickBody .pblk{flex-direction:column;justify-content:center;gap:4px;min-height:68px;padding:8px 3px 7px;
+#wedPickBody .pcat{margin-bottom:12px;}
+#wedPickBody .pcat .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}
+#wedPickBody .pblk{flex-direction:column;justify-content:center;gap:5px;min-height:70px;padding:8px 3px 7px;
   text-align:center;line-height:1.15;font-size:var(--fs-sm);}
 #wedPickBody .pblk .ui-emoji{width:26px;height:26px;}
 #wedPickBody .pblk.pmore{font-size:var(--fs-xs);}
-/* one block's choice: a grid of pictures */
-#wedGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
-#wedGrid .wtile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:76px;padding:8px 4px;
-  border-radius:var(--r-card);border:2px solid transparent;background:var(--panel2);box-shadow:var(--bevel-hi);
-  color:var(--ink);font-family:inherit;font-size:var(--fs-sm);font-weight:var(--fw-bold);line-height:1.15;text-align:center;
-  transition:transform var(--dur-quick) var(--ease-settle);}
-#wedGrid .wtile .wt-em .ui-emoji{width:30px;height:30px;}
-#wedGrid .wtile.on{border-color:var(--accent);background:var(--panel3);}
-#wedGrid .wtile:active{transform:scale(.95);}
+/* one block's choice: a grid of pictures, the one it has now ringed and
+   ticked */
+#wedGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-top:2px;}
+#wedGrid .wtile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:78px;padding:10px 4px 8px;
+  border-radius:var(--r-card);border:none;background:var(--glass-hi);box-shadow:inset 0 0 0 1px var(--hair);
+  color:var(--ink);font-family:inherit;font-size:var(--fs-sm);font-weight:var(--fw-medium);line-height:1.15;text-align:center;
+  transition:transform var(--dur-quick) var(--ease-settle),background var(--dur-quick) var(--ease-settle);}
+#wedGrid .wtile .wt-em .ui-emoji{width:32px;height:32px;}
+#wedGrid .wtile.on{background:rgba(255,184,48,.14);box-shadow:inset 0 0 0 2px var(--accent);font-weight:var(--fw-bold);}
+#wedGrid .wtile.on::after{content:"✓" / "";position:absolute;top:6px;right:6px;display:flex;align-items:center;justify-content:center;
+  width:18px;height:18px;border-radius:50%;background:var(--accent);color:var(--accent-text);
+  font-size:var(--fs-xs);font-weight:var(--fw-bold);line-height:1;}
+html.he #wedGrid .wtile.on::after{right:auto;left:6px;}
+#wedGrid .wtile:active{transform:scale(.95);background:var(--glass-on);}
 
-/* ---------------- ▶▶ ALL ---------------- */
+/* ---------------- ▶▶ ALL ----------------
+   Run's partner, so it is drawn as one: as tall as Run, in Run's green
+   but not filled, with its word beside its icon instead of under it. */
 #actionBar #runAllBtn{display:none;color:var(--green);}
 #editor.multi:not(.mg) #actionBar #runAllBtn{display:flex;}
-#actionBar #runAllBtn svg{width:22px;height:22px;}
+#editor:not(.mg) #actionBar #runAllBtn{flex-direction:row;gap:6px;width:auto;height:50px;padding:0 15px 0 13px;
+  border-radius:var(--r-card);background:rgba(84,214,106,.13);box-shadow:inset 0 0 0 1.5px rgba(84,214,106,.38);
+  font-size:var(--fs-md);font-weight:var(--fw-bold);}
+#editor:not(.mg) #actionBar #runAllBtn:active{transform:scale(.95);background:rgba(84,214,106,.22);}
+#actionBar #runAllBtn svg{width:22px;height:22px;flex:0 0 auto;}
 #actionBar #runAllBtn .ra-halt{display:none;}
 #actionBar #runAllBtn.halt{color:var(--red);}
+#editor:not(.mg) #actionBar #runAllBtn.halt{background:rgba(255,93,115,.13);box-shadow:inset 0 0 0 1.5px rgba(255,93,115,.4);}
 #actionBar #runAllBtn.halt .ra-go{display:none;}
 #actionBar #runAllBtn.halt .ra-halt{display:block;}
 
 /* ---------------- 📜 Rules ---------------- */
 #editor.mg #rulesTabBtn{display:none;}
 #rulesTab{flex-direction:column;flex:1 1 0;min-height:0;}
-#rulesEl{flex:1 1 0;min-height:0;overflow-y:auto;padding:10px 2px 14px;}
-#rulesEl .rl-intro{margin:2px 4px 12px;font-size:var(--fs-sm);color:var(--ink2);}
-#rulesEl .rl-part{margin-bottom:14px;}
-#rulesEl .rl-sec{margin:0 4px 7px;}
+#rulesEl{flex:1 1 0;min-height:0;overflow-y:auto;padding:12px 2px 16px;}
+#rulesEl .rl-intro{margin:0 4px 16px;font-size:var(--fs-sm);line-height:1.45;color:var(--ink2);text-wrap:balance;}
+#rulesEl .rl-part{margin-bottom:18px;}
+#rulesEl .rl-sec{margin:0 6px 8px;}
 #rulesEl .rl-st{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:var(--fs-md);font-weight:var(--fw-bold);}
 #rulesEl .rl-st .ui-emoji{width:18px;height:18px;}
-#rulesEl .rl-sub{margin-top:1px;font-size:var(--fs-xs);color:var(--ink2);}
+#rulesEl .rl-sub{margin-top:2px;font-size:var(--fs-xs);color:var(--ink2);}
 #rulesEl .rl-dead{margin-top:2px;font-size:var(--fs-xs);font-weight:var(--fw-bold);color:var(--red);}
 #rulesEl .rl-sec.dead ~ .rl{opacity:.55;}
-#rulesEl .rl-none{margin:0 4px 6px;font-size:var(--fs-sm);color:var(--ink2);}
-/* one rule: its number, WHEN, an arrow, and what it does */
-#rulesEl .rl{position:relative;display:flex;align-items:center;flex-wrap:wrap;gap:7px;width:100%;margin:0 0 7px;padding:9px 10px 9px 8px;
-  border-radius:var(--r-card);border:2px solid transparent;background:var(--panel2);box-shadow:var(--bevel-hi);
+#rulesEl .rl-none{margin:0 6px 6px;font-size:var(--fs-sm);color:var(--ink2);}
+/* one rule: its number, WHEN, then an arrow and what it does. The number
+   stands in a gutter of its own, so when "→ do" does not fit beside WHEN
+   it goes under it as one piece (rules.js .rl-then), lined up with it —
+   it used to stay beside WHEN and fold into a column of one chip a line. */
+#rulesEl .rl{position:relative;display:flex;align-items:center;flex-wrap:wrap;column-gap:8px;row-gap:7px;width:100%;
+  min-height:52px;margin:0 0 8px;padding:9px 12px 9px 42px;
+  border-radius:var(--r-card);border:2px solid transparent;background:var(--panel2);box-shadow:inset 0 0 0 1px var(--hair);
   color:var(--ink);font-family:inherit;font-size:var(--fs-sm);font-weight:var(--fw-medium);text-align:left;
   transition:transform var(--dur-quick) var(--ease-settle),border-color var(--dur-quick) var(--ease-settle);}
 #rulesEl .rl:active{transform:scale(.98);}
-#rulesEl .rl.now{border-color:var(--green);}
+#rulesEl .rl.now{border-color:var(--green);box-shadow:none;}
 #rulesEl .rl.now::after{content:"Now";position:absolute;top:-9px;right:12px;padding:1px 8px;border-radius:999px;
   background:var(--green);color:var(--green-text);font-size:var(--fs-xs);font-weight:var(--fw-bold);}
 html.he #rulesEl .rl.now::after{content:"עכשיו";right:auto;left:12px;}
-#rulesEl .rl-num{display:flex;align-items:center;justify-content:center;flex:0 0 auto;width:22px;height:22px;border-radius:50%;
-  background:var(--glass-on);font-size:var(--fs-xs);font-weight:var(--fw-bold);}
+#rulesEl .rl-num{position:absolute;left:11px;top:12px;display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;
+  background:var(--glass-on);color:var(--ink2);font-size:var(--fs-xs);font-weight:var(--fw-bold);}
+#rulesEl .rl.now .rl-num{background:var(--green);color:var(--green-text);}
 #rulesEl .rl-when{display:inline-flex;align-items:center;flex-wrap:wrap;gap:5px;padding:5px 10px;border-radius:999px;
   background:var(--c-logic);border-bottom:2.5px solid var(--c-logic-d);color:#fff;font-weight:var(--fw-bold);}
 #rulesEl .rl-when.k-always{background:var(--panel3);border-bottom-color:rgba(0,0,0,.3);}
@@ -153,8 +218,9 @@ html.he #rulesEl .rl.now::after{content:"עכשיו";right:auto;left:12px;}
 #rulesEl .rl-and{font-size:var(--fs-xs);opacity:.85;}
 #rulesEl .rl-arr{display:inline-flex;flex:0 0 auto;color:var(--ink2);}
 #rulesEl .rl-arr .ui-emoji{width:16px;height:16px;}
-#rulesEl .rl-do{display:flex;flex-wrap:wrap;align-items:center;gap:5px;flex:1 1 120px;min-width:0;}
-#rulesEl .rl-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:var(--r-ctl);
+#rulesEl .rl-then{display:flex;align-items:center;gap:8px;flex:0 1 auto;min-width:0;}
+#rulesEl .rl-do{display:flex;flex-wrap:wrap;align-items:center;gap:5px;min-width:0;}
+#rulesEl .rl-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:10px;
   border-bottom:2.5px solid rgba(0,0,0,.3);color:#fff;font-weight:var(--fw-bold);}
 #rulesEl .rl-em .ui-emoji{width:16px;height:16px;}
 #rulesEl .rl-n{padding:0 6px;border-radius:999px;background:rgba(0,0,0,.28);font-size:var(--fs-xs);}
@@ -177,6 +243,8 @@ html.he #rulesEl .rl.now::after{content:"עכשיו";right:auto;left:12px;}
    right, the arrow pointing left at what it does. The page itself stays
    left-to-right (i18n.js), the way every other row in the game does. */
 html.he #rulesEl .rl,html.he #rulesEl .rl-sec,html.he #rulesEl .rl-intro,html.he #rulesEl .rl-none{direction:rtl;text-align:right;}
+html.he #rulesEl .rl{padding:9px 42px 9px 12px;}
+html.he #rulesEl .rl-num{left:auto;right:11px;}
 html.he #rulesEl .rl-arr{transform:scaleX(-1);}
 /* nothing written yet */
 #rulesEl .rl-empty{display:flex;flex-direction:column;align-items:center;gap:6px;padding:28px 18px;text-align:center;
