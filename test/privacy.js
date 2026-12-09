@@ -85,8 +85,16 @@ const ck=(n,ok,d)=>{ok?pass++:fail++; console.log((ok?'  ✅ ':'  ❌ ')+n+(ok?'
      !/getUserMedia|geolocation|navigator\.contacts|DeviceOrientation/i.test(src));
   ck('the self-hosted font ships its OFL licence', fs.existsSync(path.join(ROOT,'fonts','OFL.txt')));
 
+  /* The game's own address is in the source once: the page a "Send to a
+     friend" link opens (SHARE_HOME in share.js). It is written into a link
+     for a person to tap, never fetched — test/share.js fails on any request.
+     Anywhere else it would be a request, and fails the line below. */
+  const HOME = 'https://tomeryul.github.io';
+  const homeUses = src.match(/https?:\/\/tomeryul\.github\.io[^"'\s]*/gi)||[];
+  ck('the game\'s own address is only the page a shared link opens',
+     homeUses.length===1 && /const SHARE_HOME="https:\/\/tomeryul\.github\.io\/CodeCraft\/";/.test(src), homeUses);
   const origins = [...new Set((src.match(/https?:\/\/[a-z0-9.-]+/gi)||[])
-    .map(u=>u.toLowerCase()).filter(u=>!u.startsWith('http://www.w3.org')))];
+    .map(u=>u.toLowerCase()).filter(u=>!u.startsWith('http://www.w3.org') && u!==HOME))];
   ck('CLAIM only one backend origin is contacted', origins.length===1 && /supabase\.co/.test(origins[0]), origins);
 
   ck('the policy is cached, so it opens offline',

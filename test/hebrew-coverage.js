@@ -67,6 +67,13 @@ const PAGES = [
   ['the designer, design tab', "window.confirm=()=>true;mgEnterCreator();setTab('design')"],
   ['the designer in 3D', "window.confirm=()=>true;mgEnterCreator();setTab('board');t3SetMode(true)"],
   ['the designer in Cyber', "window.confirm=()=>true;mgEnterCreator();setTab('board');$('cyBtn').click()"],
+  /* 📤 a level sent to a friend (share.js): the card with its code, the
+     card a level arrives on (the name is the player's own text, so it is a
+     Hebrew one here), and My Challenges with a friend's level and pack */
+  ['the send card', "window.confirm=()=>true;mgEnterCreator();setTab('design');const p=mgState.proj;p.cells=[[2,1]];p.name='מבוך';mgState.solved=true;mgCreatorUI();shareFromCreator()"],
+  ['the send card, copied', "window.confirm=()=>true;mgEnterCreator();const p=mgState.proj;p.cells=[[2,1]];p.name='מבוך';mgState.solved=true;mgCreatorUI();navigator.clipboard.writeText=()=>Promise.resolve();shareFromCreator();setTimeout(()=>document.querySelector('#shareCard .sh-go').click(),300)"],
+  ['a level from a friend', "ccShare.link({pack:true,name:'שלושה',diff:1,stages:[0,1,2].map(i=>({maxBlocks:5,gw:6,gh:4,start:{x:0,y:1,dir:1},cells:[[2+i,1]],initial:[],tiles:[]}))}).then(u=>{location.hash=u.split('#')[1];})"],
+  ['my challenges, with friends', "window.confirm=()=>true;mgEnterCreator();const p=mgState.proj;p.cells=[[2,1]];p.name='מבוך';mgState.solved=true;saveMyChallenge();mgExit(false);Promise.all([ccShare.link({name:'של חבר',diff:1,maxBlocks:5,gw:6,gh:4,start:{x:0,y:1,dir:1},cells:[[2,1]],initial:[],tiles:[]}),ccShare.link({pack:true,name:'שלושה',diff:1,stages:[0,1].map(i=>({maxBlocks:5,gw:6,gh:4,start:{x:0,y:1,dir:1},cells:[[2+i,1]],initial:[],tiles:[]}))})]).then(L=>Promise.all(L.map(u=>ccShare.decode(u.split('#lv=')[1])))).then(F=>{player.friendLevels=F;hubOpen();hubPage('mine');})"],
 ];
 
 (async () => {
@@ -118,6 +125,7 @@ const PAGES = [
   const left = [];
   for (const [name, js] of PAGES) {
     await pg.evaluate(() => { document.querySelectorAll('#ccCele').forEach(e => e.remove()); $('shopWrap').classList.remove('open');
+      if (window.shareCloseCard) shareCloseCard();
       if (mgState) mgExit(false); navHome(); if ($('editor').classList.contains('max')) $('edMax').click(); });
     await wait(300);
     await pg.evaluate(js); await wait(900);

@@ -231,6 +231,8 @@ const HE={
   "🔐 עיצוב סייבר — מקלדת קוד, משהו שאומר מה הקוד שלה, ו-🚩 דגל מעבר לה.",
 "✅ Solved — 💾 Save it, or 🌍 Publish it for everyone.":
   "✅ נפתר — 💾 תשמור, או 🌍 תפרסם לכולם.",
+"✅ Solved — 💾 Save it, or 📤 Send it to a friend.":
+  "✅ נפתר — 💾 תשמור, או 📤 תשלח לחבר.",
 "No 🚩 flag yet — tap the Flag tool and put one where the robot has to get to.":
   "עדיין אין 🚩 דגל — תבחר בכלי הדגל ותשים אחד במקום שהרובוט צריך להגיע אליו.",
 "The 🚩 flag is under the robot — it would win before it moved.":
@@ -258,6 +260,8 @@ const HE={
   "עכשיו תכתוב את זה ב-🧩 בלוקים ותלחץ ▶ — שלב נחשב שלב רק אחרי שפתרת אותו בעצמך.",
 "✅ Solved — 💾 Save it, ➕ Add another level, or 🌍 Publish it.":
   "✅ נפתר — 💾 תשמור, ➕ תוסיף עוד שלב, או 🌍 תפרסם.",
+"✅ Solved — 💾 Save it, ➕ Add another level, or 📤 Send it to a friend.":
+  "✅ נפתר — 💾 תשמור, ➕ תוסיף עוד שלב, או 📤 תשלח לחבר.",
 "Tap blocks below to write your program.":"לחץ על בלוקים למטה כדי לכתוב את התוכנית שלך.",
 "Then press ▶ to run it on the board.":"אחר כך לחץ ▶ כדי להריץ אותה על הלוח.",
 "· back to front, tap twice to open one":"· מאחור לפנים, לחץ פעמיים כדי לפתוח אחת",
@@ -1163,6 +1167,41 @@ const HE={
 "🏘️ A new goal: the Robot Village! Your robots build it, one building at a time.":
   "מטרה חדשה: כפר הרובוטים! הרובוטים שלך בונים אותו, מבנה אחרי מבנה.",
 "BUILT!":"נבנה!","VILLAGE COMPLETE!":"הכפר הושלם!","Hooray!":"הידד!",
+/* ---- 📤 send a level to a friend (share.js) ---- */
+"Send to a friend":"שלח לחבר",
+"Send it to a friend with a link or a QR code":"שלח אותו לחבר בקישור או בקוד לסריקה",
+"Save keeps it for you. Send it to a friend, or publish it for everybody.":
+  "שמירה שומרת אותו בשבילך. אפשר לשלוח אותו לחבר, או לפרסם אותו לכולם.",
+"Save keeps it for you. Send it to a friend with a link or a code.":
+  "שמירה שומרת אותו בשבילך. אפשר לשלוח אותו לחבר בקישור או בקוד לסריקה.",
+"A code to scan for this level":"קוד לסריקה של השלב הזה",
+"Your friend points their camera at the code, or opens the link.":
+  "החבר מכוון את המצלמה אל הקוד, או פותח את הקישור.",
+"Share the link":"לשתף את הקישור","Copy the link":"להעתיק את הקישור",
+"🤖 Can you solve the level I made in CodeCraft?":"🤖 תצליח לפתור את השלב שבניתי ב-CodeCraft?",
+"Copied! Paste it to your friend.":"הועתק! תדביק אותו לחבר שלך.",
+"Could not copy the link.":"לא הצלחתי להעתיק את הקישור.",
+"Only the level goes in the link: not your name, not your account.":
+  "בקישור יש רק את השלב: לא את השם שלך ולא את החשבון שלך.",
+"⚠️ This level could not be turned into a link.":"⚠️ לא הצלחתי להפוך את השלב הזה לקישור.",
+"📏 This level is too big for a link. Try fewer inputs or fewer levels.":
+  "📏 השלב הזה גדול מדי בשביל קישור. תנסה פחות קלטים או פחות שלבים.",
+/* …and one arriving */
+"A level from a friend":"שלב מחבר","From a friend":"נשלח מחבר",
+"A friend made this level for you. Can you solve it?":"חבר הכין לך את השלב הזה. תצליח לפתור אותו?",
+"A friend made these levels for you. Can you solve them?":"חבר הכין לך את השלבים האלה. תצליח לפתור אותם?",
+"Play it":"לשחק בו","Later":"אחר כך",
+"📨 It's waiting in My Challenges.":"📨 הוא מחכה לך באתגרים שלי.",
+"📨 This link needs a newer browser to open.":"📨 כדי לפתוח את הקישור הזה צריך דפדפן חדש יותר.",
+"📨 That link didn't hold a level we can open.":"📨 בקישור הזה אין שלב שאפשר לפתוח.",
+"A friend's level":"שלב של חבר","A level a friend made for you.":"שלב שחבר הכין בשבילך.",
+"Rebuild the blueprint in 3D.":"בנה מחדש את התוכנית בתלת-ממד.",
+"You solved a level a friend made! 🎉":"פתרת שלב שחבר הכין! 🎉",
+"From friends":"שלבים מחברים","Levels a friend sent you with a link.":"שלבים שחברים שלחו לך בקישור.",
+"Remove":"להסיר",
+/* two labels My Challenges always had and no screen a test opened showed:
+   the draft's ＋ and a saved level's ✏️ (the second is scoped below) */
+"Start a new board instead (throws this draft away)":"להתחיל לוח חדש במקום (הטיוטה הזאת תימחק)",
 /* ---- ⭐ three stars a level (stars.js); the ones with a number are in HE_T ---- */
 "As short as it gets!":"הכי קצר שאפשר!",
 "All 3 stars!":"כל 3 הכוכבים!",
@@ -1210,6 +1249,8 @@ const norm=s=>s.replace(STRIP,"").replace(/\s+/g," ").replace(EDGE,"").trim();
 const NUM=/\d+(?:[.,]\d+)?/g;
 const HE_N={
   "/min {n}":"{n} לדקה",
+  /* a pack's size, on its row in My Challenges and on a friend's card */
+  "{n} levels":"{n} שלבים","{n} level":"{n} שלב",
   "Lesson {n} of {n}":"שיעור {n} מתוך {n}",
   "Lesson {n}":"שיעור {n}",
   "basics {n}/{n}":"יסודות {n}/{n}",
@@ -1272,6 +1313,8 @@ const SCOPED=[
      anywhere else could be a name, and no screen a test opened had an If
      on it until the Bug Hunt handed one out */
   [".elserow",       {"Else":"אחרת"}],
+  /* a saved level's ✏️ on its row: "Edit" could be anyone's level name */
+  [".pcard .pside",  {"Edit":"עריכה"}],
   [".blk",           {"is":"כן","is not":"לא",
                       /* Walk To / Face Nearest targets the global table lacked */
                       "tree":"עץ","rock":"סלע","home":"בית","market":"שוק","chest":"תיבה",
@@ -1984,6 +2027,7 @@ const HE_T={
 "Community challenge by {s}{s} within {s} blocks!":"אתגר קהילתי מאת {1}{2} בתוך {3} בלוקים!",
 "Delete Level {n}?":"למחוק את שלב {1}?",
 "Delete “{s}”?":"למחוק את „{1}”?",
+"Remove “{s}”?":"להסיר את „{1}”?",
 "New blank input (this makes it {s})":"קלט ריק חדש (זה הופך אותו ל-{1})",
 "Starter routines: ON ({s} blocks)":"שגרות פתיחה: פועלות ({1} בלוקים)",
 "by {s}":"מאת {1}",
@@ -2503,6 +2547,9 @@ window.alert=m=>nAlert(trDialog(m));
 
 window.i18nApply=i18nApply;
 window.i18nOn=on; window.i18nOff=off;
+/* for words that leave the page through an API rather than the DOM — the
+   text navigator.share hands the system's share sheet (share.js) */
+window.ccTr=trDialog;
 /* selfMapped() is a guard, not a feature: an entry whose translation is the
    string it translates makes walk() write a node the value it already has,
    which queues a mutation, which calls walk() again. One such entry froze

@@ -357,6 +357,36 @@ own line, so nothing has to be typed at all. ▶ asks `pyHold()` first: on
 the Python tab a mistake is answered, never skipped past to run the older
 blocks. None of the keyboard part can be tested without a real phone.
 
+## 📤 Send to a friend
+
+A level from any designer (or a row of My Challenges) goes to a friend as a
+link or a QR code, with no account and no server, so it works under 13 too
+(`js/game/share.js`, `js/game/qr.js`, `css/share.css`, `test/share.js`).
+
+**The level lives in the hash** — `#lv=z…` is the level's JSON, deflated
+(`CompressionStream`) and base64url'd; `j…` is plain JSON for a browser
+without it. The part after `#` never reaches a server, and `test/share.js`
+fails on any network request. What goes in is `shareStrip`: the board and
+its rules, never `sol`, an id, a nickname or coins. A link over `MAX_CODE`
+characters is refused, because a QR code past that does not scan.
+
+**What arrives is hostile until `shareClean` says otherwise.** It is a
+whitelist: known keys, numbers clamped, block types that exist in `DEFS`,
+no `__proto__`, a deflate bomb capped at `MAX_JSON`, the name and
+description through the same `nameOk` / `NAME_PII` sieve as publishing. A
+friend's level is `friend:true`, kept in `player.friendLevels` (30 at most),
+shown under "From friends" in My Challenges, and pays nothing — a link must
+not be a way to print coins.
+
+**A new player who arrives by link** sees the friend's level first; the
+Academy waits until they leave it or press Later (`shareArrive` in
+`startGame`). The card is a dialog of its own (`#shareCard`, above the
+nudge, Back and Escape close it), never the win card.
+
+`qr.js` is a whole QR encoder (byte mode, ECC M up to version 20, then L).
+`test/share.js` reads every code back with its own decoder; it was also
+checked against jsQR and the `qrcode` package bit for bit.
+
 ## 🐍 The Python track
 
 Eight lessons solved by TYPING (`js/game/pytrack.js`, `test/pytrack.js`), a

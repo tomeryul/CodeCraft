@@ -1,0 +1,89 @@
+/* =====================================================================
+   📤 Send to a friend, and a level arriving from one (js/game/share.js)
+   ---------------------------------------------------------------------
+   One card for both: a dialog over a dimmed screen, because each is a
+   moment the player caused and each wants one answer. It appears and
+   settles — --ease-settle, no overshoot: nobody threw it. The win card is
+   the only surface with --ease-celebrate and it stays that way.
+
+   It stands above the lesson's pointer (#nudge, 95) — a pointer at a
+   control the card covers points at nothing — and under the age gate
+   and the splash. Nothing on it answers in a toast: the toast lane (90)
+   is beneath it, so Copy says what happened on its own button.
+
+   The code sits on white whatever the theme: a camera needs dark on
+   light with a quiet margin, and that margin is part of the drawing
+   (qr.js), not padding someone can take away.
+   ===================================================================== */
+#shareCard{position:fixed;inset:0;z-index:96;display:flex;align-items:center;justify-content:center;
+  padding:calc(var(--sat,0px) + 16px) 16px calc(var(--sab,0px) + 16px);
+  background:rgba(8,5,20,.66);opacity:0;transition:opacity var(--dur-move) var(--ease-settle);}
+#shareCard.on{opacity:1;}
+#shareCard .sh-card{position:relative;width:100%;max-width:360px;max-height:100%;overflow-y:auto;
+  display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;
+  padding:22px 20px 18px;border-radius:var(--r-sheet);
+  background:var(--panel);border:1px solid var(--hair);box-shadow:0 24px 60px rgba(0,0,0,.55);
+  transform:translateY(14px) scale(.97);transition:transform var(--dur-move) var(--ease-settle);}
+#shareCard.on .sh-card{transform:none;}
+
+#shareCard .sh-x{position:absolute;top:10px;right:10px;width:36px;height:36px;padding:0;
+  border-radius:999px;background:rgba(255,255,255,.08);color:var(--ink2);
+  font-size:var(--fs-md);font-weight:var(--fw-bold);line-height:36px;}
+/* the hit area is a thumb, not the circle */
+#shareCard .sh-x::after{content:"";position:absolute;inset:-6px;}
+#shareCard .sh-x:active{transform:scale(.92);transition:transform var(--dur-quick) var(--ease-settle);}
+
+#shareCard .sh-ic{font-size:40px;line-height:1;margin-top:2px;}
+#shareCard .sh-ic .ui-emoji{width:44px;height:44px;}
+#shareCard .sh-kick{font-size:var(--fs-xs);font-weight:var(--fw-bold);letter-spacing:.08em;text-transform:uppercase;
+  color:var(--ink2);margin-top:2px;}
+:root[lang="he"] #shareCard .sh-kick{letter-spacing:0;}
+#shareCard .sh-title{font-size:var(--fs-xl);font-weight:var(--fw-bold);color:var(--ink);line-height:1.2;
+  margin:0 28px;overflow-wrap:anywhere;}
+#shareCard .sh-qr{width:min(248px,64vw);aspect-ratio:1;border-radius:var(--r-card);overflow:hidden;
+  background:#fff;margin:4px 0 2px;}
+#shareCard .sh-qr svg{display:block;width:100%;height:100%;}
+#shareCard .sh-how{font-size:var(--fs-md);font-weight:var(--fw-regular);color:var(--ink2);line-height:1.4;margin:0;}
+#shareCard .sh-meta{display:flex;align-items:center;gap:6px;font-size:var(--fs-md);color:var(--ink2);}
+#shareCard .sh-meta b{color:var(--ink);font-weight:var(--fw-bold);}
+#shareCard .sh-priv{font-size:var(--fs-sm);font-weight:var(--fw-regular);color:var(--ink2);line-height:1.4;
+  margin:2px 0 0;opacity:.85;}
+
+#shareCard .sh-btns{display:flex;flex-direction:column;gap:8px;width:100%;margin-top:6px;}
+#shareCard .sh-btns button{width:100%;min-height:50px;padding:0 16px;border-radius:var(--r-ctl);
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  font-size:var(--fs-md);font-weight:var(--fw-bold);}
+#shareCard .sh-btns button .ui-emoji{width:18px;height:18px;}
+/* the one commit on the card is gold, raised on a lip like Run's */
+#shareCard .sh-go{background:linear-gradient(180deg,var(--accent2),var(--accent));color:var(--accent-text);
+  border:0;border-bottom:3px solid var(--accent-deep);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45);}
+#shareCard .sh-alt{background:rgba(255,255,255,.08);color:var(--ink);border:1px solid var(--hair);}
+#shareCard .sh-btns button:active{transform:scale(.98);transition:transform var(--dur-quick) var(--ease-settle);}
+
+/* ---- the designer's button: a row of its own under Save and Add level,
+   in their quiet fill — Publish is the one gold commit on that card ---- */
+#designTab #mgCreatorBar #mgActRow #mgShare{flex:1 1 100%;width:auto;min-width:0;height:48px;padding:0 12px;
+  display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;
+  background:rgba(255,255,255,.08) !important;border:1px solid var(--hair) !important;
+  border-radius:var(--r-ctl) !important;box-shadow:none !important;color:var(--ink) !important;
+  font-size:var(--fs-md);font-weight:var(--fw-bold);}
+#designTab #mgCreatorBar #mgActRow #mgShare .ui-emoji{width:18px;height:18px;}
+
+/* ---- a row of My Challenges: ▶ and three round buttons ----
+   Stacked, four circles made every saved level a tall row; two by two
+   they take two lines, one fewer than the three it had before 📤. Play
+   keeps the first place, the amber one (design-audit stage 4). */
+#projList .pcard.my-row .pgo{display:grid;grid-template-columns:repeat(2,36px);
+  justify-items:center;align-items:center;gap:6px;}
+
+/* ---- My Challenges ▸ From friends ---- */
+#projList .fr-head{display:flex;flex-direction:column;gap:1px;padding:14px 4px 6px;}
+#projList .fr-head .fr-n{font-size:var(--fs-sm);font-weight:var(--fw-bold);letter-spacing:.04em;
+  text-transform:uppercase;color:#8ad4ff;}
+:root[lang="he"] #projList .fr-head .fr-n{letter-spacing:0;}
+#projList .fr-head .fr-s{font-size:var(--fs-sm);color:var(--ink2);line-height:1.4;}
+
+@media (prefers-contrast:more){
+  #shareCard .sh-card{border-color:rgba(255,255,255,.6);}
+  #shareCard{background:rgba(4,2,12,.85);}
+}

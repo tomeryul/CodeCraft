@@ -33,8 +33,13 @@ function startGame(){
   started=true;
   sfx(660,.08);sfx(880,.08,.1);
   if(isNew)say("👋 Hi! I'm Byte, your coding mentor. Let's run through a few quick lessons at the Academy — then the whole open world is yours! 🦉",false);
+  /* a link from a friend (share.js) opens their level first; the lesson or
+     the coach would land on top of it, so they wait (Later starts the
+     lesson a new player would have had) */
+  const fromFriend=typeof shareArrive==="function"&&shareArrive(isNew);
   // brand-new players start with the guided Academy; returning players get the map coach
-  if(isNew&&typeof academyComplete==="function"&&!academyComplete())
+  if(fromFriend){}
+  else if(isNew&&typeof academyComplete==="function"&&!academyComplete())
     setTimeout(()=>academyStart(),750);
   else if(!tut.done)setTimeout(()=>tutSet(1),800);
   /* world news like any other: it waits for a calm world and its turn in
