@@ -1163,6 +1163,11 @@ const HE={
 "🏘️ A new goal: the Robot Village! Your robots build it, one building at a time.":
   "מטרה חדשה: כפר הרובוטים! הרובוטים שלך בונים אותו, מבנה אחרי מבנה.",
 "BUILT!":"נבנה!","VILLAGE COMPLETE!":"הכפר הושלם!","Hooray!":"הידד!",
+/* ---- ⭐ three stars a level (stars.js); the ones with a number are in HE_T ---- */
+"As short as it gets!":"הכי קצר שאפשר!",
+"All 3 stars!":"כל 3 הכוכבים!",
+"Solve it for all 3 stars":"תפתור ותקבל את כל 3 הכוכבים",
+"Solve it without the answer hints for more stars.":"תפתור בלי שהרמזים יראו לך את התשובה, ותקבל עוד כוכבים.",
 };
 
 /* ui-icons.js also rewrites text nodes: it lifts each emoji into its own
@@ -1998,6 +2003,14 @@ const HE_T={
 "{s}You cleared all {s} levels! 🎉":"{1}סיימת את כל {2} השלבים! 🎉",
 "{s}— your custom challenge!":"{1}— האתגר המותאם שלך!",
 "· 💡 easier after {s}":"· 💡 קל יותר אחרי {1}",
+/* ---- ⭐ three stars a level (stars.js) ---- */
+"{n} of {n} stars":"{1} מתוך {2} כוכבים",
+"You used {n} blocks. Can you do it in {n}?":"השתמשת ב-{1} בלוקים. תצליח ב-{2}?",
+"Your best is still {n} stars.":"השיא שלך נשאר {1} כוכבים.",
+"+{n} 🪙 for new stars":"+{1} 🪙 על כוכבים חדשים",
+"Chapter stars: {n}/{n}":"כוכבי הפרק: {1}/{2}",
+"3 stars: {n} blocks or fewer":"3 כוכבים: {1} בלוקים או פחות",
+"Next star: {n} blocks or fewer":"הכוכב הבא: {1} בלוקים או פחות",
 "⚠️ Could not load: {s}":"⚠️ לא ניתן לטעון: {1}",
 "⚠️ Publish failed: {s}":"⚠️ הפרסום נכשל: {1}",
 "✅ Level {n} complete! Next: Level {s}/{s}":"✅ שלב {1} הושלם! הבא: שלב {2}/{3}",

@@ -378,18 +378,31 @@ function renderPuzzleSection(el){
     const need=pack.needs?puzzlePack(pack.needs):null;
     const after=(need&&!puzzleDone(need))?need:null;
     const isHot=!done&&!after&&hot; if(isHot)hot=false;
+    /* ⭐ The stars a chapter has earned (stars.js) took the place of its
+       difficulty stars beside the name: two rows of stars meaning two
+       different things on one card read as one. */
+    const won=typeof starsOf==="function"?starsOf(pack):null;
     const card=ccCard(el,{em:done?"🏆":pack.em,name:esc(pack.name),done,hot:isHot,
-      stars:"⭐".repeat(pack.diff),
-      meta:'<i>🎬 '+pack.stages.length+' lv</i> · '+pack.coins+' 🪙'+(after?' · 💡 easier after '+esc(after.name):''),
+      meta:'<i>🎬 '+pack.stages.length+' lv</i> · '+pack.coins+' 🪙'+
+        (won?' · <span class="star-sum" role="img" aria-label="'+won[0]+' of '+won[1]+' stars"><i class="star on"></i>'+won[0]+'/'+won[1]+'</span>':'')+
+        (after?' · 💡 easier after '+esc(after.name):''),
       desc:esc(pack.desc),
       badge:done?"🔁":"▶",
       onTap:()=>{$("projects").classList.remove("open");packEnter(pack,0);}});
     // every level is its own door: tap a dot to jump straight into that level
-    const tr=document.createElement("div");tr.className="acad-track";
+    const tr=document.createElement("div");tr.className="acad-track"+(won?" star-track":"");
     pack.stages.forEach((s,i)=>{
       const d=document.createElement("span");
-      d.className="acad-dot tapp "+(done?"done":"soon");
+      // a level is done once it has a star, or when its whole chapter was
+      // cleared before stars existed
+      const k=won?starsGet("pack_"+pack.id+"_"+i):0;
+      d.className="acad-dot tapp "+((done||k)?"done":"soon");
       d.title=s.name+" — Level "+(i+1);d.textContent=s.em;
+      if(won){
+        const m=document.createElement("i");m.className="star-mini";m.setAttribute("aria-hidden","true");
+        m.innerHTML='<i class="star'+(k>0?" on":"")+'"></i><i class="star'+(k>1?" on":"")+'"></i><i class="star'+(k>2?" on":"")+'"></i>';
+        d.appendChild(m);
+      }
       d.addEventListener("click",e=>{e.stopPropagation();$("projects").classList.remove("open");packEnter(pack,i);});
       tr.appendChild(d);
     });
