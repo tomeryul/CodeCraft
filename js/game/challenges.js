@@ -1751,14 +1751,20 @@ function packEnter(pack,i){
     community:pack.community||null,coins:pack.coins||0,xp:pack.xp||0};
   mgState.proj.name=pack.name+" — Level "+(i+1)+"/"+pack.stages.length;
   $("mgTitle").textContent=(pack.em||"🎬")+" "+mgState.proj.name;
+  /* ⭐ what this level's stars ask for (stars.js). mgEnter already fitted
+     the board without that line; fit it again now, before anything is
+     painted, or the board would shrink a quarter-second later */
+  if(typeof starsLine==="function"){ starsLine(); if(window.mgFitReset){ mgFitReset(); mgDraw(); } }
 }
 function packStageSolved(){
   const c=mgState.packCtx, next=c.i+1;
   confetti();sfx(760,.08);sfx(1040,.09,.09);
+  /* ⭐ a chapter level's stars head its card (stars.js) */
+  const stars=typeof starsAward==="function"?starsCard(starsAward()):"";
   if(next<c.total){
     const here=c.stages[c.i]||{}, nx=c.stages[next]||{}, st=mgState;
     mgWinCard(here.em||c.em||"✅","Level "+(c.i+1)+" of "+c.total,esc(here.name||c.name),
-      '<span>Next</span> <b>'+esc((nx.em?nx.em+" ":"")+(nx.name||""))+'</b>',"Next level ▶",
+      stars+'<span>Next</span> <b>'+esc((nx.em?nx.em+" ":"")+(nx.name||""))+'</b>',"Next level ▶",
       {alt:"Not now",onClose:why=>{
         if(why==="cta"&&mgState===st)
           packEnter({id:c.packId,name:c.name,em:c.em,stages:c.stages,community:c.community,coins:c.coins,xp:c.xp},next);
@@ -1777,7 +1783,7 @@ function packStageSolved(){
       qProg("proj");updateHud();saveNow();
     }
     mgWinCard(c.em||"🎬","CHAPTER COMPLETE!",c.name,
-      (earned?"+"+earned+" 🪙 +"+c.xp+" ⭐ — ":"")+"You cleared all "+c.total+" levels! 🎉","Awesome! 🎉",
+      stars+(earned?"+"+earned+" 🪙 +"+c.xp+" ⭐ — ":"")+"You cleared all "+c.total+" levels! 🎉","Awesome! 🎉",
       {onClose:mgLeaveAfter(mgState)});
   }
 }
@@ -2041,6 +2047,7 @@ function mgEnter(proj0){
   mgCaseStrip();mgVarsUI();
   $("mgCost").innerHTML="";
   $("mgSpeedBtn").textContent=(player.mgSpeed||1)+"×";
+  if(typeof starsLine==="function")starsLine();   // off, until packEnter says which level this is
   setTab("board"); // show the goal & blueprint first, code is one tap away
 }
 function mgExit(reopen){
@@ -2052,6 +2059,7 @@ function mgExit(reopen){
   mgSaveDraft();          // leaving is the commonest way work was lost
   mgState=null;mgRobot=null;
   if(typeof bugHuntSync==="function")bugHuntSync();
+  if(typeof starsLine==="function")starsLine();
   $("boardTabBtn").style.display="none";
   $("designTabBtn").style.display="none";
   $("designTab").style.display="none";
@@ -2180,6 +2188,7 @@ function mgStep(){
     setTab("board");
     st.cases=mgCases(st.proj);st.ci=0;st.results=[];st.failMsg=null;st.failAt=-1;st.costs=[];
     st.stepping=true;
+    st.runSize=progSize(mgRobot);         // ⭐ stars.js
     mgApplyCase(st.cases[0]);
     mgStartCase(false);
   }else{clearInterval(st.timer);st.timer=null;st.stepping=true;} // pause a live run
@@ -2256,6 +2265,7 @@ function mgRun(){
   const n=progSize(mgRobot);
   if(n>mgState.proj.maxBlocks){toast(py?"🚫 Too long ("+n+"/"+mgState.proj.maxBlocks+") — let a loop do the repeating! 🔁"
     :"🚫 Too many blocks ("+n+"/"+mgState.proj.maxBlocks+") — squeeze more into loops! 🔁");return;}
+  mgState.runSize=n;                    // what this run is worth in ⭐ (stars.js)
   setTab("board"); // watch the robot build
   mgState.cases=mgCases(mgState.proj);
   mgState.ci=0;mgState.results=[];mgState.failMsg=null;mgState.failAt=-1;mgState.costs=[];

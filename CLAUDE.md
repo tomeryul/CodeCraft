@@ -293,6 +293,23 @@ easier than a fix. Under the board a bug level shows its own line instead of
 "tap Blocks to write your program" (`#mgPanel.bug`, `bugHuntSync`), and once
 the program has changed, a way back to the buggy one (undoable).
 
+## ⭐ Three stars a level
+
+Every Puzzle Chapter level is worth up to three stars (`js/game/stars.js`,
+`css/stars.css`, `test/stars.js`), all about the size of the program:
+solved; at most halfway from `sol`'s size up to the budget (`starTiers`);
+as short as `sol`. Where the budget is `sol` (the Bug Hunt) one solve is all
+three — the budget already asks for the best. The size is `progSize` of the
+run that WON (`mgState.runSize`, set in `mgRun`/`mgStep`), so a win nobody
+ran (`packStageSolved` by hand, as the smoke suite does) earns nothing.
+`mgState.solShown` (set by the hint ladder once enough of `sol` was shown to
+copy) caps that win at one. Best per level in `player.stars["pack_<id>_<i>"]`
+— it rides the local and cloud save; `starsClean` filters a loaded one. Each
+star pays `STAR_COINS` once. A star is a CSS shape (`.star`), never ⭐, which
+already means XP; the chapter cards lost their difficulty ⭐ for that reason.
+The line over the board (`#mgStars`) is one line that never wraps, and
+`packEnter` re-fits the board after showing it, so the board never moves.
+
 ## Python you can type
 
 The 🐍 tab is an editor: type a line and its block appears, change a block

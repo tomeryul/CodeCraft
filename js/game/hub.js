@@ -59,7 +59,9 @@ const GROUPS=[
     /* the lessons you type (pytrack.js): beside the Academy, the lessons you drag */
     {em:"🐍",name:"Python",tag:"real code",page:"python",
      meta:()=>num(()=>pyTrackDone()+"/"+PY_TRACK.length)},
-    {em:"🧩",name:"Puzzle Chapters",tag:"2D",page:"puzzles"},
+    /* the stars collected across every chapter level (stars.js) */
+    {em:"🧩",name:"Puzzle Chapters",tag:"2D",page:"puzzles",
+     meta:()=>num(()=>{const t=starsTotal();return "⭐ "+t[0]+"/"+t[1];})},
     {em:"🏗️",name:"Build Projects",tag:"2D",page:"builds",
      meta:()=>num(()=>PROJECTS.filter(p=>player.projects[p.id]).length+"/"+PROJECTS.length)},
     {em:"🔐",name:"Cyber Lab",tag:"security",page:"cyber",
