@@ -3010,12 +3010,14 @@ async function ev(expr) {
     out.designTab=$('designTabBtn').style.display!=='none';
     setTab('board'); await wait(300);
     /* an empty board says so, and says it where Save is greyed */
-    out.empty=$('mgStatus').textContent;
+    /* the line on show: the box also holds the hidden copies that size it */
+    const shown=id=>($(id).querySelector('.st-in')||$(id)).textContent;
+    out.empty=shown('mgStatus');
     out.emptyBad=$('mgStatus').className.indexOf('bad')>=0;
     out.saveOff=$('mgSave').classList.contains('locked');
     /* design something: the strip moves on to what is left to do */
     mgState.proj.cells=[[3,3]]; mgState.solved=false; mgCreatorUI();
-    out.unproven=$('mgStatus').textContent;
+    out.unproven=shown('mgStatus');
     out.unprovenHmm=$('mgStatus').className.indexOf('hmm')>=0;
     mgState.solved=true; mgCreatorUI();
     out.proven=$('mgStatus').className.indexOf('ok')>=0;
@@ -3036,7 +3038,7 @@ async function ev(expr) {
       out.tools3d=labels('#mgTools .tool');
       out.tip3d=(document.querySelector('#mgTip .cy-tip-t')||{}).textContent||'';
       out.statusOff=$('mgStatus').style.display==='none';
-      out.t3warn=($('t3Warn').textContent||'').length>0;
+      out.t3warn=(shown('t3Warn')||'').length>0;
     }
     mgExit(false);
     return JSON.stringify(out);

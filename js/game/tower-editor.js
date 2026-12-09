@@ -398,6 +398,11 @@ function chrome(){
   const warn=document.createElement("div");
   warn.id="t3Warn";warn.className="t3warn";
   read.insertBefore(warn,dock||null);
+  /* one height whatever it says, so placing the first brick does not
+     shrink the board (mgSteady in challenges.js): as tall as an empty
+     blueprint's line or a buildable one's, whichever wraps further; a
+     longer warning scrolls inside it */
+  mgSteady(warn,["⚠️ The blueprint is empty — tap tiles with 🧱 to plan bricks.",okLine(88,8)]);
   for(const id of ["t3View","t3Plan"])$(id).addEventListener("click",e=>{
     const v=e.currentTarget.dataset.v;
     if(mgState.t3view===v)return;
@@ -453,6 +458,7 @@ mgRegisterBlocks({
     }
   }
 });
+const okLine=(n,h)=>"✅ Buildable — "+n+" bricks, peak ⛰ "+h+". Write a program, press ▶ to prove it, then 💾 Save.";
 function ui(){
   const btn=$("t3Btn");
   if(!btn)return;
@@ -495,9 +501,9 @@ function ui(){
   $("t3Peak").textContent=peak(p);
   $("t3Bricks").textContent=bricks(p);
   const v=check(p);
-  if(v.errs.length){warn.className="t3warn bad";warn.textContent="⚠️ "+v.errs[0];}
-  else if(v.warns.length){warn.className="t3warn hmm";warn.textContent="⚠️ "+v.warns[0];}
-  else warn.className="t3warn ok",warn.textContent="✅ Buildable — "+bricks(p)+" bricks, peak ⛰ "+peak(p)+". Write a program, press ▶ to prove it, then 💾 Save.";
+  if(v.errs.length){warn.className="t3warn bad";mgSay(warn,"⚠️ "+v.errs[0]);}
+  else if(v.warns.length){warn.className="t3warn hmm";mgSay(warn,"⚠️ "+v.warns[0]);}
+  else warn.className="t3warn ok",mgSay(warn,okLine(bricks(p),peak(p)));
   $("mgGoal").textContent=(p.desc3?"📜 “"+p.desc3+"”":"🧊 Tower design — tap a tile to raise it, hold to clear it.");
 }
 

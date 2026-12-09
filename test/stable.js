@@ -130,6 +130,54 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ck('at half height the designer board is no longer a thumbnail — flat, Tower and Cyber',
     D.flat >= 130 && D.tower >= 130 && D.cyber >= 100, D);
 
+  console.log('▶ designing, the line under the board does not resize it');
+  /* "Nothing on the board yet" is one line here and "Now write it in
+     Blocks…" two, so the first tile placed wrapped the line and the board
+     shrank under the author's finger — the box's min-height of "two lines"
+     counted its own padding and held one. The Tower's line did the same on
+     the first brick. The box is as tall as the tallest thing it says now
+     (mgSteady), and full height is where the board is held by its height. */
+  const SL = await pg.evaluate(async () => {
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    window.confirm = () => true;
+    mgEnterCreator(); await wait(600); setTab('board');
+    if (!$('editor').classList.contains('max')) $('edMax').click();
+    await wait(700);
+    const size = async () => { await wait(300); mgFitReset(); mgDraw();
+      const r = $('mgCanvas').getBoundingClientRect(); return Math.round(r.width) + 'x' + Math.round(r.height); };
+    const box = id => Math.round($(id).getBoundingClientRect().height);
+    const said = id => Math.round(($(id).querySelector('.st-in') || $(id)).getBoundingClientRect().height);
+    const out = { flat: {}, tower: {} };
+    out.flat.empty = await size(); out.flat.emptyBox = box('mgStatus'); out.flat.emptySaid = said('mgStatus');
+    mgState.proj.cells = [[3, 3]]; mgState.solved = false; mgCreatorUI();
+    out.flat.placed = await size(); out.flat.placedBox = box('mgStatus'); out.flat.placedSaid = said('mgStatus');
+    mgState.solved = true; mgCreatorUI();
+    out.flat.solved = await size(); out.flat.solvedBox = box('mgStatus');
+    out.flat.class = $('mgStatus').className;
+    /* the Tower designer's plan view: an empty blueprint, then one brick */
+    mgExit(false); await wait(300);
+    mgEnterCreator(); await wait(600);
+    $('t3Btn').click(); await wait(500); setTab('board'); $('t3Plan').click(); await wait(500);
+    out.tower.empty = await size(); out.tower.emptyBox = box('t3Warn');
+    const cv = $('mgCanvas'), r = cv.getBoundingClientRect();
+    const at = { clientX: r.left + r.width * .5, clientY: r.top + r.height * .5, bubbles: true, pointerId: 1 };
+    cv.dispatchEvent(new PointerEvent('pointerdown', at)); cv.dispatchEvent(new PointerEvent('pointerup', at));
+    out.tower.brick = await size(); out.tower.brickBox = box('t3Warn');
+    out.tower.class = $('t3Warn').className;
+    $('edMax').click(); await wait(400);
+    mgExit(false); await wait(300);
+    return out;
+  });
+  ck('the first tile wraps the designer\'s line to two lines (so this check means something)',
+    SL.flat.placedSaid > SL.flat.emptySaid, SL.flat);
+  ck('and the board, and the box the line is in, stay the size they were — empty, placed and solved',
+    SL.flat.empty === SL.flat.placed && SL.flat.placed === SL.flat.solved &&
+    SL.flat.emptyBox === SL.flat.placedBox && SL.flat.placedBox === SL.flat.solvedBox &&
+    /ok/.test(SL.flat.class), SL.flat);
+  ck('the Tower designer\'s board does not shrink on the first brick either',
+    SL.tower.empty === SL.tower.brick && SL.tower.emptyBox === SL.tower.brickBox &&
+    !/bad/.test(SL.tower.class), SL.tower);
+
   console.log('▶ nothing moves after the player stops touching it');
   await pg.keyboard.press('Shift');          // the tap that opens the designer
   const C = await pg.evaluate(async () => {

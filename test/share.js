@@ -356,7 +356,8 @@ function readQR(rows, T) {
     out.savedUnproven = player.myChallenges.length;
     mgState.solved = true; mgCreatorUI();
     out.lockedProven = $('mgShare').classList.contains('locked');
-    out.status = $('dsReady').textContent;
+    /* the line on show, not its sizers (mgSteady keeps every sentence for the box's height) */
+    out.status = ($('dsReady').querySelector('.st-in') || $('dsReady')).textContent;
     let copied = null;
     navigator.clipboard.writeText = s => { copied = s; return Promise.resolve(); };
     $('mgShare').click(); await wait(500);
@@ -388,7 +389,7 @@ function readQR(rows, T) {
   ck('the card says what Send does, and does not promise a Publish', /Send it to a friend with a link/.test(des.sub) && !/publish/i.test(des.sub), des.sub);
   ck('Send stays shut until the level is proven, and an unproven one is neither saved nor sent',
     des.lockedEmpty && des.lockedUnproven && !des.unprovenClick && des.savedUnproven === 0 && des.lockedProven === false, des);
-  ck('"Solved" points at Send, not at a Publish the player does not have', /Send it to a friend/.test(des.status), des.status);
+  ck('"Solved" points at Send, not at a Publish the player does not have', /Send it to a friend/.test(des.status) && !/Publish/.test(des.status), des.status);
   ck('Send saves the level and opens a dialog with its QR code', des.card && des.qr && des.saved === 1, des);
   ck('the first thing focused on the card is its button', /sh-go/.test(des.focus || ''), des.focus);
   ck('Copy puts the link on the clipboard and says so on the button',

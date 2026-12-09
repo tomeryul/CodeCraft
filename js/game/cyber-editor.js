@@ -256,18 +256,20 @@ function ui(){
 const _mgStatus=window.mgStatus;
 window.mgStatus=function(has,solved,banked){
   if(!editCy())return _mgStatus(has,solved,banked);
-  const el=$("mgStatus"); if(!el)return;
+  const el=mgStatusBox(); if(!el)return;
   el.style.display="";
   const v=check(mgState.proj);
-  if(v.errs.length){el.className="t3warn bad";el.textContent="⚠️ "+v.errs[0];return;}
+  /* the same box as the flat designer's line, so the board does not move
+     either: a warning longer than the box scrolls inside it (mgSteady) */
+  if(v.errs.length){el.className="t3warn bad";mgSay(el,"⚠️ "+v.errs[0]);return;}
   if(!solved){el.className="t3warn hmm";
-    el.textContent=v.warns.length?("💡 "+v.warns[0]):
-      "Now write it in 🧩 Blocks and press ▶ — a level counts as a level once you have solved it yourself.";
+    mgSay(el,v.warns.length?("💡 "+v.warns[0]):
+      "Now write it in 🧩 Blocks and press ▶ — a level counts as a level once you have solved it yourself.");
     return;}
   el.className="t3warn ok";
-  el.textContent=(typeof ageOk==="function"&&!ageOk())
+  mgSay(el,(typeof ageOk==="function"&&!ageOk())
     ?"✅ Solved — 💾 Save it, or 📤 Send it to a friend."
-    :"✅ Solved — 💾 Save it, or 🌍 Publish it for everyone.";
+    :"✅ Solved — 💾 Save it, or 🌍 Publish it for everyone.");
 };
 
 const _mgCreatorUI=window.mgCreatorUI;
