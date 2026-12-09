@@ -452,11 +452,59 @@ function mgSelectFirstCase(){
   else mgState.caseEdit=null;
   mgState.robot={x:p.start.x,y:p.start.y,dir:p.start.dir};mgSeed(mgState.robot,p);
 }
+/* A line under a board being designed is one height in every state.
+   Its height is part of what mgFitBoard leaves the board, so a line that
+   went from one row ("Nothing on the board yet") to two ("Now write it in
+   Blocks…") the moment the first tile was placed shrank the BOARD under
+   the author's finger — the thing being drawn on must not move because
+   the sentence under it changed (the tool's tip learnt this first, see
+   .cy-tip-t). So the box holds every sentence it normally says, stacked
+   in one grid cell and hidden (`.st-z`), and is as tall as the tallest of
+   them at this width, in this language — the dictionary and the icon swap
+   reach the hidden copies like any other text, so Hebrew and the icon
+   art are measured too. The sentence on show (`.st-t`) adds nothing to
+   that height (contain:size): one shorter sits in the middle, and a
+   longer one — a Cyber or Tower warning with a coordinate in it — scrolls
+   inside the box with its bottom edge faded, as the tip does. */
+function mgSteady(el,lines){
+  if(!el)return null;
+  let t=el.querySelector(":scope > .st-t > .st-in");
+  if(!t){
+    el.textContent="";
+    for(const s of lines){
+      const z=document.createElement("span");z.className="st-z";
+      z.setAttribute("aria-hidden","true");z.textContent=s;el.appendChild(z);
+    }
+    const box=document.createElement("span");box.className="st-t";
+    t=document.createElement("span");t.className="st-in";
+    box.appendChild(t);el.appendChild(box);
+    if(typeof edgeFade==="function")edgeFade(box);
+  }
+  return t;
+}
+/* writes the sentence on show; a line with no sizers is written whole */
+function mgSay(el,txt){
+  if(!el)return;
+  const t=el.querySelector(":scope > .st-t > .st-in")||el;
+  if(t.textContent!==txt)t.textContent=txt;
+}
+window.mgSteady=mgSteady; window.mgSay=mgSay;
+/* every sentence the board's status line says, in one place: mgStatus
+   says them and the box is sized by them */
+const MG_STATUS={
+  bad:"Nothing on the board yet — pick a tool below and tap tiles.",
+  hmm:"Now write it in 🧩 Blocks and press ▶ — a level counts as a level once you have solved it yourself.",
+  ok:"✅ Solved — 💾 Save it, ➕ Add another level, or 🌍 Publish it."
+};
 /* Where the design is, in one line: nothing yet, something unproven, or
    proven and ready to keep. The 3D designer's strip is the same idea and
    the same three colours — see check() in js/game/tower-editor.js. */
+function mgStatusBox(){
+  const el=$("mgStatus"); mgSteady(el,[MG_STATUS.bad,MG_STATUS.hmm,MG_STATUS.ok]); return el;
+}
+window.mgStatusBox=mgStatusBox;
 function mgStatus(has,solved,banked){
-  const el=$("mgStatus"); if(!el)return;
+  const el=mgStatusBox(); if(!el)return;
   /* the Design tab carries the same line over its Save button */
   const both=(f)=>{ f(el); const d=$("dsReady"); if(d)f(d); };
   if(typeof on3d==="function"&&on3d()){ both(e=>{e.style.display="none";}); return; }
@@ -464,11 +512,11 @@ function mgStatus(has,solved,banked){
   /* `away` is the same line as read on the Design tab, where the tools are
      not "below" — they are a tab away */
   const say=(cls,txt,away)=>both(e=>{ const t=(e===el||!away)?txt:away;
-    e.className="t3warn "+cls; if(e.textContent!==t)e.textContent=t; });
-  if(!has&&!banked){ say("bad","Nothing on the board yet — pick a tool below and tap tiles.",
+    e.className="t3warn "+cls; mgSay(e,t); });
+  if(!has&&!banked){ say("bad",MG_STATUS.bad,
     "Nothing on the board yet — go to the 🗺️ Board tab and tap tiles."); return; }
-  if(!solved&&has){ say("hmm","Now write it in 🧩 Blocks and press ▶ — a level counts as a level once you have solved it yourself."); return; }
-  say("ok","✅ Solved — 💾 Save it, ➕ Add another level, or 🌍 Publish it.");
+  if(!solved&&has){ say("hmm",MG_STATUS.hmm); return; }
+  say("ok",MG_STATUS.ok);
 }
 function mgSetBtn(id,on){const b=$(id);if(!b)return;b.style.opacity=on?"":".4";b.classList.toggle("locked",!on);}
 // The creator's tool strip: the fixed board tools plus one chip per terrain type,
