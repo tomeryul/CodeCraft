@@ -1167,6 +1167,11 @@ const HE={
 "🏘️ A new goal: the Robot Village! Your robots build it, one building at a time.":
   "מטרה חדשה: כפר הרובוטים! הרובוטים שלך בונים אותו, מבנה אחרי מבנה.",
 "BUILT!":"נבנה!","VILLAGE COMPLETE!":"הכפר הושלם!","Hooray!":"הידד!",
+/* the build card in the world and the page's rows (village.js): what a
+   building needs, what it gives, and where it is in the order */
+"What it needs":"מה צריך","What it gives":"מה זה נותן",
+"Already built":"כבר נבנה","Comes later":"בהמשך","Being built now":"בבנייה עכשיו",
+"Show the site":"להראות את אתר הבנייה","All buildings":"כל המבנים",
 /* ---- 💡 the hint ladder (hints.js), and every level's idea (chapters.js, PROJECTS) ---- */
 "Your program is empty — so nothing is out of place yet.":
   "התוכנית שלך ריקה — אז עוד אין שום דבר לא במקום.",
@@ -1436,6 +1441,9 @@ const HE_N={
   "Stage {n} of {n}":"שלב {n} מתוך {n}",
   "Everything is here — it just needs {n} robots.":"הכול כבר כאן — חסרים רק {n} רובוטים.",
   "{n} from the bank went to the build site.":"{n} מהבנק הלכו לאתר הבנייה.",
+  /* a row of what a building needs: still missing, and where more of it is */
+  "{n} more":"עוד {n}","{n} in the bank":"{n} בבנק","{n} in bags":"{n} בתיקים",
+  "Send {n} from the bank":"לשלוח {n} מהבנק",
   "Hats, outfits and shoes — {n} of {n} unlocked.":"כובעים, תלבושות ונעליים — {n} מתוך {n} נפתחו.",
   "Unlocks at level {n}":"נפתח ברמה {n}",
   "Colour {n}":"צבע {n}",
@@ -1491,10 +1499,10 @@ const SCOPED=[
   /* 🏘️ the Robot Village's page and its celebration card: the buildings'
      names and three one-word labels, which anywhere else could be a
      challenge's or a robot's name */
-  [".vil-sec,#ccCele .cc-title",
+  [".vil-sec,#vilCard,#ccCele .cc-title",
                      {"Builders' Camp":"מחנה הבונים","Sawmill":"מנסרה","Charging Station":"תחנת טעינה",
                       "Forge":"נפחייה","Robot Factory":"מפעל רובוטים","Town Hall":"בניין העירייה",
-                      "Journey":"המסע","robots":"רובוטים","Built":"נבנו"}],
+                      "Journey":"המסע","robots":"רובוטים","Robots":"רובוטים","Built":"נבנו"}],
   /* The three preview poses. "Chop" is already a block label — the
      imperative "כרות" a child taps to make the robot swing — and a row of
      poses wants a noun beside standing and walking, so these three are read

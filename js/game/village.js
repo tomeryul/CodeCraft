@@ -18,7 +18,8 @@
        building will go. It is a 🚶 Walk To target like the market;
      - a robot facing it that does ⤵️ Drop hands over what the site still
        needs from its bag, and keeps the rest;
-     - what is already in the 🏦 Bank can be sent from the village page;
+     - what is already in the 🏦 Bank can be sent from the build card
+       or the village page;
      - when nothing is missing (and, for two of them, the fleet is big
        enough) it stands, pays out, and gives the fleet a power.
 
@@ -238,6 +239,7 @@ function villageCheck(){
   if(typeof updateHud==="function")updateHud();
   if(typeof saveSoon==="function")saveSoon();
   const done=v.n>=VILLAGE.length;
+  villageCardClose();                  // the card was about the site; the celebration has the stage now
   /* paid now; the card waits for the world, like an order filled while
      the player is inside a level */
   whenCalm("village:"+st.id,()=>{
@@ -245,7 +247,7 @@ function villageCheck(){
     if(typeof sfx==="function"){sfx(660,.1);sfx(880,.1,.12);sfx(1320,.14,.24);}
     if(typeof ccFeel==="function")ccFeel("success");
     if(window.CC_EXTRAS)CC_EXTRAS.celebrate(st.em,done?"VILLAGE COMPLETE!":"BUILT!",st.name,st.perk,
-      done?"Hooray! 🎉":"Nice! 🎉",{onClose:why=>{if(why==="cta"&&!done)villageGo();}});
+      done?"Hooray! 🎉":"Nice! 🎉",{onClose:why=>{if(why==="cta"&&!done)villageCardOpen();}});
     else bigToast("🎉 "+st.name+" — "+st.perk);
   },Infinity,true);
   villageLive(true);
@@ -272,9 +274,12 @@ function villageStep(){
   const short=!Object.keys(villageLeft(st)).length&&!villageFleetOk(st);
   return {id:"village",em:st.em,title:st.title,
     hint:short?"Everything is here — it just needs "+st.robots+" robots.":st.hint,
-    where:"Me ▸ Robot Village",
+    /* no "where" toast: the tap answers it by opening the card at the site */
+    where:"",
     prog:()=>villageProg(st),
-    go:villageGo};
+    /* the card in the world says WHAT, not "23/70" of everything at once */
+    chips:()=>villageChips(villageState().n),
+    go:()=>villageCardOpen(null,"journey")};
 }
 function villageGo(){
   if(typeof hubPage==="function")hubPage("village");
@@ -282,22 +287,135 @@ function villageGo(){
 /* the menu tile's count */
 function villageMeta(){ return villageIsOpen()?villageCount()+"/"+VILLAGE.length:"🔒"; }
 
+/* ---------------- what a building needs, and what you have ----------------
+   The question a child asks at a build site is "what does it still want,
+   and have I got it?", and the answer was spread over three places: a bar
+   under the scaffold with no numbers on it, a total on the journey card
+   (23/70 — of what?), and rows on a page behind the Me tab that never said
+   what was already sitting in the bank or riding in a robot's bag.
+
+   So one set of rows, drawn the same way on the village page and on the
+   card that opens in the world: each resource with what was delivered,
+   how many are still missing, and where the rest could come from (the
+   🏦 Bank, the robots' 🎒 bags). The fleet is a row of its own where a
+   building asks for one. Every word is its own element, because Hebrew
+   matches whole text nodes, and numbers change in place, never by
+   rewriting the rows. */
+const VN_NAME={wood:"Wood",stone:"Stone",iron:"Iron",crystal:"Crystal",water:"Water"};
+function villageOnHand(k){
+  let bag=0;
+  for(const r of robots)bag+=Math.max(0,(r.inv&&r.inv[k])|0);
+  return {bank:Math.max(0,(typeof stash!=="undefined"&&stash&&stash[k])|0),bag};
+}
+/* building i's rows. One already standing has everything; one still to
+   come has had nothing delivered, but what you hold counts all the same. */
+function villageNeeds(i){
+  const st=VILLAGE[i]; if(!st)return [];
+  const v=villageState(), built=v.open&&i<v.n, now=v.open&&i===v.n, out=[];
+  for(const k in st.need){
+    const need=st.need[k], got=built?need:now?Math.min(need,v.got[k]||0):0, h=villageOnHand(k);
+    out.push({k,em:RES[k].em,name:VN_NAME[k]||k,got,need,left:need-got,bank:h.bank,bag:h.bag});
+  }
+  if(st.robots){
+    const got=built?st.robots:Math.min(robots.length,st.robots);
+    out.push({k:"robots",em:"🤖",name:"Robots",got,need:st.robots,left:st.robots-got,bank:0,bag:0});
+  }
+  return out;
+}
+/* the journey card's line: one chip a resource, green once it is all in */
+function villageChips(i){
+  return villageNeeds(i).map(r=>'<span class="j-chip'+(r.left<=0?' ok':'')+'" data-res="'+r.k+'">'+
+    r.em+' '+r.got+'/'+r.need+'</span>').join("");
+}
+function vnRow(r){
+  const hold=r.k==="robots"?"":
+    '<span class="vn-bank" hidden><span aria-hidden="true">🏦</span><span class="t"></span></span>'+
+    '<span class="vn-bag" hidden><span aria-hidden="true">🎒</span><span class="t"></span></span>';
+  return '<div class="vn-row" data-res="'+r.k+'">'+
+    '<span class="vn-ic" aria-hidden="true">'+r.em+'</span>'+
+    '<div class="vn-main">'+
+      '<div class="vn-top"><span class="vn-nm">'+r.name+'</span>'+
+        '<span class="vn-ok" aria-hidden="true">✅</span><span class="vn-n"></span></div>'+
+      '<div class="vn-bar" aria-hidden="true"><i class="vn-got"></i><i class="vn-have"></i></div>'+
+      '<div class="vn-sub"><span class="vn-miss"></span>'+hold+'</div>'+
+    '</div></div>';
+}
+function vnGift(st){
+  return '<div class="vn-gift"><span class="vn-gem" aria-hidden="true">🎁</span>'+
+    '<div class="vil-hd"><b>What it gives</b><small>'+st.perk+'</small></div>'+
+    '<span class="vil-pay">+'+st.coins+' 🪙</span></div>';
+}
+/* the rows and what the building gives: the same block on the page and on the card */
+function villageNeedsHTML(i){
+  let h='<div class="vn-list"><div class="vn-h">What it needs</div>';
+  for(const r of villageNeeds(i))h+=vnRow(r);
+  return h+'</div>'+vnGift(VILLAGE[i]);
+}
+/* text set only when it changed: the language layer rewrites what it
+   translates, so the English last written is kept beside it to compare */
+function vnSet(el,txt){ if(el&&el.dataset.v!==txt){el.dataset.v=txt;el.textContent=txt;} }
+function vnShow(el,on){ if(el&&el.hidden===!!on)el.hidden=!on; }
+function vnFill(root,i){
+  if(!root)return;
+  for(const r of villageNeeds(i)){
+    const row=root.querySelector('.vn-row[data-res="'+r.k+'"]'); if(!row)continue;
+    const done=r.left<=0, need=Math.max(1,r.need);
+    const pct=x=>Math.max(0,Math.min(100,Math.round(x/need*100)))+"%";
+    if(row.classList.contains("done")!==done)row.classList.toggle("done",done);
+    vnSet(row.querySelector(".vn-n"),r.got+"/"+r.need);
+    /* the bar: delivered, and striped beside it what you already hold */
+    const g=row.querySelector(".vn-got"), hv=row.querySelector(".vn-have");
+    const have=done?0:Math.min(r.bank+r.bag,r.left);
+    if(g&&g.style.width!==pct(r.got))g.style.width=pct(r.got);
+    if(hv&&hv.style.width!==pct(have))hv.style.width=pct(have);
+    const miss=row.querySelector(".vn-miss");
+    vnShow(miss,!done); if(!done)vnSet(miss,r.left+" more");
+    const bank=row.querySelector(".vn-bank"), bag=row.querySelector(".vn-bag");
+    vnShow(bank,!done&&r.bank>0); if(bank&&!done&&r.bank>0)vnSet(bank.querySelector(".t"),r.bank+" in the bank");
+    vnShow(bag,!done&&r.bag>0);   if(bag&&!done&&r.bag>0)vnSet(bag.querySelector(".t"),r.bag+" in bags");
+  }
+}
+function vnBankBtn(b){ if(b)vnSet(b.querySelector(".t"),"Send "+villageBankHas()+" from the bank"); }
+function villageCode(){
+  $("projects").classList.remove("open");
+  $("editor").classList.add("open");
+  if(typeof setTab==="function")setTab("blocks");
+  if(typeof renderProgram==="function"){renderProgram();renderPy();}
+  toast("Add 🚶 Walk To 🏗️ then ⤵️ Drop at the end of your program.");
+}
+
 /* ---------------- the page ----------------
    One page of the Projects sheet (hub.js), like Account: it owns no band
    of the catalogue and draws its own rows. Every label is an element of
-   its own — Hebrew matches whole text nodes. */
+   its own — Hebrew matches whole text nodes.
+   The strip of six across the top is a row of buttons: tap one and the
+   card under it shows that building — what it will need, what it gives —
+   so "what comes next, and next after that" has an answer too. */
+let vilSel=null, vilSelN=-1;
+/* the building the page shows: the one picked on the strip, otherwise the
+   one being built; -1 once the village is complete and none is picked */
+function villageSel(){
+  const v=villageState();
+  if(vilSel!=null&&vilSel>=0&&vilSel<VILLAGE.length)return vilSel;
+  return v.n<VILLAGE.length?v.n:-1;
+}
 function villageRows(){
   const el=$("projList"); if(!el)return;
+  vilSel=null;                          // a page opened afresh starts at the building being built
   el.appendChild(villageSec());
 }
 function villageSec(){
-  const v=villageState(), st=villageCur();
+  const v=villageState();
+  if(vilSelN!==v.n){vilSel=null;vilSelN=v.n;}   // a building went up: back to the one on the site
+  const sel=v.open?villageSel():-1;
   const sec=document.createElement("div");sec.className="vil-sec";
   sec.dataset.shape=villageShape();
-  let h='<div class="vil-strip" aria-hidden="true">';
+  let h=v.open?'<div class="vil-strip" role="group" aria-label="Robot Village">':'<div class="vil-strip" aria-hidden="true">';
   VILLAGE.forEach((s,i)=>{
-    const c=!v.open?"":i<v.n?" done":i===v.n?" now":"";
-    h+='<span class="vil-dot'+c+'">'+s.em+'</span>';
+    if(!v.open){h+='<span class="vil-dot">'+s.em+'</span>';return;}
+    const c=i<v.n?" done":i===v.n?" now":"";
+    h+='<button type="button" class="vil-dot'+c+(i===sel?" sel":"")+'" data-i="'+i+'" aria-label="'+s.name+
+       '" aria-pressed="'+(i===sel?"true":"false")+'">'+s.em+'</button>';
   });
   h+='</div>';
   if(!v.open){
@@ -308,30 +426,11 @@ function villageSec(){
        '<small>Six buildings, built by your robot fleet. Finish the journey first — the bar in the world always shows its next step.</small>'+
        '<div class="vil-jn"><span>Journey</span><b>'+jn+'/'+jt+'</b></div>'+
        '<button type="button" class="ord-go ord-code" id="vilNext">▶ The next step</button></div>';
-  }else if(!st){
+  }else if(sel<0){
     h+='<div class="ord-none vil-done"><span class="vil-big">🏆</span>'+
        '<div class="vil-t">Your village is complete!</div>'+
        '<small>Six buildings, built by your robot fleet. You are its founder.</small></div>';
-  }else{
-    const i=v.n;
-    h+='<div class="ord-card vil-card">'+
-       '<div class="ord-top"><span class="ord-shape">Stage '+(i+1)+' of '+VILLAGE.length+'</span>'+
-       '<span class="spacer"></span><span class="vil-pay">+'+st.coins+' 🪙</span></div>'+
-       '<div class="vil-head"><span class="vil-em">'+st.em+'</span>'+
-       '<div class="vil-hd"><b>'+st.name+'</b><small>'+st.perk+'</small></div></div>';
-    for(const k in st.need){
-      const got=Math.min(st.need[k],v.got[k]||0), need=st.need[k];
-      h+=villageRow(k,RES[k].em,k,got,need);
-    }
-    if(st.robots)h+=villageRow("robots","🤖","robots",Math.min(robots.length,st.robots),st.robots);
-    h+='<div class="vil-btns">';
-    if(villageBankHas())h+='<button type="button" class="ord-go" id="vilBank">🏦 Use the bank</button>';
-    if(!villageFleetOk(st))h+='<button type="button" class="ord-go" id="vilShop">🛒 Buy a robot</button>';
-    h+='<button type="button" class="ord-go vil-code" id="vilCode">🧩 Open the code editor</button></div>';
-    h+='<div class="ord-how">Robots deliver: 🚶 Walk To 🏗️ site, then ⤵️ Drop. The site takes only what it still needs.</div>';
-    h+='<div class="ord-tip">'+st.tip+'</div>';
-    h+='</div>';
-  }
+  }else h+=villagePlan(sel);
   if(v.n){
     h+='<h4 class="qsec vil-sub">Built</h4><div class="vil-list">';
     for(let i=0;i<v.n;i++){
@@ -342,56 +441,213 @@ function villageSec(){
     h+='</div>';
   }
   sec.innerHTML=h;
+  if(sel>=0&&sel>=v.n)vnFill(sec,sel);
+  vnBankBtn(sec.querySelector("#vilBank"));
   const on=(id,fn)=>{const b=sec.querySelector("#"+id); if(b)b.addEventListener("click",fn);};
+  sec.querySelectorAll(".vil-dot[data-i]").forEach(b=>b.addEventListener("click",()=>{
+    vilSel=+b.dataset.i;
+    if(typeof sfx==="function")sfx(520,.03);
+    villageLive(true);
+  }));
   on("vilNext",()=>{
     const s=typeof journeyStep==="function"?journeyStep():null;
     if(s){ if(typeof hubClose==="function")hubClose(); try{s.go();}catch(_){} }
   });
   on("vilBank",()=>{ villageFromBank(); villageLive(true); });
   on("vilShop",()=>{ $("projects").classList.remove("open"); if(typeof openShop==="function")openShop(); });
-  on("vilCode",()=>{
-    $("projects").classList.remove("open");
-    $("editor").classList.add("open");
-    if(typeof setTab==="function")setTab("blocks");
-    if(typeof renderProgram==="function"){renderProgram();renderPy();}
-    toast("Add 🚶 Walk To 🏗️ then ⤵️ Drop at the end of your program.");
-  });
+  on("vilSite",()=>{ $("projects").classList.remove("open"); villageCardOpen(); });
+  on("vilCode",villageCode);
   return sec;
 }
-function villageRow(k,em,label,got,need){
-  const pct=Math.max(0,Math.min(100,Math.round(got/Math.max(1,need)*100))), done=got>=need;
-  return '<div class="ord-row'+(done?" done":"")+'" data-res="'+k+'">'+
-    '<span class="ord-res">'+em+' '+label+'</span>'+
-    '<span class="ord-bar"><i style="width:'+pct+'%"></i></span>'+
-    '<span class="ord-n">'+got+'/'+need+(done?" ✅":"")+'</span></div>';
+/* the card for building i: built, being built, or still to come */
+function villagePlan(i){
+  const v=villageState(), s=VILLAGE[i], now=i===v.n, built=i<v.n;
+  let h='<div class="ord-card vil-card'+(built?" built":now?" now":" later")+'">'+
+     '<div class="ord-top"><span class="ord-shape">Stage '+(i+1)+' of '+VILLAGE.length+'</span>'+
+     '<span class="spacer"></span></div>'+
+     '<div class="vil-head"><span class="vil-em">'+s.em+'</span>'+
+     '<div class="vil-hd"><b>'+s.name+'</b>'+
+     (built?'<small class="vil-state ok">Already built</small>':now?'<small class="vil-state now">Being built now</small>':
+       '<small class="vil-state">Comes later</small>')+'</div></div>';
+  h+=built?vnGift(s):villageNeedsHTML(i);
+  if(now){
+    h+='<div class="vil-btns">';
+    if(villageBankHas())h+='<button type="button" class="ord-go" id="vilBank"><span aria-hidden="true">🏦</span> <span class="t"></span></button>';
+    if(!villageFleetOk(s))h+='<button type="button" class="ord-go" id="vilShop">🛒 Buy a robot</button>';
+    h+='<button type="button" class="ord-go vil-code" id="vilSite">🏗️ Show the site</button>';
+    h+='<button type="button" class="ord-go vil-code" id="vilCode">🧩 Open the code editor</button></div>';
+    h+='<div class="ord-how">Robots deliver: 🚶 Walk To 🏗️ site, then ⤵️ Drop. The site takes only what it still needs.</div>';
+  }
+  if(!built)h+='<div class="ord-tip">'+s.tip+'</div>';
+  return h+'</div>';
 }
-/* What the page's layout depends on: the stage, which rows are full, and
-   which buttons are there. Numbers alone change in place — rewriting the
-   page every second swapped its buttons out from under the finger (the
-   lesson orders.js learned). */
+/* What the page's layout depends on: the stage, the building picked, and
+   which buttons are there. Numbers change in place — rewriting the page
+   every second swapped its buttons out from under the finger (the lesson
+   orders.js learned). */
 function villageShape(){
   const v=villageState(), st=villageCur();
   if(!v.open)return "shut|"+(typeof journeyProgress==="function"?journeyProgress():0);
-  if(!st)return "done";
-  const left=villageLeft(st);
-  return [v.n,Object.keys(left).join(","),villageFleetOk(st)?1:0,villageBankHas()?1:0].join("|");
+  if(!st)return "done|"+villageSel();
+  return [v.n,villageSel(),villageFleetOk(st)?1:0,villageBankHas()?1:0].join("|");
 }
 function villageLive(force){
   const p=$("projects");
   if(!p||!p.classList.contains("open")||p.dataset.page!=="village")return;
   const sec=document.querySelector("#projList .vil-sec"); if(!sec)return;
   if(force||sec.dataset.shape!==villageShape()){sec.replaceWith(villageSec());return;}
-  const v=villageState(), st=villageCur(); if(!st)return;
-  sec.querySelectorAll(".ord-row[data-res]").forEach(row=>{
-    const k=row.dataset.res;
-    const need=k==="robots"?st.robots:st.need[k];
-    if(!need)return;
-    const got=Math.min(need,k==="robots"?robots.length:(v.got[k]||0));
-    const bar=row.querySelector(".ord-bar i"); if(bar)bar.style.width=Math.round(got/need*100)+"%";
-    const n=row.querySelector(".ord-n"), t=got+"/"+need+(got>=need?" ✅":"");
-    if(n&&n.textContent!==t)n.textContent=t;
-  });
+  const sel=villageSel();
+  if(sel>=0&&sel>=villageCount())vnFill(sec,sel);
+  vnBankBtn(sec.querySelector("#vilBank"));
 }
+
+/* ---------------- the build card, in the world ----------------
+   Tap the 🏗️ site (or the journey card while it asks for a building) and
+   this opens over the world, standing where the journey card stood: the
+   building, its rows, what it gives, and the one thing to do about it
+   now. It is about the thing behind it, so it is a card over the world,
+   not a page: the world keeps running and stays in view, and the camera
+   glides so the site sits above the card. It grows out of what was
+   tapped and shrinks back into it (the object menu's motion, apple.css
+   §7), and closes on ✕, Back, Escape, or a tap anywhere else.
+   A building already standing opens the same card: what it gave. */
+let vcI=-1, vcKeep=null;
+function vcEl(){
+  let el=$("vilCard"); if(el)return el;
+  el=document.createElement("div"); el.id="vilCard";
+  el.setAttribute("role","dialog"); el.setAttribute("aria-labelledby","vcName");
+  el.addEventListener("click",vcClick);
+  document.body.appendChild(el);
+  return el;
+}
+function villageCardIsOpen(){ const el=$("vilCard"); return !!el&&el.classList.contains("open"); }
+function vcHTML(i){
+  const v=villageState(), st=VILLAGE[i], built=i<v.n;
+  let h='<div class="vc-head"><span class="vil-em" aria-hidden="true">'+st.em+'</span>'+
+    '<div class="vil-hd"><b id="vcName">'+st.name+'</b>'+
+    (built?'<small class="vc-ok">Already built</small>':'<small>Stage '+(i+1)+' of '+VILLAGE.length+'</small>')+'</div>'+
+    '<button type="button" class="vc-x" data-act="x" aria-label="Close">✕</button></div>';
+  if(built){
+    h+=vnGift(st)+'<div class="vil-btns"><button type="button" class="vc-btn" data-act="page">🏘️ All buildings</button></div>';
+    return h;
+  }
+  h+=villageNeedsHTML(i)+'<div class="vil-btns">';
+  if(villageBankHas())h+='<button type="button" class="vc-btn main" data-act="bank"><span aria-hidden="true">🏦</span> <span class="t"></span></button>';
+  if(!villageFleetOk(st))h+='<button type="button" class="vc-btn" data-act="shop">🛒 Buy a robot</button>';
+  h+='<button type="button" class="vc-btn" data-act="code">🧩 Code</button>'+
+     '<button type="button" class="vc-btn" data-act="page">🏘️ All buildings</button></div>';
+  const s=villageStep();
+  if(s&&s.hint)h+='<div class="vc-how">'+s.hint+'</div>';
+  return h;
+}
+function vcShape(i){
+  const v=villageState(), st=VILLAGE[i];
+  return [i,v.n,villageBankHas()?1:0,villageFleetOk(st)?1:0,villageStep()?villageStep().hint:""].join("|");
+}
+function vcRender(force){
+  const el=vcEl(), i=vcI; if(i<0)return;
+  const sh=vcShape(i);
+  if(force||el.dataset.shape!==sh){el.dataset.shape=sh;el.innerHTML=vcHTML(i);}
+  if(i>=villageCount())vnFill(el,i);
+  vnBankBtn(el.querySelector('[data-act="bank"]'));
+}
+function vcClick(e){
+  const b=e.target.closest("[data-act]"); if(!b)return;
+  const a=b.dataset.act;
+  if(a==="x"){villageCardClose();return;}
+  if(a==="bank"){villageFromBank();if(villageCardIsOpen())vcRender(true);return;}
+  villageCardClose();
+  if(a==="shop"&&typeof openShop==="function")openShop();
+  else if(a==="code")villageCode();
+  else if(a==="page")villageGo();
+}
+/* where building i stands on the map: the site for the one being built */
+function vcKeyOf(i){
+  const v=villageState();
+  if(i===v.n)return villageSiteKey();
+  const id=VILLAGE[i]&&VILLAGE[i].id;
+  for(const [k,o] of objects)if(o.type==="vill"&&o.id===id)return k;
+  return -1;
+}
+/* the card's box at rest: measured with the scale and the transition off,
+   for the same reason as objMenuOrigin (input.js) */
+function vcRest(el){
+  const pt=el.style.transform, pn=el.style.transition;
+  el.style.transition="none"; el.style.transform="none";
+  const r=el.getBoundingClientRect();
+  el.style.transform=pt; el.style.transition=pn;
+  return r;
+}
+/* Open the card for building i (the one being built when i is null), out
+   of the point (sx,sy) that was tapped, or out of the journey card. */
+function villageCardOpen(i,sx,sy){
+  const v=villageState(); if(!v.open)return false;
+  if(i==null||i<0)i=v.n;
+  if(i>=VILLAGE.length){villageGo();return false;}   // the village is complete: the page says so
+  if(typeof closeObjMenu==="function")closeObjMenu();
+  if(sx==="journey"){
+    const j=document.querySelector("#journey .j-btn"), jr=j&&j.getBoundingClientRect();
+    sx=jr&&jr.width?jr.left+jr.width/2:null; sy=jr&&jr.width?jr.top+jr.height/2:null;
+  }
+  const el=vcEl(), was=el.classList.contains("open");
+  vcI=i; vcRender(true);
+  const r=vcRest(el);
+  el.style.transformOrigin=(sx!=null&&sy!=null&&r.width)?
+    Math.max(0,Math.min(r.width,sx-r.left))+"px "+Math.max(0,Math.min(r.height,sy-r.top))+"px":"50% 100%";
+  if(!was)el.classList.add("open");
+  vcAim(i,r);
+  if(typeof sfx==="function")sfx(560,.04);
+  return true;
+}
+/* the camera glides so the building sits in the middle of the world that
+   is still in view, above the card; closing hands it back to the robot */
+function vcAim(i,r){
+  const k=vcKeyOf(i); if(k<0||typeof cam==="undefined")return;
+  const tb=$("topbar"), top=tb?tb.getBoundingClientRect().bottom:80;
+  const want=Math.max(top+40,(top+r.top)/2);
+  if(vcKeep===null)vcKeep=follow;
+  follow=false;
+  camAim={x:(k%W+.5)*TILE,y:(((k/W)|0)+.5)*TILE-(want-VH/2)/cam.scale};
+}
+function villageCardClose(){
+  const el=$("vilCard");
+  if(!el||!el.classList.contains("open"))return;
+  el.classList.remove("open"); vcI=-1;
+  /* still aimed means nobody moved the camera meanwhile: give it back */
+  if(typeof camAim!=="undefined"&&camAim){camAim=null; if(vcKeep!==null)follow=vcKeep;}
+  vcKeep=null;
+}
+/* a tap on the world: one on the site or a building opens its card, any
+   other closes it (input.js, before anything else the tap might do) */
+function villageCardAway(tx,ty){
+  if(!villageCardIsOpen())return;
+  const o=inB(tx,ty)?objects.get(key(tx,ty)):null;
+  if(!(o&&(o.type==="site"||o.type==="vill")))villageCardClose();
+}
+/* anything that covers the world closes it */
+function vcCovered(){
+  if(typeof mgState!=="undefined"&&mgState)return true;
+  if(typeof buildMode!=="undefined"&&buildMode)return true;
+  if(document.querySelector(".sheet.open,#shopWrap.open,#agegate.open"))return true;
+  const sp=$("splash"); return !!(sp&&!sp.classList.contains("hide"));
+}
+function villageCardLive(){
+  if(!villageCardIsOpen())return;
+  if(vcCovered()||!villageIsOpen()||vcI>=VILLAGE.length){villageCardClose();return;}
+  vcRender(false);
+}
+/* a press anywhere outside it that is not the world (the tab bar, the top
+   of the screen) closes it at once — the world's own taps are handled by
+   villageCardAway, so a drag across the map does not */
+document.addEventListener("pointerdown",e=>{
+  if(!villageCardIsOpen())return;
+  const el=$("vilCard");
+  if(el.contains(e.target)||e.target===$("game"))return;
+  villageCardClose();
+},true);
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&villageCardIsOpen()){villageCardClose();e.stopPropagation();}
+});
 
 /* ---------------- in the world ---------------- */
 /* render.js hands each site and building here, in the objects pass. The
@@ -417,10 +673,10 @@ function villageDraw(o,x,y,t,es){
   ctx.fillStyle="rgba(20,14,45,.6)";rr(ctx,bx-1,by-1,bw+2,7,3.5);ctx.fill();
   ctx.fillStyle="#ffd66b";rr(ctx,bx,by,Math.max(4,bw*f),5,2.5);ctx.fill();
 }
-/* a tap on the site or on a building opens the page that explains it */
-function villageTap(o){
-  if(typeof sfx==="function")sfx(560,.04);
-  villageGo();
+/* a tap on the site or on a building opens its card, out of the tap */
+function villageTap(o,sx,sy){
+  const i=o&&o.type==="vill"?VILLAGE.findIndex(s=>s.id===o.id):null;
+  if(!villageCardOpen(i,sx,sy))villageGo();
 }
 /* the world's 🚶 Walk To targets: the site only once there is one */
 function villageTargets(){
@@ -449,6 +705,7 @@ function villageTick(){
   else if(villageCur()&&villageSiteKey()<0)villageSync();
   villageCheck();
   villageLive(false);
+  villageCardLive();
 }
 const _vUpdateHud=window.updateHud;
 window.updateHud=function(){

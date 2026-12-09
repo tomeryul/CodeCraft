@@ -2,6 +2,9 @@
 /* ---------------- camera & input ---------------- */
 const canvas=$("game"), ctx=canvas.getContext("2d");
 let cam={x:0,y:0,scale:1}, follow=true, DPR=1, VW=innerWidth, VH=innerHeight;
+/* a point the camera glides to while it is not following a robot (the
+   village's build card sets it); any drag or pinch lets go of it */
+let camAim=null;
 let buildMode=false, buildSel=null; // manual (Minecraft-style) build mode — see build.js
 // Real screen height: on iOS standalone (black-translucent) innerHeight is the
 // SHORT layout viewport; visualViewport.height / 100lvh usually know the true
@@ -51,13 +54,13 @@ canvas.addEventListener("pointermove",e=>{
   if(pointers.size===1){
     const dx=e.clientX-p.x, dy=e.clientY-p.y;
     if(Math.abs(dx)+Math.abs(dy)>4)panMoved=true;
-    if(panMoved){cam.x-=dx/cam.scale;cam.y-=dy/cam.scale;follow=false;}
+    if(panMoved){cam.x-=dx/cam.scale;cam.y-=dy/cam.scale;follow=false;camAim=null;}
   }
   p.x=e.clientX;p.y=e.clientY;
   if(pointers.size===2){
     const q=[...pointers.values()];
     const d=Math.hypot(q[0].x-q[1].x,q[0].y-q[1].y);
-    if(pinchD>0){cam.scale=clamp(cam.scale*(d/pinchD),.4,2.2);follow=false;panMoved=true;}
+    if(pinchD>0){cam.scale=clamp(cam.scale*(d/pinchD),.4,2.2);follow=false;camAim=null;panMoved=true;}
     pinchD=d;
   }
 });
@@ -72,6 +75,7 @@ const PLAYER_BUILT={proj:1,chest:1,bridge:1}; // things the player made and may 
 function handleTap(sx,sy){
   const wx=(sx-VW/2)/cam.scale+cam.x, wy=(sy-VH/2)/cam.scale+cam.y;
   const tx=Math.floor(wx/TILE), ty=Math.floor(wy/TILE);
+  if(typeof villageCardAway==="function")villageCardAway(tx,ty);   // the build card: any tap but its own building closes it
   if(!inB(tx,ty)){closeObjMenu();return;}
   if(buildMode){buildTap(tx,ty);return;} // manual build mode owns taps (place/remove decor)
   // relocating a build: second tap drops it on an empty walkable tile
@@ -104,7 +108,7 @@ function handleTap(sx,sy){
     if(typeof robotHello==="function")robotHello(robots[ri]);return;}
   const o=objects.get(key(tx,ty));
   if(o&&PLAYER_BUILT[o.type]){openObjMenu(key(tx,ty),o,sx,sy);return;}
-  if(o&&(o.type==="site"||o.type==="vill")&&typeof villageTap==="function"){villageTap(o);return;}
+  if(o&&(o.type==="site"||o.type==="vill")&&typeof villageTap==="function"){villageTap(o,sx,sy);return;}
   const names={tree:"🌳 Tree — chop it for wood!",rock:"🪨 Rock — mine it for stone!",iron:"⛓️ Iron ore — mine it, worth 6🪙!",crystal:"💎 Crystal — mine it, worth 15🪙!",home:"🏠 Home base",market:"🏪 Market — sell resources here!",flower:"🌼 Just a pretty flower",item:"📦 Dropped items — a robot can collect these!",gift:"🎁 Treasure! Send a robot to collect it!",decor:"🔨 Your creation — tap 🔨 Build to move or remove it."};
   if(o){
     if(o.type==="tree"&&o.stage<2)toast("🌱 A young tree… it's still growing!");

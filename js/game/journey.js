@@ -197,10 +197,15 @@ function renderJourney(){
   const s=journeyNext();
   if(hidden||!s){el.style.display="none";return;}
   el.style.display="";
+  /* A step that is a list of things to bring (the village's next building)
+     shows the list, one chip a thing, instead of a sentence and a total:
+     "23/70" did not say that the 23 were all wood and the stone was 0. */
+  const chips=s.chips?s.chips():"";
   const html='<button class="j-btn" type="button">'+
     '<span class="j-em">'+s.em+'</span>'+
-    '<span class="j-tx"><b>'+esc(s.title)+'</b><small>'+esc(s.hint)+'</small></span>'+
-    journeyBadge(s)+'</button>';
+    '<span class="j-tx"><b>'+esc(s.title)+'</b>'+
+    (chips?'<span class="j-chips">'+chips+'</span>':'<small>'+esc(s.hint)+'</small>')+'</span>'+
+    (chips?'<span class="j-go j-arrow" aria-hidden="true">›</span>':journeyBadge(s))+'</button>';
   if(el._html===html)return;   // called every second; the step rarely changes
   el._html=html; el.innerHTML=html;
 }
@@ -208,7 +213,7 @@ $("journey").addEventListener("click",e=>{
   if(!e.target.closest(".j-btn"))return;
   const s=journeyNext(); if(!s)return;
   if(typeof sfx==="function")sfx(560,.04);
-  toast(s.em+" "+s.where);
+  if(s.where)toast(s.em+" "+s.where);
   try{s.go();}catch(_){}
 });
 
