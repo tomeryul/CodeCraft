@@ -225,6 +225,7 @@ function renderProgram(){
       : '<div class="empty">🔧 Routine <b>'+edTarget+'</b> is empty.<br>Put the steps you repeat in here, then 🔧 Call it from your main program.</div>';
   }else renderList(curList(),root);
   updateSelUI();
+  if(window.hintMarkSync)hintMarkSync();   // 💡 "show me" marks the block a hint is about
 }
 function renderList(list,parent){
   for(const b of list){

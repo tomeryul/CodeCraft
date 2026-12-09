@@ -293,6 +293,40 @@ easier than a fix. Under the board a bug level shows its own line instead of
 "tap Blocks to write your program" (`#mgPanel.bug`, `bugHuntSync`), and once
 the program has changed, a way back to the buggy one (undoable).
 
+## 💡 The hint ladder
+
+Any level that stores a `sol` gets a 💡 beside its goal (`js/game/hints.js`,
+`css/hints.css`, `test/hints.js`): every chapter level, the three build
+projects that fit their budget, and a community level whose author saved a
+solution. Three rungs, each asked for: the level's `idea` (a sentence in
+`chapters.js`, its Hebrew in `i18n.js`; a level without one gets
+`autoIdea`, read off the solution's blocks), the block that is out of
+place, and the next block. No 💡 in the creator, the Academy (its lesson
+card already has steps), the Python track or Sort the Blocks (no solution
+fits its 30 blocks).
+
+**It reads, it never runs a second interpreter.** A reading runs the
+child's program and the solution on the board's own `mgTick`, quietly:
+`mgState` and `mgRobot` are swapped for a sandbox with `sim:true`, and
+every place a run touches the screen, the sound or the time machine checks
+`st.sim` (`mgRec`, `mgFinish`, `mgDraw`, `mgVarsUI`, `mgLookAct`,
+`mgStop`, `mgReset`). A new side effect in the interpreter needs the same
+guard, or a hint will draw on the board or record into the time machine.
+
+Rung 2 comes from the SHAPE first: the two programs as tokens, aligned,
+variable names matched by first use, and a fix (change, replace, remove,
+move, swap, add) is only offered if it makes the run get further. When
+the shapes are too far apart it comes from the RUN: the first visible step
+where the two traces part. Turns and variable steps are invisible, so a
+turn is never blamed for where a move went. Over budget, a near-solution
+is told which block to take out; anything else is shown its longest row of
+one block. The suite breaks every solution two hundred ways and follows
+rung 3 back to a win.
+
+Rung 3 folds back to rung 2 when the program changes: the next block is
+asked for, never streamed. `mgState.hintsSeen` is the highest rung opened
+and `mgState.solShown` is set once rung 3 has handed out half the
+solution — the stars read both.
 ## ⭐ Three stars a level
 
 Every Puzzle Chapter level is worth up to three stars (`js/game/stars.js`,

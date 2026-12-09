@@ -1167,6 +1167,173 @@ const HE={
 "🏘️ A new goal: the Robot Village! Your robots build it, one building at a time.":
   "מטרה חדשה: כפר הרובוטים! הרובוטים שלך בונים אותו, מבנה אחרי מבנה.",
 "BUILT!":"נבנה!","VILLAGE COMPLETE!":"הכפר הושלם!","Hooray!":"הידד!",
+/* ---- 💡 the hint ladder (hints.js), and every level's idea (chapters.js, PROJECTS) ---- */
+"Your program is empty — so nothing is out of place yet.":
+  "התוכנית שלך ריקה — אז עוד אין שום דבר לא במקום.",
+"Nothing is out of place — this program works! Press ▶ Run.":
+  "שום דבר לא במקום הלא נכון — התוכנית הזאת עובדת! לחץ על ▶ הרצה.",
+"These do the same thing, one after another:":
+  "הבלוקים האלה עושים את אותו דבר, אחד אחרי השני:",
+"Look for blocks that do the same thing again and again.":
+  "תחפש בלוקים שעושים את אותו דבר שוב ושוב.",
+"This block is out of place:":
+  "הבלוק הזה לא במקום:",
+"These two blocks are the wrong way round:":
+  "שני הבלוקים האלה בסדר הפוך:",
+"Something is missing here:":
+  "משהו חסר כאן:",
+"Here the robot bumps into something:":
+  "כאן הרובוט נתקע במשהו:",
+"This is where your program and one that works go different ways:":
+  "כאן התוכנית שלך ותוכנית שעובדת הולכות לכיוונים שונים:",
+"Everything up to here is right — then the program stops too soon:":
+  "עד כאן הכול נכון — ואז התוכנית נגמרת מוקדם מדי:",
+"The level is already solved before this block:":
+  "השלב כבר פתור לפני הבלוק הזה:",
+"It works on every board you can see — but not on the secret one.":
+  "זה עובד על כל לוח שאתה רואה — אבל לא על הלוח הסודי.",
+"Start with:":
+  "תתחיל עם:",
+"Nothing to add. Press ▶ Run!":
+  "אין מה להוסיף. לחץ על ▶ הרצה!",
+"A working program uses:":
+  "תוכנית שעובדת משתמשת ב:",
+"Change it to:":
+  "תשנה אותו ל:",
+"Swap it for:":
+  "תחליף אותו ב:",
+"Take it out.":
+  "תוציא אותו.",
+"Move it:":
+  "תזיז אותו:",
+"Swap the two, so this one comes first:":
+  "תחליף ביניהם, כך שהבלוק הזה יבוא קודם:",
+"Add this block there:":
+  "תוסיף שם את הבלוק הזה:",
+"At this point, a working program does:":
+  "בנקודה הזאת, תוכנית שעובדת עושה:",
+"Next, a working program does:":
+  "אחר כך, תוכנית שעובדת עושה:",
+"Take it out — and everything after it.":
+  "תוציא אותו — ואת כל מה שאחריו.",
+"Run it one step at a time with ⏭ and watch closely.":
+  "תריץ צעד אחרי צעד עם ⏭ ותסתכל טוב.",
+"right after:":
+  "מיד אחרי:",
+"first inside:":
+  "ראשון בתוך:",
+"first under Else, inside:":
+  "ראשון מתחת לאחרת, בתוך:",
+"at the very start of your program":
+  "ממש בהתחלה של התוכנית שלך",
+"at the very start of this function":
+  "ממש בהתחלה של הפונקציה הזאת",
+"💡 The idea":
+  "💡 הרעיון",
+"🔍 Where to look":
+  "🔍 איפה לחפש",
+"🧩 The next block":
+  "🧩 הבלוק הבא",
+"Show me in my blocks":
+  "תראה לי בבלוקים שלי",
+"🔍 Which block is out of place?":
+  "🔍 איזה בלוק לא במקום?",
+"🧩 What is the next block?":
+  "🧩 מה הבלוק הבא?",
+"Get a hint":
+  "לקבל רמז",
+"Close the hint":
+  "לסגור את הרמז",
+"Give a job you do many times a name: write it once in a 🔧 function, then call it.":
+  "תן שם לעבודה שעושים הרבה פעמים: תכתוב אותה פעם אחת בפונקציה 🔧, ואז תקרא לה.",
+"Let a 🔄 While loop keep going until the job is done — then you never have to count.":
+  "תן ללולאת 🔄 כל עוד להמשיך עד שהעבודה נגמרת — ואז אף פעם לא צריך לספור.",
+"Give the robot a rule to check at every step: ♾️ Forever, with a ❓ If inside.":
+  "תן לרובוט כלל לבדוק בכל צעד: ♾️ לתמיד, ובתוכו ❓ אם.",
+"A loop inside a loop: one does a row, the other repeats the rows.":
+  "לולאה בתוך לולאה: אחת עושה שורה, והשנייה חוזרת על השורות.",
+"Let the robot decide: a ❓ If checks the board and only runs its blocks when the answer is yes.":
+  "תן לרובוט להחליט: ❓ אם בודק את הלוח ומריץ את הבלוקים שלו רק כשהתשובה היא כן.",
+"When the same blocks come again and again, put them in a 🔁 Repeat.":
+  "כשאותם בלוקים חוזרים שוב ושוב, תשים אותם בתוך 🔁 חזור.",
+"Blocks can be carried: ✊ Lift one, walk, and ⤵️ Drop it where it is needed.":
+  "אפשר לסחוב בלוקים: ✊ הרם אחד, תלך, ו⤵️ הנח אותו איפה שצריך.",
+"Plan the route on the board first: count the squares, and turn at every corner.":
+  "קודם תתכנן את המסלול על הלוח: תספור את המשבצות, ותפנה בכל פינה.",
+"Turning doesn't move the robot. Count the squares up, across and down, and put a turn at every corner.":
+  "פנייה לא מזיזה את הרובוט. תספור את המשבצות למעלה, לרוחב ולמטה, ותשים פנייה בכל פינה.",
+"When the same block comes again and again in a row, one 🔁 Repeat can do them all. Then you only have to count how many.":
+  "כשאותו בלוק חוזר שוב ושוב ברצף, 🔁 חזור אחד יכול לעשות את כולם. ואז רק צריך לספור כמה.",
+"Write the dodge for ONE wall. The second wall needs exactly the same blocks.":
+  "תכתוב את העקיפה של קיר אחד. הקיר השני צריך בדיוק את אותם בלוקים.",
+"Don't plan the route. Give the robot a rule it checks at every step: blocked? Turn. Not blocked? Move.":
+  "אל תתכנן את המסלול. תן לרובוט כלל שהוא בודק בכל צעד: חסום? פונים. לא חסום? זזים.",
+"A hole stops you until something fills it. The block can — drop it while you face the hole.":
+  "בור עוצר אותך עד שמשהו ממלא אותו. הבלוק יכול — תניח אותו כשאתה מול הבור.",
+"Solve the first hole. The second hole is the same job — so the same blocks, again.":
+  "תפתור את הבור הראשון. הבור השני הוא אותה עבודה — אז אותם בלוקים, שוב.",
+"Lift the block where it lies. The robot keeps holding it while it walks — drop it when the hole is right in front.":
+  "תרים את הבלוק איפה שהוא נמצא. הרובוט ממשיך להחזיק אותו כשהוא הולך — תניח אותו כשהבור ממש לפניך.",
+"Two jobs, one after the other: first fill the hole, then walk onto the targets and build on each one.":
+  "שתי עבודות, אחת אחרי השנייה: קודם ממלאים את הבור, ואז עולים על המטרות ובונים על כל אחת.",
+"Walking over a key picks it up — no block needed. With the key, the door is just another square.":
+  "כשעוברים על מפתח הוא נאסף לבד — לא צריך בלוק. עם המפתח, הדלת היא סתם עוד משבצת.",
+"The order matters: first a trip to the key, then back to the path and through the door.":
+  "הסדר חשוב: קודם יוצאים לקחת את המפתח, ואז חוזרים לשביל ועוברים בדלת.",
+"Each door needs the key of its own colour. Collect both keys before you reach the first door.":
+  "כל דלת צריכה את המפתח בצבע שלה. תאסוף את שני המפתחות לפני שאתה מגיע לדלת הראשונה.",
+"Step onto a portal and you come out of its twin — then keep moving the same way.":
+  "כשעולים על פורטל יוצאים מהתאום שלו — ואז ממשיכים לזוז באותו כיוון.",
+"The gate stays open only while something is on the plate. Let the block stay there, not the robot.":
+  "השער נשאר פתוח רק כל עוד משהו נמצא על הלוחית. שהבלוק יישאר שם, לא הרובוט.",
+"From the arrow tile you can only leave the way it points — turn to face that way before you move.":
+  "ממשבצת החץ אפשר לצאת רק לכיוון שהוא מצביע — תפנה לכיוון הזה לפני שאתה זז.",
+"Pick the block up at the very start and carry it: the key opens the door, and the block holds the gate.":
+  "תרים את הבלוק כבר בהתחלה ותסחוב אותו: המפתח פותח את הדלת, והבלוק מחזיק את השער.",
+"One job at a time, in the order you meet them: the hole, the gap, the key, the door.":
+  "עבודה אחת בכל פעם, לפי הסדר שבו אתה פוגש אותן: הבור, המעבר, המפתח, הדלת.",
+"🚶 Walk To finds its own way round the walls. The flag is locked — so what does the robot need first?":
+  "🚶 לך אל מוצא לבד את הדרך מסביב לקירות. הדגל נעול — אז מה הרובוט צריך קודם?",
+"🚶 Walk To always picks the NEAREST key it can reach. Once the first door is open, the nearest key is a different one.":
+  "🚶 לך אל תמיד בוחר את המפתח הכי קרוב שאפשר להגיע אליו. אחרי שהדלת הראשונה נפתחת, המפתח הכי קרוב הוא כבר מפתח אחר.",
+"Write ONE delivery — to a block, lift it, to a target, drop it. Then let a 🔁 Repeat do it three times.":
+  "תכתוב משלוח אחד — אל בלוק, להרים, אל מטרה, להניח. ואז תן ל-🔁 חזור לעשות אותו שלוש פעמים.",
+"The gate is open only while its plate is pressed. Something has to stay on the plate when you walk away — and it can't be the robot.":
+  "השער פתוח רק כשהלוחית שלו לחוצה. משהו צריך להישאר על הלוחית כשאתה הולך — וזה לא יכול להיות הרובוט.",
+"Run it and watch where the robot first goes the wrong way. The turn just before that is the bug.":
+  "תריץ ותראה איפה הרובוט פונה לראשונה לכיוון הלא נכון. הפנייה שממש לפני זה היא הבאג.",
+"Count the squares along the wall on the board, then count what the loop does. They are not the same number.":
+  "תספור את המשבצות לאורך הקיר על הלוח, ואז תספור מה הלולאה עושה. זה לא אותו מספר.",
+"Read the program one block at a time. The robot tries to drop a block — but when did it ever lift one?":
+  "תקרא את התוכנית בלוק אחרי בלוק. הרובוט מנסה להניח בלוק — אבל מתי הוא בכלל הרים אחד?",
+"Watch the robot at the hole. To fill it, the robot has to drop the block while it is still facing the hole.":
+  "תסתכל על הרובוט ליד הבור. כדי למלא אותו, הרובוט צריך להניח את הבלוק כשהוא עוד מול הבור.",
+"Everything inside a 🔁 Repeat happens every time; a block after it happens once. Which step is needed every time?":
+  "כל מה שבתוך 🔁 חזור קורה בכל פעם; בלוק שאחריו קורה רק פעם אחת. איזה צעד צריך לקרות בכל פעם?",
+"❓ If has two parts: the blocks for yes, and the ones under Else for no. The build is in the wrong part.":
+  "ל-❓ אם יש שני חלקים: הבלוקים של כן, והבלוקים שמתחת לאחרת של לא. הבנייה נמצאת בחלק הלא נכון.",
+"Fix the first thing that goes wrong, then run it again. The second bug only shows itself after that.":
+  "תתקן את הדבר הראשון שמשתבש, ואז תריץ שוב. הבאג השני מופיע רק אחרי זה.",
+"Keep the biggest number so far in a 📦 variable. At every block, if the new number is bigger, it becomes the biggest.":
+  "תשמור את המספר הכי גדול עד עכשיו במשתנה 📦. בכל בלוק, אם המספר החדש גדול יותר, הוא נהיה הכי גדול.",
+"A total starts at 0 and grows: every time you read a number, add it to the total.":
+  "סכום מתחיל ב-0 וגדל: בכל פעם שקוראים מספר, מוסיפים אותו לסכום.",
+"A count starts at 0. Add 1 only when the number passes the test — that is a ❓ If inside the loop.":
+  "ספירה מתחילה ב-0. מוסיפים 1 רק כשהמספר עובר את הבדיקה — זה ❓ אם בתוך הלולאה.",
+"You want WHERE the 7 is, not the 7. When you find it, 📖 Read the robot's own column into a variable.":
+  "צריך את המקום של ה-7, לא את ה-7. כשמוצאים אותו, 📖 קוראים למשתנה את העמודה שהרובוט עומד בה.",
+"One rule for every maze, checked at every step, forever: blocked? Turn. Clear? Move.":
+  "כלל אחד לכל מבוך, שבודקים בכל צעד, לתמיד: חסום? פונים. פנוי? זזים.",
+"A job you do many times gets a name: write it once in a 🔧 function, then call it as often as you need.":
+  "עבודה שעושים הרבה פעמים מקבלת שם: כותבים אותה פעם אחת בפונקציה 🔧, ואז קוראים לה כמה פעמים שצריך.",
+"Walk the row comparing each block with the next, and swap when they're the wrong way round. Walk it enough times and the row is sorted.":
+  "תעבור על השורה ותשווה כל בלוק לבלוק שאחריו, ותחליף כשהם הפוכים. כשעוברים מספיק פעמים, השורה מסודרת.",
+"A wall is a row of bricks, and the house is four walls the same length — a loop inside a loop.":
+  "קיר הוא שורה של לבנים, והבית הוא ארבעה קירות באותו אורך — לולאה בתוך לולאה.",
+"Two rows: one going, one coming back. The U-turn in between is two turns, a step down and a step back.":
+  "שתי שורות: אחת הלוך ואחת חזור. הסיבוב באמצע הוא שתי פניות, צעד למטה וצעד אחורה.",
+"The fence has two long sides and two short ones. One loop for a long side, one for a short side — and a loop round both.":
+  "לגדר יש שתי צלעות ארוכות ושתיים קצרות. לולאה אחת לצלע ארוכה, אחת לצלע קצרה — ולולאה מסביב לשתיהן.",
 /* ---- 📤 send a level to a friend (share.js) ---- */
 "Send to a friend":"שלח לחבר",
 "Send it to a friend with a link or a QR code":"שלח אותו לחבר בקישור או בקוד לסריקה",
@@ -1278,7 +1445,9 @@ const HE_N={
   "{n} blocks is the whole budget — a 🔁 Repeat is how a short program does a long job.":
     "{n} בלוקים זה כל התקציב — 🔁 חזור זה איך שתוכנית קצרה עושה עבודה ארוכה.",
   "You already have {n} of these. Delete one to make another.":
-    "כבר יש לך {n} כאלה. תמחק אחד כדי להכין עוד."
+    "כבר יש לך {n} כאלה. תמחק אחד כדי להכין עוד.",
+  "Hint {n} of {n}":"רמז {n} מתוך {n}",
+  "Too many blocks: {n} of {n}.":"יותר מדי בלוקים: {n} מתוך {n}.",
 };
 
 /* Ignoring emoji means two different English strings can normalise to the
@@ -1353,7 +1522,9 @@ const SCOPED=[
                       "Well":"באר","Market Stall":"דוכן שוק","Floor":"רצפה","Path":"שביל","Rug":"שטיח",
                       "Tree":"עץ","Flower":"פרח","Hedge":"גדר חיה","Planter":"עציץ","Fountain":"מזרקה",
                       "Fence":"גדר","Lamp":"פנס","Bench":"ספסל","Table":"שולחן","Crate":"ארגז",
-                      "Barrel":"חבית","Gem":"אבן חן","Mailbox":"תיבת דואר","Statue":"פסל","Campfire":"מדורה"}]
+                      "Barrel":"חבית","Gem":"אבן חן","Mailbox":"תיבת דואר","Statue":"פסל","Campfire":"מדורה"}],
+  /* the hint card's name for VoiceOver; a bare "Hint" elsewhere could be anything */
+  ["#mgHint",       {"Hint":"רמז"}]
 ];
 
 /* Entries whose emoji sit INSIDE the sentence, not at its edges. The
@@ -2253,6 +2424,8 @@ const HE_T={
 "start {n},{n}":"התחלה {1},{2}",
 /* ---- version row ---- */
 "Version {s}":"גרסה {1}",
+/* ---- 💡 hints: what the robot said can be any value, minus sign and all ---- */
+"Your robot says {s} here, but the answer is {s}.":"הרובוט שלך אומר כאן {1}, אבל התשובה היא {2}.",
 };
 
 /* ---- pattern index ----

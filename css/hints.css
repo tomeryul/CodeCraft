@@ -1,0 +1,79 @@
+/* =====================================================================
+   💡 The hint ladder (js/game/hints.js)
+   ---------------------------------------------------------------------
+   Three things on screen:
+
+   - The 💡 beside the level's goal, at the end of its first line. It
+     floats there (absolute, in #mgPanel) and the goal leaves room for it,
+     so it costs the board nothing: mgFitBoard skips it, and the goal's
+     room is reserved from the moment the level opens, never added later.
+     Gold, because it is the one thing on the board that is about help.
+   - The card, first in the strip under the board (#mgRead), where the
+     lesson card and the bug line already live. One rung at a time, each
+     with its own small heading; the button at its foot asks the next
+     question.
+   - The mark on a block in the list, when the card says "show me": a
+     dashed ring on the block itself, or a bar where a block is missing.
+
+   No curve is typed here (test/motion.js): presses use the tokens in
+   css/apple.css. Nothing is translucent over moving content, so
+   reduced-transparency has nothing to make solid.
+   ===================================================================== */
+#boardTab #mgPanel{position:relative;}
+#mgHintBtn{display:none;}
+#mgPanel.hint #mgHintBtn{display:flex;position:absolute;top:0;inset-inline-end:0;z-index:2;
+  width:40px;height:40px;padding:0;margin:0;align-items:center;justify-content:center;
+  border-radius:var(--r-ctl);background:rgba(255,214,107,.12);border:1px solid rgba(255,214,107,.42);
+  box-shadow:none;color:var(--accent2);font-family:inherit;font-size:var(--fs-lg);line-height:1;cursor:pointer;
+  transition:transform var(--dur-quick) var(--ease-settle),background-color var(--dur-quick) var(--ease-settle);}
+#mgHintBtn .ui-emoji{width:20px;height:20px;}
+#mgHintBtn:active{transform:scale(.94);background:rgba(255,214,107,.26);}
+#mgHintBtn[aria-expanded="true"]{background:rgba(255,214,107,.26);border-color:var(--accent2);}
+/* after the second run that missed: the dot every "something is here for
+   you" badge in the game uses. It does not move. */
+#mgHintBtn.offer::after{content:"";position:absolute;top:-4px;inset-inline-end:-4px;width:11px;height:11px;
+  border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--panel);}
+/* the goal makes room at the end of its first line, and is never shorter
+   than the button beside it */
+#mgPanel.hint #mgGoal{padding-inline-end:48px;min-height:40px;box-sizing:border-box;}
+
+/* ---- the card ---- */
+#mgHint{margin:0 0 10px;padding:10px 12px 12px;border-radius:var(--r-card);
+  background:rgba(255,214,107,.07);border:1px solid rgba(255,214,107,.30);}
+#mgHint[hidden],#mgHint [hidden],#mgHint .hn-show[hidden],#mgHint .hn-more[hidden]{display:none;}
+#mgHint .hn-head{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+#mgHint .hn-badge{font-size:var(--fs-xs);font-weight:var(--fw-bold);letter-spacing:.06em;text-transform:uppercase;
+  color:var(--accent2);background:rgba(255,214,107,.16);padding:3px 9px;border-radius:999px;}
+#mgHint .hn-x{width:36px;height:36px;padding:0;margin:0;display:flex;align-items:center;justify-content:center;
+  border:0;border-radius:var(--r-ctl);background:none;box-shadow:none;color:var(--ink2);
+  font-family:inherit;font-size:var(--fs-md);cursor:pointer;
+  transition:background-color var(--dur-quick) var(--ease-settle);}
+#mgHint .hn-x:active{background:var(--glass-on);}
+#mgHint .hn-rung{padding-top:6px;}
+#mgHint .hn-rung+.hn-rung{margin-top:10px;padding-top:10px;border-top:1px solid var(--hair);}
+#mgHint .hn-sec{font-size:var(--fs-xs);font-weight:var(--fw-bold);letter-spacing:.05em;text-transform:uppercase;
+  color:var(--accent2);margin:0 0 6px;}
+#mgHint .hn-tx{margin:0 0 7px;font-size:var(--fs-md);font-weight:var(--fw-regular);line-height:1.45;color:var(--ink);}
+#mgHint .hn-body>:last-child{margin-bottom:0;}
+/* a block, exactly as the list draws it, and not a thing to press */
+#mgHint .hn-chip{margin:0 0 8px;pointer-events:none;}
+#mgHint .hn-chip .blk{margin:0;cursor:default;}
+#mgHint .hn-run{display:flex;align-items:center;gap:10px;margin:0 0 8px;}
+#mgHint .hn-run .hn-chip{flex:1 1 auto;min-width:0;margin:0;}
+#mgHint .hn-times{flex:0 0 auto;font-size:var(--fs-lg);font-weight:var(--fw-bold);color:var(--accent2);}
+#mgHint .hn-show,#mgHint .hn-more{display:block;width:100%;min-height:44px;margin:8px 0 0;padding:10px 12px;
+  border-radius:var(--r-ctl);font-family:inherit;font-size:var(--fs-sm);font-weight:var(--fw-bold);
+  text-align:center;cursor:pointer;box-shadow:none;
+  transition:transform var(--dur-quick) var(--ease-settle),background-color var(--dur-quick) var(--ease-settle);}
+#mgHint .hn-show{background:var(--glass-hi);border:1px solid var(--hair);color:var(--ink);}
+#mgHint .hn-more{margin-top:12px;background:rgba(255,214,107,.16);border:1px solid rgba(255,214,107,.42);color:var(--accent2);}
+#mgHint .hn-show:active,#mgHint .hn-more:active{transform:scale(.97);}
+html.he #mgHint .hn-tx,html.he #mgHint .hn-sec{direction:rtl;text-align:right;}
+
+/* ---- the mark in the list ---- */
+#programEl .blk.hn-here,#programEl .blk.hn-in{outline:2.5px dashed var(--accent2);outline-offset:2px;}
+#programEl .blk.hn-after,#programEl .blk.hn-before{position:relative;}
+#programEl .blk.hn-after::after,#programEl .blk.hn-before::before{content:"";position:absolute;
+  left:10px;right:10px;height:4px;border-radius:2px;background:var(--accent2);pointer-events:none;}
+#programEl .blk.hn-after::after{bottom:-8px;}
+#programEl .blk.hn-before::before{top:-8px;}

@@ -12,17 +12,23 @@ const PROJECTS=[
    desc:"Lay the walls of the Big House: paint every tile of the 4×4 outline. Your robot drops a brick on the tile it's STANDING on. Budget: 8 blocks — you'll need a loop inside a loop!",
    allowed:CHALLENGE_BLOCKS,
    start:{x:2,y:2,dir:1},
-   cells:[[2,2],[3,2],[4,2],[5,2],[5,3],[5,4],[5,5],[4,5],[3,5],[2,5],[2,4],[2,3]]},
+   cells:[[2,2],[3,2],[4,2],[5,2],[5,3],[5,4],[5,5],[4,5],[3,5],[2,5],[2,4],[2,3]],
+   idea:"A wall is a row of bricks, and the house is four walls the same length — a loop inside a loop.",
+   sol:[{t:"repeat",n:4,body:[{t:"repeat",n:3,body:[{t:"build"},{t:"move"}]},{t:"turnR"}]}]},
   {id:"car",em:"🚗",name:"Race Car",diff:2,coins:250,xp:100,maxBlocks:12,gw:8,gh:6,needs:"house",
    desc:"Build the car body: fill the whole 5×2 plate. Paint one row, make a U-turn, paint the row back. Budget: 12 blocks.",
    allowed:CHALLENGE_BLOCKS,
    start:{x:1,y:2,dir:1},
-   cells:[[1,2],[2,2],[3,2],[4,2],[5,2],[1,3],[2,3],[3,3],[4,3],[5,3]]},
+   cells:[[1,2],[2,2],[3,2],[4,2],[5,2],[1,3],[2,3],[3,3],[4,3],[5,3]],
+   idea:"Two rows: one going, one coming back. The U-turn in between is two turns, a step down and a step back.",
+   sol:[{t:"repeat",n:5,body:[{t:"build"},{t:"move"}]},{t:"turnR"},{t:"move"},{t:"turnR"},{t:"move"},{t:"repeat",n:5,body:[{t:"build"},{t:"move"}]}]},
   {id:"park",em:"🎡",name:"Theme Park",diff:3,coins:400,xp:160,maxBlocks:9,gw:8,gh:7,needs:"car",
    desc:"Fence the whole Theme Park: paint the 6×5 outline. The sides have DIFFERENT lengths — two loops inside one loop. Budget: 9 blocks. This is expert work!",
    allowed:CHALLENGE_BLOCKS,
    start:{x:1,y:1,dir:1},
-   cells:[[1,1],[2,1],[3,1],[4,1],[5,1],[6,1],[6,2],[6,3],[6,4],[6,5],[5,5],[4,5],[3,5],[2,5],[1,5],[1,4],[1,3],[1,2]]},
+   cells:[[1,1],[2,1],[3,1],[4,1],[5,1],[6,1],[6,2],[6,3],[6,4],[6,5],[5,5],[4,5],[3,5],[2,5],[1,5],[1,4],[1,3],[1,2]],
+   idea:"The fence has two long sides and two short ones. One loop for a long side, one for a short side — and a loop round both.",
+   sol:[{t:"repeat",n:2,body:[{t:"repeat",n:5,body:[{t:"build"},{t:"move"}]},{t:"turnR"},{t:"repeat",n:4,body:[{t:"build"},{t:"move"}]},{t:"turnR"}]}]},
   {id:"sort",em:"🔢",name:"Sort the Blocks",diff:2,coins:300,xp:120,maxBlocks:30,gw:3,gh:2,needs:"house",
    desc:"The numbered blocks are jumbled! The top row is free space. Use ✊ Lift and ⤵️ Drop to arrange them 1·2·3 across the bottom row — your very first sorting algorithm!",
    allowed:SORT_BLOCKS,
@@ -165,7 +171,8 @@ function ccToProj(row){
     maxBlocks:row.max_blocks,gw:row.gw,gh:row.gh,
     desc:"Community challenge by "+row.author_name+(sort?" — sort the numbered blocks into order":" — paint the whole blueprint")+" within "+row.max_blocks+" blocks!",
     allowed:CHALLENGE_BLOCKS,start:{x:row.start_x,y:row.start_y,dir:row.start_dir},cells:row.cells,initial:initial,tiles:row.tiles||[],
-    cases:row.cases||[],preset:row.preset||null};
+    cases:row.cases||[],preset:row.preset||null,
+    sol:row.solution||null};   // the author's proof: only the 💡 hints read it (hints.js)
 }
 // a multi-level community challenge → a playable pack (levels stored in row.stages)
 function ccToPack(row){
@@ -992,7 +999,7 @@ function mgFitBoard(aspect,cols,rows){
   let used=mg(cv)+(parseFloat(tab.paddingTop)||0)+(parseFloat(tab.paddingBottom)||0);
   for(const el of panel.children){
     // the rotate buttons beside a Tower board share the board's row
-    if(el===cv||el.id==="mgRead"||!el.offsetParent||el.classList.contains("t3side-btn"))continue;
+    if(el===cv||el.id==="mgRead"||el.id==="mgHintBtn"||!el.offsetParent||el.classList.contains("t3side-btn"))continue;
     used+=el.getBoundingClientRect().height+mg(el);
   }
   /* What is left after the fixed rows is shared. The reading area keeps a
@@ -2047,6 +2054,7 @@ function mgEnter(proj0){
   mgCaseStrip();mgVarsUI();
   $("mgCost").innerHTML="";
   $("mgSpeedBtn").textContent=(player.mgSpeed||1)+"×";
+  if(window.hintEnter)hintEnter();   // 💡 the hint ladder, on a level that has a solution (hints.js)
   if(typeof starsLine==="function")starsLine();   // off, until packEnter says which level this is
   setTab("board"); // show the goal & blueprint first, code is one tap away
 }
@@ -2054,6 +2062,7 @@ function mgExit(reopen){
   if(!mgState)return;
   mgStop();
   if(window.tmClear)tmClear();
+  if(window.hintExit)hintExit();
   player.projPrograms[mgState.proj.id]=packProg(mgRobot);
   if(typeof pyStash==="function")pyStash(mgState.proj.id,mgRobot);
   mgSaveDraft();          // leaving is the commonest way work was lost
@@ -2096,7 +2105,9 @@ function mgExit(reopen){
 }
 function mgReset(){
   if(!mgState)return;
-  if(window.tmReset)tmReset();   // the time machine lets go of the board it was showing
+  // the time machine lets go of the board it was showing — never for a hint's
+  // quiet run (hints.js), which is not the board on screen
+  if(window.tmReset&&!mgState.sim)tmReset();
   const p=mgState.proj;
   const rs={x:p.start.x,y:p.start.y,dir:p.start.dir};mgSeed(rs,p);
   mgState.robot=rs;
@@ -2111,6 +2122,7 @@ function mgUpdateCount(){
   el.style.color=over?"#ff5d73":"";
   if(window.tmProg)tmProg();     // a recording of the old program is not this program's
   if(typeof bugHuntSync==="function")bugHuntSync();   // 🐞 a bug level's line under the board
+  if(window.hintSync)hintSync();     // 💡 what a hint said was about the old program
   updateChips(); // keep the block budget visible on the challenge chip while coding
 }
 /* ---------------- test cases: one program, many inputs ----------------
@@ -2186,6 +2198,7 @@ function mgStep(){
     const prog=mgRobot.program;
     if(!progSize(mgRobot)){toast(st.proj.pyl?"🐍 Type your program first!":"🧩 Add some blocks first!");return;}
     setTab("board");
+    if(window.hintRunStart)hintRunStart();
     st.cases=mgCases(st.proj);st.ci=0;st.results=[];st.failMsg=null;st.failAt=-1;st.costs=[];
     st.stepping=true;
     st.runSize=progSize(mgRobot);         // ⭐ stars.js
@@ -2204,7 +2217,7 @@ function mgSpeedCycle(){
 }
 // the robot's variables, live, right under the board
 function mgVarsUI(){
-  const el=$("mgVars");if(!el)return;
+  const el=$("mgVars");if(!el||(mgState&&mgState.sim))return;
   const v=(mgRobot&&mgRobot.vars)||{},ks=Object.keys(v);
   const rb=mgState&&mgState.robot; // `held` lives on the BOARD state, not on mgRobot
   // bail only when there is genuinely nothing to show — a carried block counts even
@@ -2267,6 +2280,7 @@ function mgRun(){
     :"🚫 Too many blocks ("+n+"/"+mgState.proj.maxBlocks+") — squeeze more into loops! 🔁");return;}
   mgState.runSize=n;                    // what this run is worth in ⭐ (stars.js)
   setTab("board"); // watch the robot build
+  if(window.hintRunStart)hintRunStart();
   mgState.cases=mgCases(mgState.proj);
   mgState.ci=0;mgState.results=[];mgState.failMsg=null;mgState.failAt=-1;mgState.costs=[];
   mgState.stepping=false;               // ▶ takes over from ⏭ Step
@@ -2282,6 +2296,7 @@ function mgRun(){
 }
 function mgStop(){
   if(!mgState)return;
+  if(mgState.sim){mgState.running=false;return;}   // a hint's quiet run (hints.js)
   clearInterval(mgState.timer);mgState.timer=null;
   mgState.running=false;
   if(mgRobot){mgRobot.running=false;mgRobot.curUid=null;}
@@ -2297,17 +2312,25 @@ function mgRunTick(){
   if(st&&st.running&&st.hold>0){st.hold--;return;}
   mgTick();
 }
+/* One action has run. On the board it is a step on the time machine's
+   track; in a hint's quiet run (hints.js, `st.sim`) it is a line in that
+   run's own trace instead, and nothing on screen hears of it. */
+function mgRec(st,b,was){
+  if(st.sim){if(st.onRec)st.onRec(st,b,was);return;}
+  if(window.tmRec)tmRec(st,b,was);
+}
 function mgTick(){
   const st=mgState;
   if(!st||!st.running)return;
   // the time machine may be showing an earlier step: the run carries on from
   // where it really is, never from the step being looked at
-  if(window.tmLive)tmLive();
+  if(window.tmLive&&!st.sim)tmLive();
   // Runaway guard. It has to scale with the level's own block budget: a
   // straight-line program executes every block at least once, so a 999-block level
   // could never finish under a flat 500. ×20 leaves generous room for loops, and
   // every level built before budgets grew past 25 keeps exactly the old cap.
   if(++st.steps>Math.max(500,(st.proj.maxBlocks|0)*20)){
+    if(st.sim){st.running=false;st.end="long";return;}   // judged by the hint, not told
     mgStop();
     // A ♾️ program is SUPPOSED to run out of steps — it wins early when the goal
     // is met, so reaching the cap just means it isn't there yet. Judge it properly
@@ -2318,7 +2341,7 @@ function mgTick(){
     if(st.cases&&st.cases.length>1){mgFinish();return;}
     toast("♾️ Your program ran too long — something is looping forever!");return;
   }
-  if(st.wait>0){st.wait--;if(window.tmRec)tmRec(st,null,null);mgDraw();return;} // ⏱️ Wait holds the robot still for n ticks
+  if(st.wait>0){st.wait--;mgRec(st,null,null);mgDraw();return;} // ⏱️ Wait holds the robot still for n ticks
   let guard=0;
   while(guard++<60){
     const fr=st.frames[st.frames.length-1];
@@ -2349,6 +2372,7 @@ function mgTick(){
       const f=routineOf(mgRobot,b.fn);
       if(!f.body.length){fr.i++;continue;}
       if(st.frames.length>30){ // recursion without a base case — say so, don't hang
+        if(st.sim){st.running=false;st.end="deep";return;}
         mgStop();toast("🔁 Function "+b.fn+" called itself too many times — it never stops!");return;
       }
       const saved=fnEnter(mgRobot,f,b);
@@ -2405,7 +2429,7 @@ function mgTick(){
     else if(b.t==="move")mgMoveAhead(st,rb);
     // 🚶 Walk To takes one tile a tick, so the same block stays current
     // until it arrives
-    else if(b.t==="goNear"&&mgWalkTick(st,b,fr)){if(window.tmRec)tmRec(st,b,was);mgLookAct(st,b.t,was);mgDraw();mgVarsUI();return;}
+    else if(b.t==="goNear"&&mgWalkTick(st,b,fr)){mgRec(st,b,was);mgLookAct(st,b.t,was);mgDraw();mgVarsUI();return;}
     else if(b.t==="turnL")rb.dir=(rb.dir+3)%4;
     else if(b.t==="turnR")rb.dir=(rb.dir+1)%4;
     else if(b.t==="build"){const kk=rb.x+"_"+rb.y;if(!rb.bricks.has(kk)){rb.bricks.add(kk);rb.brickNo[kk]=rb.nextNo++;}sfx(430,.03);}
@@ -2436,7 +2460,7 @@ function mgTick(){
     fr.i++;
     // one action, one step on the time machine's track — taken before the
     // goal is judged, so the step that wins a level is on it too
-    if(window.tmRec)tmRec(st,b,was);
+    mgRec(st,b,was);
     mgLookAct(st,b.t,was);
     mgDraw();mgVarsUI();
     // A ♾️ Forever program never runs out of blocks, so the goal can't be checked
@@ -2577,6 +2601,7 @@ function mgGoalMet(st){return mgCheck(st||mgState).ok;}
 // program is re-run on each one before anything is celebrated.
 function mgFinish(){
   const st=mgState;
+  if(st&&st.sim){st.running=false;st.end=st.end||"end";return;}   // hints.js judges it
   mgStop();
   // tolerate being called without mgRun having set the case state up (the smoke
   // suite drives mgTick/mgFinish by hand in a dozen places)
@@ -2609,6 +2634,7 @@ function mgFinish(){
   }else toast(st.failMsg);
   sfx(220,.12);
   if(typeof ccFeel==="function")ccFeel("error");
+  if(window.hintFailed)hintFailed();   // 💡 after a second miss, the hint says it is there
 }
 /* A win is a moment, then a choice (.claude/skills/game-app-design §4).
    It used to be a toast and a jump: an Academy lesson or a chapter level
@@ -2750,6 +2776,7 @@ function mgLook(){
 /* An action just ran: walk to where it went, or play its clip. Returns
    nothing; sets how many ticks a ▶ run holds for it (mgRunTick). */
 function mgLookAct(st,t,was){
+  if(st.sim)return;
   const L=mgLook();if(!L)return;
   const rb=L.rb, T=mgClock(), ms=st.tickMs||340, quick=st.stepping||st.fast;
   const z=rb.z||0, d=Math.abs(rb.x-was.x)+Math.abs(rb.y-was.y);
@@ -2896,7 +2923,7 @@ function mgSlab(cv,on){
   cv._edgeH=null;           // the slab has no border; mgCanvasSize reads it again
 }
 function mgDraw(){
-  if(!mgState)return;
+  if(!mgState||mgState.sim)return;
   if($("boardTab").style.display==="none")return; // board hidden — nothing to draw
   const cv=$("mgCanvas"),st=mgState,p=st.proj;
   mgSlab(cv,true);          // before the fit: the slab's face takes room under the board
