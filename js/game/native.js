@@ -96,6 +96,8 @@ function nativeBack(){
   if(gate&&gate.classList.contains("open"))return true;
   /* the 📤 card (share.js) sits over everything below it: Back shuts it */
   if(typeof shareCardOpen==="function"&&shareCardOpen()){shareCloseCard();return true;}
+  /* the village's build card is over the world: Back puts it away */
+  if(typeof villageCardIsOpen==="function"&&villageCardIsOpen()){villageCardClose();return true;}
 
   const del=$("delacc");
   if(del&&del.classList.contains("open")){

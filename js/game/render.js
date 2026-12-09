@@ -121,7 +121,7 @@ function draw(t){
     const ed=$("editor");
     if(ed.classList.contains("open")&&!ed.classList.contains("max")&&innerWidth<920)ty+=h*0.24/cam.scale;
     cam.x=lerp(cam.x,(r.rx+.5)*TILE,.12);cam.y=lerp(cam.y,ty,.12);
-  }
+  }else if(camAim){cam.x=lerp(cam.x,camAim.x,.12);cam.y=lerp(cam.y,camAim.y,.12);}
   cam.x=clamp(cam.x,0,W*TILE);cam.y=clamp(cam.y,0,H*TILE);
   ctx.translate(w/2,h/2);ctx.scale(cam.scale,cam.scale);ctx.translate(-cam.x,-cam.y);
   const x0=clamp(Math.floor((cam.x-w/2/cam.scale)/TILE)-1,0,W-1);

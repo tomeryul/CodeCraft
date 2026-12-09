@@ -268,6 +268,20 @@ read through `villageState()` because a save can come from a file;
 The amounts are set so a fleet running loops gets there and one robot
 driven by hand does not — that is the point. Change them with that in mind.
 
+**What a building needs is one set of rows, drawn in three places**
+(`villageNeeds` → `villageNeedsHTML`, numbers by `vnFill`, in place): each
+resource delivered/needed, how many are still missing, and how many are in
+the 🏦 Bank and the robots' 🎒 bags (striped on the bar beside what was
+delivered); the fleet is a row where a building asks for one. The journey
+card shows them as chips (`step.chips`, never a total like "23/70"). A tap
+on the site, on a standing building, or on that journey card opens the
+**build card** (`#vilCard`, `villageCardOpen`) over the world where the
+journey card stands: it grows out of the tap, the camera glides so the site
+sits above it (`camAim` in `input.js`/`render.js`, let go by any drag), and
+✕, Back, Escape, a tap elsewhere or any sheet closes it and hands the camera
+back. The village page's strip of six is buttons: any building, built or to
+come, shows its own card (`villageSel`). `test/village.js`.
+
 ## 🚶 Walk To on a board
 
 A challenge board can hand out the world's 🚶 Walk To (`goNear`): it

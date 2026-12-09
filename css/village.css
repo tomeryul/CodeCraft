@@ -9,7 +9,9 @@
    ===================================================================== */
 .vil-sec{display:flex;flex-direction:column;gap:10px;padding:2px 0 6px;}
 
-/* the six, in order, on one line: built, being built, still to come */
+/* the six, in order, on one line: built, being built, still to come.
+   Each is a button: the card under the strip shows the one picked, and a
+   dot under it says which (village.js, villageSel). */
 .vil-strip{display:flex;align-items:center;justify-content:space-between;gap:4px;
   position:relative;padding:4px 2px 2px;}
 .vil-strip::before{content:"";position:absolute;left:22px;right:22px;top:50%;height:3px;
@@ -21,6 +23,13 @@
 .vil-dot.done{opacity:1;background:rgba(84,214,106,.16);border-color:rgba(84,214,106,.7);}
 .vil-dot.now{opacity:1;background:rgba(255,214,107,.16);border-color:var(--accent2);
   box-shadow:0 0 0 4px rgba(255,214,107,.16);}
+button.vil-dot{padding:0;color:inherit;cursor:pointer;}
+button.vil-dot:active{transform:scale(.92);}
+.vil-dot.sel{opacity:1;}
+.vil-dot.sel::after{content:"";position:absolute;left:50%;bottom:-10px;width:6px;height:6px;margin-left:-3px;
+  border-radius:50%;background:var(--ink);}
+.vil-strip:has(.vil-dot.sel){padding-bottom:12px;}
+.vil-strip:has(.vil-dot.sel)::before{margin-top:-4px;}
 
 /* the building being built: its picture, its name, what it will give */
 .vil-head{display:flex;align-items:center;gap:12px;}
@@ -32,6 +41,11 @@
 .vil-hd small{font-size:var(--fs-sm);font-weight:var(--fw-medium);color:var(--ink2);line-height:1.4;}
 .vil-pay{font-size:var(--fs-sm);font-weight:var(--fw-bold);color:var(--accent2);}
 .vil-btns{display:flex;flex-wrap:wrap;gap:8px;}
+/* where a building stands in the order: built, or still to come */
+.vil-hd small.vil-state{font-weight:var(--fw-bold);}
+.vil-hd small.vil-state.ok{color:#7be08c;}
+.vil-hd small.vil-state.now{color:var(--accent2);}
+.vil-card.later .vil-em{opacity:.75;}
 .vil-btns .ord-go{padding:8px 14px;}
 
 /* before the journey is over, and after the last building */
@@ -54,3 +68,97 @@
   background:rgba(84,214,106,.08);border:1px solid rgba(84,214,106,.22);}
 .vil-built .vil-em{width:40px;height:40px;font-size:26px;}
 .vil-built .vil-em .ui-emoji svg{width:32px;height:32px;}
+
+/* ---------------------------------------------------------------------
+   What a building needs (villageNeedsHTML): the same rows on the page and
+   on the build card in the world. A row is the resource, what was
+   delivered out of what is needed, a bar, and under it how many are still
+   missing and where more of it already is — in the 🏦 Bank, in the
+   robots' 🎒 bags. The bar shows that too: delivered in gold, and striped
+   beside it what you hold and have not brought yet. Green once it is in.
+   --------------------------------------------------------------------- */
+.vn-list{display:flex;flex-direction:column;gap:9px;}
+.vn-h{font-size:var(--fs-sm);font-weight:var(--fw-bold);color:var(--ink2);}
+.vn-row{display:flex;align-items:flex-start;gap:10px;}
+.vn-ic{flex:0 0 auto;width:34px;height:34px;border-radius:var(--r-ctl);display:flex;align-items:center;
+  justify-content:center;font-size:20px;line-height:1;background:rgba(0,0,0,.24);}
+.vn-ic .ui-emoji svg{width:22px;height:22px;}
+.vn-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;}
+.vn-top{display:flex;align-items:center;gap:6px;font-size:var(--fs-sm);font-weight:var(--fw-bold);color:var(--ink);}
+.vn-nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.vn-n{flex:0 0 auto;font-variant-numeric:tabular-nums;color:var(--ink);}
+.vn-ok{display:none;line-height:1;}
+.vn-ok .ui-emoji svg{width:16px;height:16px;}
+.vn-row.done .vn-ok{display:inline-flex;}
+.vn-row.done .vn-n{color:#7be08c;}
+.vn-bar{display:flex;height:10px;border-radius:999px;background:rgba(0,0,0,.34);overflow:hidden;}
+.vn-bar i{display:block;flex:0 0 auto;height:100%;width:0;}
+.vn-got{border-radius:999px;background:linear-gradient(90deg,#ffd66b,#e98c20);}
+.vn-have{background:repeating-linear-gradient(135deg,rgba(255,214,107,.55) 0 4px,rgba(255,214,107,.2) 4px 8px);
+  border-radius:0 999px 999px 0;}
+.vn-row.done .vn-got{background:linear-gradient(90deg,#8ff0a0,#3fbf5c);}
+.vn-sub{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;font-size:var(--fs-xs);
+  font-weight:var(--fw-bold);color:var(--ink2);}
+.vn-sub [hidden]{display:none !important;}
+.vn-row.done .vn-sub{display:none;}
+.vn-miss{color:#ffb35c;}
+.vn-bank,.vn-bag{display:inline-flex;align-items:center;gap:3px;}
+.vn-bank .ui-emoji svg,.vn-bag .ui-emoji svg{width:14px;height:14px;}
+
+/* what it gives: the power, and the coins it pays when it stands */
+.vn-gift{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:var(--r-ctl);
+  background:rgba(255,214,107,.08);border:1px solid rgba(255,214,107,.24);}
+.vn-gem{flex:0 0 auto;font-size:22px;line-height:1;}
+.vn-gem .ui-emoji svg{width:24px;height:24px;}
+.vn-gift .vil-hd{flex:1;}
+.vn-gift .vil-hd b{font-size:var(--fs-sm);}
+
+/* ---------------------------------------------------------------------
+   The build card (village.js, villageCardOpen): over the world, standing
+   where the journey card stands, which steps aside while it is up. Solid,
+   like the object menu, so it needs no reduced-transparency answer. It
+   grows out of what was tapped and shrinks back into it — the object
+   menu's motion (apple.css §7): from .95, --ease-settle, out faster than
+   in, laid out while hidden so it can be measured before it shows.
+   --------------------------------------------------------------------- */
+#vilCard{position:fixed;left:14px;right:14px;bottom:calc(var(--tb-space) + 70px);z-index:21;
+  max-width:520px;margin:0 auto;box-sizing:border-box;
+  max-height:calc(var(--vh,100vh) - var(--tb-space) - 70px - 110px);overflow-y:auto;overscroll-behavior:contain;
+  display:flex;flex-direction:column;gap:11px;padding:12px 14px 14px;
+  background:var(--panel);border:1px solid var(--hair);border-radius:var(--r-card);
+  box-shadow:0 12px 34px rgba(0,0,0,.5);
+  visibility:hidden;pointer-events:none;opacity:0;transform:scale(.95);
+  transition:opacity 140ms var(--ease-settle),transform 140ms var(--ease-settle),visibility 0s linear 140ms;}
+#vilCard.open{visibility:visible;pointer-events:auto;opacity:1;transform:scale(1);
+  transition:opacity var(--dur-quick) var(--ease-settle),transform 180ms var(--ease-settle),visibility 0s;}
+body:has(#vilCard.open) #journey{display:none !important;}
+/* anything that covers the world hides it the same frame; the next tick
+   (villageCardLive) closes it properly and hands the camera back */
+body:has(.sheet.open,#shopWrap.open) #vilCard,body.tb-off #vilCard{visibility:hidden;pointer-events:none;}
+body:has(#vilCard.open) #coach{visibility:hidden;}
+.vc-head{display:flex;align-items:center;gap:12px;}
+.vc-head .vil-hd{flex:1;}
+.vc-head .vil-hd small.vc-ok{color:#7be08c;font-weight:var(--fw-bold);}
+.vc-x{flex:0 0 auto;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:var(--fs-md);font-weight:var(--fw-bold);color:var(--ink);background:var(--glass-hi);
+  border:1px solid var(--hair);}
+.vc-x:active{transform:scale(.92);}
+#vilCard .vil-btns{gap:8px;}
+.vc-btn{padding:10px 14px;border-radius:var(--r-ctl);font-size:var(--fs-sm);font-weight:var(--fw-bold);color:var(--ink);
+  background:var(--glass-hi);border:1px solid var(--hair);}
+.vc-btn:active{transform:scale(.96);}
+/* the one gold thing on the card: sending what the bank already holds */
+.vc-btn.main{color:var(--accent-text);background:var(--accent2);border-color:transparent;}
+.vc-how{font-size:var(--fs-xs);font-weight:var(--fw-medium);color:var(--ink2);line-height:1.4;}
+@media (prefers-reduced-motion:reduce){
+  #vilCard,#vilCard.open{transform:none;}
+}
+
+/* the journey card, while it asks for a building: what to bring, one chip
+   a resource, in place of a sentence and a total */
+#journey .j-chips{display:flex;flex-wrap:wrap;gap:4px 5px;margin-top:3px;}
+#journey .j-chip{display:inline-flex;align-items:center;gap:3px;padding:1px 7px 1px 5px;border-radius:999px;
+  font-size:var(--fs-xs);font-weight:var(--fw-bold);color:var(--ink);background:rgba(0,0,0,.3);
+  font-variant-numeric:tabular-nums;white-space:nowrap;}
+#journey .j-chip .ui-emoji svg{width:14px;height:14px;}
+#journey .j-chip.ok{color:#8ff0a0;background:rgba(84,214,106,.18);}
