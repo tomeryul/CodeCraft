@@ -75,6 +75,10 @@ const CONTROLS = ['button', 'link', 'textbox', 'combobox', 'slider', 'tab', 'che
     await pg.evaluate(() => { navHome(); mgEnterCreator(); }); await wait(600);
     await pg.evaluate(() => setTab('design')); await scan('creator, design');
     await pg.evaluate(() => setTab('blocks')); await scan('creator, blocks');
+    /* 📤 the card a level is sent from (share.js), and the rows it adds */
+    await pg.evaluate(() => { window.confirm = () => true; const p = mgState.proj; p.cells = [[2, 1]]; p.name = 'Maze';
+      mgState.solved = true; mgCreatorUI(); shareFromCreator(); }); await wait(500); await scan('send card');
+    await pg.evaluate(() => { shareCloseCard(); navHome(); hubOpen(); hubPage('mine'); }); await scan('my challenges');
     await pg.evaluate(() => { navHome(); if (typeof settingsOpen === 'function') settingsOpen(); }); await scan('settings');
     await pg.evaluate(() => { navHome(); if (typeof styleOpen === 'function') styleOpen(); }); await scan('style');
 

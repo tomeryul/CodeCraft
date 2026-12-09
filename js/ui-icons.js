@@ -25,6 +25,9 @@ const ICONS={/* ---- v3: the last of the UI emoji ---- */
 "☁":W('<path d="M7.4 18 a4.2 4.2 0 0 1 -.4-8.4 a5.4 5.4 0 0 1 10.2-.4 a3.9 3.9 0 0 1 -.6 8.8 Z" fill="#cfd9ea"/>'),
 "🚫":W('<circle cx="12" cy="12" r="8.6" fill="none" stroke="#ff5d73" stroke-width="2.6"/><path d="M6.4 17.6 L17.6 6.4" stroke="#ff5d73" stroke-width="2.6" stroke-linecap="round"/>'),
 "📋":W('<rect x="5" y="4.6" width="14" height="16" rx="2.4" fill="#cfd4e0"/><rect x="8.6" y="2.8" width="6.8" height="3.6" rx="1.4" fill="#9aa1b0"/><path d="M8.6 11 h6.8 M8.6 14.6 h6.8" stroke="#8a91a4" stroke-width="1.8" stroke-linecap="round"/>'),
+/* a level arriving from a friend's link (share.js): an envelope with the
+   arrow coming in */
+"📨":W('<rect x="3.2" y="8.8" width="17.6" height="11.6" rx="2.4" fill="#e8ecf5"/><path d="M4.4 10.2 L12 15.6 L19.6 10.2" fill="none" stroke="#8a91a4" stroke-width="1.9" stroke-linecap="round"/><path d="M12 2.4 V7.6 M9.4 5.2 L12 7.8 L14.6 5.2" stroke="#5ab8ff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'),
 "📧":W('<rect x="3.2" y="5.6" width="17.6" height="12.8" rx="2.4" fill="#e8ecf5"/><path d="M4.4 7 L12 13 L19.6 7" fill="none" stroke="#8a91a4" stroke-width="1.9" stroke-linecap="round"/>'),
 "🧪":W('<path d="M9.4 3.4 h5.2 v6.2 l3.4 7.4 a2.4 2.4 0 0 1 -2.2 3.4 H8.2 A2.4 2.4 0 0 1 6 17 l3.4-7.4 Z" fill="none" stroke="#cfd4e0" stroke-width="2"/><path d="M7.6 14.6 h8.8 l1.4 3.2 a1.6 1.6 0 0 1 -1.4 2.6 H7.6 A1.6 1.6 0 0 1 6.2 17.8 Z" fill="#54d66a"/>'),
 "👇":W('<rect x="10.2" y="3.4" width="3.6" height="9" rx="1.8" fill="#ffd6a8"/><path d="M6.6 11.2 h10.8 v3.2 a5.4 5.4 0 0 1 -10.8 0 Z" fill="#ffd6a8"/>'),

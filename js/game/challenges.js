@@ -468,7 +468,10 @@ function mgStatus(has,solved,banked){
   if(!has&&!banked){ say("bad","Nothing on the board yet — pick a tool below and tap tiles.",
     "Nothing on the board yet — go to the 🗺️ Board tab and tap tiles."); return; }
   if(!solved&&has){ say("hmm","Now write it in 🧩 Blocks and press ▶ — a level counts as a level once you have solved it yourself."); return; }
-  say("ok","✅ Solved — 💾 Save it, ➕ Add another level, or 🌍 Publish it.");
+  /* below 13 there is no Publish to point at; there is 📤 Send (share.js) */
+  say("ok",(typeof ageOk==="function"&&!ageOk())
+    ?"✅ Solved — 💾 Save it, ➕ Add another level, or 📤 Send it to a friend."
+    :"✅ Solved — 💾 Save it, ➕ Add another level, or 🌍 Publish it.");
 }
 function mgSetBtn(id,on){const b=$(id);if(!b)return;b.style.opacity=on?"":".4";b.classList.toggle("locked",!on);}
 // The creator's tool strip: the fixed board tools plus one chip per terrain type,
@@ -699,7 +702,11 @@ const MG_SECTIONS=[
    sub:"Optional. Each of these asks the player for something more.",
    has:["cyEdRow","mgAddCase","mgCaseNow","mgPreset","mgCaseEdit","mgLevels","mgStageInfo"]},
   {id:"dsDone",  em:"🏁", name:"When it is ready",
-   sub:"Save keeps it for you. Publish puts it in front of everybody.",
+   /* below 13 there is no Publish (agegate.js), so the line does not
+      promise one; 📤 Send is there for everybody (share.js) */
+   sub:()=>(typeof ageOk==="function"&&ageOk())
+     ?"Save keeps it for you. Send it to a friend, or publish it for everybody."
+     :"Save keeps it for you. Send it to a friend with a link or a code.",
    has:["dsReady","mgActRow"]}
 ];
 /* Which sections the author has shut, for this session. Not in the save:
@@ -779,7 +786,7 @@ function mgDesignLayout(){
          third node so it never welds itself into the heading. */
       const t=document.createElement("span");t.className="ds-t";
       const h=document.createElement("h4");h.textContent=sec.name;
-      const pp=document.createElement("p");pp.textContent=sec.sub;
+      const pp=document.createElement("p");pp.textContent=typeof sec.sub==="function"?sec.sub():sec.sub;
       t.appendChild(h);t.appendChild(pp);
       const sum=document.createElement("i");sum.className="ds-sum";
       const ch=document.createElement("span");ch.className="ds-chev";ch.innerHTML=CHEV;
@@ -1135,6 +1142,7 @@ function mgCreatorUI(){
   const canSaveCur=curHas&&solved;               // current design proven
   mgSetBtn("mgAddStage",canSaveCur);             // must prove before banking
   mgSetBtn("mgSave",canSaveCur||(banked>0&&!curHas)); // proven current, or already-proven banked levels
+  mgSetBtn("mgShare",canSaveCur||(banked>0&&!curHas)); // 📤 sends what Save keeps (share.js)
   // Publish (or Update) — available once there's proven content: a proven single
   // level, or one or more banked levels (a multi-level challenge). Hidden only
   // while a banked level is pulled out for editing.
@@ -2583,6 +2591,15 @@ function mgSuccess(){
     mgCreatorUI(); // refresh button states (Save / Add / Publish now available)
     return;
   }
+  /* a level from a friend's link (share.js): anybody can make a link, so
+     it pays nothing — the moment is the reward. Its name came from the
+     link, so it is escaped on its way into the card's markup. */
+  if(proj.friend){
+    player.projects[proj.id]=1;
+    confetti();saveNow();
+    mgWinCard(proj.em,"SOLVED!",esc(proj.name),"You solved a level a friend made! 🎉","Nice! 🎉",{onClose:mgLeaveAfter(mgState)});
+    return;
+  }
   if(proj.mine){ // solving your own saved challenge — celebrate, no farmable reward
     confetti();
     mgWinCard(proj.em,"SOLVED!",proj.name,"You solved your own challenge! 🎉","Nice! 🎉",{onClose:mgLeaveAfter(mgState)});
@@ -2969,14 +2986,40 @@ function renderProjects(){
       desc:"Six rules that make a level worth solving, what turns a puzzle into a real algorithm question, and five ready boards you can build on.",
       onTap:()=>openGuide()});
   for(const p of (player.myChallenges||[])){
-    const card=ccCard(el,{em:p.em,name:esc(p.name),stars:"⭐".repeat(p.diff||1),
+    const card=ccCard(el,{em:p.em,name:esc(p.name),stars:"⭐".repeat(p.diff||1),cls:"my-row",
       meta:p.pack?'<i>🎬 '+p.stages.length+(p.stages.length===1?' level':' levels')+'</i>':'',
       desc:esc(p.desc||""),
       onTap:()=>p.pack?packEnter(p,0):mgEnter(p)});
+    /* 📤 first: it is the new thing a row can do, and the one a child
+       below 13 has no other way to do (share.js) */
+    if(typeof shareLevel==="function")
+      ccSideBtn(card,"📤","Send to a friend",()=>shareLevel(p)).setAttribute("aria-label","Send to a friend");
     ccSideBtn(card,"✏️","Edit",()=>{$("projects").classList.remove("open");mgEditMyChallenge(p);});
     ccSideBtn(card,"🗑","Delete",()=>{
       if(!confirm("Delete “"+p.name+"”?"))return;
       player.myChallenges=player.myChallenges.filter(x=>x!==p);saveNow();renderProjects();});
+  }
+  /* what friends sent with a link (share.js): play again, or let go of it.
+     Not editable — it is somebody else's level. A label of two nodes, not
+     an h4.qsec: a heading starts a band of its own (hub.js bands()), and
+     these rows belong to My Challenges. */
+  const fr=(player.friendLevels||[]).filter(Boolean);
+  if(fr.length){
+    const fh=document.createElement("div");fh.className="fr-head";
+    const fn=document.createElement("span");fn.className="fr-n";fn.textContent="📨 From friends";
+    const fs=document.createElement("span");fs.className="fr-s";fs.textContent="Levels a friend sent you with a link.";
+    fh.appendChild(fn);fh.appendChild(fs);el.appendChild(fh);
+    for(const p of fr){
+      const solved=!!(player.projects[p.id]||player.projects["pack_"+p.id]);
+      const card=ccCard(el,{em:p.em||"📨",name:esc(p.name),stars:"⭐".repeat(p.diff||1),done:solved,
+        meta:p.pack?'<i>🎬 '+p.stages.length+(p.stages.length===1?' level':' levels')+'</i>':'',
+        desc:"A level a friend made for you.",badge:solved?"🏅":"▶",
+        onTap:()=>{$("projects").classList.remove("open");p.pack?packEnter(p,0):mgEnter(p);}});
+      ccSideBtn(card,"🗑","Remove",()=>{
+        if(!confirm("Remove “"+p.name+"”?"))return;
+        player.friendLevels=player.friendLevels.filter(x=>x!==p);saveNow();renderProjects();
+      }).setAttribute("aria-label","Remove");
+    }
   }
   }
   // Below the cutoff the community list is not shown at all — not greyed out,
