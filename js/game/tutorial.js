@@ -15,9 +15,9 @@ function tutSet(step){
     coach.innerHTML='<span>👋 Your robot only moves when you program it!</span><small>Step 1 of 3 — tap the 🧩 Code button</small>';
     tutTarget=$("codeBtn");
   }else if(step===2){
-    coach.innerHTML='<span>🚶 Walk To 🌳, then 🪓 Chop!</span><small>Step 2 of 3 — your blocks appear in the program above</small>';
+    coach.innerHTML='<span>🚶 Walk To 🌳, then 🪓 Chop!</span><small>Step 2 of 3 — tap ＋ to add a block</small>';
     coach.classList.add("hi");
-    tutTarget=$("palette").querySelector(".pblk");
+    tutTarget=tutStep2Target();
   }else if(step===3){
     coach.innerHTML='<span>🚀 Press ▶ Run and watch your robot!</span><small>Step 3 of 3</small>';
     coach.classList.add("hi");
@@ -25,6 +25,24 @@ function tutSet(step){
   }
   if(step>=1&&step<=3){coach.classList.add("show");if(tutTarget)tutTarget.classList.add("tut-pulse");}
   else coach.classList.remove("show");
+}
+/* Step 2's pulse follows the hand. In the world the palette opens from ＋
+   (world-editor.js): ＋ first, then 🚶 Walk To inside the picker, then the
+   🌳 among the places — and back to ＋ for the 🪓 Chop. The program is
+   redrawn after every block, so the ＋ it pointed at is a new element. */
+function tutStep2Target(){
+  const pick=typeof wedPickIsOpen==="function"&&wedPickIsOpen();
+  if(!mgState&&pick&&typeof wedMode!=="undefined"&&wedMode==="tgt")
+    return $("wedGrid").querySelector('.wtile[data-v="tree"]')||$("wedGrid").querySelector(".wtile");
+  if(!mgState&&!pick&&$("wedAdd"))return $("wedAdd");
+  return $("palette").querySelector(".pblk");
+}
+function tutRepoint(){
+  if(tut.done||tut.step!==2)return;
+  const t=tutStep2Target();
+  if(t===tutTarget)return;
+  if(tutTarget)tutTarget.classList.remove("tut-pulse");
+  tutTarget=t; if(t)t.classList.add("tut-pulse");
 }
 function tutFinish(){
   if(tut.done)return;

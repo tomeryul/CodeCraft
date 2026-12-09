@@ -163,8 +163,10 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     ck(`${LANG}: and of the locked, only the next — one line`, P.fresh.locked === 1 && P.fresh.lockmsg === 1, P);
     ck(`${LANG}: a program that already uses a hidden block shows them all`,
       P.usesMine.basics.split(',').length === 9 && !P.usesMine.more, P);
-    await pg.evaluate(() => { $('editor').classList.add('open'); setTab('blocks'); });
+    await pg.evaluate(() => { $('editor').classList.add('open'); setTab('blocks'); renderProgram(); });
     await wait(300);
+    /* in the world the palette opens from ＋ (world-editor.js) */
+    await pg.click('#wedAdd'); await wait(500);
     await pg.click('#palMore'); await wait(400);
     const P2 = await pg.evaluate(() => { renderPalette();
       return { n: document.querySelectorAll('#palette .pcat:first-child .pblk[data-t]').length, more: !!$('palMore'),

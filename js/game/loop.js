@@ -94,6 +94,7 @@ function updateExecHighlight(){
   const on=(r.running||r.peek)&&r.curUid?document.querySelector('#programEl .blk[data-uid="'+r.curUid+'"]'):null;
   $("programEl").querySelectorAll(".blk.exec").forEach(el=>{if(el!==on)el.classList.remove("exec");});
   if(on&&!on.classList.contains("exec"))on.classList.add("exec");
+  if(typeof rulesExec==="function")rulesExec(r);   // the rule that is running now (rules.js)
   /* rebuilt only when a value changed: this runs three times a second */
   const vw=$("varWatch"), ks=Object.keys(r.vars||{});
   const sig=ks.map(k2=>k2+"="+r.vars[k2]).join("\n");

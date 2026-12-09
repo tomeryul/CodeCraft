@@ -139,12 +139,18 @@ function addBlock(t){
   pushUndo();
   const b=newBlock(t), r=R();
   lastAdded=b.uid;
-  if(elseSel){elseSel.els.push(b);}
+  /* in the world a ＋ between two blocks says exactly where (world-editor.js);
+     without one — a level, or a test calling this directly — it goes where
+     it always went: inside the selected container, else after the selection */
+  const at=(typeof wedTakeIns==="function")?wedTakeIns():null;
+  if(at)at.list.splice(at.i,0,b);
+  else if(elseSel){elseSel.els.push(b);}
   else if(selBlock&&selBlock.body){selBlock.body.push(b);}
   else if(selBlock){const f=findList(curList(),selBlock);if(f)f.list.splice(f.i+1,0,b);else curList().push(b);}
   else curList().push(b);
   sfx(440,.04);
   programChanged();
+  if(typeof wedAdded==="function")wedAdded(b);
 }
 // tabs for the main program and each routine, with a dot on whichever is running
 function renderRoutineTabs(){
@@ -211,7 +217,8 @@ function emptyMain(r){
     if(n&&allow.indexOf("repeat")>=0)
       line(n+" blocks is the whole budget — a 🔁 Repeat is how a short program does a long job.");
   }else{
-    line("Tap blocks below to program "+r.name+"!");
+    /* the world's palette is behind the ＋ under this (world-editor.js) */
+    line("Tap ＋ Add a block to start.");
     line("Try: 🚶 Walk To 🌳 → 🪓 Chop → 🚶 Walk To 🏪 → ⤵️ Drop.");
   }
   return d.outerHTML;
@@ -223,12 +230,20 @@ function renderProgram(){
   if(!curList().length){
     root.innerHTML=edTarget==="main"?emptyMain(r)
       : '<div class="empty">🔧 Routine <b>'+edTarget+'</b> is empty.<br>Put the steps you repeat in here, then 🔧 Call it from your main program.</div>';
+    if(typeof wedGap==="function"&&wedOn())root.appendChild(wedGap(null,null,0,true));
   }else renderList(curList(),root);
   updateSelUI();
   if(window.hintMarkSync)hintMarkSync();   // 💡 "show me" marks the block a hint is about
+  if(typeof tutRepoint==="function")tutRepoint();   // the coach's pulse, onto the new ＋
+  if(typeof rulesSync==="function")rulesSync();     // 📜 the same program as rules (rules.js)
 }
-function renderList(list,parent){
-  for(const b of list){
+/* `owner`/`which` name the list being drawn — the block it belongs to and
+   which of its lists — so a ＋ between two of its blocks knows where it is */
+function renderList(list,parent,owner,which){
+  const gaps=typeof wedGap==="function"&&wedOn();
+  for(let bi=0;bi<list.length;bi++){
+    const b=list[bi];
+    if(gaps)parent.appendChild(wedGap(owner,which,bi,false));
     const d=DEFS[b.t];
     const row=document.createElement("div");
     row.className="blk c-"+d.cat+(b===selBlock?" sel":"")+(b.uid===lastAdded?" new":"");
@@ -329,6 +344,8 @@ function renderList(list,parent){
       const el=(e.target.closest&&e.target.closest("[data-p]"))||e.target;
       const p=el.dataset&&el.dataset.p;
       if(p){
+        /* in the world the place and the question open as pictures */
+        if(typeof wedChoose==="function"&&wedChoose(b,p)){e.stopPropagation();return;}
         pushUndo();
         if(p==="inc")b.n=Math.min(99,numOf(b.n)+1);
         if(p==="dec")b.n=b.t==="changeVar"?Math.max(-99,numOf(b.n)-1):Math.max(1,numOf(b.n)-1);
@@ -447,8 +464,8 @@ function renderList(list,parent){
     if(b.body){
       const nest=document.createElement("div");
       nest.className="nest";
-      if(!b.body.length)nest.innerHTML='<div class="hint">'+(b===selBlock?"👇 new blocks go in here":"tap "+d.lbl+" then add blocks inside")+'</div>';
-      renderList(b.body,nest);
+      if(!b.body.length&&!gaps)nest.innerHTML='<div class="hint">'+(b===selBlock?"👇 new blocks go in here":"tap "+d.lbl+" then add blocks inside")+'</div>';
+      renderList(b.body,nest,b.uid,"body");
       parent.appendChild(nest);
     }
     if(b.t==="if"){
@@ -460,8 +477,9 @@ function renderList(list,parent){
       const en=document.createElement("div");
       en.className="nest";
       if(!b.els.length)en.innerHTML='<div class="hint">'+(elseSel===b?"👇 new blocks go in here":"runs when the condition is false")+'</div>';
-      renderList(b.els,en);
+      renderList(b.els,en,b.uid,"els");
       parent.appendChild(en);
     }
   }
+  if(gaps)parent.appendChild(wedGap(owner,which,list.length,true));
 }

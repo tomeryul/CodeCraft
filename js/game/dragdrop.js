@@ -188,6 +188,11 @@ $("mvDn").addEventListener("click",()=>moveSel(1));
 
 function renderPalette(){
   const pal=$("palette");pal.innerHTML="";
+  /* In the world the palette is not under the program: it is the ＋'s
+     picker (world-editor.js), so the program has the sheet. On a board it
+     is where it always was, at the bottom of the Blocks tab. */
+  const home=(!mgState&&$("wedPickBody"))||$("blocksTab");
+  if(home&&pal.parentNode!==home)home.appendChild(pal);
   if(mgState){
     // challenge mode: render exactly the project's allowed blocks (incl. challenge-
     // only ones like Lift/Drop that aren't in the normal CATS), grouped by category
@@ -258,6 +263,8 @@ function updateChips(){
     wrap.appendChild(c);
     return;
   }
+  /* the world's row is the fleet's faces (world-editor.js) */
+  if(typeof wedChips==="function"){ wedChips(wrap); return; }
   robots.forEach((r,i)=>{
     const c=document.createElement("button");
     c.className="rchip"+(i===selRobot?" sel":"");

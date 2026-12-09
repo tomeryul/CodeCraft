@@ -98,6 +98,8 @@ function nativeBack(){
   if(typeof shareCardOpen==="function"&&shareCardOpen()){shareCloseCard();return true;}
   /* the village's build card is over the world: Back puts it away */
   if(typeof villageCardIsOpen==="function"&&villageCardIsOpen()){villageCardClose();return true;}
+  /* the world editor's ＋ picker is over the program: Back puts it away */
+  if(typeof wedPickIsOpen==="function"&&wedPickIsOpen()){wedPickClose();return true;}
 
   const del=$("delacc");
   if(del&&del.classList.contains("open")){

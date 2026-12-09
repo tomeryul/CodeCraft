@@ -1,0 +1,370 @@
+"use strict";
+/* =====================================================================
+   The world's block editor
+   ---------------------------------------------------------------------
+   The same blocks, the same program, the same interpreter — a different
+   way of putting them together, for the open world only. A board (any
+   level, the designer) keeps the editor exactly as it was: everything
+   here asks wedOn() first, which is "no level is open".
+
+   What it fixes, as measured on a phone with four robots and a program
+   of six blocks (docs in /mnt/project-files/world-blocks-redesign):
+     - the half sheet showed a block and a half, because the palette took
+       the bottom of it. The palette now lives in a picker that opens from
+       a ＋, so the program has the sheet and the world stays above it;
+     - a new block went "after the selected one", so after a new ♾️ the
+       next block landed outside the loop unless you tapped the loop
+       first. Every seam between two blocks has its own ＋ now, and the
+       block goes exactly there;
+     - 🚶 Walk To cycled through nine places (the market was five taps,
+       the build site eight). A tap on the place opens them all, as
+       pictures, and one tap picks; the same for an ❓ If's question;
+     - only two of four robots fitted in the row of names. Each is its
+       face now, so the whole fleet fits, with a green light on the ones
+       that are running;
+     - ▶ ran the robot you were looking at, and nothing else. Beside it,
+       ▶▶ ALL runs (or stops) every robot that has a program;
+     - nothing on the map said where a 🚶 Walk To would go. The block you
+       just placed, picked or tapped draws a dashed line to the nearest
+       one, ringed and named ("the nearest market").
+   ===================================================================== */
+function wedOn(){ return !(typeof mgState!=="undefined"&&mgState); }
+
+/* ---------------- ＋ between blocks ----------------
+   A ＋ remembers WHERE as the block that owns the list and which of its
+   lists (body / els), never as an array: an undo while the picker is open
+   replaces every array in the program, and a block's uid survives that. */
+let wedIns=null, wedAimUid=null;
+function wedListOf(owner,which){
+  if(owner==null)return curList();
+  const b=byUid(curList(),owner); if(!b)return null;
+  return which==="els"?(b.els=b.els||[]):(b.body=b.body||[]);
+}
+function wedTakeIns(){
+  const p=wedIns; wedIns=null;
+  if(!p||!wedOn())return null;
+  const list=wedListOf(p.owner,p.which); if(!list)return null;
+  return {list,i:Math.max(0,Math.min(p.i,list.length))};
+}
+/* One seam. `end` is the last place in a list: in the program itself that
+   is the big "＋ Add a block" a child aims for; in an empty loop or If it
+   is a dashed slot inside it, "＋ Add inside". */
+function wedGap(owner,which,i,end){
+  const root=owner==null;
+  if(end&&(root||i===0)){
+    const bt=document.createElement("button");
+    bt.type="button";
+    bt.className="wadd"+(root?"":" in");
+    if(root)bt.id="wedAdd";
+    bt.innerHTML='<span class="wa-plus" aria-hidden="true">＋</span><span class="wa-t">'+(root?"Add a block":"Add inside")+'</span>';
+    bt.addEventListener("click",e=>{e.stopPropagation();wedPickAt(owner,which,i,bt);});
+    return bt;
+  }
+  const g=document.createElement("div");g.className="wgap";
+  const bt=document.createElement("button");
+  bt.type="button";bt.className="wplus";
+  bt.setAttribute("aria-label","Add a block here");
+  bt.textContent="＋";
+  bt.addEventListener("click",e=>{e.stopPropagation();wedPickAt(owner,which,i,g);});
+  g.appendChild(bt);
+  return g;
+}
+function wedPickAt(owner,which,i,el){
+  wedIns={owner,which,i};
+  document.querySelectorAll("#programEl .wgap.on,#programEl .wadd.on").forEach(x=>x.classList.remove("on"));
+  if(el)el.classList.add("on");
+  wedPickOpen("blocks",null,false);
+}
+
+/* ---------------- the picker ----------------
+   One panel at the bottom of the editor, over the program's lower half
+   (the seam you pressed stays in view above it). It rises from the bottom
+   and leaves the same way. In "blocks" it holds the palette itself —
+   renderPalette() puts #palette here whenever no level is open, so the
+   locked categories, ➕ More blocks and every test that reads the palette
+   are the same palette as before. In "tgt" and "cond" it is a grid of
+   pictures for one block's choice. */
+let wedMode=null, wedFor=null, wedFresh=false;
+const WED_TITLE={blocks:"Add a block",tgt:"Where to?",cond:"Which question?"};
+const WED_IC={blocks:"＋",tgt:"🚶",cond:"❓"};
+function wedPickIsOpen(){ const p=$("wedPick"); return !!(p&&p.classList.contains("open")); }
+function wedPickOpen(mode,b,fresh){
+  const p=$("wedPick"); if(!p)return;
+  wedMode=mode; wedFor=b?b.uid:null; wedFresh=!!fresh;
+  $("wedPickT").textContent=WED_TITLE[mode];
+  $("wedPickIc").textContent=WED_IC[mode];
+  p.dataset.mode=mode;
+  const grid=$("wedGrid");
+  if(mode==="blocks"){ grid.innerHTML=""; if($("palette").parentNode!==$("wedPickBody"))renderPalette(); }
+  else wedFillGrid(mode,b);
+  $("wedPickBody").scrollTop=0;
+  p.classList.add("open");
+  $("editor").classList.add("wpick");
+  wedKeepInView(b);
+  if(typeof sfx==="function")sfx(520,.03);
+  /* the world coach's step 2 pointed at ＋; inside the picker it points at
+     🚶 Walk To, the first block the journey asks for */
+  if(typeof tutRepoint==="function")tutRepoint();
+}
+/* the ＋ that was pressed (or the block being asked about) stays in view
+   above the picker: the program gets the picker's height as room at its
+   end, and scrolls by as much as the panel would cover */
+function wedKeepInView(b){
+  const p=$("wedPick"), ed=$("editor"), wrap=$("programWrap");
+  if(!p||!wrap)return;
+  const ph=p.offsetHeight;
+  ed.style.setProperty("--wp-h",ph+"px");
+  const el=b?document.querySelector('#programEl .blk[data-uid="'+b.uid+'"]')
+            :document.querySelector("#programEl .wgap.on,#programEl .wadd.on");
+  if(!el)return;
+  const top=ed.getBoundingClientRect().bottom-ph, r=el.getBoundingClientRect(), wr=wrap.getBoundingClientRect();
+  const over=r.bottom-(top-14);
+  if(over>0)wrap.scrollTop+=Math.min(over,Math.max(0,r.top-wr.top-8));
+}
+function wedPickClose(){
+  const p=$("wedPick");
+  if(p)p.classList.remove("open");
+  $("editor").classList.remove("wpick");
+  wedIns=null; wedFor=null; wedMode=null; wedFresh=false;
+  document.querySelectorAll("#programEl .wgap.on,#programEl .wadd.on").forEach(x=>x.classList.remove("on"));
+  if(typeof tutRepoint==="function")tutRepoint();
+}
+/* a label that ends in its emoji ("bag full 🎒") as a picture and a word */
+const WED_EM_TAIL=/^(.*?)\s*((?:\p{Extended_Pictographic}|️|‍)+)\s*$/u;
+function wedSplitEm(s){
+  const m=WED_EM_TAIL.exec(String(s));
+  return m?{em:m[2],t:m[1]}:{em:"",t:String(s)};
+}
+function wedFillGrid(mode,b){
+  const grid=$("wedGrid"); grid.innerHTML="";
+  let opts=[];
+  if(mode==="tgt"){
+    const L=typeof villageTargets==="function"?villageTargets():TARGETS;
+    opts=L.map(v=>({v,em:TGT_EM[v]||"❓",t:v,on:!b.src&&b.opt===v}));
+  }else if(mode==="cond"){
+    const base=condBase(b.cond);
+    opts=CONDS.map(v=>{const s=wedSplitEm(COND_LBL[v]);return {v,em:s.em,t:s.t,on:base===v};});
+    if(typeof unlocks!=="undefined"&&unlocks.vars)
+      opts.push({v:"cmp",em:"📦",t:"Compare numbers",on:typeof b.cond==="object"});
+  }
+  for(const o of opts){
+    const t=document.createElement("button");
+    t.type="button";t.className="wtile"+(o.on?" on":"");
+    t.dataset.v=o.v;
+    t.setAttribute("aria-pressed",o.on?"true":"false");
+    t.innerHTML='<span class="wt-em" aria-hidden="true">'+o.em+'</span><span class="wt-l">'+esc(o.t)+'</span>';
+    t.addEventListener("click",()=>wedChooseVal(o.v));
+    grid.appendChild(t);
+  }
+}
+function wedChooseVal(v){
+  const b=wedFor!=null?byUid(curList(),wedFor):null;
+  const mode=wedMode, fresh=wedFresh;
+  wedPickClose();
+  if(!b)return;
+  if(!fresh)pushUndo();
+  if(mode==="tgt"){ b.opt=v; b.src=null; wedAimUid=b.uid; }
+  else if(mode==="cond"){
+    if(v==="cmp"){ if(typeof b.cond!=="object")b.cond={var:"x",op:">",val:3}; }
+    else b.cond=(condNeg(b.cond)?"!":"")+v;
+  }
+  if(typeof ccFeel==="function")ccFeel("snap");
+  programChanged();
+}
+/* a chip on a block was tapped: the place and the question open as
+   pictures instead of stepping to the next one */
+function wedChoose(b,p){
+  if(!wedOn())return false;
+  if(p==="tgt"&&(b.t==="goNear"||b.t==="faceNearest")){ wedAimUid=b.uid; wedPickOpen("tgt",b,false); return true; }
+  if(p==="cond"&&(b.t==="if"||b.t==="whileLoop")){ wedPickOpen("cond",b,false); return true; }
+  return false;
+}
+/* after a block went in: a block that cannot do anything until its choice
+   is made asks for it straight away, in the same picker */
+function wedAdded(b){
+  if(!wedOn())return;
+  if(b.t==="goNear"||b.t==="faceNearest")wedAimUid=b.uid;
+  if(!wedPickIsOpen()||wedMode!=="blocks")return;
+  if(b.t==="goNear"||b.t==="faceNearest"){ wedPickOpen("tgt",b,true); return; }
+  if(b.t==="if"||b.t==="whileLoop"){ wedPickOpen("cond",b,true); return; }
+  wedPickClose();
+}
+/* a tap anywhere else puts it away; a ＋ or a block's place or question
+   opens it again for that one, so those are left to their own click */
+document.addEventListener("pointerdown",e=>{
+  if(!wedPickIsOpen())return;
+  const t=e.target;
+  if(!t||!t.closest)return;
+  if(t.closest("#wedPick,.wplus,.wadd,.pbtn[data-p=\"tgt\"],.pbtn[data-p=\"cond\"]"))return;
+  wedPickClose();
+},true);
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&wedPickIsOpen()){ wedPickClose(); e.stopPropagation(); }
+});
+(function(){
+  const x=$("wedPickX"); if(x)x.addEventListener("click",()=>wedPickClose());
+  /* the editor closing, or a level opening in it, takes the picker along */
+  const ed=$("editor"); if(!ed)return;
+  new MutationObserver(()=>{
+    if(wedPickIsOpen()&&(!ed.classList.contains("open")||ed.classList.contains("mg")))wedPickClose();
+    if(!ed.classList.contains("open"))wedAimUid=null;
+  }).observe(ed,{attributes:true,attributeFilter:["class"]});
+})();
+
+/* ---------------- the fleet, as faces ----------------
+   drawStill keeps no state, so a face drawn once is the same face until
+   the robot's kind, colour or clothes change; the chips are rebuilt on
+   every start and stop, and each one only copies its cached picture. */
+const wedFaces=new Map();
+function wedFace(r){
+  const S=40, d=Math.min(2,window.devicePixelRatio||1);
+  const sig=[r.kind,r.color,r.hat,r.outfit,r.shoes,d].join("|");
+  let src=wedFaces.get(sig);
+  if(!src&&window.CC_RIG&&CC_RIG.drawStill){
+    src=document.createElement("canvas");
+    src.width=src.height=Math.round(S*d);
+    const g=src.getContext("2d"); g.setTransform(d,0,0,d,0,0);
+    try{
+      CC_RIG.drawStill(g,S/2,S-2,.33,.3,safeColor(r.color),CC_RIG.pose("idle",0,0,{fs:0}),
+        {t:0,kind:r.kind,wear:{hat:r.hat,outfit:r.outfit,shoes:r.shoes},noShadow:true});
+    }catch(_){}
+    if(wedFaces.size>24)wedFaces.clear();
+    wedFaces.set(sig,src);
+  }
+  const cv=document.createElement("canvas");
+  cv.className="rf";
+  cv.width=cv.height=Math.round(S*d);
+  cv.style.width=cv.style.height=S+"px";
+  cv.setAttribute("aria-hidden","true");
+  if(src)cv.getContext("2d").drawImage(src,0,0);
+  return cv;
+}
+function wedChips(wrap){
+  robots.forEach((r,i)=>{
+    const c=document.createElement("button");
+    c.type="button";
+    c.className="rchip face"+(i===selRobot?" sel":"")+(r.running?" run":"");
+    c.setAttribute("aria-pressed",i===selRobot?"true":"false");
+    /* r.name and r.color come out of the save file: escaped, and the colour
+       through safeColor, as everywhere a robot is drawn into markup */
+    c.innerHTML='<span class="rn">'+esc(r.name)+'</span>'+
+      '<span class="dot" style="background:'+safeColor(r.color)+'"></span>'+
+      (r.running?'<span class="live"><span class="vh">running</span></span>':'');
+    c.insertBefore(wedFace(r),c.firstChild);
+    c.addEventListener("click",()=>{
+      selRobot=i;selBlock=null;elseSel=null;wedAimUid=null;
+      if(wedPickIsOpen())wedPickClose();
+      renderProgram();renderPy();updateChips();updateHud();updateFab();updateUndoBtns();follow=true;
+      if(typeof robotHello==="function")robotHello(robots[i]);
+    });
+    wrap.appendChild(c);
+  });
+  const add=document.createElement("button");
+  add.type="button";
+  add.className="rchip face add";
+  add.setAttribute("aria-label","Get another robot");
+  add.innerHTML='<span class="rf-add" aria-hidden="true">＋</span><span class="rn">robot</span>';
+  add.addEventListener("click",openShop);
+  wrap.appendChild(add);
+  $("editor").classList.toggle("multi",robots.length>1);
+  /* the one being programmed is always in view, however long the row */
+  const on=wrap.querySelector(".rchip.sel");
+  if(on&&wrap.scrollWidth>wrap.clientWidth){
+    const l=on.offsetLeft, w=on.offsetWidth;
+    if(l<wrap.scrollLeft||l+w>wrap.scrollLeft+wrap.clientWidth)wrap.scrollLeft=l-(wrap.clientWidth-w)/2;
+  }
+}
+
+/* ---------------- ▶▶ every robot ---------------- */
+function wedReady(){ return robots.filter(r=>r.program&&r.program.length); }
+function wedRunAllSync(){
+  const b=$("runAllBtn"); if(!b)return;
+  const ready=wedReady(), all=ready.length>0&&ready.every(r=>r.running);
+  b.classList.toggle("halt",all);
+  const lb=all?"Stop every robot":"Run every robot";
+  if(b.dataset.lb!==lb){ b.dataset.lb=lb; b.title=lb; b.setAttribute("aria-label",lb); }
+}
+function wedRunAll(){
+  if(!wedOn())return;
+  const ready=wedReady();
+  if(!ready.length){ startRobot(R()); return; }      // says there is nothing to run yet
+  const idle=ready.filter(r=>!r.running);
+  if(idle.length){
+    if(typeof runHeld==="function"&&runHeld())return;   // typed Python with a mistake in it
+    idle.forEach(r=>startRobot(r));
+  }else ready.forEach(r=>stopRobot(r));
+  if(typeof ccFeel==="function")ccFeel("commit");
+  wedRunAllSync();
+}
+(function(){ const b=$("runAllBtn"); if(b)b.addEventListener("click",wedRunAll); })();
+
+/* ---------------- where a 🚶 Walk To goes ----------------
+   render.js calls this under the robots, every frame the editor is open
+   on the world. The nearest one is looked up at most four times a second
+   (the same search the robot itself will make, findNearestList). */
+const WED_NEAR={tree:["the nearest tree","העץ הקרוב"],rock:["the nearest rock","הסלע הקרוב"],
+  iron:["the nearest iron","הברזל הקרוב"],crystal:["the nearest crystal","הקריסטל הקרוב"],
+  water:["the nearest water","המים הקרובים"],market:["the market","השוק"],home:["home","הבית"],
+  chest:["the nearest chest","התיבה הקרובה"],site:["the build site","אתר הבנייה"]};
+let wedAimCache={k:"",at:0,p:null};
+function wedAimBlock(){
+  if(!wedOn())return null;
+  const ed=$("editor"); if(!ed||!ed.classList.contains("open")||ed.classList.contains("max"))return null;
+  const r=R(); if(!r||r.running)return null;
+  /* on the 📜 or 🐍 tab nothing on screen is "this block"; while a new
+     block is being chosen, neither is the last one */
+  if(!wedPickIsOpen()&&$("blocksTab").style.display==="none")return null;
+  if(wedPickIsOpen()&&wedMode!=="tgt")return null;
+  const ok=b=>b&&(b.t==="goNear"||b.t==="faceNearest")&&!b.src&&b.opt;
+  if(wedMode==="tgt"&&wedFor!=null){ const b=byUid(curList(),wedFor); if(ok(b))return b; }
+  if(ok(selBlock)&&byUid(curList(),selBlock.uid))return selBlock;
+  if(wedAimUid!=null){ const b=byUid(curList(),wedAimUid); if(ok(b))return b; }
+  return null;
+}
+let wedAimNow=null;   // what wedAimDraw drew this frame, for wedAimLabel
+function wedAimDraw(t){
+  wedAimNow=null;
+  const b=wedAimBlock(); if(!b)return;
+  const r=R(), k=r.x+","+r.y+","+b.opt;
+  if(k!==wedAimCache.k||t-wedAimCache.at>250){
+    let p=null;
+    try{ const L=findNearestList(r,b.opt,1); p=L&&L[0]?{x:L[0].x,y:L[0].y}:null; }catch(_){}
+    wedAimCache={k,at:t,p};
+  }
+  const p=wedAimCache.p; if(!p)return;
+  const ax=(r.rx+.5)*TILE, ay=(r.ry+.5)*TILE, bx=(p.x+.5)*TILE, by=(p.y+.5)*TILE;
+  ctx.save();
+  ctx.lineCap="round";
+  ctx.strokeStyle="rgba(255,214,107,.95)";ctx.lineWidth=3.5;
+  ctx.setLineDash([9,9]);ctx.lineDashOffset=-t/45;
+  ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.stroke();
+  ctx.setLineDash([]);
+  const k2=Math.sin(t/260);
+  ctx.lineWidth=4;ctx.strokeStyle="#ffd66b";
+  ctx.beginPath();ctx.arc(bx,by,TILE*.62+k2*2,0,6.2832);ctx.stroke();
+  ctx.globalAlpha=.16;ctx.fillStyle="#ffd66b";
+  ctx.beginPath();ctx.arc(bx,by,TILE*.62+k2*2,0,6.2832);ctx.fill();
+  ctx.restore();
+  wedAimNow={opt:b.opt,bx,by};
+}
+/* the name, on a pill under the ring. The canvas is never translated, so
+   it carries both languages itself; the place's picture is the world's
+   own art (sprite), not the device's emoji font. */
+function wedAimLabel(){
+  const a=wedAimNow; if(!a)return;
+  const he=typeof lang!=="undefined"&&lang==="he";
+  const txt=(WED_NEAR[a.opt]||[a.opt,a.opt])[he?1:0];
+  ctx.save();
+  ctx.font="700 13px Fredoka, system-ui, sans-serif";
+  const ic=16, tw=ctx.measureText(txt).width, w=tw+ic+26, h=24, lx=a.bx-w/2, ly=a.by+TILE*.66+4;
+  ctx.fillStyle="rgba(30,22,52,.92)";
+  rr(ctx,lx,ly,w,h,12);ctx.fill();
+  const em=TGT_EM[a.opt];
+  if(em&&typeof sprite==="function"){
+    const sp=sprite(em,ic);
+    ctx.drawImage(sp,(he?lx+w-10-ic:lx+10)+ic/2-sp.lw/2,ly+h/2-sp.lw/2,sp.lw,sp.lw);
+  }
+  ctx.fillStyle="#fff";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText(txt,he?lx+10+tw/2:lx+10+ic+6+tw/2,ly+h/2+1);
+  ctx.restore();
+}
