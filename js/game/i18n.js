@@ -580,6 +580,24 @@ const HE={
 "runs when the condition is false":"רץ כשהתנאי לא מתקיים",
 "Main":"ראשי",
 
+/* ---- the world's block editor (world-editor.js) ---- */
+"Tap ＋ Add a block to start.":"לחץ על ＋ הוסף בלוק כדי להתחיל.",
+"Add a block":"הוסף בלוק","Add inside":"הוסף בפנים","Add a block here":"הוסף בלוק כאן",
+"Where to?":"לאן ללכת?","Which question?":"על מה לשאול?","Compare numbers":"השוואת מספרים",
+"Get another robot":"עוד רובוט",
+"Run every robot":"להפעיל את כל הרובוטים","Stop every robot":"לעצור את כל הרובוטים",
+"Step 2 of 3 — tap ＋ to add a block":"שלב 2 מתוך 3 — לחץ על ＋ כדי להוסיף בלוק",
+
+/* ---- 📜 the program as rules (rules.js); the short words are in SCOPED ---- */
+"Your program, as short rules. Tap one to see its blocks.":
+  "התוכנית שלך, כחוקים קצרים. לחץ על חוק כדי לראות את הבלוקים שלו.",
+"Once, from the top":"פעם אחת, מלמעלה למטה","Again and again":"שוב ושוב",
+"Every round, from rule 1 down.":"בכל סיבוב, מחוק 1 ולמטה.",
+"These never run: the ♾️ loop above never ends.":"אלה אף פעם לא רצים: לולאת ה-♾️ שלמעלה לא נגמרת.",
+"Nothing inside yet.":"עדיין אין כלום בפנים.",
+"No program yet.":"עדיין אין תוכנית.",
+"Write one in 🧩 Blocks — here it turns into short rules.":"תכתוב אחת ב-🧩 בלוקים — וכאן היא תהפוך לחוקים קצרים.",
+
 /* ---- block conditions and pickers (shown inside If / While blocks) ---- */
 "tree ahead":"עץ לפנים","rock ahead":"סלע לפנים","iron ahead":"ברזל לפנים",
 "water ahead":"מים לפנים","wall ahead":"קיר לפנים","pit ahead":"בור לפנים",
@@ -1455,6 +1473,8 @@ const HE_N={
   "You already have {n} of these. Delete one to make another.":
     "כבר יש לך {n} כאלה. תמחק אחד כדי להכין עוד.",
   "Hint {n} of {n}":"רמז {n} מתוך {n}",
+  /* a 🔁 Repeat section in the 📜 Rules tab */
+  "{n} times":"{n} פעמים",
   "Too many blocks: {n} of {n}.":"יותר מדי בלוקים: {n} מתוך {n}.",
 };
 
@@ -1473,7 +1493,7 @@ const SCOPED=[
   [".sk-nm",         {"Woodcutting":"כריתת עצים","Mining":"כרייה","Agility":"זריזות","Building":"בנייה","Trading":"מסחר"}],
   ["#statsBox",      {"Collected":"נאספו","Earned":"הרווחת"}],
   ["#playBtn",       {"Play":"שחק","Play offline":"שחק במצב לא מקוון"}],
-  ["#actionBar",     {"Reset":"אפס"}],
+  ["#actionBar",     {"Reset":"אפס","ALL":"כולם"}],
   /* what the time machine saw go wrong on a step: short enough to be a
      challenge's name anywhere else */
   ["#mgTime",        {"Blocked":"הדרך חסומה","Nothing happened":"לא קרה כלום","Off the plan":"מחוץ לתוכנית"}],
@@ -1492,6 +1512,16 @@ const SCOPED=[
   [".elserow",       {"Else":"אחרת"}],
   /* a saved level's ✏️ on its row: "Edit" could be anyone's level name */
   [".pcard .pside",  {"Edit":"עריכה"}],
+  /* the world editor: the ＋ picker's places, a face's "running" (read
+     aloud only) and the ＋ robot chip; ▶▶ ALL is with #actionBar above */
+  ["#wedPick",       {"tree":"עץ","rock":"סלע","home":"בית","market":"שוק","chest":"תיבה","site":"אתר בנייה"}],
+  ["#robotChips",    {"running":"רץ עכשיו","robot":"רובוט"}],
+  ["#editor #tabs",  {"Rules":"חוקים"}],
+  /* 📜 Rules: the words a rule is made of. Each is a whole text node there
+     and, anywhere else, could be anyone's level or robot name */
+  ["#rulesEl",       {"Always":"תמיד","When":"כאשר","Otherwise, when":"אחרת, כאשר","Otherwise":"אחרת",
+                      "and":"וגם","not":"לא","nothing":"כלום","First":"בהתחלה","Then":"ואז",
+                      "tree":"עץ","rock":"סלע","home":"בית","market":"שוק","chest":"תיבה","site":"אתר בנייה"}],
   [".blk",           {"is":"כן","is not":"לא",
                       /* Walk To / Face Nearest targets the global table lacked */
                       "tree":"עץ","rock":"סלע","home":"בית","market":"שוק","chest":"תיבה",

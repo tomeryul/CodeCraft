@@ -369,14 +369,18 @@ async function ev(expr) {
   })()`);
   check("double-tap deletes in max mode, not in normal mode", dbl === "[2,1,1]", dbl);
 
-  console.log("▶ editor 50/50 split");
+  /* It was a 50/50 split of program and palette, which on a phone left the
+     program a block and a half. In the world the palette now opens from
+     the ＋ (world-editor.js), so the program has the Blocks tab; a level
+     keeps its palette under the program (test/world-editor.js). */
+  console.log("▶ the world's program has the Blocks tab");
   const split = await ev(`(()=>{
     document.getElementById('editor').classList.add('open');
-    const pw=document.getElementById('programWrap'),pl=document.getElementById('palette');
-    const a=pw.getBoundingClientRect().height,b=pl.getBoundingClientRect().height;
-    return JSON.stringify([Math.round(a),Math.round(b),Math.abs(a-b)<Math.max(a,b)*0.35]);
+    const pw=document.getElementById('programWrap'),bt=document.getElementById('blocksTab');
+    const a=pw.getBoundingClientRect().height,b=bt.getBoundingClientRect().height;
+    return JSON.stringify([Math.round(a),Math.round(b),document.getElementById('palette').parentNode.id,a>b*0.6]);
   })()`);
-  check("program area and palette split roughly half-half", JSON.parse(split)[2] === true, split);
+  check("the program fills the Blocks tab, the palette is behind ＋", JSON.parse(split)[3] === true && JSON.parse(split)[2] === 'wedPickBody', split);
 
   console.log("▶ challenge creator (offline flow)");
   const creator = await ev(`(()=>{
@@ -595,8 +599,11 @@ async function ev(expr) {
     out.afterCond=r.program[0].cond;
     out.afterLbl=btn('cneg').innerText.trim();
     out.afterOn=btn('cneg').classList.contains('on');
-    /* cycling the sensor must not quietly drop the player's "not" */
-    btn('cond').click(); renderProgram();
+    /* picking another sensor must not quietly drop the player's "not" —
+       in the world a tap on it opens the sensors as pictures (world-editor.js) */
+    btn('cond').click();
+    { const t=document.querySelector('#wedGrid .wtile:not(.on)'); if(t)t.click(); }
+    renderProgram();
     out.keptNeg=condNeg(r.program[0].cond) && condBase(r.program[0].cond)!=='blocked';
     btn('cneg').click(); renderProgram();
     out.backOff=!condNeg(r.program[0].cond);
@@ -609,7 +616,7 @@ async function ev(expr) {
     NU.startLbl === 'is' && NU.startOn === false, negUi);
   check("tapping it negates the condition and colours the switch",
     NU.afterCond === '!blocked' && NU.afterLbl === 'is not' && NU.afterOn === true, negUi);
-  check("cycling the sensor afterwards keeps the not", NU.keptNeg === true, negUi);
+  check("picking another sensor afterwards keeps the not", NU.keptNeg === true, negUi);
   check("tapping again takes it off", NU.backOff === true, negUi);
 
   console.log("▶ ❗ is / is not on a challenge board");

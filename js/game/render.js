@@ -208,6 +208,8 @@ function draw(t){
     if(o&&o.type==="decor"&&CC_DECOR.layer(o.deco)==="roof")CC_DECOR.draw(ctx,o.deco,x,y,t);
   }
   drawTeamLayer(t,x0,y0,x1,y1);
+  /* where the 🚶 Walk To being edited goes (world-editor.js) */
+  if(typeof wedAimDraw==="function")wedAimDraw(t);
   // animals
   for(const a of animals){
     a.rx=lerp(a.rx,a.x,.08);a.ry=lerp(a.ry,a.y,.08);
@@ -327,6 +329,8 @@ function draw(t){
       rr(ctx,bx,by,Math.max(2,bw*en/100),4,2);ctx.fill();
     }
   });
+  /* …and its name, over the robots so none of them hides it */
+  if(typeof wedAimLabel==="function")wedAimLabel();
   // world particles
   for(let i=parts.length-1;i>=0;i--){
     const p=parts[i];p.t+=lastDtSec;

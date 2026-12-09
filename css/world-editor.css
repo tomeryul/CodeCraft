@@ -1,0 +1,190 @@
+/* =====================================================================
+   The world's block editor and its 📜 Rules tab
+   ---------------------------------------------------------------------
+   js/game/world-editor.js and js/game/rules.js. Everything here is the
+   OPEN WORLD's editor — #editor:not(.mg) — and a level (any board, the
+   designer) is untouched: there the palette still sits under the program
+   and the header still carries the level's name.
+   ===================================================================== */
+
+.vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+
+/* ---------------- the fleet, as faces ----------------
+   A face is the robot (the rig draws it, world-editor.js wedFace) with its
+   name under it, its colour as a bar along the bottom and a green light
+   while it runs. Narrow enough that four robots and ＋ fit beside the
+   header's buttons on a phone — two name pills used to fill the row. */
+#editor:not(.mg) .v5-head #robotChips{gap:4px;padding:0;align-items:center;}
+#editor:not(.mg) .v5-head .rchip.face{position:relative;flex:0 0 auto;flex-direction:column;justify-content:center;gap:0;
+  width:50px;height:58px;min-height:0;padding:2px 0 5px;border-radius:var(--r-ctl);overflow:hidden;
+  font-size:var(--fs-xs);line-height:1.1;}
+#editor:not(.mg) .v5-head .rchip.face .rf{display:block;width:38px;height:38px;flex:0 0 auto;}
+#editor:not(.mg) .v5-head .rchip.face .rn{display:block;max-width:46px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#editor:not(.mg) .v5-head .rchip.face .dot{position:absolute;left:12px;right:12px;bottom:2px;width:auto;height:3px;border-radius:2px;}
+#editor:not(.mg) .v5-head .rchip.face .live{position:absolute;top:4px;right:5px;width:10px;height:10px;border-radius:50%;
+  background:var(--green);box-shadow:0 0 0 2px var(--panel);}
+#editor:not(.mg) .v5-head .rchip.face.add{width:40px;color:var(--ink2);}
+#editor:not(.mg) .v5-head .rchip.face.add .rf-add{display:flex;align-items:center;justify-content:center;width:26px;height:26px;
+  margin-bottom:3px;border-radius:50%;background:var(--glass-on);font-size:var(--fs-lg);font-weight:var(--fw-bold);}
+#editor:not(.mg) .v5-head .rchip.face:active{transform:scale(.94);transition:transform var(--dur-quick) var(--ease-settle);}
+
+/* ---------------- the program has the sheet ----------------
+   The palette is in the ＋ picker, so nothing shares the Blocks tab with
+   the program but the routine row. */
+#editor:not(.mg) #blocksTab #programWrap{flex:1 1 0;}
+#editor:not(.mg) #programEl{padding-top:6px;}
+
+/* a ＋ on every seam: no height of its own, so the program is exactly as
+   tall as before; a 22px disc on the line between two blocks, with a
+   44px-wide target. It sits at the START of its own list, so the ＋ at the
+   end of a loop's blocks is indented with them and the ＋ after the loop
+   is not — the two were on top of each other when both were centred. A
+   loop with blocks in it keeps a strip at its end for its own ＋. */
+#editor:not(.mg) #programEl .nest:has(> .blk){padding-bottom:12px;}
+#editor:not(.mg) #programEl .wgap{position:relative;height:0;z-index:2;}
+#editor:not(.mg) #programEl .wplus{position:absolute;left:0;top:-14px;width:44px;height:28px;margin:0;padding:0;
+  display:flex;align-items:center;justify-content:center;isolation:isolate;
+  background:none;border:none;box-shadow:none;color:#2a1f4a;font-family:inherit;font-size:var(--fs-md);font-weight:var(--fw-bold);line-height:1;}
+#editor:not(.mg) #programEl .wplus::before{content:"";position:absolute;left:11px;top:3px;width:22px;height:22px;border-radius:50%;z-index:-1;
+  background:#efeaff;box-shadow:0 1px 3px rgba(0,0,0,.35);
+  transition:transform var(--dur-quick) var(--ease-settle),background var(--dur-quick) var(--ease-settle);}
+#editor:not(.mg) #programEl .wplus .ui-emoji{width:13px;height:13px;}
+#editor:not(.mg) #programEl .wplus:active::before{transform:scale(.86);}
+#editor:not(.mg) #programEl .wgap.on .wplus::before{background:var(--accent);box-shadow:0 0 0 4px rgba(255,184,48,.35);}
+/* the end of the program: the one place a child aims for */
+#editor:not(.mg) #programEl .wadd{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;
+  min-height:50px;margin:12px 0 4px;padding:0 14px;border-radius:var(--r-ctl);
+  border:2px dashed rgba(255,255,255,.24);background:var(--glass-hi);box-shadow:none;
+  color:var(--ink);font-family:inherit;font-size:var(--fs-md);font-weight:var(--fw-bold);
+  transition:transform var(--dur-quick) var(--ease-settle),background var(--dur-quick) var(--ease-settle);}
+#editor:not(.mg) #programEl .wadd .wa-plus{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+  width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-text);font-size:var(--fs-md);}
+#editor:not(.mg) #programEl .wadd .wa-plus .ui-emoji{width:14px;height:14px;}
+#editor:not(.mg) #programEl .wadd.in{min-height:40px;margin:6px 0;font-size:var(--fs-sm);}
+#editor:not(.mg) #programEl .wadd.in .wa-plus{width:22px;height:22px;}
+#editor:not(.mg) #programEl .wadd:active{transform:scale(.97);background:var(--glass-on);}
+#editor:not(.mg) #programEl .wadd.on{border-color:var(--accent);background:rgba(255,184,48,.12);}
+/* the empty program's two lines sit over the ＋ that answers them */
+#editor:not(.mg) #programEl .empty{padding:18px 12px 6px;}
+/* while the picker is up, the program can scroll the ＋ you pressed clear
+   of it (world-editor.js wedKeepInView) */
+#editor:not(.mg).wpick #programEl{padding-bottom:var(--wp-h,0px);}
+
+/* ---------------- the picker ---------------- */
+#wedPick{position:absolute;left:0;right:0;bottom:0;z-index:40;display:flex;flex-direction:column;
+  max-height:min(64%,600px);background:var(--panel);border-top:1px solid var(--hair);
+  border-radius:var(--r-sheet) var(--r-sheet) 0 0;box-shadow:0 -12px 32px rgba(0,0,0,.45);
+  padding-bottom:var(--sab);
+  transform:translateY(100%);visibility:hidden;
+  transition:transform var(--dur-move) var(--ease-settle),visibility 0s linear var(--dur-move);}
+#wedPick.open{transform:none;visibility:visible;transition:transform var(--dur-move) var(--ease-settle),visibility 0s;}
+#editor.mg #wedPick{display:none;}
+#wedPick .wp-head{display:flex;align-items:center;gap:10px;padding:12px 12px 8px 14px;flex:0 0 auto;}
+#wedPickIc{display:flex;align-items:center;justify-content:center;flex:0 0 auto;width:32px;height:32px;border-radius:50%;
+  background:var(--glass-on);font-size:var(--fs-md);font-weight:var(--fw-bold);}
+#wedPickIc .ui-emoji{width:18px;height:18px;}
+#wedPickT{flex:1;min-width:0;font-size:var(--fs-lg);font-weight:var(--fw-bold);}
+#wedPickX{flex:0 0 auto;width:40px;height:40px;padding:0;border-radius:50%;border:none;background:var(--glass-hi);box-shadow:none;
+  color:var(--ink);font-size:var(--fs-md);display:flex;align-items:center;justify-content:center;}
+#wedPickX:active{transform:scale(.92);background:var(--glass-on);}
+#wedPick .wp-body{flex:1 1 auto;min-height:0;overflow-y:auto;padding:2px 12px 14px;overscroll-behavior:contain;}
+#wedPick[data-mode="blocks"] #wedGrid{display:none;}
+#wedPick:not([data-mode="blocks"]) #palette{display:none;}
+/* the palette, as pictures: the same buttons, the same categories, the
+   same ➕ More blocks and locked line — laid out as tiles */
+#wedPickBody #palette{flex:none;max-height:none;overflow:visible;padding:0;}
+#wedPickBody .pcat{margin-bottom:10px;}
+#wedPickBody .pcat .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;}
+#wedPickBody .pblk{flex-direction:column;justify-content:center;gap:4px;min-height:68px;padding:8px 3px 7px;
+  text-align:center;line-height:1.15;font-size:var(--fs-sm);}
+#wedPickBody .pblk .ui-emoji{width:26px;height:26px;}
+#wedPickBody .pblk.pmore{font-size:var(--fs-xs);}
+/* one block's choice: a grid of pictures */
+#wedGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+#wedGrid .wtile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:76px;padding:8px 4px;
+  border-radius:var(--r-card);border:2px solid transparent;background:var(--panel2);box-shadow:var(--bevel-hi);
+  color:var(--ink);font-family:inherit;font-size:var(--fs-sm);font-weight:var(--fw-bold);line-height:1.15;text-align:center;
+  transition:transform var(--dur-quick) var(--ease-settle);}
+#wedGrid .wtile .wt-em .ui-emoji{width:30px;height:30px;}
+#wedGrid .wtile.on{border-color:var(--accent);background:var(--panel3);}
+#wedGrid .wtile:active{transform:scale(.95);}
+
+/* ---------------- ▶▶ ALL ---------------- */
+#actionBar #runAllBtn{display:none;color:var(--green);}
+#editor.multi:not(.mg) #actionBar #runAllBtn{display:flex;}
+#actionBar #runAllBtn svg{width:22px;height:22px;}
+#actionBar #runAllBtn .ra-halt{display:none;}
+#actionBar #runAllBtn.halt{color:var(--red);}
+#actionBar #runAllBtn.halt .ra-go{display:none;}
+#actionBar #runAllBtn.halt .ra-halt{display:block;}
+
+/* ---------------- 📜 Rules ---------------- */
+#editor.mg #rulesTabBtn{display:none;}
+#rulesTab{flex-direction:column;flex:1 1 0;min-height:0;}
+#rulesEl{flex:1 1 0;min-height:0;overflow-y:auto;padding:10px 2px 14px;}
+#rulesEl .rl-intro{margin:2px 4px 12px;font-size:var(--fs-sm);color:var(--ink2);}
+#rulesEl .rl-part{margin-bottom:14px;}
+#rulesEl .rl-sec{margin:0 4px 7px;}
+#rulesEl .rl-st{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:var(--fs-md);font-weight:var(--fw-bold);}
+#rulesEl .rl-st .ui-emoji{width:18px;height:18px;}
+#rulesEl .rl-sub{margin-top:1px;font-size:var(--fs-xs);color:var(--ink2);}
+#rulesEl .rl-dead{margin-top:2px;font-size:var(--fs-xs);font-weight:var(--fw-bold);color:var(--red);}
+#rulesEl .rl-sec.dead ~ .rl{opacity:.55;}
+#rulesEl .rl-none{margin:0 4px 6px;font-size:var(--fs-sm);color:var(--ink2);}
+/* one rule: its number, WHEN, an arrow, and what it does */
+#rulesEl .rl{position:relative;display:flex;align-items:center;flex-wrap:wrap;gap:7px;width:100%;margin:0 0 7px;padding:9px 10px 9px 8px;
+  border-radius:var(--r-card);border:2px solid transparent;background:var(--panel2);box-shadow:var(--bevel-hi);
+  color:var(--ink);font-family:inherit;font-size:var(--fs-sm);font-weight:var(--fw-medium);text-align:left;
+  transition:transform var(--dur-quick) var(--ease-settle),border-color var(--dur-quick) var(--ease-settle);}
+#rulesEl .rl:active{transform:scale(.98);}
+#rulesEl .rl.now{border-color:var(--green);}
+#rulesEl .rl.now::after{content:"Now";position:absolute;top:-9px;right:12px;padding:1px 8px;border-radius:999px;
+  background:var(--green);color:var(--green-text);font-size:var(--fs-xs);font-weight:var(--fw-bold);}
+html.he #rulesEl .rl.now::after{content:"עכשיו";right:auto;left:12px;}
+#rulesEl .rl-num{display:flex;align-items:center;justify-content:center;flex:0 0 auto;width:22px;height:22px;border-radius:50%;
+  background:var(--glass-on);font-size:var(--fs-xs);font-weight:var(--fw-bold);}
+#rulesEl .rl-when{display:inline-flex;align-items:center;flex-wrap:wrap;gap:5px;padding:5px 10px;border-radius:999px;
+  background:var(--c-logic);border-bottom:2.5px solid var(--c-logic-d);color:#fff;font-weight:var(--fw-bold);}
+#rulesEl .rl-when.k-always{background:var(--panel3);border-bottom-color:rgba(0,0,0,.3);}
+#rulesEl .rl-when.k-else{background:#7a4a96;}
+#rulesEl .rl-c{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:999px;background:rgba(0,0,0,.22);}
+#rulesEl .rl-c .ui-emoji{width:15px;height:15px;}
+#rulesEl .rl-not{padding:0 5px;border-radius:6px;background:var(--red);color:#fff;font-size:var(--fs-xs);}
+#rulesEl .rl-and{font-size:var(--fs-xs);opacity:.85;}
+#rulesEl .rl-arr{display:inline-flex;flex:0 0 auto;color:var(--ink2);}
+#rulesEl .rl-arr .ui-emoji{width:16px;height:16px;}
+#rulesEl .rl-do{display:flex;flex-wrap:wrap;align-items:center;gap:5px;flex:1 1 120px;min-width:0;}
+#rulesEl .rl-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:var(--r-ctl);
+  border-bottom:2.5px solid rgba(0,0,0,.3);color:#fff;font-weight:var(--fw-bold);}
+#rulesEl .rl-em .ui-emoji{width:16px;height:16px;}
+#rulesEl .rl-n{padding:0 6px;border-radius:999px;background:rgba(0,0,0,.28);font-size:var(--fs-xs);}
+#rulesEl .rl-grp{display:inline-flex;flex-direction:column;gap:4px;padding:5px 6px 6px;border-radius:var(--r-ctl);
+  border:2px solid rgba(255,255,255,.2);background:rgba(0,0,0,.18);}
+#rulesEl .rl-gh{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:var(--fs-xs);font-weight:var(--fw-bold);}
+#rulesEl .rl-gb{display:flex;flex-wrap:wrap;gap:4px;}
+#rulesEl .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:var(--fs-sm);}
+#rulesEl .rl-chip.c-basic{background:var(--c-basic);}
+#rulesEl .rl-chip.c-loops{background:var(--c-loops);}
+#rulesEl .rl-chip.c-logic{background:var(--c-logic);}
+#rulesEl .rl-chip.c-smart{background:var(--c-smart);}
+#rulesEl .rl-chip.c-vars{background:var(--c-vars);}
+#rulesEl .rl-chip.c-funcs{background:var(--c-funcs);}
+#rulesEl .rl-chip.c-team{background:var(--c-team);}
+#rulesEl .rl-grp.c-loops{border-color:var(--c-loops);}
+#rulesEl .rl-grp.c-logic{border-color:var(--c-logic);}
+#rulesEl .rl-grp.c-vars{border-color:var(--c-vars);}
+/* A rule is a sentence, so in Hebrew it reads from the right: WHEN on the
+   right, the arrow pointing left at what it does. The page itself stays
+   left-to-right (i18n.js), the way every other row in the game does. */
+html.he #rulesEl .rl,html.he #rulesEl .rl-sec,html.he #rulesEl .rl-intro,html.he #rulesEl .rl-none{direction:rtl;text-align:right;}
+html.he #rulesEl .rl-arr{transform:scaleX(-1);}
+/* nothing written yet */
+#rulesEl .rl-empty{display:flex;flex-direction:column;align-items:center;gap:6px;padding:28px 18px;text-align:center;
+  font-size:var(--fs-md);font-weight:var(--fw-bold);}
+#rulesEl .rl-empty .rl-ei .ui-emoji{width:34px;height:34px;}
+#rulesEl .rl-empty .rl-es{font-size:var(--fs-sm);font-weight:var(--fw-regular);color:var(--ink2);}
+#rulesEl .rl-go{margin-top:8px;min-height:44px;padding:0 18px;border-radius:var(--r-ctl);border:none;background:var(--glass-on);
+  color:var(--ink);font-family:inherit;font-size:var(--fs-md);font-weight:var(--fw-bold);}
+/* the block a tapped rule opened, flashing once where it is */
+#programEl .blk.rl-flash{animation:rlFlash .7s var(--ease-settle) 2;}
+@keyframes rlFlash{from{box-shadow:0 0 0 0 rgba(255,214,107,.95);}to{box-shadow:0 0 0 12px rgba(255,214,107,0);}}

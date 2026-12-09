@@ -104,6 +104,7 @@ function updateFab(){
   // the bottom action bar shows exactly one primary: Run, or Stop while running
   const live=(typeof mgState!=="undefined"&&mgState)?!!mgState.running:!!r.running;
   $("editor").classList.toggle("running",live);
+  if(typeof wedRunAllSync==="function")wedRunAllSync();   // ▶▶ ALL beside it (world-editor.js)
 }
 /* typed Python with a mistake in it is answered before anything runs
    (pyHold in pyedit.js) — never skipped past to run the older blocks */
@@ -238,7 +239,9 @@ document.querySelectorAll("#tabs button").forEach(b=>b.addEventListener("click",
   const tab=b.dataset.tab;
   $("tabs").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));
   $("blocksTab").style.display=tab==="blocks"?"flex":"none";
+  $("rulesTab").style.display=tab==="rules"?"flex":"none";
   $("pyTab").style.display=tab==="python"?"flex":"none";
+  if(tab==="rules"&&typeof rulesRender==="function")rulesRender();
   $("boardTab").style.display=tab==="board"?"flex":"none";
   $("designTab").style.display=tab==="design"?"flex":"none";
   if(tab==="python")renderPy();

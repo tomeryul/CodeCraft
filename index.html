@@ -39,6 +39,7 @@
   <link rel="stylesheet" href="./css/hints.css">
   <link rel="stylesheet" href="./css/share.css">
   <link rel="stylesheet" href="./css/stars.css">
+  <link rel="stylesheet" href="./css/world-editor.css">
   <!-- last on purpose: the motion + material house rules answer for
        everything above them. See css/apple.css and CLAUDE.md. -->
   <link rel="stylesheet" href="./css/apple.css">
@@ -127,6 +128,8 @@
   <div id="tabs">
     <button data-tab="board" id="boardTabBtn" style="display:none">🗺️ Board</button>
     <button data-tab="blocks" class="on">🧩 Blocks</button>
+    <!-- the world only: the same program said as short rules (rules.js) -->
+    <button data-tab="rules" id="rulesTabBtn">📜 Rules</button>
     <button data-tab="python">🐍 Python</button>
     <!-- everything about DESIGNING the level, in a tab of its own. It used to
          sit above the board, between the tools and the thing being drawn,
@@ -194,6 +197,9 @@
     </div>
     <div id="palette"></div>
   </div>
+  <!-- 📜 a world robot's program as "when … → do …" rules. It reads the
+       program and never writes it; a tap on a rule opens its blocks. -->
+  <div class="tabbody" id="rulesTab" style="display:none"><div id="rulesEl"></div></div>
   <!-- The listing is an editor (js/game/pyedit.js). #pyCode is the coloured
        copy the player reads; #pyEdit lies on top of it, see-through, and is
        the one they type in — so the two must be set in exactly the same
@@ -226,6 +232,15 @@
     <button class="ibtn" id="mgStepBtn" title="Run one action at a time">⏭<i>STEP</i></button>
     <button class="go" id="runBtn" title="Run">▶</button>
     <button class="halt" id="stopBtn" title="Stop">⏹</button>
+    <!-- the world with two robots or more: run (or stop) every robot that
+         has a program, in one press (world-editor.js) -->
+    <button class="ibtn" id="runAllBtn" type="button" title="Run every robot" aria-label="Run every robot"><svg class="ra-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.2v13.6L11.6 12zM12.4 5.2v13.6L20.5 12z" fill="currentColor"/></svg><svg class="ra-halt" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6" width="7" height="12" rx="1.6" fill="currentColor"/><rect x="13.5" y="6" width="7" height="12" rx="1.6" fill="currentColor"/></svg><i>ALL</i></button>
+  </div>
+  <!-- the world's ＋ picker: the palette, or one block's place or question,
+       as pictures, over the bottom of the editor (world-editor.js) -->
+  <div id="wedPick" role="dialog" aria-labelledby="wedPickT">
+    <div class="wp-head"><span id="wedPickIc" aria-hidden="true">＋</span><b id="wedPickT">Add a block</b><button type="button" id="wedPickX" aria-label="Close">✕</button></div>
+    <div class="wp-body" id="wedPickBody"><div id="wedGrid"></div></div>
   </div>
 </div>
 
@@ -460,6 +475,8 @@
 <script src="./js/game/pyparse.js"></script>
 <script src="./js/game/editor.js"></script>
 <script src="./js/game/dragdrop.js"></script>
+<script src="./js/game/world-editor.js"></script>
+<script src="./js/game/rules.js"></script>
 <script src="./js/game/engagement.js"></script>
 <script src="./js/game/puzzle-tiles.js"></script>
 <script src="./js/game/challenges.js"></script>

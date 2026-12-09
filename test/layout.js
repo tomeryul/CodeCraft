@@ -141,7 +141,8 @@ const ck=(n,ok,d)=>{ok?pass++:fail++; console.log((ok?'  ✅ ':'  ❌ ')+n+(ok?'
       return { run:v('runBtn'), stop:v('stopBtn'), reset:v('mgResetBtn'), step:v('mgStepBtn'),
                // mgState is a top-level let, never on window — read the flag the CSS reads
                mgFlag:$('editor').classList.contains('mg'),
-               labels:[...$('actionBar').querySelectorAll('i')].map(i=>i.textContent),
+               /* the buttons on screen: ▶▶ ALL is the world's, hidden here */
+               labels:[...$('actionBar').querySelectorAll('i')].filter(i=>i.parentNode.offsetParent).map(i=>i.textContent),
                heights:[...document.querySelectorAll('#actionBar button')]
                  .filter(e=>e.offsetParent).map(e=>Math.round(e.getBoundingClientRect().height)) };
     });
@@ -530,6 +531,7 @@ const ck=(n,ok,d)=>{ok?pass++:fail++; console.log((ok?'  ✅ ':'  ❌ ')+n+(ok?'
         tabs:h('#tabs'), bar:h('#actionBar'), row:h('#blocksTab .v5-edrow'),
         head:h('#editor .v5-head'), sheet:h('#editor'),
         btn:!!($('edFocus')||{}).offsetParent, vh:innerHeight,
+        add:!!($('wedAdd')||{}).offsetParent, palHome:$('palette').parentNode.id,
         xFocus:x('#edFocus'), xMax:x('#edMax'), xClose:x('#edClose') });
       const before = snap();
       $('edFocus').click();
@@ -561,8 +563,10 @@ const ck=(n,ok,d)=>{ok?pass++:fail++; console.log((ok?'  ✅ ':'  ❌ ')+n+(ok?'
        heldX('xFocus') && heldX('xMax') && heldX('xClose'),
        { before:[focus.before.xFocus, focus.before.xMax, focus.before.xClose],
          on:[focus.on.xFocus, focus.on.xMax, focus.on.xClose] });
-    ck(`${W}x${H} focus keeps the program AND the palette`,
-       focus.on.program > 0 && focus.on.palette > 0, focus.on);
+    /* in the world the palette opens from ＋ (world-editor.js), so focus
+       keeps the program and the ＋ that brings the palette up */
+    ck(`${W}x${H} focus keeps the program AND the way to the palette`,
+       focus.on.program > 0 && focus.on.add && focus.on.palHome === 'wedPickBody', focus.on);
     ck(`${W}x${H} focus hides the rows that are not the program`,
        focus.on.tabs === 0 && focus.on.bar === 0 && focus.on.row === 0, focus.on);
     ck(`${W}x${H} but keeps the header it needs to get back`,

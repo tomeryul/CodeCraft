@@ -241,6 +241,36 @@ may stick out past the row's right end, not even an invisible hit area, or
 Code|Build|Run row, the journey card, the build palette, an object's menu
 and the coach are placed from `--tb-space`, never from `--sab` alone.
 
+## 🧩 The world's editor and 📜 Rules
+
+The OPEN WORLD's editor (`js/game/world-editor.js`, `css/world-editor.css`,
+`test/world-editor.js`) is the same blocks and program as a level's, put
+together differently; everything in it asks `wedOn()` (no level open) and
+a board is left exactly as it was. `renderPalette()` puts `#palette` in the
+＋ picker (`#wedPickBody`) in the world and back at the bottom of the
+Blocks tab in a level — one palette, two homes — so the program has the
+sheet. Every seam has a ＋ (`wedGap`, drawn by `renderList`, which now
+takes the list's owner and which list); a ＋ remembers WHERE as the owner's
+uid and `body`/`els`, never an array, because an undo replaces every
+array. `addBlock` takes that seam first (`wedTakeIns`) and otherwise goes
+where it always went. A 🚶 Walk To's place and an ❓ If's question open as
+pictures (`wedChoose`; a level still steps through them). The fleet is a
+row of faces (`wedChips`, drawn once by `drawStill` and cached), ▶▶ ALL
+runs or stops every robot with a program, and the map rings where the
+Walk To being edited goes (`wedAimDraw` under the robots, `wedAimLabel`
+over them, only on the Blocks tab and not while running).
+
+**📜 Rules reads, it never writes** (`js/game/rules.js`): a third tab,
+world only, that says the program as "when … → do …" — the top-level loops
+are sections, a row of plain blocks is "Always", an If is "When", an Else
+holding only an If is "Otherwise, when", an If whose whole body is an If is
+"When A and B", repeats are ×n, a loop inside a rule is a group chip, and
+blocks after a ♾️ are marked as never running. A tap on a rule opens 🧩
+Blocks on its block. Its short words are in `SCOPED` under `#rulesEl`; a
+rule reads right to left in Hebrew though the page does not. The suite
+checks two hundred random programs: every block in some rule, nothing
+written back.
+
 ## 🏘️ The Robot Village
 
 The long goal after the journey (`js/game/village.js`, `css/village.css`,
