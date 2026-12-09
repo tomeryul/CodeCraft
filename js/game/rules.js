@@ -190,8 +190,10 @@ function rlRules(rules,n0){
     '<button type="button" class="rl" data-at="'+r.at+'" data-uids="'+r.uids.join(",")+'">'+
       '<span class="rl-num" aria-hidden="true">'+(n0+i+1)+'</span>'+
       rlWhen(r.when)+
-      '<span class="rl-arr" aria-hidden="true">→</span>'+
-      '<span class="rl-do">'+(r.did.length?rlChips(r.did):rlT("nothing"))+'</span>'+
+      /* the arrow and what it does go together: when they do not fit
+         beside WHEN they go under it as one piece (world-editor.css) */
+      '<span class="rl-then"><span class="rl-arr" aria-hidden="true">→</span>'+
+      '<span class="rl-do">'+(r.did.length?rlChips(r.did):rlT("nothing"))+'</span></span>'+
     '</button>').join("");
 }
 /* the whole tab for the robot being edited */
