@@ -136,7 +136,7 @@ async function boot(b, lang) {
     return out;
   });
   ck('a new 🚶 Walk To asks where at once, as pictures of every place', T.mode === 'tgt' &&
-    T.tiles === 'tree,rock,iron,crystal,water,market,home,chest' && T.pressed === 'tree', T);
+    T.tiles === 'tree,rock,iron,crystal,water,market,home,chest,@var' && T.pressed === 'tree', T);
   ck('one tap on 🏪 and it is Walk To market', T.prog === '[["goNear","market"]]' && T.closed, T);
   ck('a tap on a Walk To\'s place opens the pictures instead of stepping to the next', T.chipMode === 'tgt' && T.still === 'market', T);
   ck('the build site is only offered once there is one', T.site === false, T);
@@ -168,6 +168,77 @@ async function boot(b, lang) {
   ck('one tap sets the question', Q.cond === 'bagFull', Q);
   ck('"is not" is kept when the question changes', Q.neg === '!tired', Q);
   ck('"compare numbers" turns it into a comparison', Q.obj === 'object', Q);
+
+  console.log('▶ the blocks, drawn the way the mock-up drew them');
+  const D = await pg.evaluate(async () => {
+    const w = ms => new Promise(r => setTimeout(r, ms));
+    const out = {};
+    const shown = el => !!el && getComputedStyle(el).display !== 'none';
+    R().program = [{ t: 'forever', body: [{ t: 'goNear', opt: 'tree' }, { t: 'chop' },
+      { t: 'if', cond: 'bagFull', body: [{ t: 'sellAll' }], els: [] },
+      { t: 'if', cond: 'tired', body: [{ t: 'rest', n: 2 }], els: [{ t: 'goHome' }] }] }];
+    reUid(R().program); renderProgram(); await w(100);
+    // a choice that opens as pictures carries a ▾; one that steps does not
+    const caret = el => !!el && getComputedStyle(el, '::before').content !== 'none';
+    out.caretTgt = caret(document.querySelector('#programEl .pbtn[data-p="tgt"]'));
+    out.caretCond = caret(document.querySelector('#programEl .pbtn[data-p="cond"]'));
+    // the rails are their block's colour
+    const rail = el => getComputedStyle(el, '::before').backgroundColor;
+    const nests = document.querySelectorAll('#programEl .nest');
+    const tone = v => { const d = document.createElement('div'); d.style.color = getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+      document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; };
+    out.railLoop = rail(nests[0]) === tone('--c-loops');
+    out.railIf = rail(nests[1]) === tone('--c-logic');
+    // an empty Else is one slim row; one with blocks in it keeps its bar
+    out.welse = document.querySelectorAll('#programEl .welse').length;
+    out.elserows = document.querySelectorAll('#programEl .elserow').length;
+    out.hint = document.querySelectorAll('#programEl .nest .hint').length;
+    document.querySelector('#programEl .welse').click(); await w(250);
+    out.welseOpens = wedPickIsOpen() && $('wedPick').dataset.mode === 'blocks';
+    document.querySelector('#palette .pblk[data-t="chop"]').click(); await w(250);
+    out.intoEls = R().program[0].body[2].els.map(b => b.t).join(',');
+    out.welseAfter = document.querySelectorAll('#programEl .welse').length;
+    // is / is not: the block shows only "not"; the switch is in the question picker
+    const iff = () => R().program[0].body[3];
+    const neg = () => document.querySelectorAll('#programEl .pbtn[data-p="cneg"]')[1];
+    out.isHidden = !shown(neg());
+    document.querySelectorAll('#programEl .pbtn[data-p="cond"]')[1].click(); await w(250);
+    const seg = [...document.querySelectorAll('#wedGrid .wseg button')];
+    out.seg = seg.map(b => b.textContent + ':' + b.getAttribute('aria-pressed')).join('|');
+    const before = JSON.stringify(iff().cond);
+    seg[1].click(); await w(150);
+    out.negCond = iff().cond; out.stillOpen = wedPickIsOpen();
+    out.segOn = [...document.querySelectorAll('#wedGrid .wseg button')].map(b => b.classList.contains('on')).join(',');
+    document.querySelector('#wedGrid .wtile[data-v="bagFull"]').click(); await w(250);
+    out.kept = iff().cond;
+    out.notShown = shown(neg());
+    doUndo(); doUndo(); out.undone = JSON.stringify(iff().cond) === before;
+    // a Walk To to a place has no 📦 switch; "From a variable" is a tile
+    const wt = () => R().program[0].body[0];
+    out.noSwitch = !shown(document.querySelector('#programEl .pbtn[data-p="tmode"]'));
+    document.querySelector('#programEl .pbtn[data-p="tgt"]').click(); await w(250);
+    document.querySelector('#wedGrid .wtile[data-v="@var"]').click(); await w(250);
+    out.src = wt().src;
+    out.mapBack = shown(document.querySelector('#programEl .pbtn[data-p="tmode"]'));
+    document.querySelector('#programEl .pbtn[data-p="tmode"]').click(); await w(150);
+    out.place = wt().src === null && wt().opt === 'tree';
+    // nothing written yet: the recipe is four little blocks
+    R().program = []; renderProgram(); await w(100);
+    out.recipe = [...document.querySelectorAll('#programEl .empty .wtry-b')].map(c => c.className.replace('wtry-b ', '')).join(',');
+    out.recipeRows = new Set([...document.querySelectorAll('#programEl .empty .wtry-b')].map(c => Math.round(c.getBoundingClientRect().top))).size;
+    return out;
+  });
+  ck('the place and the question carry a ▾: they open as pictures', D.caretTgt && D.caretCond, D);
+  ck('a loop\'s blocks hang from a rail in its colour, an If\'s in its purple', D.railLoop && D.railIf, D);
+  ck('an empty Else is one slim row, and an Else with blocks keeps its bar', D.welse === 1 && D.elserows === 1 && D.hint === 0, D);
+  ck('…which opens the picker and puts the block in the Else', D.welseOpens && D.intoEls === 'chop' && D.welseAfter === 0, D);
+  ck('an If shows no "is" — its yes/no switch is over the questions', D.isHidden && D.seg === 'When yes:true|When no:false', D);
+  ck('"When no" makes it "not" at once and leaves the picker open', D.negCond === '!tired' && D.stillOpen && D.segOn === 'false,true', D);
+  ck('…a question picked after keeps the "not", which the block shows', D.kept === '!bagFull' && D.notShown, D);
+  ck('…and both are undone the way they were made', D.undone, D);
+  ck('a Walk To to a place carries no 📦 switch; "From a variable" is a tile', D.noSwitch && D.src === 'what', D);
+  ck('…and a Walk To that follows a variable keeps its 🗺️ way back', D.mapBack && D.place, D);
+  ck('an empty program shows what to try as four blocks', D.recipe === 'c-basic,c-basic,c-basic,c-basic' && D.recipeRows <= 2, D);
 
   console.log('▶ the picker goes away the ways a sheet does');
   const C = await pg.evaluate(async () => {
@@ -433,11 +504,28 @@ async function boot(b, lang) {
     out.all = eng($('runAllBtn').innerText + ' ' + $('runAllBtn').getAttribute('aria-label'));
     out.plus = [...document.querySelectorAll('.wplus')].slice(0, 1).map(x => x.getAttribute('aria-label'));
     out.dir = getComputedStyle(document.querySelector('#rulesEl .rl')).direction;
+    // the program reads from the right: the word, then its choice; the rail on the right
+    setTab('blocks'); await w(300);
+    out.pdir = getComputedStyle($('programEl')).direction;
+    const blk = document.querySelector('#programEl .blk[data-uid] .pbtn[data-p="tgt"]').closest('.blk');
+    const lb = blk.querySelector('.lbl').getBoundingClientRect(), ch = blk.querySelector('.pbtn[data-p="tgt"]').getBoundingClientRect();
+    out.wordRight = lb.left > ch.right;
+    const nest = document.querySelector('#programEl .nest');
+    const inner = nest.querySelector('.blk').getBoundingClientRect(), plus = nest.querySelector(':scope > .wgap .wplus').getBoundingClientRect();
+    out.railRight = plus.left + plus.width / 2 > inner.right;
+    out.ui = eng(document.querySelector('#programEl').innerText);
+    out.labels = [...document.querySelectorAll('#programEl [aria-label]')].map(x => x.getAttribute('aria-label')).filter(t => /[A-Za-z]{2,}/.test(t));
+    R().program = []; renderProgram(); await w(100);
+    out.recipe = eng(document.querySelector('#programEl .empty').innerText);
+    out.recipeRows = new Set([...document.querySelectorAll('#programEl .empty .wtry-b')].map(c => Math.round(c.getBoundingClientRect().top))).size;
     return out;
   });
   ck('he: the picker, its places and its questions are Hebrew', !H.empty.length && !H.pal.length && !H.tgt.length && !H.cond.length, H);
   ck('he: the rules are Hebrew, and read right to left', !H.rules.length && H.dir === 'rtl', H);
   ck('he: the tabs, ALL and the ＋ labels are Hebrew', !H.tabs.length && !H.all.length && !/[A-Za-z]/.test(H.plus.join('')), H);
+  ck('he: the program reads right to left — the word on the right, the rail and its ＋ too', H.pdir === 'rtl' && H.wordRight && H.railRight, H);
+  ck('he: the blocks, the slim Else and the empty program say nothing in English', !H.ui.length && !H.labels.length && !H.recipe.length, H);
+  ck('he: what to try fits one row on a phone', H.recipeRows === 1, H);
   ck('no uncaught exceptions (Hebrew)', he.errs.length === 0, he.errs.slice(0, 3));
 
   console.log('\n' + pass + ' passed, ' + fail + ' failed');

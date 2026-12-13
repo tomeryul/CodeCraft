@@ -585,6 +585,7 @@ const HE={
 "Add a block":"הוסף בלוק","Add inside":"הוסף בפנים","Add a block here":"הוסף בלוק כאן",
 "Where to?":"לאן ללכת?","Which question?":"על מה לשאול?","Compare numbers":"השוואת מספרים",
 "Get another robot":"עוד רובוט",
+"Add a block to Else":"הוסף בלוק ל״אחרת״","Run the blocks when":"מתי הבלוקים רצים",
 "Run every robot":"להפעיל את כל הרובוטים","Stop every robot":"לעצור את כל הרובוטים",
 "Step 2 of 3 — tap ＋ to add a block":"שלב 2 מתוך 3 — לחץ על ＋ כדי להוסיף בלוק",
 
@@ -1514,7 +1515,10 @@ const SCOPED=[
   [".pcard .pside",  {"Edit":"עריכה"}],
   /* the world editor: the ＋ picker's places, a face's "running" (read
      aloud only) and the ＋ robot chip; ▶▶ ALL is with #actionBar above */
-  ["#wedPick",       {"tree":"עץ","rock":"סלע","home":"בית","market":"שוק","chest":"תיבה","site":"אתר בנייה"}],
+  ["#wedPick",       {"tree":"עץ","rock":"סלע","home":"בית","market":"שוק","chest":"תיבה","site":"אתר בנייה",
+                      "From a variable":"לפי משתנה","When yes":"כשהתשובה כן","When no":"כשהתשובה לא"}],
+  /* an If's empty Else in the world: the one word on its slim row */
+  [".welse",         {"Else":"אחרת"}],
   ["#robotChips",    {"running":"רץ עכשיו","robot":"רובוט"}],
   ["#editor #tabs",  {"Rules":"חוקים"}],
   /* 📜 Rules: the words a rule is made of. Each is a whole text node there
