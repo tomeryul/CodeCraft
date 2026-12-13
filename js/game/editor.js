@@ -219,7 +219,19 @@ function emptyMain(r){
   }else{
     /* the world's palette is behind the ＋ under this (world-editor.js) */
     line("Tap ＋ Add a block to start.");
-    line("Try: 🚶 Walk To 🌳 → 🪓 Chop → 🚶 Walk To 🏪 → ⤵️ Drop.");
+    /* the recipe as the blocks themselves, small, in their own colours —
+       it read as a line of text with arrows in it. Each word is a text node
+       of its own, so the Hebrew layer finds it */
+    const tr=document.createElement("div");tr.className="wtry";
+    const lb=document.createElement("span");lb.className="wtry-l";lb.textContent="Try:";tr.appendChild(lb);
+    [["goNear","🌳"],["chop"],["goNear","🏪"],["drop"]].forEach(([t,em],i)=>{
+      const D=DEFS[t]; if(!D)return;
+      if(i){const a=document.createElement("i");a.className="wtry-a";a.setAttribute("aria-hidden","true");tr.appendChild(a);}
+      const c=document.createElement("span");c.className="wtry-b c-"+D.cat;
+      c.innerHTML='<span class="ic">'+D.ic+'</span><span class="wl">'+D.lbl+'</span>'+(em?'<span class="wt">'+em+'</span>':'');
+      tr.appendChild(c);
+    });
+    d.appendChild(tr);
   }
   return d.outerHTML;
 }
@@ -468,7 +480,11 @@ function renderList(list,parent,owner,which){
       renderList(b.body,nest,b.uid,"body");
       parent.appendChild(nest);
     }
-    if(b.t==="if"){
+    /* in the world an Else with nothing in it is one slim "＋ Else" row
+       that adds into it (world-editor.js wedElse): the bar, the line under
+       it and the dashed slot were three things to read under every If */
+    if(b.t==="if"&&gaps&&!b.els.length&&typeof wedElse==="function")parent.appendChild(wedElse(b));
+    else if(b.t==="if"){
       const er=document.createElement("div");
       er.className="blk c-logic elserow"+(elseSel===b?" sel":"");
       er.innerHTML='<span class="ic">↪️</span><span class="lbl">Else</span>';

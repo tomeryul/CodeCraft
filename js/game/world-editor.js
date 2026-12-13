@@ -69,6 +69,18 @@ function wedGap(owner,which,i,end){
   g.appendChild(bt);
   return g;
 }
+/* An ❓ If whose Else is empty: one slim row under it, in the If's purple,
+   that opens the picker for the Else. Once a block is in it, the Else is
+   drawn the way it always was (editor.js renderList). */
+function wedElse(b){
+  const bt=document.createElement("button");
+  bt.type="button";
+  bt.className="wadd in welse";
+  bt.setAttribute("aria-label","Add a block to Else");
+  bt.innerHTML='<span class="wa-plus" aria-hidden="true">＋</span><span class="wa-t">Else</span>';
+  bt.addEventListener("click",e=>{e.stopPropagation();wedPickAt(b.uid,"els",0,bt);});
+  return bt;
+}
 function wedPickAt(owner,which,i,el){
   wedIns={owner,which,i};
   document.querySelectorAll("#programEl .wgap.on,#programEl .wadd.on").forEach(x=>x.classList.remove("on"));
@@ -141,11 +153,18 @@ function wedFillGrid(mode,b){
   if(mode==="tgt"){
     const L=typeof villageTargets==="function"?villageTargets():TARGETS;
     opts=L.map(v=>({v,em:TGT_EM[v]||"❓",t:v,on:!b.src&&b.opt===v}));
+    /* "wherever a variable says" is one more place, not a 📦 switch on
+       every Walk To (the block keeps its 🗺️ way back while it is one) */
+    if(typeof unlocks!=="undefined"&&unlocks.vars)
+      opts.push({v:WED_VAR,em:"📦",t:"From a variable",on:!!b.src});
   }else if(mode==="cond"){
     const base=condBase(b.cond);
     opts=CONDS.map(v=>{const s=wedSplitEm(COND_LBL[v]);return {v,em:s.em,t:s.t,on:base===v};});
     if(typeof unlocks!=="undefined"&&unlocks.vars)
       opts.push({v:"cmp",em:"📦",t:"Compare numbers",on:typeof b.cond==="object"});
+    /* is / is not: the block shows only "not", so the switch is here, over
+       the questions — the answer the If waits for */
+    if(typeof b.cond!=="object")grid.appendChild(wedSeg(b));
   }
   for(const o of opts){
     const t=document.createElement("button");
@@ -157,13 +176,45 @@ function wedFillGrid(mode,b){
     grid.appendChild(t);
   }
 }
+const WED_VAR="@var";
+/* two halves of one switch: the If runs its blocks when the answer is yes,
+   or when it is no. A tap changes the block at once and leaves the picker
+   open, so the question can still be picked after it. */
+function wedSeg(b){
+  const s=document.createElement("div");
+  s.className="wseg";s.setAttribute("role","group");
+  s.setAttribute("aria-label","Run the blocks when");
+  [["0","When yes"],["1","When no"]].forEach(([n,t])=>{
+    const o=document.createElement("button");
+    o.type="button";o.dataset.neg=n;o.textContent=t;
+    o.addEventListener("click",()=>wedNeg(n==="1"));
+    s.appendChild(o);
+  });
+  wedSegSync(s,condNeg(b.cond));
+  return s;
+}
+function wedSegSync(s,neg){
+  s.querySelectorAll("button").forEach(o=>{
+    const on=(o.dataset.neg==="1")===neg;
+    o.classList.toggle("on",on);o.setAttribute("aria-pressed",on?"true":"false");
+  });
+}
+function wedNeg(want){
+  const b=wedFor!=null?byUid(curList(),wedFor):null;
+  if(!b||typeof b.cond==="object"||condNeg(b.cond)===want)return;
+  if(!wedFresh)pushUndo();
+  b.cond=condFlip(b.cond);
+  const s=document.querySelector("#wedGrid .wseg"); if(s)wedSegSync(s,want);
+  programChanged();
+}
 function wedChooseVal(v){
   const b=wedFor!=null?byUid(curList(),wedFor):null;
   const mode=wedMode, fresh=wedFresh;
   wedPickClose();
   if(!b)return;
   if(!fresh)pushUndo();
-  if(mode==="tgt"){ b.opt=v; b.src=null; wedAimUid=b.uid; }
+  if(mode==="tgt"&&v===WED_VAR){ b.src=b.src||"what"; }
+  else if(mode==="tgt"){ b.opt=v; b.src=null; wedAimUid=b.uid; }
   else if(mode==="cond"){
     if(v==="cmp"){ if(typeof b.cond!=="object")b.cond={var:"x",op:">",val:3}; }
     else b.cond=(condNeg(b.cond)?"!":"")+v;

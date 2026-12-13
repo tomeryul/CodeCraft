@@ -29,7 +29,9 @@
   transition:box-shadow var(--dur-quick) var(--ease-settle),background var(--dur-quick) var(--ease-settle);}
 #editor:not(.mg) .v5-head .rchip.face.add::before{display:none;}
 #editor:not(.mg) .v5-head .rchip.face .rf{display:block;width:40px;height:40px;flex:0 0 auto;}
-#editor:not(.mg) .v5-head .rchip.face .rn{display:block;max-width:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+/* a name may reach 2px past its face on each side ("Timber-2" is 46px):
+   the faces sit 46px apart, so it still clears its neighbours' names */
+#editor:not(.mg) .v5-head .rchip.face .rn{display:block;flex:0 0 auto;max-width:48px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 #editor:not(.mg) .v5-head .rchip.face .dot{display:none;}
 #editor:not(.mg) .v5-head .rchip.face.sel{background:none;color:var(--ink);font-weight:var(--fw-bold);}
 #editor:not(.mg) .v5-head .rchip.face.sel::before{background:rgba(255,184,48,.16);box-shadow:0 0 0 2px var(--accent);}
@@ -46,6 +48,10 @@
    was a violet gradient, the loudest thing on the sheet after Run; it is a
    tinted pill with a ring now, the way a chosen face is a ringed plate.
    Undo and redo are two buttons like the rest of the row, not a dark well. */
+/* the other tabs are buttons like the ones beside them — the same light
+   glass as undo and redo, not four dark wells */
+#editor:not(.mg) #blocksTab .v5-edrow #routineTabs .rtab{background:var(--glass-hi);border-bottom-color:transparent;box-shadow:none;}
+#editor:not(.mg) #blocksTab .v5-edrow #routineTabs .rtab:active{background:var(--glass-on);}
 #editor:not(.mg) #blocksTab .v5-edrow #routineTabs .rtab.on{background:rgba(122,77,255,.26);border-bottom-color:transparent;
   box-shadow:inset 0 0 0 1.5px rgba(167,135,255,.75);color:#fff;}
 #editor:not(.mg) #blocksTab .v5-edrow .ed-btns{gap:6px;padding:0;background:none;border:none;}
@@ -58,9 +64,29 @@
    own inside the sheet: the blocks stand on the sheet itself, edge to edge
    with the rows above and below. */
 #editor:not(.mg) #blocksTab #programWrap{flex:1 1 0;padding:0;border-color:transparent;background:none;}
-/* the left 24px are the rail the ＋ seams stand on (below) */
-#editor:not(.mg) #programEl{padding:10px 0 8px 24px;}
-#editor:not(.mg) #programEl:has(> .empty){padding-left:0;}
+/* the first 24px are the rail the ＋ seams stand on (below) */
+#editor:not(.mg) #programEl{padding-block:10px 8px;padding-inline:24px 0;}
+#editor:not(.mg) #programEl:has(> .empty){padding-inline-start:0;}
+/* A block is a sentence — "Walk To tree", "If bag full" — so in Hebrew the
+   program reads from the right, the way the 📜 rules beside it already do
+   and the way the mock-up drew it: the word on the right, its choice on the
+   left, the rail and its ＋ down the right-hand side. Only the program; the
+   rows of buttons around it stay where they are (i18n.js). Everything below
+   says start and end, never left and right, so it holds both ways. */
+html.he #editor:not(.mg) #programEl{direction:rtl;text-align:right;}
+
+/* a loop's blocks hang from a rail in the loop's own colour, an If's from
+   one in its purple: the shape says which blocks are whose. Drawn, not a
+   border, so its ends are round. */
+#editor:not(.mg) #programEl .nest{position:relative;margin-left:0;border-left:0;padding-left:0;
+  margin-inline-start:18px;padding-inline-start:11.5px;}
+#editor:not(.mg) #programEl .nest::before{content:"";position:absolute;top:0;bottom:0;inset-inline-start:0;width:3.5px;
+  border-radius:2px;background:var(--rail,rgba(255,255,255,.25));}
+#editor:not(.mg) #programEl .blk.c-loops + .nest{--rail:var(--c-loops);}
+#editor:not(.mg) #programEl .blk.c-logic + .nest{--rail:var(--c-logic);}
+#editor:not(.mg) #programEl .blk.c-smart + .nest{--rail:var(--c-smart);}
+#editor:not(.mg) #programEl .blk.c-vars + .nest{--rail:var(--c-vars);}
+#editor:not(.mg) #programEl .blk.c-team + .nest{--rail:var(--c-team);}
 
 /* a ＋ on every seam: no height of its own, so the program is exactly as
    tall as before. It stands on the RAIL, not on the blocks: inside a loop
@@ -73,13 +99,14 @@
    loop with blocks in it keeps a strip at its end for its own ＋. */
 #editor:not(.mg) #programEl .nest:has(> .blk){padding-bottom:14px;}
 #editor:not(.mg) #programEl .wgap{position:relative;height:0;z-index:2;}
-#editor:not(.mg) #programEl .wplus{position:absolute;left:-31.5px;top:-16.5px;width:44px;height:28px;margin:0;padding:0;
+#editor:not(.mg) #programEl .wplus{position:absolute;inset-inline-start:-31.5px;top:-16.5px;width:44px;height:28px;margin:0;padding:0;
   display:flex;align-items:center;justify-content:center;isolation:isolate;
   background:none;border:none;box-shadow:none;color:var(--ink2);font-family:inherit;font-size:var(--fs-sm);font-weight:var(--fw-bold);line-height:1;}
-#editor:not(.mg) #programEl > .wgap .wplus{left:-34px;}
+#editor:not(.mg) #programEl > .wgap .wplus{inset-inline-start:-34px;}
 #editor:not(.mg) #programEl > .wgap:first-child .wplus{top:-12px;}
+/* a ＋ on a rail is a bead on it, ringed in the rail's colour */
 #editor:not(.mg) #programEl .wplus::before{content:"";position:absolute;left:12px;top:4px;width:20px;height:20px;border-radius:50%;z-index:-1;
-  background:var(--panel);box-shadow:inset 0 0 0 2px rgba(255,255,255,.28);
+  background:var(--panel);box-shadow:inset 0 0 0 2px var(--rail,rgba(255,255,255,.28));
   transition:transform var(--dur-quick) var(--ease-settle),background var(--dur-quick) var(--ease-settle),box-shadow var(--dur-quick) var(--ease-settle);}
 #editor:not(.mg) #programEl .wplus .ui-emoji{width:11px;height:11px;}
 #editor:not(.mg) #programEl .wplus:active{color:var(--ink);}
@@ -107,6 +134,46 @@
   color:var(--ink2);font-size:var(--fs-sm);line-height:1.6;text-wrap:balance;}
 #editor:not(.mg) #programEl .empty > div:first-child{margin-bottom:6px;color:var(--ink);font-size:var(--fs-md);font-weight:var(--fw-bold);}
 #editor:not(.mg) #programEl:has(> .empty) .wadd{margin-top:14px;}
+/* …and what to try, as the four blocks themselves, small */
+#editor:not(.mg) #programEl .empty .wtry{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 5px;margin:12px -10px 0;}
+#editor:not(.mg) #programEl .empty .wtry-l{flex:0 0 100%;color:var(--ink2);font-size:var(--fs-xs);font-weight:var(--fw-medium);line-height:1.2;}
+#editor:not(.mg) #programEl .empty .wtry-b{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 8px;border-radius:9px;
+  border-bottom:2.5px solid rgba(0,0,0,.3);color:#fff;font-size:var(--fs-sm);font-weight:var(--fw-bold);line-height:1;white-space:nowrap;}
+#editor:not(.mg) #programEl .empty .wtry-b.c-basic{background:var(--c-basic);border-bottom-color:var(--c-basic-d);}
+#editor:not(.mg) #programEl .empty .wtry-b .ui-emoji{width:15px;height:15px;}
+#editor:not(.mg) #programEl .empty .wtry-b .wt{display:inline-flex;align-items:center;}
+/* an arrow between two, drawn: a chevron that points the way the row reads */
+#editor:not(.mg) #programEl .empty .wtry-a{flex:0 0 auto;width:6px;height:6px;margin:0;
+  border-top:2px solid var(--ink-dim);border-right:2px solid var(--ink-dim);transform:rotate(45deg);}
+html.he #editor:not(.mg) #programEl .empty .wtry-a{transform:rotate(-135deg);}
+
+/* ---------------- a block's choice ----------------
+   The place a 🚶 Walk To goes and the question an ❓ If asks open as
+   pictures, so their chips carry the ▾ that says "pick from a list". The
+   other chips step or ask for a name, and have none. */
+#editor:not(.mg) #programEl .blk .pbtn[data-p="tgt"],
+#editor:not(.mg) #programEl .blk .pbtn[data-p="cond"]{display:inline-flex;align-items:center;gap:5px;}
+#editor:not(.mg) #programEl .blk .pbtn[data-p="tgt"]::before,
+#editor:not(.mg) #programEl .blk .pbtn[data-p="cond"]::before{content:"";order:9;flex:0 0 auto;width:0;height:0;margin-inline-start:1px;
+  border-left:4.5px solid transparent;border-right:4.5px solid transparent;border-top:5.5px solid currentColor;opacity:.7;}
+/* "wherever a variable says" is a tile in the place picker, so a Walk To
+   that goes to a place does not carry the 📦 switch; one that follows a
+   variable keeps its 🗺️, the way back to the map */
+#editor:not(.mg) #programEl .blk .pbtn[data-p="tgt"] ~ .pbtn[data-p="tmode"]{display:none;}
+/* is / is not: "not" is the state worth seeing, so it is the one on the
+   block; "is" goes without saying. The switch for both is over the
+   questions in the picker (world-editor.js wedSeg). */
+#editor:not(.mg) #programEl .blk .pbtn.neg:not(.on){display:none;}
+#editor:not(.mg) #programEl .blk .pbtn.neg.on{min-width:0;padding-inline:9px;}
+
+/* an If's empty Else: one slim row in the If's purple, under its blocks */
+#editor:not(.mg) #programEl .wadd.welse{justify-content:flex-start;gap:8px;width:auto;min-height:36px;margin:4px 0 6px;padding:0 12px;
+  border-color:rgba(156,83,196,.55);background:rgba(156,83,196,.1);color:#d9b8ee;font-size:var(--fs-sm);}
+#editor:not(.mg) #programEl .wadd.welse .wa-plus{width:20px;height:20px;background:var(--c-logic);color:#fff;font-size:var(--fs-sm);}
+#editor:not(.mg) #programEl .wadd.welse .wa-plus .ui-emoji{width:11px;height:11px;}
+#editor:not(.mg) #programEl .wadd.welse:active{background:rgba(156,83,196,.2);}
+#editor:not(.mg) #programEl .wadd.welse.on{border-color:var(--accent);background:rgba(255,184,48,.12);}
+#editor:not(.mg) #programEl .wadd.welse.on .wa-plus{background:var(--accent);color:var(--accent-text);}
 /* while the picker is up, the program can scroll the ＋ you pressed clear
    of it (world-editor.js wedKeepInView) */
 #editor:not(.mg).wpick #programEl{padding-bottom:var(--wp-h,0px);}
@@ -161,6 +228,26 @@
   font-size:var(--fs-xs);font-weight:var(--fw-bold);line-height:1;}
 html.he #wedGrid .wtile.on::after{right:auto;left:6px;}
 #wedGrid .wtile:active{transform:scale(.95);background:var(--glass-on);}
+/* "wherever a variable says" is not a place on the map: a row of its own
+   under the places, its picture beside its words */
+#wedGrid .wtile[data-v="@var"]{grid-column:1/-1;flex-direction:row;gap:10px;min-height:52px;padding:8px 14px;
+  background:none;box-shadow:inset 0 0 0 1.5px var(--hair);border:1.5px dashed rgba(255,255,255,.2);}
+#wedGrid .wtile[data-v="@var"] .wt-em .ui-emoji{width:24px;height:24px;}
+#wedGrid .wtile[data-v="@var"].on{background:rgba(255,184,48,.14);border-color:transparent;box-shadow:inset 0 0 0 2px var(--accent);}
+/* is / is not, over an If's questions: one segmented control, the half
+   that is on lifted out of the well. "No" carries the red the block's
+   "not" chip wears, so the two read as one thing. */
+#wedGrid .wseg{grid-column:1/-1;display:flex;gap:3px;margin-bottom:4px;padding:3px;border-radius:var(--r-ctl);
+  background:rgba(0,0,0,.24);box-shadow:inset 0 0 0 1px var(--hair);}
+#wedGrid .wseg button{flex:1 1 0;min-width:0;min-height:40px;padding:0 8px;border:none;border-radius:9px;background:none;box-shadow:none;
+  color:var(--ink2);font-family:inherit;font-size:var(--fs-sm);font-weight:var(--fw-bold);
+  transition:background var(--dur-quick) var(--ease-settle),color var(--dur-quick) var(--ease-settle);}
+#wedGrid .wseg button.on{background:var(--panel3);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.3);}
+#wedGrid .wseg button[data-neg="1"].on{background:rgba(255,93,115,.3);box-shadow:inset 0 0 0 1.5px rgba(255,93,115,.6);}
+#wedGrid .wseg button:active{background:var(--glass-on);}
+/* the choices are in order of use, and a Hebrew reader starts on the
+   right: the grids fill from there, the way the program reads */
+html.he #wedGrid,html.he #wedPickBody #palette{direction:rtl;text-align:right;}
 
 /* ---------------- ▶▶ ALL ----------------
    Run's partner, so it is drawn as one: as tall as Run, in Run's green

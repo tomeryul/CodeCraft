@@ -260,6 +260,16 @@ runs or stops every robot with a program, and the map rings where the
 Walk To being edited goes (`wedAimDraw` under the robots, `wedAimLabel`
 over them, only on the Blocks tab and not while running).
 
+**In Hebrew the world's program reads right to left** (`direction:rtl` on
+`#programEl`, world only, v247): a block is a sentence, the way a rule is,
+so the word is on the right, its choice on the left, and the rail with its
+＋ down the right. The rows of buttons round it do not move. Write
+start/end in `world-editor.css`, never left/right. A rail is its block's
+colour; the chips that open as pictures carry a ▾; an empty Else is one
+slim row (`wedElse`); is/is-not is a switch over the questions in the
+picker (`wedSeg`), so the block shows only "not"; and "From a variable" is
+a tile in the place picker, not a 📦 on every Walk To.
+
 **📜 Rules reads, it never writes** (`js/game/rules.js`): a third tab,
 world only, that says the program as "when … → do …" — the top-level loops
 are sections, a row of plain blocks is "Always", an If is "When", an Else

@@ -49,6 +49,9 @@ function beginDrag(b,row,x,y,pid){
   const clone=row.cloneNode(true);
   clone.className="blk c-"+DEFS[b.t].cat+" drag-clone";
   clone.style.width=row.offsetWidth+"px";
+  /* the world's program reads right to left in Hebrew (world-editor.css);
+     the clone leaves that list for <body>, so it takes its direction along */
+  clone.style.direction=getComputedStyle(row).direction;
   document.body.appendChild(clone);
   dragCtx.clone=clone;
   $("programWrap").classList.add("dragging");
