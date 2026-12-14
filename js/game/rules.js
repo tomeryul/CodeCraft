@@ -1,19 +1,25 @@
 "use strict";
 /* =====================================================================
-   📜 Rules — the same program, said as short rules
+   📜 Rules — the same program, said as short rules, and written there
    ---------------------------------------------------------------------
-   A third way to look at a world robot's program, beside 🧩 Blocks and
-   🐍 Python: once it is written, the 📜 Rules tab says it as a few lines
-   of "when … → do …", the way a child would explain it:
+   A world robot's program, said as a few lines of "when … → do …", the
+   way a child would explain it:
 
         ♾️ Again and again
-        1  Always            →  🚶 tree   🪓 Chop
-        2  When bag full 🎒  →  🚶 market  💰 Sell All
+        Always            →  🚶 tree   🪓 Chop
+        When bag full 🎒  →  🚶 market  💰 Sell All
 
-   It READS the program; it never runs anything and never writes it. There
-   is one program, one interpreter and one save format, as with Python —
-   a tap on a rule opens 🧩 Blocks on that rule's blocks, and that is where
-   it is changed. So nothing a child does here can lose or bend their code.
+   Each rule is one line, so a whole program fits the half sheet with the
+   world still in view above it (it was a third of it in 🧩 Blocks). A tap
+   OPENS the rule where it stands: its blocks, the real ones, with the same
+   ＋ seams, pickers, drag and undo as 🧩 Blocks — renderList draws them —
+   and the other rules stay one line each. The question an If asks is a
+   chip on the open rule's head; 🗑 takes the rule out and leaves the rest
+   of the chain; "＋ New rule" adds an "Otherwise, when …" at the end.
+
+   There is still one program, one interpreter and one save format. Rules
+   are only a way of drawing that program: nothing here keeps a copy of it,
+   and a rule is found again after every change by the uids of its blocks.
 
    How a program becomes rules:
      - its top-level loops are the sections (♾️ again and again, 🔁 n
@@ -28,8 +34,10 @@
      - the same block twice in a row is one chip with ×2;
      - a loop or an If INSIDE a rule's actions is a group chip, with its
        own blocks inside it, so nothing is ever left out.
-   The rule that holds the block running now is marked, live, from
-   updateExecHighlight in loop.js.
+   Every rule also says where its blocks live (`ed`): a whole list — an
+   If's body, the last If's Else — or, for "Always", a run of one list
+   from its first block to its last. The rule that holds the block
+   running now is marked, live, from updateExecHighlight in loop.js.
    ===================================================================== */
 const RL_LOOP={forever:1,repeat:1,whileLoop:1,countLoop:1};
 /* every block uid at any depth */
@@ -50,42 +58,49 @@ function rulesSections(prog){
   let endless=false;
   segs.forEach((g,i)=>{
     if(g.loop){
-      out.push({k:g.loop.t,b:g.loop,rules:rulesOf(g.loop.body||[]),uid:g.loop.uid,dead:endless});
+      out.push({k:g.loop.t,b:g.loop,rules:rulesOf(g.loop.body||[],{owner:g.loop.uid,which:"body"}),uid:g.loop.uid,dead:endless});
       if(g.loop.t==="forever")endless=true;
     }else{
       const k=segs.length===1?"once":(i===0?"first":"then");
-      out.push({k,rules:rulesOf(g.run),dead:endless});
+      out.push({k,rules:rulesOf(g.run,{owner:null,which:null}),dead:endless});
     }
   });
   return out;
 }
-/* the rules of one list of blocks */
-function rulesOf(list){
+/* the rules of one list of blocks. `own` names that list — the block it
+   belongs to and which of its lists, or null for the program itself — so
+   an open rule can draw and change its blocks where they are */
+function rulesOf(list,own){
+  own=own||{owner:null,which:null};
   const out=[]; let acts=[];
   const flush=()=>{
     if(!acts.length)return;
-    out.push({when:{k:"always"},did:rlItems(acts),uids:rlUids(acts),at:acts[0].uid});
+    out.push({when:{k:"always"},did:rlItems(acts),uids:rlUids(acts),at:acts[0].uid,
+      ed:{k:"run",owner:own.owner,which:own.which,first:acts[0].uid,last:acts[acts.length-1].uid}});
     acts=[];
   };
   for(const b of list){
-    if(b.t==="if"){ flush(); rlChain(b,"if",out); }
+    if(b.t==="if"){ flush(); rlChain(b,"if",out,null); }
     else acts.push(b);
   }
   flush();
   return out;
 }
-function rlChain(b,k,out){
+/* `par` is the If whose Else holds this one (an "Otherwise, when") */
+function rlChain(b,k,out,par){
   /* "When A and B": an If with no Else whose whole body is one more If
      with no Else asks both questions before doing anything */
-  const conds=[b.cond], uids=[b.uid];
+  const conds=[b.cond], uids=[b.uid], ifs=[b.uid];
   let body=b.body||[], cur=b;
   while(!(cur.els&&cur.els.length)&&body.length===1&&body[0].t==="if"&&!(body[0].els&&body[0].els.length)){
-    cur=body[0]; conds.push(cur.cond); uids.push(cur.uid); body=cur.body||[];
+    cur=body[0]; conds.push(cur.cond); uids.push(cur.uid); ifs.push(cur.uid); body=cur.body||[];
   }
-  out.push({when:{k,conds},did:rlItems(body),uids:uids.concat(rlUids(body)),at:b.uid});
+  out.push({when:{k,conds},did:rlItems(body),uids:uids.concat(rlUids(body)),at:b.uid,ifs,
+    ed:{k:"list",owner:cur.uid,which:"body"},head:b.uid,par:par?par.uid:null});
   const els=b.els||[];
-  if(els.length===1&&els[0].t==="if")rlChain(els[0],"elif",out);
-  else if(els.length)out.push({when:{k:"else"},did:rlItems(els),uids:rlUids(els),at:els[0].uid});
+  if(els.length===1&&els[0].t==="if")rlChain(els[0],"elif",out,b);
+  else if(els.length)out.push({when:{k:"else"},did:rlItems(els),uids:rlUids(els),at:els[0].uid,
+    ed:{k:"list",owner:b.uid,which:"els"},head:b.uid});
 }
 /* what a rule does, as chips; the same block twice in a row is one chip ×2 */
 function rlSig(b){ const c=Object.assign({},b); delete c.uid; return JSON.stringify(c); }
@@ -164,10 +179,18 @@ function rlChips(items){
     return h+'</span>';
   }).join("");
 }
-function rlWhen(w){
+/* WHEN. On an open rule each question is a chip that opens the questions
+   as pictures (world-editor.js wedChoose), the way an If's chip does in
+   🧩 Blocks — the block that asks it is data-if */
+function rlWhen(w,open,ifs){
   if(w.k==="always")return '<span class="rl-when k-always">'+rlT("Always")+'</span>';
   if(w.k==="else")return '<span class="rl-when k-else">'+rlT("Otherwise")+'</span>';
-  return '<span class="rl-when k-'+w.k+'">'+rlT(w.k==="elif"?"Otherwise, when":"When")+rlConds(w.conds)+'</span>';
+  const cs=w.conds.map((c,i)=>{
+    const h=rlCond(c);
+    if(!open||!ifs)return h;
+    return '<button type="button" class="rl-cb" data-if="'+ifs[i]+'">'+h+'</button>';
+  }).join('<span class="rl-and">and</span>');
+  return '<span class="rl-when k-'+w.k+'">'+rlT(w.k==="elif"?"Otherwise, when":"When")+cs+'</span>';
 }
 const RL_HEAD={once:["▶️","Once, from the top"],first:["▶️","First"],then:["⏭","Then"],
   forever:["♾️","Again and again"],repeat:["🔁",null],whileLoop:["🔄","While"],countLoop:["🔢","Count"]};
@@ -181,72 +204,237 @@ function rlHead(s){
   let sub="";
   if(s.dead)sub='<div class="rl-dead">'+rlT("These never run: the ♾️ loop above never ends.")+'</div>';
   else if(s.k==="forever"||s.k==="repeat"||s.k==="whileLoop"||s.k==="countLoop")
-    sub='<div class="rl-sub">'+rlT("Every round, from rule 1 down.")+'</div>';
-  return '<div class="rl-sec'+(s.dead?" dead":"")+'"'+(s.uid!=null?' data-uid="'+s.uid+'"':'')+'><div class="rl-st">'+t+'</div>'+sub+'</div>';
+    sub='<div class="rl-sub">'+rlT("Every round, from the top rule down.")+'</div>';
+  return '<div class="rl-sec k-'+s.k+(s.dead?" dead":"")+'"'+(s.uid!=null?' data-uid="'+s.uid+'"':'')+'><div class="rl-st">'+t+'</div>'+sub+'</div>';
 }
-function rlRules(rules,n0){
+/* One rule. Shut, it is one button: WHEN → what it does, and a chevron.
+   Open, its head is WHEN with its questions as chips, 🗑 and the chevron,
+   and its blocks are drawn under it by rulesRender (rlBody). */
+function rlRule(r,tgt,open){
+  const at=' data-at="'+r.at+'" data-uids="'+r.uids.join(",")+'" data-tgt="'+tgt+'"';
+  if(open)
+    return '<div class="rl open"'+at+'><div class="rl-top">'+rlWhen(r.when,true,r.ifs)+
+      '<span class="rl-sp"></span>'+
+      '<button type="button" class="rl-del" aria-label="Delete this rule">🗑</button>'+
+      '<button type="button" class="rl-x" aria-expanded="true" aria-label="Close this rule"><span class="rl-chev" aria-hidden="true"></span></button>'+
+      '</div></div>';
+  /* the arrow and what it does go together: when they do not fit beside
+     WHEN they go under it as one piece (world-editor.css) */
+  return '<div class="rl"'+at+'><button type="button" class="rl-head" aria-expanded="false">'+
+    rlWhen(r.when,false)+
+    '<span class="rl-then"><span class="rl-arr" aria-hidden="true">→</span>'+
+    '<span class="rl-do">'+(r.did.length?rlChips(r.did):rlT("nothing"))+'</span></span>'+
+    '<span class="rl-chev" aria-hidden="true"></span></button></div>';
+}
+function rlRules(rules,tgt){
   if(!rules.length)return '<div class="rl-none">'+rlT("Nothing inside yet.")+'</div>';
-  return rules.map((r,i)=>
-    '<button type="button" class="rl" data-at="'+r.at+'" data-uids="'+r.uids.join(",")+'">'+
-      '<span class="rl-num" aria-hidden="true">'+(n0+i+1)+'</span>'+
-      rlWhen(r.when)+
-      /* the arrow and what it does go together: when they do not fit
-         beside WHEN they go under it as one piece (world-editor.css) */
-      '<span class="rl-then"><span class="rl-arr" aria-hidden="true">→</span>'+
-      '<span class="rl-do">'+(r.did.length?rlChips(r.did):rlT("nothing"))+'</span></span>'+
-    '</button>').join("");
+  const P=rulesPick;
+  return rules.map(r=>rlRule(r,tgt,!!P&&P.tgt===tgt&&P.r.at===r.at)).join("");
 }
+
+/* ---------------- which rule is open ----------------
+   Found again after every change by its blocks, never kept as an object:
+   an undo replaces every array in the program. The rule that holds the
+   block just added wins (a ＋ inside it, or a new If that split a row of
+   blocks), then the one that starts with the same block, then the one
+   that shares most of its blocks. */
+let rulesOpenK=null;     // {tgt, at, uids:Set}
+let rulesPick=null;      // the open rule as drawn: {r, tgt}
+function rlAll(r){
+  const out=[];
+  const add=(list,tgt)=>rulesSections(list).forEach(s=>s.rules.forEach(x=>out.push({r:x,tgt})));
+  add(r.program,"main");
+  for(const id of ROUTINE_IDS){ const f=routineOf(r,id); if(f.body.length)add(f.body,id); }
+  return out;
+}
+function rlFind(r){
+  const K=rulesOpenK; if(!K||!r)return null;
+  const all=rlAll(r).filter(x=>x.tgt===K.tgt);
+  const has=(x,u)=>u!=null&&x.r.uids.indexOf(u)>=0;
+  if(typeof lastAdded!=="undefined"&&lastAdded!=null){ const x=all.find(x=>has(x,lastAdded)); if(x)return x; }
+  let x=all.find(x=>x.r.at===K.at); if(x)return x;
+  let best=null, n=0;
+  for(const y of all){ const m=y.r.uids.filter(u=>K.uids.has(u)).length; if(m>n){n=m;best=y;} }
+  return best;
+}
+
 /* the whole tab for the robot being edited */
 function rulesHTML(r){
   if(!r||!(r.program&&r.program.length))
     return '<div class="rl-empty"><div class="rl-ei" aria-hidden="true">📜</div>'+
       '<div>'+rlT("No program yet.")+'</div>'+
-      '<div class="rl-es">'+rlT("Write one in 🧩 Blocks — here it turns into short rules.")+'</div>'+
-      '<button type="button" class="rl-go" id="rulesToBlocks">'+rlT("🧩 Blocks")+'</button></div>';
-  let h='<div class="rl-intro">'+rlT("Your program, as short rules. Tap one to see its blocks.")+'</div>';
-  let n=0;
-  for(const s of rulesSections(r.program)){
-    h+='<div class="rl-part">'+rlHead(s)+rlRules(s.rules,n)+'</div>';
-    n+=s.rules.length;
-  }
+      '<div class="rl-es">'+rlT("Start with a rule, or write it in 🧩 Blocks.")+'</div>'+
+      '<div class="rl-ebtns"><button type="button" class="rl-add" id="rulesFirst"><span class="rl-ap" aria-hidden="true">＋</span>'+rlT("New rule")+'</button>'+
+      '<button type="button" class="rl-go" id="rulesToBlocks">'+rlT("🧩 Blocks")+'</button></div></div>';
+  let h='';
+  const secs=rulesSections(r.program);
+  secs.forEach((s,i)=>{
+    h+='<div class="rl-part">'+rlHead(s)+rlRules(s.rules,"main");
+    /* a new rule goes at the end of the last section that runs */
+    if(i===rlAddSec(secs))h+='<button type="button" class="rl-add"><span class="rl-ap" aria-hidden="true">＋</span>'+rlT("New rule")+'</button>';
+    h+='</div>';
+  });
   for(const id of ROUTINE_IDS){
     const f=routineOf(r,id);
     if(!f.body.length)continue;
-    h+='<div class="rl-part rl-fn"><div class="rl-sec"><div class="rl-st">'+rlEm("🔧")+rlCode(fnLabel(r,id))+'</div></div>';
-    let m=0;
-    for(const s of rulesSections(f.body)){
-      if(rulesSections(f.body).length>1)h+=rlHead(s);
-      h+=rlRules(s.rules,m); m+=s.rules.length;
+    h+='<div class="rl-part rl-fn" data-fn="'+id+'"><div class="rl-sec"><div class="rl-st">'+rlEm("🔧")+rlCode(fnLabel(r,id))+'</div></div>';
+    const fs=rulesSections(f.body);
+    for(const s of fs){
+      if(fs.length>1)h+=rlHead(s);
+      h+=rlRules(s.rules,id);
     }
     h+='</div>';
   }
   return h;
 }
-let rulesSig="";
+function rlAddSec(secs){
+  for(let i=secs.length-1;i>=0;i--)if(!secs[i].dead)return i;
+  return secs.length-1;
+}
+
+/* the open rule's blocks: the editor's own rows (editor.js renderList),
+   with its ＋ seams, its pickers and its drag. "Always" is a run of one
+   list, so only that run is drawn, and its last ＋ adds to the end of it. */
+function rlBody(card,x){
+  const ed=x.r.ed, L=wedListOf(ed.owner,ed.which); if(!L)return;
+  const body=document.createElement("div"); body.className="rl-body";
+  const nest=document.createElement("div"); nest.className="nest k-"+x.r.when.k;
+  if(ed.k==="run"){
+    const from=L.findIndex(b=>b.uid===ed.first), to=L.findIndex(b=>b.uid===ed.last)+1;
+    if(from<0||to<=from)return;
+    renderList(L,nest,ed.owner,ed.which,{from,to});
+  }else renderList(L,nest,ed.owner,ed.which);
+  body.appendChild(nest); card.appendChild(body);
+}
+
+let rulesSig="", rulesFresh=false;
 function rulesShown(){ const t=$("rulesTab"); return !!(t&&t.style.display!=="none"&&$("editor").classList.contains("open")); }
-function rulesRender(){
+/* a rule is open on screen: the map may ring where its 🚶 Walk To goes */
+function rulesEditing(){ return rulesShown()&&!!rulesOpenK; }
+function rulesRender(force){
   const el=$("rulesEl"); if(!el)return;
   if(typeof mgState!=="undefined"&&mgState)return;      // the world's only
+  rulesBarHome();
   const r=R();
-  const sig=r?JSON.stringify([selRobot,r.program,r.routines]):"";
-  if(sig===rulesSig&&el.childNodes.length)return;        // unchanged: nothing to rebuild
+  if(rulesOpenK&&rulesOpenK.tgt!==edTarget)rulesOpenK=null;   // another routine was picked in 🧩 Blocks
+  rulesPick=rlFind(r);
+  if(!rulesPick)rulesOpenK=null;
+  else rulesOpenK={tgt:rulesPick.tgt,at:rulesPick.r.at,uids:new Set(rulesPick.r.uids)};
+  /* a block chosen in 🧩 Blocks is not "this block" here unless it is in
+     the open rule; the bar under it would act on something out of sight */
+  if(rulesShown()&&(selBlock||elseSel)){
+    const u=(selBlock||elseSel).uid;
+    if(!rulesPick||rulesPick.r.uids.indexOf(u)<0){ selBlock=null; elseSel=null; updateSelUI(); }
+  }
+  const sig=r?JSON.stringify([selRobot,edTarget,r.program,r.routines,rulesOpenK&&[rulesOpenK.tgt,rulesOpenK.at],
+    selBlock&&selBlock.uid,elseSel&&elseSel.uid,typeof lastAdded!=="undefined"?lastAdded:0]):"";
+  if(!force&&sig===rulesSig&&el.childNodes.length)return;   // unchanged: nothing to rebuild
   rulesSig=sig;
   el.innerHTML=rulesHTML(r);
   const go=$("rulesToBlocks"); if(go)go.addEventListener("click",()=>setTab("blocks"));
-  el.querySelectorAll(".rl").forEach(b=>b.addEventListener("click",()=>rulesOpen(+b.dataset.at||b.dataset.at)));
+  el.querySelectorAll(".rl-add").forEach(b=>b.addEventListener("click",rulesAdd));
+  el.querySelectorAll(".rl-head").forEach(b=>b.addEventListener("click",()=>rulesOpenRule(b.closest(".rl"))));
+  const card=el.querySelector(".rl.open");
+  if(card&&rulesPick){
+    rlBody(card,rulesPick);
+    if(rulesFresh){ card.classList.add("fresh"); rulesFresh=false; }
+    card.querySelector(".rl-x").addEventListener("click",rulesClose);
+    card.querySelector(".rl-del").addEventListener("click",()=>rulesDelete(rulesPick.r));
+    card.querySelectorAll(".rl-cb").forEach(b=>b.addEventListener("click",e=>{
+      e.stopPropagation();
+      const blk=byUid(curList(),+b.dataset.if); if(!blk)return;
+      if(typeof blk.cond==="object"){ rulesToBlocks(blk.uid); return; }   // x > 3: its −/＋ are in 🧩 Blocks
+      if(typeof wedChoose==="function")wedChoose(blk,"cond");
+    }));
+  }
   if(r)rulesExec(r,true);
 }
 /* the program changed, or another robot was picked: redraw if on screen */
 function rulesSync(){ if(rulesShown())rulesRender(); }
-/* a rule was tapped: its blocks, in 🧩 Blocks, selected and in view */
-function rulesOpen(uid){
-  setTab("blocks");
-  if(typeof edTarget!=="undefined"&&!byUid(curList(),uid)){
-    for(const id of ["main"].concat(ROUTINE_IDS)){
-      const L=id==="main"?R().program:routineOf(R(),id).body;
-      if(byUid(L,uid)){ edTarget=id; break; }
+
+/* ---------------- open, shut, add, take out ---------------- */
+function rulesOpenRule(card){
+  if(!card)return;
+  const tgt=card.dataset.tgt||"main", at=+card.dataset.at;
+  if(typeof wedPickIsOpen==="function"&&wedPickIsOpen())wedPickClose();
+  if(edTarget!==tgt){ edTarget=tgt; renderRoutineTabs(); }
+  rulesOpenK={tgt,at,uids:new Set(card.dataset.uids.split(",").map(Number))};
+  selBlock=null; elseSel=null; rulesFresh=true;
+  if(typeof sfx==="function")sfx(560,.03);
+  renderProgram(); updateSelUI();
+  const open=$("rulesEl").querySelector(".rl.open");
+  if(open&&open.scrollIntoView)open.scrollIntoView({block:"nearest"});
+}
+function rulesClose(){
+  rulesOpenK=null; selBlock=null; elseSel=null;
+  if(typeof wedPickIsOpen==="function"&&wedPickIsOpen())wedPickClose();
+  if(typeof sfx==="function")sfx(460,.03);
+  renderProgram(); updateSelUI();
+}
+/* ＋ New rule: an "Otherwise, when …" at the end of the last section that
+   runs — before its "Otherwise", if it has one, which still comes last.
+   With no If there yet it is a "When …" after the blocks; with no program
+   at all, the first rule of a ♾️ loop, since a rule is asked again and
+   again. Its question is asked at once, as pictures, the way a new If
+   from the palette asks it (world-editor.js wedAdded). */
+function rulesAdd(){
+  const r=R();
+  if(edTarget!=="main"){ edTarget="main"; renderRoutineTabs(); }
+  pushUndo();
+  const nb=newBlock("if");
+  if(!r.program.length){ const f=newBlock("forever"); f.body.push(nb); r.program.push(f); }
+  else{
+    const secs=rulesSections(r.program), s=secs[rlAddSec(secs)];
+    const lb=s&&s.uid!=null?byUid(r.program,s.uid):null;
+    const list=lb?(lb.body=lb.body||[]):r.program;
+    const last=list[list.length-1];
+    if(last&&last.t==="if"){
+      let h=last;
+      while(h.els&&h.els.length===1&&h.els[0].t==="if")h=h.els[0];
+      if(h.els&&h.els.length)nb.els=h.els;
+      h.els=[nb];
+    }else list.push(nb);
+  }
+  lastAdded=nb.uid;
+  rulesOpenK={tgt:"main",at:nb.uid,uids:new Set([nb.uid])};
+  selBlock=null; elseSel=null; rulesFresh=true;
+  if(typeof sfx==="function")sfx(440,.04);
+  programChanged();
+  if(!rulesShown())setTab("rules");
+  if(typeof wedPickOpen==="function")wedPickOpen("cond",nb,true);
+}
+/* 🗑 takes the rule out and keeps the rest of its chain: the next
+   "Otherwise, when" moves up into its place, and the blocks of a last
+   "Otherwise" whose "When" went become an "Always". Undo brings it back. */
+function rulesDelete(rule){
+  const L=curList();
+  if(typeof wedPickIsOpen==="function"&&wedPickIsOpen())wedPickClose();
+  pushUndo();
+  const k=rule.when.k;
+  if(k==="always"){
+    const list=wedListOf(rule.ed.owner,rule.ed.which);
+    if(list){
+      const from=list.findIndex(b=>b.uid===rule.ed.first), to=list.findIndex(b=>b.uid===rule.ed.last)+1;
+      if(from>=0&&to>from)list.splice(from,to-from);
+    }
+  }else if(k==="else"){
+    const h=byUid(L,rule.head); if(h)h.els=[];
+  }else{
+    const h=byUid(L,rule.head);
+    if(h){
+      const rest=h.els||[];
+      const p=rule.par!=null?byUid(L,rule.par):null;
+      if(p)p.els=rest;
+      else{ const f=findList(L,h); if(f)f.list.splice(f.i,1,...rest); }
     }
   }
+  rulesOpenK=null; selBlock=null; elseSel=null;
+  if(typeof sfx==="function")sfx(300,.05);
+  programChanged();
+}
+/* a comparison's numbers are stepped in 🧩 Blocks: go there, on its block */
+function rulesToBlocks(uid){
+  setTab("blocks");
   const b=byUid(curList(),uid);
   selBlock=b||null; elseSel=null;
   renderProgram();
@@ -255,7 +443,58 @@ function rulesOpen(uid){
     row.scrollIntoView({block:"nearest"});
     row.classList.remove("rl-flash"); void row.offsetWidth; row.classList.add("rl-flash");
   }
-  if(typeof sfx==="function")sfx(560,.03);
+}
+/* one bar of a block's actions (↑ ↓ ⧉ 📋 📌 🗑), two homes: under the
+   program in 🧩 Blocks, under the rules here — the way the palette has
+   two homes (renderPalette) */
+function rulesBarHome(){
+  const sa=$("selActions"), rt=$("rulesTab"), bt=$("blocksTab"); if(!sa||!rt||!bt)return;
+  const here=rt.style.display!=="none"&&!(typeof mgState!=="undefined"&&mgState);
+  /* and the row over the program (Main · A · B, the cost, ↺ ↻): the rules are
+     edited here now, so undo has to be in reach here too */
+  const row=document.querySelector("#editor .v5-edrow");
+  if(here&&sa.parentNode!==rt)rt.appendChild(sa);
+  else if(!here&&sa.parentNode!==bt){
+    const pal=$("palette");
+    bt.insertBefore(sa,pal&&pal.parentNode===bt?pal:null);
+  }
+  if(row){
+    if(here&&row.parentNode!==rt)rt.insertBefore(row,$("rulesEl"));
+    else if(!here&&row.parentNode!==bt)bt.insertBefore(row,bt.firstChild);
+  }
+}
+/* Main · A · B over the rules: the editor.js tab has already picked the
+   list; here it also shows where that list's rules are. A function with
+   nothing in it has no rules to show, so it is written in 🧩 Blocks. */
+function rulesRoutineTab(id){
+  if(!rulesShown())return;
+  const el=$("rulesEl"); if(!el)return;
+  if(id==="main"){ el.scrollTo({top:0}); return; }
+  const sec=el.querySelector('.rl-fn[data-fn="'+id+'"]');
+  if(sec){ sec.scrollIntoView({block:"start"}); return; }
+  setTab("blocks");
+}
+/* read on the way down (the tab's own handler redraws the row, so the
+   button it was is gone by the time the click comes back up) and acted on
+   on the way up, after that handler has picked the list */
+let rlRtTap=null;
+document.addEventListener("click",e=>{
+  const b=e.target.closest&&e.target.closest('#rulesTab #routineTabs .rtab[data-rt]');
+  rlRtTap=b?b.dataset.rt:null;
+},true);
+document.addEventListener("click",()=>{
+  if(rlRtTap==null)return;
+  const id=rlRtTap; rlRtTap=null; rulesRoutineTab(id);
+});
+/* the world's editor opens on the rules once there is a program to say as
+   rules; a player who went to 🧩 Blocks by hand is left there */
+let rulesPref="rules";
+function rulesDefaultTab(){
+  if(typeof mgState!=="undefined"&&mgState)return;
+  const on=document.querySelector("#tabs button.on"), cur=on&&on.dataset.tab;
+  if(cur!=="blocks"&&cur!=="rules")return;
+  const want=(R().program&&R().program.length)?rulesPref:"blocks";
+  if(want!==cur)setTab(want);
 }
 /* the rule holding the block that is running now */
 let rulesNowUid=null;

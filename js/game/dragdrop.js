@@ -27,6 +27,14 @@ function attachDrag(row,b){
     document.addEventListener("pointercancel",cancel);
   });
 }
+/* Where the drag happens: 🧩 Blocks' program, or a rule open in 📜 Rules
+   (rules.js), whose blocks are the same rows in another list. The rule's
+   own blocks are all it can drop among — the rest of the program is one
+   line a rule there. */
+function dragHost(row){
+  const card=row&&row.closest&&row.closest("#rulesEl .rl-body");
+  return card?{wrap:$("rulesEl"),list:card,rule:true}:{wrap:$("programWrap"),list:$("programEl"),rule:false};
+}
 function isDescUid(uid){return !!byUid(dragCtx.b.body||[],uid)||!!byUid(dragCtx.b.els||[],uid);}
 function beginDrag(b,row,x,y,pid){
   /* Where the finger landed ON the block, kept so the block stays under
@@ -41,7 +49,7 @@ function beginDrag(b,row,x,y,pid){
   const r=row.getBoundingClientRect();
   const gx=Math.max(0,Math.min(r.width, x-r.left));
   const gy=Math.max(0,Math.min(r.height,y-r.top));
-  dragCtx={b,uid:b.uid,w:row.offsetWidth,h:row.offsetHeight,row,pid,gx,gy};
+  dragCtx={b,uid:b.uid,w:row.offsetWidth,h:row.offsetHeight,row,pid,gx,gy,host:dragHost(row)};
   // NOTE: do NOT setPointerCapture here — on iOS capturing a pointer inside a
   // scroll container fires an immediate pointercancel, which kills the drag on
   // the first move. Document-level listeners already receive every move.
@@ -54,7 +62,7 @@ function beginDrag(b,row,x,y,pid){
   clone.style.direction=getComputedStyle(row).direction;
   document.body.appendChild(clone);
   dragCtx.clone=clone;
-  $("programWrap").classList.add("dragging");
+  dragCtx.host.wrap.classList.add("dragging");
   if(typeof ccFeel==="function")ccFeel("snap");   // it came loose in your fingers
   sfx(600,.04);
   dragMove(x,y);
@@ -66,31 +74,39 @@ function dragMove(x,y){
   c.style.top=(y-dragCtx.gy)+"px";
   // auto-scroll the program list when dragging near its top/bottom edge so long
   // programs stay fully reachable (otherwise you can't reach far-away targets)
-  const wrap=$("programWrap"), wr=wrap.getBoundingClientRect(), EDGE=44;
+  const wrap=dragCtx.host.wrap, wr=wrap.getBoundingClientRect(), EDGE=44;
   if(y<wr.top+EDGE)wrap.scrollTop-=9;
   else if(y>wr.bottom-EDGE)wrap.scrollTop+=9;
   dragCtx.target=computeDrop(x,y);
   paintDrop(dragCtx.target);
 }
 function computeDrop(x,y){
-  const rows=[...$("programEl").querySelectorAll(".blk[data-uid]")]
+  const H=dragCtx.host;
+  const rows=[...H.list.querySelectorAll(".blk[data-uid]")]
     .filter(el=>+el.dataset.uid!==dragCtx.uid && !isDescUid(+el.dataset.uid));
   let hit=null;
   for(const el of rows){const r=el.getBoundingClientRect();if(y>=r.top&&y<=r.bottom){hit={el,r};break;}}
   if(!hit){
     if(rows.length){const fr=rows[0].getBoundingClientRect();if(y<fr.top)return {mode:"before",uid:+rows[0].dataset.uid,el:rows[0]};}
-    return {mode:"root-end"};
+    if(!H.rule)return {mode:"root-end"};
+    /* past a rule's last block: after the last of its own (not one inside a loop of it) */
+    const top=rows.filter(el=>el.parentNode===H.list.firstElementChild);
+    const last=top[top.length-1];
+    return last?{mode:"after",uid:+last.dataset.uid,el:last}:null;
   }
   const blk=byUid(curList(),+hit.el.dataset.uid), isC=!!blk.body, rel=(y-hit.r.top)/hit.r.height;
   if(isC){ if(rel<0.28)return {mode:"before",uid:blk.uid,el:hit.el}; if(rel>0.72)return {mode:"after",uid:blk.uid,el:hit.el}; return {mode:"into",uid:blk.uid,el:hit.el}; }
   return {mode:rel<0.5?"before":"after",uid:blk.uid,el:hit.el};
 }
 function paintDrop(t){
-  $("programEl").querySelectorAll(".blk.dz-into").forEach(el=>el.classList.remove("dz-into"));
+  const H=dragCtx.host;
+  H.list.querySelectorAll(".blk.dz-into").forEach(el=>el.classList.remove("dz-into"));
   let line=$("dropline");
-  if(!line){line=document.createElement("div");line.id="dropline";$("programWrap").appendChild(line);}
-  const wr=$("programWrap").getBoundingClientRect(), sc=$("programWrap").scrollTop;
-  if(!t||t.mode==="root-end"){
+  if(!line){line=document.createElement("div");line.id="dropline";}
+  if(line.parentNode!==H.wrap)H.wrap.appendChild(line);
+  const wr=H.wrap.getBoundingClientRect(), sc=H.wrap.scrollTop;
+  if(!t){line.style.display="none";return;}
+  if(t.mode==="root-end"){
     const pe=$("programEl").getBoundingClientRect();
     line.style.display="block";line.style.left="6px";line.style.width="calc(100% - 12px)";
     line.style.top=(sc+(pe.bottom-wr.top))+"px";return;
@@ -105,8 +121,8 @@ function dragEnd(x,y){
   const t=dragCtx.target||computeDrop(x,y), ctx=dragCtx;
   if(ctx.clone)ctx.clone.remove();
   const line=$("dropline");if(line)line.style.display="none";
-  $("programEl").querySelectorAll(".blk.dz-into").forEach(el=>el.classList.remove("dz-into"));
-  $("programWrap").classList.remove("dragging");
+  ctx.host.list.querySelectorAll(".blk.dz-into").forEach(el=>el.classList.remove("dz-into"));
+  ctx.host.wrap.classList.remove("dragging");
   dragCtx=null;
   if(t){moveBlock(ctx.uid,t.mode,t.uid);sfx(780,.05);
     if(typeof ccFeel==="function")ccFeel("snap");}  // and it landed
@@ -118,8 +134,9 @@ function dragAbort(){
   if(ctx&&ctx.clone)ctx.clone.remove();
   if(ctx&&ctx.row)ctx.row.classList.remove("drag-src");
   const line=$("dropline");if(line)line.style.display="none";
-  $("programEl").querySelectorAll(".blk.dz-into").forEach(el=>el.classList.remove("dz-into"));
-  $("programWrap").classList.remove("dragging");
+  const H=ctx&&ctx.host?ctx.host:dragHost(null);
+  H.list.querySelectorAll(".blk.dz-into").forEach(el=>el.classList.remove("dz-into"));
+  H.wrap.classList.remove("dragging");
   renderProgram();
 }
 

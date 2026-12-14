@@ -186,9 +186,9 @@
 
 /* the row v5-ui.js builds at the top of the Blocks tab: which robot,
    and the three controls that act on the program */
-#blocksTab .v5-edrow{display:flex;align-items:center;gap:8px;margin:0 0 8px;}
-#blocksTab .v5-edrow #robotChips{flex:1;min-width:0;margin:0;}
-#blocksTab .v5-edrow .ed-btns{
+:is(#blocksTab,#rulesTab) .v5-edrow{display:flex;align-items:center;gap:8px;margin:0 0 8px;}
+:is(#blocksTab,#rulesTab) .v5-edrow #robotChips{flex:1;min-width:0;margin:0;}
+:is(#blocksTab,#rulesTab) .v5-edrow .ed-btns{
   display:flex;flex:0 0 auto;gap:3px;padding:3px;
   border-radius:var(--r-card);background:rgba(0,0,0,.24);border:1px solid var(--hair);
 }
@@ -361,7 +361,7 @@ html.he #fabRun.running::after{content:"עצור";}
    What focus drops is the rows that are not the program: the robot chips
    with undo/redo, the routine tabs, the variable watch, the tab bar and the
    run row. */
-#editor.focused #blocksTab .v5-edrow,
+#editor.focused :is(#blocksTab,#rulesTab) .v5-edrow,
 #editor.focused #routineTabs,
 #editor.focused #varWatch,
 #editor.focused #tabs,

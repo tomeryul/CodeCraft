@@ -251,9 +251,12 @@ function renderProgram(){
 }
 /* `owner`/`which` name the list being drawn — the block it belongs to and
    which of its lists — so a ＋ between two of its blocks knows where it is */
-function renderList(list,parent,owner,which){
+/* `rng` draws only blocks from..to-1 of the list (📜 an "Always" rule is a
+   run of one list, rules.js); its last ＋ is a seam, never "Add a block" */
+function renderList(list,parent,owner,which,rng){
   const gaps=typeof wedGap==="function"&&wedOn();
-  for(let bi=0;bi<list.length;bi++){
+  const b0=rng?rng.from:0, b1=rng?rng.to:list.length;
+  for(let bi=b0;bi<b1;bi++){
     const b=list[bi];
     if(gaps)parent.appendChild(wedGap(owner,which,bi,false));
     const d=DEFS[b.t];
@@ -497,5 +500,5 @@ function renderList(list,parent,owner,which){
       parent.appendChild(en);
     }
   }
-  if(gaps)parent.appendChild(wedGap(owner,which,list.length,true));
+  if(gaps)parent.appendChild(rng?wedGap(owner,which,b1,false):wedGap(owner,which,list.length,true));
 }

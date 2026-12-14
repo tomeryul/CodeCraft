@@ -494,7 +494,7 @@ textarea, select{
 #projects[data-page="account"] #projList{padding-top:4px;}
 #statsBox{padding-top:12px;}
 #boardTab,#pyTab{padding-top:12px;}
-#blocksTab .v5-edrow{margin-top:8px;}
+:is(#blocksTab,#rulesTab) .v5-edrow{margin-top:8px;}
 
 /* The designer's own lines live in the strip under the board, and leaving
    the designer left them there: every level played afterwards opened with
