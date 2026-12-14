@@ -40,8 +40,8 @@ async function tour(browser, device, lang) {
   await wait(2500);
   await cele();
   await ev("try{if(typeof mgState!=='undefined'&&mgState)mgExit(false)}catch(_){};try{tutSet(0)}catch(_){}");
-  // the coaching bubble ("Tap Blocks") is for a first-time player, not the store
-  await pg.addStyleTag({ content: '#nudge{display:none!important}.nudge-on{animation:none!important;box-shadow:none!important}' });
+  // the coaching bubble ("Tap Blocks") and passing toasts are for the player, not the store
+  await pg.addStyleTag({ content: '#nudge,#toasts{display:none!important}.nudge-on{animation:none!important;box-shadow:none!important}' });
 
   // a small working team: one chops, one mines, one carries home and sells
   await ev(`(()=>{
