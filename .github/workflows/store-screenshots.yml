@@ -1,0 +1,43 @@
+name: Store screenshots
+
+# Makes the App Store screenshots (scripts/store-screenshots.js) on Linux,
+# where Playwright can fetch Chromium, and commits them to store-screenshots/
+# on the branch that ran it. A commit made with GITHUB_TOKEN starts no new
+# workflow run, so this cannot loop.
+#
+#   Actions -> Store screenshots -> Run workflow (pick the branch)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/store-screenshots]
+    paths: [scripts/store-screenshots.js, .github/workflows/store-screenshots.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Take the screenshots
+        run: |
+          rm -rf store-screenshots
+          node scripts/store-screenshots.js store-screenshots
+      - uses: actions/upload-artifact@v4
+        with:
+          name: store-screenshots
+          path: store-screenshots
+      - name: Keep them on the branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git add store-screenshots
+          git diff --cached --quiet || git commit -m "Store screenshots"
+          git push
