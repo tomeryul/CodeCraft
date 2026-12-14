@@ -32,8 +32,14 @@
      - an If whose only content is another If (with no Else on either)
        is one rule with both questions: "When A and B";
      - the same block twice in a row is one chip with ×2;
-     - a loop or an If INSIDE a rule's actions is a group chip, with its
-       own blocks inside it, so nothing is ever left out.
+     - a loop inside a section that holds rules of its own (an If, or a
+       loop that does, or more than two chips' worth of blocks) is a
+       section inside the section: its pill, and its rules a step in,
+       on a rail in the loop's colour (rlSub). Before v249 it was one
+       group chip holding the lot, and a ×y loop round an If and its
+       Else filled the screen as one box;
+     - any other loop or If INSIDE a rule's actions is a group chip, with
+       its own blocks inside it, so nothing is ever left out.
    Every rule also says where its blocks live (`ed`): a whole list — an
    If's body, the last If's Else — or, for "Always", a run of one list
    from its first block to its last. The rule that holds the block
@@ -81,9 +87,27 @@ function rulesOf(list,own){
   };
   for(const b of list){
     if(b.t==="if"){ flush(); rlChain(b,"if",out,null); }
+    else if(rlSub(b)){
+      flush();
+      out.push({sub:true,k:b.t,b,uid:b.uid,rules:rulesOf(b.body||[],{owner:b.uid,which:"body"})});
+    }
     else acts.push(b);
   }
   flush();
+  return out;
+}
+/* a loop that reads better as a section of its own than as one chip: it
+   asks a question, holds a loop that does, or does more than two things.
+   "🔁 ×3 🪓" stays a chip. */
+function rlSub(b){
+  if(!RL_LOOP[b.t])return false;
+  const body=b.body||[];
+  return body.some(x=>x.t==="if"||rlSub(x))||rlItems(body).length>2;
+}
+/* every rule of a list of rules, the ones inside its inner sections too */
+function rlFlat(rules,out){
+  out=out||[];
+  for(const x of rules)if(x.sub)rlFlat(x.rules,out); else out.push(x);
   return out;
 }
 /* `par` is the If whose Else holds this one (an "Otherwise, when") */
@@ -194,13 +218,17 @@ function rlWhen(w,open,ifs){
 }
 const RL_HEAD={once:["▶️","Once, from the top"],first:["▶️","First"],then:["⏭","Then"],
   forever:["♾️","Again and again"],repeat:["🔁",null],whileLoop:["🔄","While"],countLoop:["🔢","Count"]};
-function rlHead(s){
+function rlPill(s){
   const h=RL_HEAD[s.k]||["▶️",""];
   let t=rlEm(h[0]);
   if(s.k==="repeat")t+=s.b.src?rlCode("×"+s.b.src):rlT(s.b.n+" times");
   else if(s.k==="whileLoop")t+=rlT(h[1])+rlCond(s.b.cond);
   else if(s.k==="countLoop")t+=rlT(h[1])+rlCode(s.b.name+" 1→"+s.b.to);
   else t+=rlT(h[1]);
+  return t;
+}
+function rlHead(s){
+  const t=rlPill(s);
   let sub="";
   if(s.dead)sub='<div class="rl-dead">'+rlT("These never run: the ♾️ loop above never ends.")+'</div>';
   else if(s.k==="forever"||s.k==="repeat"||s.k==="whileLoop"||s.k==="countLoop")
@@ -229,7 +257,14 @@ function rlRule(r,tgt,open){
 function rlRules(rules,tgt){
   if(!rules.length)return '<div class="rl-none">'+rlT("Nothing inside yet.")+'</div>';
   const P=rulesPick;
-  return rules.map(r=>rlRule(r,tgt,!!P&&P.tgt===tgt&&P.r.at===r.at)).join("");
+  return rules.map(r=>r.sub?rlIn(r,tgt):rlRule(r,tgt,!!P&&P.tgt===tgt&&P.r.at===r.at)).join("");
+}
+/* a section inside a section: the loop's pill, and its rules a step in on
+   a rail in the loop's colour — the way a loop's blocks hang in 🧩 Blocks */
+function rlIn(s,tgt){
+  return '<div class="rl-in k-'+s.k+'" data-uid="'+s.uid+'">'+
+    '<div class="rl-sec k-'+s.k+'"><div class="rl-st">'+rlPill(s)+'</div></div>'+
+    '<div class="rl-ib">'+rlRules(s.rules,tgt)+'</div></div>';
 }
 
 /* ---------------- which rule is open ----------------
@@ -242,7 +277,7 @@ let rulesOpenK=null;     // {tgt, at, uids:Set}
 let rulesPick=null;      // the open rule as drawn: {r, tgt}
 function rlAll(r){
   const out=[];
-  const add=(list,tgt)=>rulesSections(list).forEach(s=>s.rules.forEach(x=>out.push({r:x,tgt})));
+  const add=(list,tgt)=>rulesSections(list).forEach(s=>rlFlat(s.rules).forEach(x=>out.push({r:x,tgt})));
   add(r.program,"main");
   for(const id of ROUTINE_IDS){ const f=routineOf(r,id); if(f.body.length)add(f.body,id); }
   return out;

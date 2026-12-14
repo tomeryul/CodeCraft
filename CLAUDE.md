@@ -277,8 +277,12 @@ is a program (`rulesDefaultTab`; a player who picks 🧩 Blocks by hand is
 left there, `rulesPref`). It says the program as "when … → do …" — the
 top-level loops are sections, a row of plain blocks is "Always", an If is
 "When", an Else holding only an If is "Otherwise, when", an If whose whole
-body is an If is "When A and B", repeats are ×n, a loop inside a rule is a
-group chip, and blocks after a ♾️ are marked as never running.
+body is an If is "When A and B", repeats are ×n, and blocks after a ♾️ are marked as never
+running. A loop INSIDE a section that asks a question (or holds a loop that
+does, or does more than two things) is a section of its own (`rlSub`): its
+pill a size down, its rules a step in on a rail in the loop's colour. The
+owner's ×y loop round an If and its Else used to be one group chip the
+size of the screen (v249). Any smaller loop is still a group chip.
 
 **A rule is ONE line until tapped, and opens where it is.** The open rule
 draws its own list with the editor's `renderList` (an "Always" rule only

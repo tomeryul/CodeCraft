@@ -325,9 +325,9 @@ async function boot(b, lang) {
   console.log('▶ 📜 rules: the program, said as rules');
   const S = await pg.evaluate(() => {
     const P = (p) => { reUid(p); return p; };
-    const brief = secs => secs.map(s => ({ k: s.k, dead: s.dead,
-      rules: s.rules.map(r => r.when.k + (r.when.conds ? '(' + r.when.conds.join('&') + ')' : '') + ':' +
-        r.did.map(d => d.k === 'act' ? d.b.t + (d.n > 1 ? '×' + d.n : '') : '[' + d.b.t + ']').join(',')) }));
+    const one = r => r.sub ? { in: r.k, rules: r.rules.map(one) } : r.when.k + (r.when.conds ? '(' + r.when.conds.join('&') + ')' : '') + ':' +
+        r.did.map(d => d.k === 'act' ? d.b.t + (d.n > 1 ? '×' + d.n : '') : '[' + d.b.t + ']').join(',');
+    const brief = secs => secs.map(s => ({ k: s.k, dead: s.dead, rules: s.rules.map(one) }));
     const out = {};
     out.std = brief(rulesSections(P([{ t: 'forever', body: [{ t: 'goNear', opt: 'tree' }, { t: 'chop' },
       { t: 'if', cond: 'bagFull', body: [{ t: 'goNear', opt: 'market' }, { t: 'sellAll' }], els: [] }] }])));
@@ -337,6 +337,14 @@ async function boot(b, lang) {
     out.times = brief(rulesSections(P([{ t: 'chop' }, { t: 'chop' }, { t: 'chop' }, { t: 'drop' }])));
     out.parts = brief(rulesSections(P([{ t: 'goHome' }, { t: 'forever', body: [{ t: 'collect' }] }, { t: 'chop' }])));
     out.nested = brief(rulesSections(P([{ t: 'forever', body: [{ t: 'repeat', n: 3, body: [{ t: 'chop' }] }, { t: 'goHome' }] }])));
+    /* the owner's own program (2026-12-14): a ×y loop round an If and its
+       Else was one box the size of the screen inside "Always" */
+    out.inner = brief(rulesSections(P([{ t: 'forever', body: [{ t: 'read', name: 'x', src: 'order' }, { t: 'read', name: 'y', src: 'orderLeft' },
+      { t: 'repeat', n: 3, src: 'y', body: [{ t: 'if', cond: 'bagFull', body: [{ t: 'goNear', opt: 'chest' }, { t: 'sellAll' }],
+        els: [{ t: 'if', cond: 'tired', body: [{ t: 'rest' }], els: [] }] }, { t: 'goNear', src: 'x' }] },
+      { t: 'collect' }] }])));
+    out.long = brief(rulesSections(P([{ t: 'forever', body: [{ t: 'repeat', n: 2, body: [{ t: 'goNear', opt: 'tree' }, { t: 'chop' },
+      { t: 'goHome' }, { t: 'drop' }] }] }])));
     return JSON.stringify(out);
   });
   const SS = JSON.parse(S);
@@ -352,6 +360,10 @@ async function boot(b, lang) {
     '[{"k":"first","dead":false,"rules":["always:goHome"]},{"k":"forever","dead":false,"rules":["always:collect"]},{"k":"then","dead":true,"rules":["always:chop"]}]', SS.parts);
   ck('a loop inside a rule is a group chip with its own blocks', JSON.stringify(SS.nested) ===
     '[{"k":"forever","dead":false,"rules":["always:[repeat],goHome"]}]', SS.nested);
+  ck('a loop that asks a question is a section inside the section, its rules one line each', JSON.stringify(SS.inner) ===
+    '[{"k":"forever","dead":false,"rules":["always:read,read",{"in":"repeat","rules":["if(bagFull):goNear,sellAll","elif(tired):rest","always:goNear"]},"always:collect"]}]', SS.inner);
+  ck('…and so is a loop that does more than two things', JSON.stringify(SS.long) ===
+    '[{"k":"forever","dead":false,"rules":[{"in":"repeat","rules":["always:goNear,chop,goHome,drop"]}]}]', SS.long);
 
   /* two hundred random programs from every world block: every block is in
      some rule (or is a section's loop), rendering never writes the program,
@@ -376,13 +388,18 @@ async function boot(b, lang) {
       walk(prog);
       const secs = rulesSections(prog);
       const seen = new Set();
-      secs.forEach(s => { if (s.uid != null) loops.add(s.uid); s.rules.forEach(r => r.uids.forEach(u => seen.add(u))); });
+      const see = rs => rs.forEach(r => { if (r.sub) { loops.add(r.uid); see(r.rules); } else r.uids.forEach(u => seen.add(u)); });
+      secs.forEach(s => { if (s.uid != null) loops.add(s.uid); see(s.rules); });
       const missing = [...all].filter(u => !seen.has(u) && !loops.has(u));
       let html = '';
       try { html = rulesHTML({ program: prog, routines: {} }); } catch (e) { bad.push('throw ' + e); }
       if (missing.length) bad.push('missing ' + missing.length);
       if (JSON.stringify(prog) !== before) bad.push('wrote the program');
       if (!/class="rl"/.test(html) && secs.some(s => s.rules.length)) bad.push('no rules drawn');
+      /* no loop that asks a question is left as one chip in a section's run */
+      const chipIf = l => l.some(b => b.body && (b.t === 'if' || chipIf(b.body) || chipIf(b.els || [])));
+      const runs = rs => rs.some(r => r.sub ? runs(r.rules) : r.when.k === 'always' && r.did.some(d => d.k === 'grp' && d.b.t !== 'if' && chipIf(d.b.body)));
+      if (secs.some(s => runs(s.rules))) bad.push('a loop with a question left as a chip');
     }
     return bad.slice(0, 5);
   });
@@ -594,6 +611,49 @@ async function boot(b, lang) {
   ck('an empty function opens in 🧩 Blocks; one with blocks stays on its rules', UR.emptyFn === 'blocks,A' &&
     UR.fullFn === 'rules,A,true' && UR.main === 'rules,main', UR);
 
+  console.log('▶ a loop round a question is a section of its own, and its rules open where they are');
+  const IN = await pg.evaluate(async () => {
+    const w = ms => new Promise(r => setTimeout(r, ms));
+    const out = {};
+    R().program = [{ t: 'forever', body: [{ t: 'read', name: 'x', src: 'order' }, { t: 'read', name: 'y', src: 'orderLeft' },
+      { t: 'repeat', n: 3, src: 'y', body: [{ t: 'if', cond: 'bagFull', body: [{ t: 'goNear', opt: 'chest' }, { t: 'sellAll' }],
+        els: [{ t: 'if', cond: 'tired', body: [{ t: 'rest' }], els: [] }] }, { t: 'goNear', src: 'x' }] },
+      { t: 'collect' }] }];
+    reUid(R().program); rulesOpenK = null; edTarget = 'main'; renderProgram(); setTab('rules'); await w(200);
+    out.grp = document.querySelectorAll('#rulesEl .rl-grp').length;
+    const box = document.querySelector('#rulesEl .rl-in');
+    out.inner = box ? box.querySelectorAll('.rl').length : 0;
+    out.all = document.querySelectorAll('#rulesEl .rl-part > .rl').length;
+    out.pill = box ? box.querySelector('.rl-st').innerText.replace(/\s+/g, ' ').trim() : '';
+    const outer = document.querySelector('#rulesEl .rl-part > .rl').getBoundingClientRect();
+    out.stepIn = box ? Math.round(box.querySelector('.rl').getBoundingClientRect().left - outer.left) : 0;
+    // open "When bag full" inside the loop, and add a ⏳ at its end
+    box.querySelector('.rl-head').click(); await w(300);
+    out.open = !!document.querySelector('#rulesEl .rl-in .rl.open');   // drawn afresh: ask the page again
+    const g = [...document.querySelectorAll('#rulesEl .rl-in .rl.open .wplus')]; g[g.length - 1].click(); await w(300);
+    document.querySelector('#palette .pblk[data-t="wait"]').click(); await w(300);
+    const loop = () => R().program[0].body[2];
+    out.added = loop().body[0].body.map(b => b.t).join(',');
+    // 🗑 on "Otherwise, when tired": only the loop's If loses its Else
+    [...document.querySelectorAll('#rulesEl .rl-in .rl')][1].querySelector('.rl-head').click(); await w(300);
+    document.querySelector('#rulesEl .rl.open .rl-del').click(); await w(300);
+    out.del = loop().body[0].els.length === 0 && loop().body.length === 2 && R().program[0].body.length === 4;
+    doUndo(); await w(200);
+    out.undo = loop().body[0].els.length === 1;
+    // running the loop's Walk To: the rule inside the loop is the one marked
+    const r = R(); r.running = true; r.curUid = loop().body[1].uid; updateExecHighlight(); await w(100);
+    const now = document.querySelector('#rulesEl .rl.now');
+    out.now = !!now && !!now.closest('.rl-in') && now.dataset.uids === String(loop().body[1].uid);
+    r.running = false; r.curUid = null; updateExecHighlight();
+    rulesOpenK = null; renderProgram();
+    return out;
+  });
+  ck('a ×y loop round an If is no longer one box: its rules are lines, a step in', IN.grp === 0 && IN.inner === 3 &&
+    IN.all === 2 && IN.pill === '×y' && IN.stepIn >= 15, IN);
+  ck('…a rule inside it opens there and its ＋ writes inside the loop', IN.open && IN.added === 'goNear,sellAll,wait', IN);
+  ck('…🗑 on its "Otherwise, when" changes only that loop, and ↺ brings it back', IN.del && IN.undo, IN);
+  ck('…and the rule running inside it is the one marked', IN.now, IN);
+
   console.log('▶ a level is left as it was');
   const M = await pg.evaluate(async () => {
     const w = ms => new Promise(r => setTimeout(r, ms));
@@ -686,6 +746,15 @@ async function boot(b, lang) {
     R().program = []; renderProgram(); await w(100);
     out.recipe = eng(document.querySelector('#programEl .empty').innerText);
     out.recipeRows = new Set([...document.querySelectorAll('#programEl .empty .wtry-b')].map(c => Math.round(c.getBoundingClientRect().top))).size;
+    // a loop's own rules: Hebrew, and their rail on the right
+    R().program = [{ t: 'forever', body: [{ t: 'read', name: 'x', src: 'order' }, { t: 'read', name: 'y', src: 'orderLeft' },
+      { t: 'repeat', n: 3, src: 'y', body: [{ t: 'if', cond: 'bagFull', body: [{ t: 'goNear', opt: 'chest' }, { t: 'sellAll' }],
+        els: [{ t: 'if', cond: 'tired', body: [{ t: 'rest' }], els: [] }] }, { t: 'goNear', src: 'x' }] },
+      { t: 'collect' }] }];
+    reUid(R().program); rulesOpenK = null; setTab('rules'); await w(300);
+    out.inRules = eng($('rulesEl').innerText);
+    const ib = document.querySelector('#rulesEl .rl-ib'), ic = ib && ib.querySelector('.rl');
+    out.inRail = !!ic && getComputedStyle(ib).direction === 'rtl' && ic.getBoundingClientRect().right < ib.getBoundingClientRect().right - 3;
     return out;
   });
   ck('he: the picker, its places and its questions are Hebrew', !H.empty.length && !H.pal.length && !H.tgt.length && !H.cond.length, H);
@@ -695,6 +764,7 @@ async function boot(b, lang) {
   ck('he: the program reads right to left — the word on the right, the rail and its ＋ too', H.pdir === 'rtl' && H.wordRight && H.railRight, H);
   ck('he: the blocks, the slim Else and the empty program say nothing in English', !H.ui.length && !H.labels.length && !H.recipe.length, H);
   ck('he: what to try fits one row on a phone', H.recipeRows === 1, H);
+  ck('he: a loop\'s own rules are Hebrew, their rail on the right', !H.inRules.length && H.inRail, H);
   ck('no uncaught exceptions (Hebrew)', he.errs.length === 0, he.errs.slice(0, 3));
 
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
