@@ -285,8 +285,18 @@ html.he #wedGrid,html.he #wedPickBody #palette{direction:rtl;text-align:right;}
 #rulesEl .rl-st .ui-emoji{width:16px;height:16px;}
 #rulesEl .rl-sub{font-size:var(--fs-xs);color:var(--ink2);}
 #rulesEl .rl-dead{flex:0 0 100%;font-size:var(--fs-xs);font-weight:var(--fw-bold);color:var(--red);}
-#rulesEl .rl-sec.dead ~ .rl{opacity:.55;}
+#rulesEl .rl-sec.dead ~ :is(.rl,.rl-in){opacity:.55;}
 #rulesEl .rl-none{margin:0 6px 6px;font-size:var(--fs-sm);color:var(--ink2);}
+/* a loop that holds rules of its own is a section inside the section
+   (rules.js rlSub), never one box round all of them: its pill a size
+   down, and its rules a step in, hanging from a rail in the loop's
+   colour the way its blocks hang in 🧩 Blocks */
+#rulesEl .rl-in{margin:2px 0 9px;}
+#rulesEl .rl-in > .rl-sec{margin:0 4px 7px;}
+#rulesEl .rl-in > .rl-sec .rl-st{min-height:26px;padding:0 10px;font-size:var(--fs-sm);}
+#rulesEl .rl-ib{margin-inline-start:12px;padding-inline-start:9px;border-inline-start:3px solid var(--c-loops);}
+#rulesEl .rl-ib > :last-child{margin-bottom:0;}
+html.he #rulesEl .rl-in{direction:rtl;}
 /* the card */
 #rulesEl .rl{position:relative;margin:0 0 7px;border-radius:var(--r-card);border:2px solid transparent;
   background:var(--panel2);box-shadow:inset 0 0 0 1px var(--hair);color:var(--ink);
@@ -323,7 +333,7 @@ html.he #rulesEl .rl.now::after{content:"עכשיו";right:auto;left:12px;}
 #rulesEl .rl-grp{display:inline-flex;flex-direction:column;gap:4px;padding:5px 6px 6px;border-radius:var(--r-ctl);
   border:2px solid rgba(255,255,255,.2);background:rgba(0,0,0,.18);}
 #rulesEl .rl-gh{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:var(--fs-xs);font-weight:var(--fw-bold);}
-#rulesEl .rl-gb{display:flex;flex-wrap:wrap;gap:4px;}
+#rulesEl .rl-gb{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px;}
 #rulesEl .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:var(--fs-sm);}
 #rulesEl .rl-chip.c-basic{background:var(--c-basic);border-bottom-color:var(--c-basic-d);}
 #rulesEl .rl-chip.c-loops{background:var(--c-loops);border-bottom-color:var(--c-loops-d);}
