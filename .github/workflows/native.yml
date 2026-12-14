@@ -97,13 +97,18 @@ jobs:
     # Only on request: macOS runners cost far more minutes than ubuntu ones,
     # and nothing about the web app changes per-platform.
     if: github.event_name == 'workflow_dispatch'
-    runs-on: macos-14
+    # macos-14 runners are retired; same image and Xcode as ios-release.yml,
+    # so a green archive here means the release build compiles too
+    runs-on: macos-15
     needs: test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
       - run: npm ci
       - run: npm run sync:ios
 
