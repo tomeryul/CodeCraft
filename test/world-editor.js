@@ -388,20 +388,27 @@ async function boot(b, lang) {
   });
   ck('200 random programs: every block is in a rule, and the program is never written', RND.length === 0, RND);
 
-  console.log('▶ the 📜 Rules tab');
+  console.log('▶ the 📜 Rules tab: one line a rule, and a rule opens where it is');
   const U = await pg.evaluate(async () => {
     const w = ms => new Promise(r => setTimeout(r, ms));
     const out = {};
+    const P = () => JSON.stringify(R().program, (k, v) => k === 'uid' ? undefined : v);
+    const txt = () => [...document.querySelectorAll('#rulesEl .rl')].map(r => r.innerText.replace(/\s+/g, ' ').trim());
     robots.forEach(r => stopRobot(r));
     R().program = [{ t: 'forever', body: [{ t: 'goNear', opt: 'tree' }, { t: 'chop' },
       { t: 'if', cond: 'bagFull', body: [{ t: 'goNear', opt: 'market' }, { t: 'sellAll' }], els: [] }] }];
     reUid(R().program);
-    const before = JSON.stringify(R().program);
+    const before = P();
     renderProgram();
     out.tab = getComputedStyle($('rulesTabBtn')).display !== 'none';
-    $('rulesTabBtn').click(); await w(300);
-    out.rules = [...document.querySelectorAll('#rulesEl .rl')].map(r => r.innerText.replace(/\s+/g, ' ').trim());
-    out.same = JSON.stringify(R().program) === before;
+    // the world's editor opens on the rules once there is a program
+    $('edClose').click(); await w(200); setTab('blocks'); rulesPref = 'rules';
+    $('codeBtn').click(); await w(300);
+    out.opensOn = document.querySelector('#tabs button.on').dataset.tab;
+    out.rules = txt();
+    out.lines = [...document.querySelectorAll('#rulesEl .rl-head')].map(h => Math.round(h.getBoundingClientRect().height));
+    out.same = P() === before;
+    out.bar = $('selActions').parentNode.id;
     // the rule that is running is marked
     const ifb = R().program[0].body[2];
     R().running = true; R().curUid = ifb.body[1].uid; updateExecHighlight(); await w(50);
@@ -410,27 +417,182 @@ async function boot(b, lang) {
     R().running = false; R().curUid = null; updateExecHighlight();
     // a change made in Blocks is in the rules when you come back
     setTab('blocks'); R().program[0].body.splice(1, 1); renderProgram(); setTab('rules'); await w(100);
-    out.after = document.querySelector('#rulesEl .rl').innerText.replace(/\s+/g, ' ').trim();
-    // a tap on a rule opens its blocks
-    document.querySelectorAll('#rulesEl .rl')[1].click(); await w(300);
+    out.after = txt()[0];
+    // a tap opens the rule in place: its own blocks, with ＋ seams, the rest one line each
+    const head = document.querySelectorAll('#rulesEl .rl-head')[1];
+    out.exp0 = head.getAttribute('aria-expanded');
+    head.click(); await w(300);
     out.tabNow = document.querySelector('#tabs button.on').dataset.tab;
-    out.selected = selBlock && selBlock.t;
-    out.rowSel = !!document.querySelector('#programEl .blk.sel[data-uid="' + ifb.uid + '"]');
-    // empty: says what to do, and goes to Blocks
-    R().program = []; setTab('rules'); await w(100);
-    out.empty = $('rulesEl').innerText.replace(/\s+/g, ' ').trim();
-    $('rulesToBlocks').click(); await w(100);
-    out.backTo = document.querySelector('#tabs button.on').dataset.tab;
+    const card = document.querySelector('#rulesEl .rl.open');
+    out.openRows = [...card.querySelectorAll('.rl-body .blk[data-uid]')].map(x => +x.dataset.uid);
+    out.ifBody = ifb.body.map(b => b.uid);
+    out.openGaps = card.querySelectorAll('.wgap').length;
+    out.shut = document.querySelectorAll('#rulesEl .rl:not(.open) .rl-head').length;
+    out.exp1 = card.querySelector('.rl-x').getAttribute('aria-expanded');
+    // ＋ between its two blocks puts the block exactly there
+    card.querySelectorAll('.wplus')[1].click(); await w(300);
+    out.pick = wedPickIsOpen() && $('wedPick').dataset.mode;
+    document.querySelector('#palette .pblk[data-t="wait"]').click(); await w(300);
+    out.added = R().program[0].body[1].body.map(b => b.t).join(',');
+    out.stillOpen = document.querySelectorAll('#rulesEl .rl.open').length === 1;
+    // its question is a chip that opens the questions as pictures
+    document.querySelector('#rulesEl .rl.open .rl-cb').click(); await w(300);
+    out.condPick = wedPickIsOpen() && $('wedPick').dataset.mode;
+    document.querySelector('#wedGrid .wtile[data-v="tired"]').click(); await w(300);
+    out.cond = R().program[0].body[1].cond;
+    // a block in it is selected, and the bar of a block's actions is under the rules
+    document.querySelector('#rulesEl .rl.open .blk[data-uid]').click(); await w(200);
+    out.sel = selBlock && selBlock.t; out.barShown = $('selActions').parentNode.id === 'rulesTab' && $('selActions').classList.contains('show');
+    out.aim = (wedAimBlock() || {}).opt;
+    $('delBlk').click(); await w(200);
+    out.afterDel = R().program[0].body[1].body.map(b => b.t).join(',');
+    // shut
+    document.querySelector('#rulesEl .rl.open .rl-x').click(); await w(200);
+    out.closed = document.querySelectorAll('#rulesEl .rl.open').length === 0 && !selBlock;
+    setTab('blocks'); await w(100); out.barBack = $('selActions').parentNode.id; setTab('rules'); await w(100);
     return out;
   });
-  ck('the tab is there in the world', U.tab, U);
-  ck('it shows the program as two rules', U.rules.length === 2 && /^1 Always .*tree.*Chop$/.test(U.rules[0]) &&
-    /^2 When bag full.*market.*Sell All$/.test(U.rules[1]), U.rules);
+  ck('the tab is there in the world, and the editor opens on it once there is a program', U.tab && U.opensOn === 'rules', U);
+  ck('it shows the program as two rules', U.rules.length === 2 && /^Always .*tree.*Chop$/.test(U.rules[0]) &&
+    /^When bag full.*market.*Sell All$/.test(U.rules[1]), U.rules);
+  ck('each rule is one line (under 60px)', U.lines.length === 2 && U.lines.every(h => h < 60), U.lines);
   ck('showing it does not touch the program', U.same, U);
   ck('the rule that is running now is marked', U.now === 1 && U.cur === 'step', U);
-  ck('a change in Blocks shows in the rules', /^1 Always .*tree$/.test(U.after), U.after);
-  ck('a tap on a rule opens Blocks with that rule\'s block selected', U.tabNow === 'blocks' && U.selected === 'if' && U.rowSel, U);
-  ck('with no program it says how to get one, and goes to Blocks', /No program yet/.test(U.empty) && U.backTo === 'blocks', U);
+  ck('a change in Blocks shows in the rules', /^Always .*tree$/.test(U.after), U.after);
+  ck('a tap opens the rule where it is, with its own blocks and ＋ seams', U.tabNow === 'rules' && U.exp0 === 'false' && U.exp1 === 'true' &&
+    JSON.stringify(U.openRows) === JSON.stringify(U.ifBody) && U.openGaps === 3 && U.shut === 1, U);
+  ck('…a ＋ in it puts the block exactly there, and it stays open', U.pick === 'blocks' && U.added === 'goNear,wait,sellAll' && U.stillOpen, U);
+  ck('…its question opens as pictures', U.condPick === 'cond' && U.cond === 'tired', U);
+  ck('…a block in it is selected, with the bar under the rules and the map aiming its Walk To', U.sel === 'goNear' && U.barShown && U.aim === 'market' && U.afterDel === 'wait,sellAll', U);
+  ck('…and it shuts, and the bar goes home to Blocks', U.closed && U.barBack === 'blocksTab', U);
+
+  console.log('▶ ＋ New rule and 🗑: the chain keeps its order');
+  const N = await pg.evaluate(async () => {
+    const w = ms => new Promise(r => setTimeout(r, ms));
+    const out = {};
+    const P = () => JSON.stringify(R().program, (k, v) => k === 'uid' ? undefined : v);
+    R().program = [{ t: 'forever', body: [{ t: 'if', cond: 'bagFull', body: [{ t: 'sellAll' }],
+      els: [{ t: 'if', cond: 'tired', body: [{ t: 'rest', n: 2 }], els: [{ t: 'chop' }] }] }] }];
+    reUid(R().program); rulesOpenK = null; renderProgram(); setTab('rules'); await w(200);
+    // a new rule goes before the last "Otherwise", and asks its question at once
+    document.querySelector('#rulesEl .rl-add').click(); await w(300);
+    out.pick = wedPickIsOpen() && $('wedPick').dataset.mode;
+    document.querySelector('#wedGrid .wtile[data-v="blocked"]').click(); await w(300);
+    out.kinds = [...document.querySelectorAll('#rulesEl .rl .rl-when')].map(x => x.className.match(/k-(\w+)/)[1]).join(',');
+    out.open = (document.querySelector('#rulesEl .rl.open .rl-when') || {}).innerText;
+    out.prog = P();
+    // 🗑 on it: the chain closes up
+    document.querySelector('#rulesEl .rl.open .rl-del').click(); await w(300);
+    out.del1 = P();
+    // 🗑 on the first: the next "Otherwise, when" moves up
+    document.querySelector('#rulesEl .rl-head').click(); await w(200);
+    document.querySelector('#rulesEl .rl.open .rl-del').click(); await w(300);
+    out.del2 = P();
+    // undo brings it back
+    doUndo(); await w(200); out.undo = P() === out.del1;
+    // with no program, the first rule is the first rule of a ♾️ loop
+    R().program = []; renderProgram(); await w(100);
+    out.empty = $('rulesEl').innerText.replace(/\s+/g, ' ').trim();
+    $('rulesFirst').click(); await w(300);
+    document.querySelector('#wedGrid .wtile[data-v="bagFull"]').click(); await w(300);
+    out.first = P();
+    // "🧩 Blocks" from the empty page still goes there
+    R().program = []; renderProgram(); await w(100);
+    $('rulesToBlocks').click(); await w(100);
+    out.backTo = document.querySelector('#tabs button.on').dataset.tab;
+    setTab('rules');
+    return out;
+  });
+  ck('＋ New rule asks its question as pictures and goes before "Otherwise"', N.pick === 'cond' && N.kinds === 'if,elif,elif,else' &&
+    N.prog === '[{"t":"forever","body":[{"t":"if","cond":"bagFull","body":[{"t":"sellAll"}],"els":[{"t":"if","cond":"tired","body":[{"t":"rest","n":2}],"els":[{"t":"if","cond":"blocked","body":[],"els":[{"t":"chop"}]}]}]}]}]', N);
+  ck('…and is open, ready for its blocks', /Otherwise, when/.test(N.open || ''), N);
+  ck('🗑 takes a rule out and the chain closes up', N.del1 === '[{"t":"forever","body":[{"t":"if","cond":"bagFull","body":[{"t":"sellAll"}],"els":[{"t":"if","cond":"tired","body":[{"t":"rest","n":2}],"els":[{"t":"chop"}]}]}]}]' &&
+    N.del2 === '[{"t":"forever","body":[{"t":"if","cond":"tired","body":[{"t":"rest","n":2}],"els":[{"t":"chop"}]}]}]' && N.undo, N);
+  ck('with no program it offers a first rule, inside a ♾️ loop', /No program yet/.test(N.empty) &&
+    N.first === '[{"t":"forever","body":[{"t":"if","cond":"bagFull","body":[],"els":[]}]}]' && N.backTo === 'blocks', N);
+
+  console.log('▶ an "Always" run, a routine, and a drag inside an open rule');
+  const G0 = await pg.evaluate(async () => {
+    const w = ms => new Promise(r => setTimeout(r, ms));
+    R().program = [{ t: 'goHome' }, { t: 'forever', body: [{ t: 'goNear', opt: 'tree' }, { t: 'chop' }, { t: 'drop' },
+      { t: 'if', cond: 'bagFull', body: [{ t: 'goNear', opt: 'market' }, { t: 'sellAll' }], els: [] }] }];
+    reUid(R().program); rulesOpenK = null; renderProgram(); setTab('rules'); await w(200);
+    document.querySelectorAll('#rulesEl .rl-head')[1].click(); await w(300);
+    return [...document.querySelectorAll('#rulesEl .rl.open .blk[data-uid]')].map(x => x.innerText.replace(/\s+/g, ' ').trim());
+  });
+  const rows = await pg.$$('#rulesEl .rl.open .blk[data-uid]');
+  const src = await rows[2].boundingBox(), dst = await rows[0].boundingBox();
+  await pg.mouse.move(src.x + src.width / 2, src.y + src.height / 2); await pg.mouse.down(); await wait(350);
+  await pg.mouse.move(src.x + src.width / 2, src.y + src.height / 2 - 20, { steps: 3 });
+  await pg.mouse.move(dst.x + dst.width / 2, dst.y + 4, { steps: 8 }); await wait(100);
+  await pg.mouse.up(); await wait(400);
+  const G = await pg.evaluate(async () => {
+    const w = ms => new Promise(r => setTimeout(r, ms));
+    dragSuppress = false;
+    const out = {};
+    out.afterDrag = R().program[1].body.map(b => b.t).join(',');
+    out.open = document.querySelectorAll('#rulesEl .rl.open').length;
+    const g = [...document.querySelectorAll('#rulesEl .rl.open .wplus')]; g[g.length - 1].click(); await w(300);
+    document.querySelector('#palette .pblk[data-t="wait"]').click(); await w(300);
+    out.endAdd = R().program[1].body.map(b => b.t).join(',');
+    routineOf(R(), 'A').body = [{ t: 'chop' }, { t: 'chop' }]; reUid(routineOf(R(), 'A').body); renderProgram(); await w(200);
+    [...document.querySelectorAll('#rulesEl .rl')].find(c => c.dataset.tgt === 'A').querySelector('.rl-head').click(); await w(300);
+    out.target = edTarget;
+    document.querySelector('#rulesEl .rl.open .wplus').click(); await w(200);
+    document.querySelector('#palette .pblk[data-t="drop"]').click(); await w(300);
+    out.fn = routineOf(R(), 'A').body.map(b => b.t).join(',');
+    out.main = R().program[1].body.length;
+    document.querySelector('#rulesEl .rl.open .rl-x').click(); await w(200);
+    edTarget = 'main'; routineOf(R(), 'A').body = []; renderProgram();
+    return out;
+  });
+  ck('an "Always" rule opens on its own run of blocks', JSON.stringify(G0) === '["Walk To tree","Chop","Drop"]', G0);
+  ck('a block dragged in an open rule lands where it was dropped', G.afterDrag === 'drop,goNear,chop,if' && G.open === 1, G);
+  ck('the last ＋ of a run adds to the end of the run, before the If', G.endAdd === 'drop,goNear,chop,wait,if', G);
+  ck('a routine\'s rule opens on the routine, and writes there', G.target === 'A' && G.fn === 'drop,chop,chop' && G.main === 5, G);
+
+  console.log('▶ the row over the rules: Main · A · B and ↺ ↻ are here too');
+  const UR = await pg.evaluate(async () => {
+    const w = ms => new Promise(r => setTimeout(r, ms));
+    const out = {};
+    const P = () => JSON.stringify(R().program, (k, v) => k === 'uid' ? undefined : v);
+    const row = () => document.querySelector('#editor .v5-edrow');
+    const tab = () => document.querySelector('#tabs button.on').dataset.tab;
+    R().program = [{ t: 'forever', body: [{ t: 'if', cond: 'bagFull', body: [{ t: 'sellAll' }], els: [{ t: 'chop' }] }] }];
+    reUid(R().program); rulesOpenK = null; edTarget = 'main'; renderProgram(); setTab('rules'); await w(200);
+    out.rowIn = row().parentNode.id;
+    out.rowFirst = row().nextElementSibling && row().nextElementSibling.id;
+    out.undoShown = $('undoBtn').getBoundingClientRect().height > 0 && $('undoBtn').closest('#rulesTab') !== null;
+    // 🗑 a rule, then the ↺ in this tab brings it back
+    const before = P();
+    document.querySelector('#rulesEl .rl-head').click(); await w(200);
+    document.querySelector('#rulesEl .rl.open .rl-del').click(); await w(200);
+    out.gone = P() !== before;
+    $('undoBtn').click(); await w(200);
+    out.back = P() === before && document.querySelectorAll('#rulesEl .rl').length === 2;
+    // to 🧩 Blocks and back, the row goes with the tab
+    setTab('blocks'); await w(100);
+    out.inBlocks = row().parentNode.id === 'blocksTab' && row() === $('blocksTab').firstElementChild;
+    setTab('rules'); await w(100);
+    out.again = row().parentNode.id;
+    // an empty function has no rules to show: it is written in 🧩 Blocks
+    document.querySelector('#routineTabs .rtab[data-rt="A"]').click(); await w(200);
+    out.emptyFn = [tab(), edTarget].join(',');
+    // one with blocks is a section of the rules: its tab stays on the rules
+    routineOf(R(), 'A').body = [{ t: 'chop' }]; reUid(routineOf(R(), 'A').body);
+    edTarget = 'main'; renderProgram(); setTab('rules'); await w(200);
+    document.querySelector('#routineTabs .rtab[data-rt="A"]').click(); await w(200);
+    out.fullFn = [tab(), edTarget, !!document.querySelector('#rulesEl .rl-fn[data-fn="A"]')].join(',');
+    document.querySelector('#routineTabs .rtab[data-rt="main"]').click(); await w(200);
+    out.main = [tab(), edTarget].join(',');
+    routineOf(R(), 'A').body = []; renderProgram();
+    return out;
+  });
+  ck('in 📜 Rules the row with ↺ ↻ sits over the rules', UR.rowIn === 'rulesTab' && UR.rowFirst === 'rulesEl' && UR.undoShown, UR);
+  ck('…and its ↺ brings back a rule taken out with 🗑', UR.gone && UR.back, UR);
+  ck('…and it goes back over the blocks in 🧩 Blocks', UR.inBlocks && UR.again === 'rulesTab', UR);
+  ck('an empty function opens in 🧩 Blocks; one with blocks stays on its rules', UR.emptyFn === 'blocks,A' &&
+    UR.fullFn === 'rules,A,true' && UR.main === 'rules,main', UR);
 
   console.log('▶ a level is left as it was');
   const M = await pg.evaluate(async () => {
@@ -440,6 +602,7 @@ async function boot(b, lang) {
     mgEnter(Object.assign(JSON.parse(JSON.stringify(st)), { id: 'we_test' })); await w(300);
     setTab('blocks'); await w(200);
     out.palHome = $('palette').parentNode.id;
+    out.rowHome = document.querySelector('#editor .v5-edrow').parentNode.id;
     out.palShown = $('palette').getBoundingClientRect().height > 0;
     out.rulesTab = getComputedStyle($('rulesTabBtn')).display;
     out.all = getComputedStyle($('runAllBtn')).display;
@@ -454,7 +617,7 @@ async function boot(b, lang) {
     out.backHome = $('palette').parentNode.id;
     return out;
   });
-  ck('in a level the palette is under the program, as before', M.palHome === 'blocksTab' && M.palShown, M);
+  ck('in a level the palette is under the program, as before', M.palHome === 'blocksTab' && M.palShown && M.rowHome === 'blocksTab', M);
   ck('…with no ＋ seams, no 📜 tab, no ALL and no faces', M.gaps === 0 && M.rulesTab === 'none' && M.all === 'none' && M.chip === 0, M);
   ck('…and a place still steps on a tap there', M.cycled && !M.pick, M);
   ck('leaving the level puts the palette back in the picker', M.backHome === 'wedPickBody', M);
@@ -504,6 +667,11 @@ async function boot(b, lang) {
     out.all = eng($('runAllBtn').innerText + ' ' + $('runAllBtn').getAttribute('aria-label'));
     out.plus = [...document.querySelectorAll('.wplus')].slice(0, 1).map(x => x.getAttribute('aria-label'));
     out.dir = getComputedStyle(document.querySelector('#rulesEl .rl')).direction;
+    // an open rule, its 🗑 and chevron, and ＋ New rule say nothing in English either
+    document.querySelectorAll('#rulesEl .rl-head')[1].click(); await w(400);
+    out.open = eng($('rulesEl').innerText);
+    out.openLabels = [...document.querySelectorAll('#rulesEl [aria-label]')].map(x => x.getAttribute('aria-label')).filter(t => /[A-Za-z]{2,}/.test(t));
+    document.querySelector('#rulesEl .rl.open .rl-x').click(); await w(200);
     // the program reads from the right: the word, then its choice; the rail on the right
     setTab('blocks'); await w(300);
     out.pdir = getComputedStyle($('programEl')).direction;
@@ -522,6 +690,7 @@ async function boot(b, lang) {
   });
   ck('he: the picker, its places and its questions are Hebrew', !H.empty.length && !H.pal.length && !H.tgt.length && !H.cond.length, H);
   ck('he: the rules are Hebrew, and read right to left', !H.rules.length && H.dir === 'rtl', H);
+  ck('he: an open rule and its buttons are Hebrew', !H.open.length && !H.openLabels.length, H);
   ck('he: the tabs, ALL and the ＋ labels are Hebrew', !H.tabs.length && !H.all.length && !/[A-Za-z]/.test(H.plus.join('')), H);
   ck('he: the program reads right to left — the word on the right, the rail and its ＋ too', H.pdir === 'rtl' && H.wordRight && H.railRight, H);
   ck('he: the blocks, the slim Else and the empty program say nothing in English', !H.ui.length && !H.labels.length && !H.recipe.length, H);

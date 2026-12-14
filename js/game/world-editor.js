@@ -35,6 +35,8 @@ function wedOn(){ return !(typeof mgState!=="undefined"&&mgState); }
    lists (body / els), never as an array: an undo while the picker is open
    replaces every array in the program, and a block's uid survives that. */
 let wedIns=null, wedAimUid=null;
+/* the ＋ that was pressed, in 🧩 Blocks or in a rule open in 📜 Rules */
+const WED_ON="#programEl .wgap.on,#programEl .wadd.on,#rulesEl .wgap.on,#rulesEl .wadd.on";
 function wedListOf(owner,which){
   if(owner==null)return curList();
   const b=byUid(curList(),owner); if(!b)return null;
@@ -83,7 +85,7 @@ function wedElse(b){
 }
 function wedPickAt(owner,which,i,el){
   wedIns={owner,which,i};
-  document.querySelectorAll("#programEl .wgap.on,#programEl .wadd.on").forEach(x=>x.classList.remove("on"));
+  document.querySelectorAll(WED_ON).forEach(x=>x.classList.remove("on"));
   if(el)el.classList.add("on");
   wedPickOpen("blocks",null,false);
 }
@@ -122,12 +124,15 @@ function wedPickOpen(mode,b,fresh){
    above the picker: the program gets the picker's height as room at its
    end, and scrolls by as much as the panel would cover */
 function wedKeepInView(b){
-  const p=$("wedPick"), ed=$("editor"), wrap=$("programWrap");
+  /* 📜 a rule open in Rules is edited in place: that list scrolls instead,
+     and a new rule's If is its card, not a row */
+  const rl=typeof rulesShown==="function"&&rulesShown();
+  const p=$("wedPick"), ed=$("editor"), wrap=rl?$("rulesEl"):$("programWrap"), host=rl?"#rulesEl":"#programEl";
   if(!p||!wrap)return;
   const ph=p.offsetHeight;
   ed.style.setProperty("--wp-h",ph+"px");
-  const el=b?document.querySelector('#programEl .blk[data-uid="'+b.uid+'"]')
-            :document.querySelector("#programEl .wgap.on,#programEl .wadd.on");
+  const el=b?(document.querySelector(host+' .blk[data-uid="'+b.uid+'"]')||document.querySelector(host+' .rl[data-at="'+b.uid+'"] .rl-top'))
+            :document.querySelector(host+" .wgap.on,"+host+" .wadd.on");
   if(!el)return;
   const top=ed.getBoundingClientRect().bottom-ph, r=el.getBoundingClientRect(), wr=wrap.getBoundingClientRect();
   const over=r.bottom-(top-14);
@@ -138,7 +143,7 @@ function wedPickClose(){
   if(p)p.classList.remove("open");
   $("editor").classList.remove("wpick");
   wedIns=null; wedFor=null; wedMode=null; wedFresh=false;
-  document.querySelectorAll("#programEl .wgap.on,#programEl .wadd.on").forEach(x=>x.classList.remove("on"));
+  document.querySelectorAll(WED_ON).forEach(x=>x.classList.remove("on"));
   if(typeof tutRepoint==="function")tutRepoint();
 }
 /* a label that ends in its emoji ("bag full 🎒") as a picture and a word */
@@ -362,9 +367,10 @@ function wedAimBlock(){
   if(!wedOn())return null;
   const ed=$("editor"); if(!ed||!ed.classList.contains("open")||ed.classList.contains("max"))return null;
   const r=R(); if(!r||r.running)return null;
-  /* on the 📜 or 🐍 tab nothing on screen is "this block"; while a new
-     block is being chosen, neither is the last one */
-  if(!wedPickIsOpen()&&$("blocksTab").style.display==="none")return null;
+  /* on the 🐍 tab nothing on screen is "this block", nor on 📜 Rules
+     unless a rule is open there; while a new block is being chosen,
+     neither is the last one */
+  if(!wedPickIsOpen()&&$("blocksTab").style.display==="none"&&!(typeof rulesEditing==="function"&&rulesEditing()))return null;
   if(wedPickIsOpen()&&wedMode!=="tgt")return null;
   const ok=b=>b&&(b.t==="goNear"||b.t==="faceNearest")&&!b.src&&b.opt;
   if(wedMode==="tgt"&&wedFor!=null){ const b=byUid(curList(),wedFor); if(ok(b))return b; }

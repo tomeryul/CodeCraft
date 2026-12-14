@@ -215,7 +215,9 @@ $("mgCanvas").addEventListener("pointerdown",e=>{
   mgPaintTile(x,y);
 });
 $("codeBtn").addEventListener("click",()=>{
-  $("editor").classList.add("open");renderProgram();renderPy();updateUndoBtns();
+  $("editor").classList.add("open");
+  if(typeof rulesDefaultTab==="function")rulesDefaultTab();   // 📜 rules first, once there is a program (rules.js)
+  renderProgram();renderPy();updateUndoBtns();
   if(!tut.done&&tut.step===1)tutSet(2);
 });
 $("edClose").addEventListener("click",()=>{
@@ -235,12 +237,16 @@ $("edMax").addEventListener("click",()=>{
     mentorFlags.dblTap=true;toast("💡 Tip: in full-screen mode, double-tap a block to delete it!");}
 });
 $("centerBtn").addEventListener("click",()=>{follow=true;toast("🎯 Following "+R().name);});
-document.querySelectorAll("#tabs button").forEach(b=>b.addEventListener("click",()=>{
+document.querySelectorAll("#tabs button").forEach(b=>b.addEventListener("click",e=>{
   const tab=b.dataset.tab;
   $("tabs").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));
   $("blocksTab").style.display=tab==="blocks"?"flex":"none";
   $("rulesTab").style.display=tab==="rules"?"flex":"none";
   $("pyTab").style.display=tab==="python"?"flex":"none";
+  /* the block bar has two homes, and the world remembers which of the two
+     the player chose to write in (rules.js) */
+  if(typeof rulesBarHome==="function")rulesBarHome();
+  if(e.isTrusted&&(tab==="blocks"||tab==="rules")&&!mgState&&typeof rulesPref!=="undefined")rulesPref=tab;
   if(tab==="rules"&&typeof rulesRender==="function")rulesRender();
   $("boardTab").style.display=tab==="board"?"flex":"none";
   $("designTab").style.display=tab==="design"?"flex":"none";

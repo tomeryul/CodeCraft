@@ -270,16 +270,32 @@ slim row (`wedElse`); is/is-not is a switch over the questions in the
 picker (`wedSeg`), so the block shows only "not"; and "From a variable" is
 a tile in the place picker, not a 📦 on every Walk To.
 
-**📜 Rules reads, it never writes** (`js/game/rules.js`): a third tab,
-world only, that says the program as "when … → do …" — the top-level loops
-are sections, a row of plain blocks is "Always", an If is "When", an Else
-holding only an If is "Otherwise, when", an If whose whole body is an If is
-"When A and B", repeats are ×n, a loop inside a rule is a group chip, and
-blocks after a ♾️ are marked as never running. A tap on a rule opens 🧩
-Blocks on its block. Its short words are in `SCOPED` under `#rulesEl`; a
-rule reads right to left in Hebrew though the page does not. The suite
-checks two hundred random programs: every block in some rule, nothing
-written back.
+**📜 Rules is where the world's program is edited** (`js/game/rules.js`,
+v248, chosen by the owner from mock-ups: "the rules ARE the editor"). A
+third tab, world only, and the one the world's editor opens on once there
+is a program (`rulesDefaultTab`; a player who picks 🧩 Blocks by hand is
+left there, `rulesPref`). It says the program as "when … → do …" — the
+top-level loops are sections, a row of plain blocks is "Always", an If is
+"When", an Else holding only an If is "Otherwise, when", an If whose whole
+body is an If is "When A and B", repeats are ×n, a loop inside a rule is a
+group chip, and blocks after a ♾️ are marked as never running.
+
+**A rule is ONE line until tapped, and opens where it is.** The open rule
+draws its own list with the editor's `renderList` (an "Always" rule only
+its run, `{from,to}`), so its ＋ seams, pickers, selection bar, drag and
+undo are the 🧩 Blocks ones — there is no second editor. Its conditions
+are chips that open the question picker; 🗑 takes the whole rule out and
+the If/Else chain closes up; "＋ New rule" adds an "Otherwise, when" before
+the last Otherwise (or a ♾️ with an If when there is no program). The open
+rule is remembered by its blocks' uids (`rulesOpenK`), never an array: an
+undo replaces every array. The bar of a block's actions (`#selActions`) and
+the row over the program (Main · A · B, cost, ↺ ↻ — `.v5-edrow`) move into
+this tab while it shows and back to 🧩 Blocks after (`rulesBarHome`);
+stylesheets name them as `:is(#blocksTab,#rulesTab)`. A drag inside an open
+rule drops only in that rule (`dragHost` in `dragdrop.js`). Its short words
+are in `SCOPED` under `#rulesEl`; a rule reads right to left in Hebrew
+though the page does not. The suite checks two hundred random programs:
+every block in some rule, and drawing the rules never writes the program.
 
 ## 🏘️ The Robot Village
 

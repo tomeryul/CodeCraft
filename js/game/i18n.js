@@ -590,14 +590,13 @@ const HE={
 "Step 2 of 3 — tap ＋ to add a block":"שלב 2 מתוך 3 — לחץ על ＋ כדי להוסיף בלוק",
 
 /* ---- 📜 the program as rules (rules.js); the short words are in SCOPED ---- */
-"Your program, as short rules. Tap one to see its blocks.":
-  "התוכנית שלך, כחוקים קצרים. לחץ על חוק כדי לראות את הבלוקים שלו.",
 "Once, from the top":"פעם אחת, מלמעלה למטה","Again and again":"שוב ושוב",
-"Every round, from rule 1 down.":"בכל סיבוב, מחוק 1 ולמטה.",
+"Every round, from the top rule down.":"בכל סיבוב, מהחוק העליון ולמטה.",
+"Delete this rule":"מחק את החוק","Close this rule":"סגור את החוק",
 "These never run: the ♾️ loop above never ends.":"אלה אף פעם לא רצים: לולאת ה-♾️ שלמעלה לא נגמרת.",
 "Nothing inside yet.":"עדיין אין כלום בפנים.",
 "No program yet.":"עדיין אין תוכנית.",
-"Write one in 🧩 Blocks — here it turns into short rules.":"תכתוב אחת ב-🧩 בלוקים — וכאן היא תהפוך לחוקים קצרים.",
+"Start with a rule, or write it in 🧩 Blocks.":"אפשר להתחיל בחוק, או לכתוב ב-🧩 בלוקים.",
 
 /* ---- block conditions and pickers (shown inside If / While blocks) ---- */
 "tree ahead":"עץ לפנים","rock ahead":"סלע לפנים","iron ahead":"ברזל לפנים",
@@ -1101,6 +1100,7 @@ const HE={
 "or a":"או",
 /* ---- walkthrough leftovers ---- */
 "My saved functions":"הפונקציות השמורות שלי",
+"Edit this function's parameters":"מה הפונקציה מקבלת",
 "Refresh":"רענן",
 "Tap":"לחץ על",
 "to write your program, then press":"כדי לכתוב את התוכנית שלך, ואז תלחץ",
@@ -1489,6 +1489,8 @@ const SCOPED=[
   ["#guideBody",     {"one idea":"רעיון אחד","one thing":"דבר אחד","one program":"תוכנית אחת","every input":"כל קלט",
                       "check":"לבדוק","A path":"מסלול","An algorithm":"אלגוריתם","Write":"תכתוב","secret":"סודי"}],
   ["#orders",        {"pipeline":"פס ייצור","parallel":"במקביל"}],
+  /* 🏷️ a function's inputs, in the row over the program */
+  ["#routineTabs",   {"inputs":"קלטים"}],
   /* 🚚 Move here relocates a piece; the global "Move" is the block, קדימה */
   ["#objMenu",       {"Move":"הזז"}],
   [".sk-nm",         {"Woodcutting":"כריתת עצים","Mining":"כרייה","Agility":"זריזות","Building":"בנייה","Trading":"מסחר"}],
@@ -1523,7 +1525,7 @@ const SCOPED=[
   ["#editor #tabs",  {"Rules":"חוקים"}],
   /* 📜 Rules: the words a rule is made of. Each is a whole text node there
      and, anywhere else, could be anyone's level or robot name */
-  ["#rulesEl",       {"Always":"תמיד","When":"כאשר","Otherwise, when":"אחרת, כאשר","Otherwise":"אחרת",
+  ["#rulesEl",       {"Always":"תמיד","When":"כאשר","Otherwise, when":"אחרת, כאשר","Otherwise":"אחרת","New rule":"חוק חדש",
                       "and":"וגם","not":"לא","nothing":"כלום","First":"בהתחלה","Then":"ואז",
                       "tree":"עץ","rock":"סלע","home":"בית","market":"שוק","chest":"תיבה","site":"אתר בנייה"}],
   [".blk",           {"is":"כן","is not":"לא",
