@@ -40,6 +40,8 @@ async function tour(browser, device, lang) {
   await wait(2500);
   await cele();
   await ev("try{if(typeof mgState!=='undefined'&&mgState)mgExit(false)}catch(_){};try{tutSet(0)}catch(_){}");
+  // the coaching bubble ("Tap Blocks") is for a first-time player, not the store
+  await pg.addStyleTag({ content: '#nudge{display:none!important}.nudge-on{animation:none!important;box-shadow:none!important}' });
 
   // a small working team: one chops, one mines, one carries home and sells
   await ev(`(()=>{
@@ -56,15 +58,16 @@ async function tour(browser, device, lang) {
     if(typeof checkUnlocks==='function')checkUnlocks();
   })()`);
   await wait(9000);
+  // the world itself, with no sheet over it
+  await ev("navHome();$('editor').classList.remove('open')");
+  await wait(1500);
   await shot('01-world');
 
   await step('02-blocks', "$('editor').classList.add('open');setTab('blocks');renderProgram()", 1200);
   await step('03-python', "setTab('python')", 1200);
-  await step('04-menu', "navHome();hubOpen()", 1200);
-  await step('05-academy', "hubPage('academy')", 1200);
-  await step('06-level', "navHome();hubOpen();hubPage('puzzles');packEnter(PUZZLE_PACKS[0],0)", 1800);
-  await step('07-tower3d', "navHome();t3Enter(TOWER_LEVELS[0])", 2500);
-  await step('08-builds', "navHome();hubOpen();hubPage('builds')", 1200);
+  await step('04-level', "navHome();hubOpen();hubPage('puzzles');packEnter(PUZZLE_PACKS[0],0)", 1800);
+  await step('05-tower3d', "navHome();t3Enter(TOWER_LEVELS[0])", 2500);
+  await step('06-builds', "navHome();hubOpen();hubPage('builds')", 1200);
 
   if (errs.length) console.log('PAGE ERRORS', device, lang, errs.slice(0, 3));
   await ctx.close();
