@@ -139,7 +139,7 @@ const DRIVE = `(id, prog) => {
                 blocks:el.querySelectorAll('.ls-block').length,
                 steps:el.querySelectorAll('.ls-steps li').length,
                 badge:(el.querySelector('.ls-badge')||{}).textContent };
-    /* a lesson is one screen (v251): the card is behind the ? on the
+    /* a lesson is one screen (v252): the card is behind the ? on the
        robot's bubble, takes the program's place, and ✕ gives it back */
     const ed=document.getElementById('editor'), vis=()=>getComputedStyle(el).display!=='none';
     out.hiddenAtFirst=!vis();

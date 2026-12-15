@@ -180,7 +180,7 @@ Opening a lesson must clear the last one's pointer. `test/onboarding.js`.
 
 ## 🎓 An Academy lesson is one screen
 
-Since v251 (chosen from mock-ups, "A") a lesson is a scene, not a half sheet
+Since v252 (chosen from mock-ups, "A") a lesson is a scene, not a half sheet
 with tabs (`js/game/academy.js`, `css/academy.css`, `test/onboarding.js`):
 the robot says what to do in a bubble over the board (`#mgSay`, the
 `ACAD_SAY` table, Hebrew in `i18n.js`), the board, then the program and the

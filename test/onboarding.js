@@ -3,7 +3,7 @@
    ⬆️ Move it asked for was on the Blocks tab, and nothing pointed at it; and
    after the Academy the world's own three-step coach never started, because
    it was only ever started at boot for a RETURNING player.
-   Since v251 a lesson is one screen (academy.js): the board, the robot
+   Since v252 a lesson is one screen (academy.js): the board, the robot
    saying what to do, the program and the blocks together, no tabs — and
    the game opens in the device's language, with a switch on the gate.
    Played with real taps, in English and in Hebrew.
