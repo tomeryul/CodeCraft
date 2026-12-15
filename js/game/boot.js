@@ -25,6 +25,26 @@ renderPalette();updateChips();updateHud();updateFab();updateUndoBtns();renderPro
 $("questBtn").addEventListener("click",()=>{renderQuests();$("quests").classList.add("open");});
 $("qClose").addEventListener("click",()=>$("quests").classList.remove("open"));
 
+/* ---------------- the language, on the first screens ----------------
+   The age question is the first thing a new player reads, so the language
+   has to be settled before it: the device's own is already on (langDevice,
+   save.js), and this is the switch for a child whose phone is set to one
+   language and who reads the other. Hebrew goes on in place; English is
+   a reload, the same as Settings, because the Hebrew layer replaced the
+   English strings and cannot put them back by guessing. */
+(function langPick(){
+  const el=$("langPick"); if(!el)return;
+  const mark=()=>{ for(const b of el.querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.l===lang)); };
+  mark();
+  el.addEventListener("click",e=>{
+    const b=e.target.closest("button[data-l]"); if(!b)return;
+    const v=b.dataset.l, was=lang;
+    langSet(v);                     // remembered from now on, even when it is the same
+    mark();
+    if(v!==was){ sfx(660,.05); if(v==="en")location.reload(); }
+  });
+})();
+
 /* ---------------- splash login gate ---------------- */
 function splashMsg(t){const el=$("splashStatus");if(el)el.textContent=t||"";}
 function startGame(){

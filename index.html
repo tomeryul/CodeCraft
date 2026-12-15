@@ -40,6 +40,7 @@
   <link rel="stylesheet" href="./css/share.css">
   <link rel="stylesheet" href="./css/stars.css">
   <link rel="stylesheet" href="./css/world-editor.css">
+  <link rel="stylesheet" href="./css/academy.css">
   <!-- last on purpose: the motion + material house rules answer for
        everything above them. See css/apple.css and CLAUDE.md. -->
   <link rel="stylesheet" href="./css/apple.css">
@@ -173,6 +174,9 @@
         <div class="cb-row" id="mgLevels" style="display:none"></div>
         <div class="cb-row" id="mgStageInfo" style="display:none"></div>
       </div>
+      <!-- an Academy lesson: the robot on the board says what to do, and
+           what went wrong when a run misses (academy.js) -->
+      <div id="mgSay" aria-live="polite"><div class="say-t"><b id="mgSayMain"></b><span id="mgSaySub"></span></div><button type="button" id="mgSayHelp" aria-label="How do I do this?">?</button></div>
       <div id="mgGoal"></div>
       <!-- ⭐ a chapter level's stars: the best so far and what the next asks for (stars.js) -->
       <div id="mgStars"></div>
@@ -459,6 +463,13 @@
   <button id="playBtn">▶ Play</button>
   <div id="splashStatus"></div>
   <div id="splashAuth"></div>
+</div>
+<!-- The language, on the first screens, before anything has to be read:
+     it opens in the device's own (langDevice, save.js) and a tap here is
+     what is remembered. Gone once the splash is (boot.js). -->
+<div id="langPick" role="group" aria-label="Language">
+  <button type="button" data-l="en" lang="en">English</button>
+  <button type="button" data-l="he" lang="he" dir="rtl">עברית</button>
 </div>
 
 <script src="./js/sprites.js"></script>

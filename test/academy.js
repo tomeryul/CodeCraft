@@ -139,18 +139,28 @@ const DRIVE = `(id, prog) => {
                 blocks:el.querySelectorAll('.ls-block').length,
                 steps:el.querySelectorAll('.ls-steps li').length,
                 badge:(el.querySelector('.ls-badge')||{}).textContent };
+    /* a lesson is one screen (v252): the card is behind the ? on the
+       robot's bubble, takes the program's place, and ✕ gives it back */
+    const ed=document.getElementById('editor'), vis=()=>getComputedStyle(el).display!=='none';
+    out.hiddenAtFirst=!vis();
+    document.getElementById('mgSayHelp').click();
+    out.opened=ed.classList.contains('ls-pop')&&vis();
     el.querySelector('#lsClose').click();
-    out.hidAfterClose=el.classList.contains('hid');
-    out.reopenOffered=!!document.getElementById('lsShow');
-    document.getElementById('lsShow').click();
-    out.reopened=!el.classList.contains('hid');
-    if(window.mgState)mgExit(false);
+    out.closed=!ed.classList.contains('ls-pop')&&!vis();
+    document.getElementById('mgSayHelp').click();
+    out.reopened=ed.classList.contains('ls-pop')&&vis();
+    /* mgState is a top-level let, not a property of window */
+    if(typeof mgState!=='undefined'&&mgState)mgExit(false);
+    out.leftClean=!ed.classList.contains('acad')&&!ed.classList.contains('ls-pop');
     return out;
   });
   ck('the lesson card renders its blocks and steps',
      card.shown && card.blocks===3 && card.steps===5, card);
-  ck('it names which lesson you are on', /Lesson 9 of 10/.test(card.badge||''), card);
-  ck('it can be dismissed and brought back', card.hidAfterClose && card.reopenOffered && card.reopened, card);
+  /* six lessons to the world, then four bonus: "9 of 10" read as ten lessons before anything */
+  ck('it names which lesson you are on', /Bonus lesson 3 of 4/.test(card.badge||''), card);
+  ck('it opens from the robot\'s ?, closes, and comes back',
+     card.hiddenAtFirst && card.opened && card.closed && card.reopened, card);
+  ck('and leaving the lesson takes the one-screen layout with it', card.leftClean, card);
 
   // graduation still means the core six, not all ten
   const grad = await pg.evaluate(()=>{

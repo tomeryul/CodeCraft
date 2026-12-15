@@ -40,7 +40,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   console.log('▶ a size change glides; it does not jump or relayout per frame');
   const S = await pg.evaluate(async () => {
     const wait = ms => new Promise(r => setTimeout(r, ms));
-    academyEnter(0); await wait(700);
+    /* a chapter level: an Academy lesson is always the whole screen */
+    packEnter(PUZZLE_PACKS[0], 0); await wait(700);
     const ed = $('editor');
     const tops = [];
     $('edMax').click();

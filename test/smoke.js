@@ -2926,7 +2926,10 @@ async function ev(expr) {
     const box=s=>{const e=document.querySelector(s); if(!e||!e.offsetParent)return null;
       const r=e.getBoundingClientRect(); return {top:Math.round(r.top),bot:Math.round(r.bottom)};};
     const fold=()=>Math.round($('boardTab').getBoundingClientRect().bottom);
-    academyEnter(TUTS.findIndex(t=>t.id==='t_loop'));
+    /* a Python track lesson: its card still reads under the board. An
+       Academy lesson is one screen of its own (academy.js) whose words are
+       the robot's bubble over the board (test/onboarding.js). */
+    pyTrackEnter(0); setTab('board');
     await wait(700);
     out.flatFits=box('#mgCanvas').bot<=fold();
     /* the reading area is a scroller that shows a line of itself, not an

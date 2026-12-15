@@ -72,7 +72,7 @@ function nudgeLesson(){
 }
 function nudgeTarget(){
   if(!nudgeLesson()||mgState.running||mgState.solved||$("ccCele"))return null;
-  const ed=$("editor"); if(!ed||!ed.classList.contains("open"))return null;
+  const ed=$("editor"); if(!ed||!ed.classList.contains("open")||ed.classList.contains("ls-pop"))return null;
   /* a page or a dialog over the lesson is what the player is looking at */
   for(const s of document.querySelectorAll(".sheet.open"))if(s.id!=="editor")return null;
   const on=document.querySelector("#tabs button.on"), tab=on&&on.dataset.tab;
@@ -85,7 +85,8 @@ function nudgeTarget(){
     if(empty)return null;
     return {el:$("runBtn"),txt:"Ready? Press ▶ Run",start:false};
   }
-  if(empty&&tab!=="blocks")
+  /* a lesson is one screen now (academy.js): the blocks are already there */
+  if(empty&&tab!=="blocks"&&!ed.classList.contains("acad"))
     return {el:document.querySelector('#tabs button[data-tab="blocks"]'),txt:"Tap 🧩 Blocks",start:true};
   if(empty)return {el:$("palette").querySelector(".pblk"),txt:"Tap this block",start:true};
   return {el:$("runBtn"),txt:"Ready? Press ▶ Run",start:false};
