@@ -173,10 +173,39 @@ starting purse, not a card. A test that needs the market in a fresh game
 sets `player.fresh = false` first.
 
 **A new player is pointed at the next tap** — the lesson nudge in
-`tutorial.js` (`nudgeTarget`: Blocks tab → first block → ▶; at once in
-lessons 1–2, after 7s idle otherwise), and the world coach (`tutSet`) starts
-when the Academy ends. Opening a lesson must clear the last one's pointer.
-`test/onboarding.js`.
+`tutorial.js` (`nudgeTarget`: first block → ▶; at once in lessons 1–2,
+after 7s idle otherwise; the Blocks-tab step is only for a level that still
+has tabs), and the world coach (`tutSet`) starts when the Academy ends.
+Opening a lesson must clear the last one's pointer. `test/onboarding.js`.
+
+## 🎓 An Academy lesson is one screen
+
+Since v251 (chosen from mock-ups, "A") a lesson is a scene, not a half sheet
+with tabs (`js/game/academy.js`, `css/academy.css`, `test/onboarding.js`):
+the robot says what to do in a bubble over the board (`#mgSay`, the
+`ACAD_SAY` table, Hebrew in `i18n.js`), the board, then the program and the
+palette, then ↺ and ▶ — no tabs, no size to choose, no top bar. Everything
+hangs off `#editor.acad`, which only `academyEnter` → `acadLayout` puts on
+and `mgEnter`/`mgExit` take off (`acadOff`). The first six lessons
+(`.acad-core`) also hide Step and the speed. The lesson card is behind the
+bubble's ? (`#mgSayHelp`) and takes the program's place (`.ls-pop`).
+
+**The engine stays on its Board tab.** `mgDraw` returns early while
+`#boardTab` has an inline `display:none`, so a layout that switched to
+Blocks drew nothing until the first run, and the board then grew. The
+stylesheet shows `#blocksTab` too. `acadBoardRoom` sets the board's share
+(`--acad-h`) from the board's own cells, the time machine's strip included,
+and never lets the palette be cut: every block a lesson hands out is on
+screen (one flat row, no category names). A run that misses is answered by
+the robot in the bubble (`acadMiss`: how many steps short, "turn me first",
+what is left to chop or collect), never by a toast as well.
+
+**The language is the device's** until the player picks one: `langDevice`
+(`save.js`) reads `navigator.languages`, and nothing is stored until the
+English | עברית switch on the first screen (`#langPick`, `boot.js`) is
+tapped. English from Hebrew reloads; Hebrew applies in place. The iOS app
+declares both (`CFBundleLocalizations` in `Info.plist`), or WKWebView may
+report only English.
 
 ### The skills pack
 

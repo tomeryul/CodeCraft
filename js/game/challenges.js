@@ -2113,6 +2113,7 @@ function mgNoteOrigin(){
 }
 function mgEnter(proj0){
   mgNoteOrigin();
+  if(typeof acadOff==="function")acadOff();   // academyEnter puts it back for a lesson
   /* a new level fits its board NOW, not on the first throttled pass a
      quarter of a second in — that late re-fit was a visible jump */
   if(window.mgFitReset)mgFitReset();
@@ -2210,6 +2211,7 @@ function mgExit(reopen){
   const flip=(window.edGhostUp&&edGhostUp())?(f=>f()):(window.ccSizeFlip||(f=>f()));
   flip(()=>$("editor").classList.toggle("max",!!sheetFull));
   $("editor").classList.remove("mg","pyl");
+  if(typeof acadOff==="function")acadOff();   // an Academy lesson's one screen (academy.js)
   { const pn=$("mgCanvas")&&$("mgCanvas").parentNode; if(pn)pn.classList.remove("t3side"); }  // the Tower designer's board row
   $("mgCreatorBar").classList.remove("on");
   $("mgPanel").classList.remove("mk");
@@ -2239,6 +2241,7 @@ function mgReset(){
   const rs={x:p.start.x,y:p.start.y,dir:p.start.dir};mgSeed(rs,p);
   mgState.robot=rs;
   mgState.steps=0;mgDraw();
+  if(!mgState.sim&&typeof acadRun==="function")acadRun();
 }
 function mgUpdateCount(){
   if(!mgState)return;
@@ -2405,6 +2408,7 @@ function mgRun(){
   const n=progSize(mgRobot);
   if(n>mgState.proj.maxBlocks){toast(py?"🚫 Too long ("+n+"/"+mgState.proj.maxBlocks+") — let a loop do the repeating! 🔁"
     :"🚫 Too many blocks ("+n+"/"+mgState.proj.maxBlocks+") — squeeze more into loops! 🔁");return;}
+  if(typeof acadRun==="function")acadRun();   // a lesson's bubble goes back to the lesson's words
   mgState.runSize=n;                    // what this run is worth in ⭐ (stars.js)
   setTab("board"); // watch the robot build
   if(window.hintRunStart)hintRunStart();
@@ -2757,8 +2761,8 @@ function mgFinish(){
     const c=st.cases[st.failAt];
     const on=(c&&c.hidden)?"the secret test":mgCaseLabel(c,st.failAt);
     bigToast("🧪 Passed "+passed+"/"+total+" — failed on "+on+". One program has to solve them all!");
-    toast(st.failMsg);
-  }else toast(st.failMsg);
+    if(!(typeof acadMiss==="function"&&acadMiss(st)))toast(st.failMsg);
+  }else if(!(typeof acadMiss==="function"&&acadMiss(st)))toast(st.failMsg);   // a lesson's robot says it instead
   sfx(220,.12);
   if(typeof ccFeel==="function")ccFeel("error");
   if(window.hintFailed)hintFailed();   // 💡 after a second miss, the hint says it is there

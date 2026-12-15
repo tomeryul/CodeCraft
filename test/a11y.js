@@ -47,10 +47,14 @@ const CONTROLS = ['button', 'link', 'textbox', 'combobox', 'slider', 'tab', 'che
         const { node } = await cdp.send('DOM.describeNode', { backendNodeId: n.backendDOMNodeId });
         const a = node.attributes || []; const at = {};
         for (let i = 0; i < a.length; i += 2) at[a[i]] = a[i + 1];
-        /* Three kinds of name are the same in every language, and are right
+        /* Four kinds of name are the same in every language, and are right
            to stay as they are: a robot's own name (the player chose it), a
-           routine's name as it is written in code (A(), B()), and "3D". */
+           routine's name as it is written in code (A(), B()), "3D", and a
+           language written in its own tongue (the English | עברית switch
+           on the first screen, marked lang="en" so VoiceOver reads it in
+           an English voice). */
         if (lang === 'he') {
+          if (at.lang === 'en') continue;
           const robotNames = await pg.evaluate(() => robots.map(r => r.name));
           if (robotNames.some(r => name.startsWith(r))) continue;
           if ((at.class || '').split(' ').includes('rtab')) continue;

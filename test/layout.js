@@ -136,7 +136,9 @@ const ck=(n,ok,d)=>{ok?pass++:fail++; console.log((ok?'  ✅ ':'  ❌ ')+n+(ok?'
 
     // ---------------------------------------------- challenge: all four
     const mg = await pg.evaluate(()=>{
-      academyEnter(TUTS.findIndex(t=>t.id==='t_func'));
+      /* a chapter level: an Academy lesson is a screen of its own, with no
+         tabs and no size to choose (academy.js, test/onboarding.js) */
+      packEnter(PUZZLE_PACKS[0], 0);
       const v=n=>!!($(n)&&$(n).offsetParent);
       return { run:v('runBtn'), stop:v('stopBtn'), reset:v('mgResetBtn'), step:v('mgStepBtn'),
                // mgState is a top-level let, never on window — read the flag the CSS reads
@@ -237,7 +239,7 @@ const ck=(n,ok,d)=>{ok?pass++:fail++; console.log((ok?'  ✅ ':'  ❌ ')+n+(ok?'
       const ed=$('editor'), m=$('edMax');
       const vis=e=>!!(e&&e.offsetParent);
       const top=()=>Math.round(ed.getBoundingClientRect().top/innerHeight*100);
-      academyEnter(0);
+      packEnter(PUZZLE_PACKS[0], 0);
       await new Promise(r=>setTimeout(r,600));
       /* it no longer matters which size a challenge opens at — that follows
          the player's preference now — only that the control is reachable
@@ -326,7 +328,7 @@ const ck=(n,ok,d)=>{ok?pass++:fail++; console.log((ok?'  ✅ ':'  ❌ ')+n+(ok?'
         $('editor').classList.add('open'); await wait(200);
         if(now()!==want){$('edMax').click(); await wait(350);}
         out[want?'full':'half']={chose:now()};
-        academyEnter(0); await wait(700);
+        packEnter(PUZZLE_PACKS[0], 0); await wait(700);
         out[want?'full':'half'].inLesson=now();
         mgExit(true); await wait(600);
         out[want?'full':'half'].afterLesson=now();

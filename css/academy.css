@@ -1,0 +1,110 @@
+/* =====================================================================
+   The first screens and the Academy's lesson (academy.js, boot.js).
+
+   A lesson is ONE screen: the board on top with the robot saying what to
+   do over it, the program and the palette under it, ↺ and ▶ at the
+   bottom. The engine still has its tabs (and switches to the board on ▶);
+   here both are simply shown, whichever one it thinks is on. Everything
+   is scoped to #editor.acad, which only academyEnter puts on.
+   ===================================================================== */
+
+/* ---- the screen ---- */
+#editor.acad #tabs{display:none;}
+#editor.acad #boardTab{display:flex !important;flex:0 0 var(--acad-h,46%);min-height:0;
+  overflow:hidden;padding-bottom:0;}
+#editor.acad #blocksTab{display:flex !important;flex:1 1 0;min-height:0;overflow-y:auto;
+  border-top:1px solid rgba(255,255,255,.08);padding-top:8px;}
+#editor.acad #pyTab,#editor.acad #rulesTab,#editor.acad #designTab{display:none !important;}
+/* the palette is never cut: it takes the height of its blocks and the
+   program scrolls in what is left. An empty program is one line — the
+   bubble already says what the budget is for. */
+#editor.acad #palette{flex:0 0 auto;max-height:none;overflow:visible;display:flex;flex-wrap:wrap;
+  gap:8px;align-content:flex-start;padding:8px 0 4px;}
+/* one row of the lesson's blocks, without the category names over them:
+   a lesson hands out two to eight blocks, and every one of them has to be
+   on screen — the ❓ If in "Smart Chopper" was under the fold */
+#editor.acad #palette .pcat,#editor.acad #palette .pcat .row{display:contents;}
+#editor.acad #palette .pcat h4{display:none;}
+#editor.acad #palette .pblk{margin:0;}
+#editor.acad #programWrap{flex:1 1 0;min-height:52px;}
+#editor.acad #programWrap .empty{min-height:0;padding:10px;}
+#editor.acad #programWrap .empty > div + div{display:none;}
+/* the world's top bar is not part of a lesson: coins, a bag and a battery
+   the player has not met yet */
+body:has(#editor.acad.open) #topbar{visibility:hidden;}
+/* the lesson is always the whole screen: no size to choose */
+#editor.acad #edMax,#editor.acad #edFocus{display:none;}
+/* what the bubble now says, and the arrow to a tab that is not there */
+#editor.acad #mgGoal,#editor.acad #mgBoardHint,#editor.acad #lsShow{display:none !important;}
+#editor.acad:not(.ls-pop) #mgLesson{display:none !important;}
+/* the first six lessons are Move, Turn, Chop, Collect, Repeat and If:
+   ↺ and ▶ are all they need. Step and the speed arrive with the four
+   lessons about programs long enough to watch slowly. */
+#editor.acad-core #mgStepBtn,#editor.acad-core #mgSpeedBtn{display:none !important;}
+#editor.acad-core #runBtn{flex:1 1 auto;}
+/* nor the row over the program: it holds no routines yet, and its ↺ ↻ sat
+   beside RESET's own round arrow, three of them for a child to tell apart.
+   A block comes out by a tap and its 🗑, or by dragging it away. */
+#editor.acad-core #blocksTab .v5-edrow{display:none;}
+/* with the tabs gone, ↺ and ▶ are the sheet's last row: they clear the
+   home indicator themselves, the way #tabs does everywhere else */
+#editor.acad #actionBar{padding-bottom:calc(9px + var(--sab));}
+
+/* the lesson card, opened from the bubble's ?: it takes the program's
+   place under the board, and its ✕ gives it back */
+#editor.acad.ls-pop #blocksTab{display:none !important;}
+#editor.acad.ls-pop #boardTab{flex:1 1 auto;overflow-y:auto;}
+#editor.acad.ls-pop #mgLesson .ls-peek{display:none;}
+
+/* ---- the robot's bubble ---- */
+#mgSay{display:none;}
+#editor.acad #mgSay{position:relative;display:flex;align-items:center;gap:10px;
+  margin:4px 0 10px;padding:10px 8px 10px 14px;box-sizing:border-box;
+  /* room for a line and two under it, from the start: the bubble saying
+     something shorter after a run must not hand the board new room, or
+     the board grows under the player's eyes (mgFitBoard re-measures) */
+  min-height:80px;
+  background:#fff;color:#2a2152;border-radius:var(--r-card);
+  box-shadow:0 2px 0 rgba(0,0,0,.18);}
+/* the tail, pointing down at the robot where it stands (--tx, academy.js) */
+#editor.acad #mgSay::after{content:"";position:absolute;bottom:-7px;left:var(--tx,40px);
+  width:14px;height:14px;margin-left:-7px;background:inherit;transform:rotate(45deg);
+  border-radius:0 0 3px 0;}
+#mgSay .say-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;}
+#mgSay #mgSayMain{font-size:var(--fs-lg);font-weight:var(--fw-bold);line-height:1.25;}
+#mgSay #mgSaySub{font-size:var(--fs-sm);font-weight:var(--fw-regular);line-height:1.35;color:#5b5482;}
+#mgSay #mgSaySub:empty{display:none;}
+#mgSay #mgSayHelp{flex:0 0 auto;width:44px;height:44px;margin:0;padding:0;border:none;border-radius:50%;
+  background:#efeafc;color:#5b3fd0;font-size:var(--fs-lg);font-weight:var(--fw-bold);line-height:44px;
+  text-align:center;cursor:pointer;}
+#mgSay #mgSayHelp:active{transform:scale(.92);transition:transform var(--dur-quick) var(--ease-settle);}
+/* a run that missed: warm, and said once with a small lift — the robot
+   is answering what the player just did */
+#editor.acad #mgSay.miss{background:#fff3cf;color:#4a3300;}
+#mgSay.miss #mgSaySub{color:#7a5a12;}
+#mgSay.pop{animation:acadSay var(--dur-move) var(--ease-settle);}
+@keyframes acadSay{from{transform:translateY(4px);opacity:.4;}to{transform:none;opacity:1;}}
+
+/* ---- the win card: the way to the world ---- */
+.acad-path{display:flex;align-items:center;justify-content:center;gap:7px;margin:2px 0 10px;}
+.acad-path i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.22);}
+.acad-path i.on{background:#ffd34d;}
+.acad-path i.now{box-shadow:0 0 0 3px rgba(255,211,77,.35);}
+.acad-path b{margin-left:4px;font-size:var(--fs-lg);opacity:.45;}
+.acad-path b.on{opacity:1;}
+.cc-desc .acad-path + span{display:inline;}
+
+/* ---- the language, on the first screens (boot.js) ---- */
+#langPick{position:fixed;top:calc(var(--sat) + 12px);left:50%;transform:translateX(-50%);z-index:130;
+  display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(20,10,50,.42);}
+#langPick button{margin:0;min-width:84px;height:36px;padding:0 14px;border:none;border-radius:999px;
+  background:transparent;color:rgba(255,255,255,.78);font:inherit;font-size:var(--fs-md);
+  font-weight:var(--fw-medium);cursor:pointer;}
+#langPick button[aria-pressed="true"]{background:#fff;color:#3a2a86;font-weight:var(--fw-bold);}
+#langPick button:active{transform:scale(.96);transition:transform var(--dur-quick) var(--ease-settle);}
+#splash.hide ~ #langPick{display:none;}
+/* a Hebrew sentence reads from the right, and the ? goes to its end */
+html.he #mgSay{direction:rtl;}
+/* and the way to the world runs the way the words do */
+html.he .acad-path{flex-direction:row-reverse;}
+html.he .acad-path b{margin-left:0;margin-right:4px;}

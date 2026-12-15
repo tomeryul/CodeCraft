@@ -75,16 +75,16 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     const w = ms => new Promise(r => setTimeout(r, ms)), out = {};
     HELD.length = 0; document.querySelectorAll('#ccCele').forEach(e => e.remove());
     if (mgState) mgExit(false); navHome(); await w(300);
-    // a lesson at half height: one row that says what it holds
-    if ($('editor').classList.contains('max')) $('edMax').click();
+    /* a lesson is one screen now (academy.js): "How do I do this?" is the
+       robot's ? beside what it says, and the card takes the program's place */
     academyEnter(0); await w(700);
-    const pk = $('lsPeek');
-    out.peek = !!pk && !!pk.offsetParent && /How do I do this/.test(pk.textContent) && pk.getBoundingClientRect().height >= 44;
-    out.badgeOnly = !!document.querySelector('#mgLesson .ls-head') && !!document.querySelector('#mgLesson .ls-head').offsetParent;
-    pk.click(); await w(800);
-    out.opensFull = $('editor').classList.contains('max');
-    out.cardAtFull = !!document.querySelector('#mgLesson .ls-steps').offsetParent && !pk.offsetParent;
-    $('edMax').click(); await w(600); mgExit(false); navHome(); await w(300);
+    const q = $('mgSayHelp'), qr = q.getBoundingClientRect();
+    out.peek = !!q.offsetParent && /How do I do this/.test(q.getAttribute('aria-label')) && qr.height >= 44 && qr.width >= 44;
+    out.badgeOnly = !!$('lsPeek') && !!$('lsPeek').offsetParent;
+    q.click(); await w(500);
+    out.opensFull = $('editor').classList.contains('max') && !$('blocksTab').offsetParent;
+    out.cardAtFull = !!document.querySelector('#mgLesson .ls-steps').offsetParent;
+    mgExit(false); navHome(); await w(300);
     // no internet: words a child understands, not the browser's
     const f = window.fetch; window.fetch = () => Promise.reject(new TypeError('Failed to fetch'));
     const ready = window.sbReady; window.sbReady = () => true;
@@ -95,8 +95,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     window.fetch = f; window.sbReady = ready;
     return out;
   });
-  ck('a lesson at half height is one row that says what it holds, big enough to tap', P.peek === true && P.badgeOnly === false, P);
-  ck('tapping it opens the sheet to full height, where the whole lesson is', P.opensFull && P.cardAtFull, P);
+  ck('a lesson says "How do I do this?" with a ? beside the robot\'s words, big enough to tap', P.peek === true && P.badgeOnly === false, P);
+  ck('tapping it shows the whole lesson where the program was', P.opensFull && P.cardAtFull, P);
   ck('with no internet, Community says so in words — not "Failed to fetch"',
     /internet/.test(P.offline) && /try again/.test(P.offline) && !/Failed to fetch/.test(P.offline), P.offline);
 

@@ -136,8 +136,175 @@ function academyAllDone(){return academyDoneCount()>=TUTS.length;}    // finishe
 function academyEnter(i){
   if(i<0||i>=TUTS.length)return;
   mgEnter(JSON.parse(JSON.stringify(TUTS[i])));
+  acadLayout(i);
   if(typeof nudgeSoon==="function")nudgeSoon();   // point at the first tap
 }
+
+/* ---------------- a lesson is one screen ----------------
+   Testers got lost before they wrote a block. A lesson opened as a half
+   sheet over the world: the board on one tab, the blocks on another, so a
+   child adding ⬆️ Moves could no longer see the 🚩 they were counting
+   towards — while the top of the phone showed coins, a bag and a battery
+   they had not met yet. Twelve controls on the first screen (three tabs,
+   two sizes, ✕, ‹, Reset, Step, speed, ▶ and the lesson card), the only
+   welcome went into the mentor's chat where nobody saw it, and a run that
+   missed said so in a toast that was gone before it was read.
+
+   Now a lesson is a scene (game-app-design §1): full height, the board on
+   top with the robot SAYING what to do above it, the program and the
+   blocks under it, ▶ at the bottom. No tabs. The first six lessons keep
+   only ↺ and ▶; Step and the speed come with the four that need them.
+   When a run misses, the robot says what happened in words a seven year
+   old can act on ("Almost! 1 more step to the 🚩"), where the eyes already
+   are. The lesson card is still there, behind the ? on the bubble.
+
+   Only TUTS lessons. A 🐍 Python lesson (pytrack.js) and every other level
+   keep their tabs: there the board and the code are both big enough to
+   want a screen each. */
+const ACAD_SAY={
+  t_move:   ["Hi! I'm Robo. Get me to the 🚩!","I only do what my blocks say. Tap ⬆️ Move once for every step."],
+  t_turn:   ["The 🚩 is round the corner!","⬆️ Move me along, ↪️ turn me, then ⬆️ Move again."],
+  t_chop:   ["Chop down the 🌳!","Walk me up next to it, then 🪓 Chop."],
+  t_collect:["Grab the 💎!","Walk me onto it, then ✋ Collect."],
+  t_loop:   ["5 trees, but only 4 blocks!","Put ⬆️ Move and 🪓 Chop inside a 🔁 Repeat."],
+  t_if:     ["Only chop where there is a 🌳!","Inside a 🔁 Repeat, ask ❓ If there is a tree ahead."],
+  t_while:  ["Clear the whole forest!","🔄 While there is a 🌳 ahead: 🪓 Chop, then ⬆️ Move."],
+  t_var:    ["How many 🧱 are in the row?","Count them in a 🔢 variable, then 💬 Say it."],
+  t_func:   ["Build three pairs of 🧱!","Write the job once in 🔧 A, then call it three times."],
+  t_algo:   ["Count the 🧱 on every row!","One program has to get all four rows right."],
+};
+function acadOn(){
+  return typeof mgState!=="undefined"&&!!mgState&&!!mgState.proj&&!!mgState.proj.tut;
+}
+function acadLayout(i){
+  const ed=$("editor"), p=mgState&&mgState.proj; if(!ed||!p)return;
+  ed.classList.add("acad");
+  ed.classList.toggle("acad-core",i<ACADEMY_CORE);
+  ed.classList.remove("ls-pop");
+  /* full height, the way the creator borrows it: mgExit hands the
+     player's own size back */
+  (window.ccSizeFlip||(f=>f()))(()=>ed.classList.add("max"));
+  /* the engine stays on its Board tab, so the board draws and refits as it
+     always has; the stylesheet shows the blocks under it as well */
+  setTab("board");
+  acadIntro();
+  acadBoardRoom();
+  /* again once the bubble has its words (and its Hebrew) and its height */
+  requestAnimationFrame(()=>{ if(acadOn()){ acadBoardRoom(); mgDraw(); acadTail(); } });
+  /* the card is the bubble's ?; its ✕ puts the lesson back */
+  const x=$("lsClose");
+  if(x)x.addEventListener("click",e=>{
+    if(!acadOn())return;
+    e.stopImmediatePropagation();
+    $("mgLesson").classList.remove("hid"); if(typeof lessonBtn==="function")lessonBtn(false);
+    acadCard(false);
+  },true);
+}
+/* The board's share of the screen is set from the board itself: a 5×3
+   lesson and a 13×3 one are not the same height, and the program under
+   it gets everything the board does not need. The time machine's strip
+   under the board is counted in, so a run does not move anything. */
+function acadBoardRoom(){
+  const ed=$("editor"), bt=$("boardTab"), p=mgState&&mgState.proj; if(!bt||!p)return;
+  const cs=getComputedStyle(bt);
+  const w=Math.max(200,(bt.clientWidth||ed.clientWidth||360)-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0));
+  const head=ed.querySelector(".v5-head"), bar=$("actionBar");
+  const avail=ed.clientHeight-(head?head.offsetHeight:0)-(bar?bar.offsetHeight:0);
+  const box=(el,always)=>{ if(!el||!(always||el.offsetParent))return 0; const c=getComputedStyle(el);
+    return el.offsetHeight+(parseFloat(c.marginTop)||0)+(parseFloat(c.marginBottom)||0); };
+  /* the board as wide as the screen allows, in whole cells, but never
+     more than a third of the room: the blocks under it are the lesson */
+  const cell=Math.floor(w/p.gw), board=Math.min(cell*p.gh+2,Math.round(avail*.36));
+  const cv=$("mgCanvas"), cc=cv?getComputedStyle(cv):null;
+  const cvM=cc?(parseFloat(cc.marginTop)||0)+(parseFloat(cc.marginBottom)||0):19;
+  /* + the strip mgFitBoard keeps under every board for the time machine */
+  const h=Math.ceil((parseFloat(cs.paddingTop)||0)+box($("mgSay"),true)+box($("mgCases"))+box($("mgStars"))+board+cvM+64+2);
+  /* and never so tall that a block of the lesson is pushed off the screen:
+     the blocks tab keeps its row over the program, a program box a couple
+     of blocks tall, and the whole palette */
+  const bk=$("blocksTab"), pal=$("palette"), row=bk&&bk.querySelector(".v5-edrow");
+  const bc=bk?getComputedStyle(bk):null;
+  const need=(bc?(parseFloat(bc.paddingTop)||0)+(parseFloat(bc.paddingBottom)||0)+1:20)
+    +box(row,true)+60+(pal?pal.scrollHeight+4:120);
+  /* a small phone gives the board at least this much, and the blocks tab
+     scrolls for the rest (css/academy.css) */
+  const floor=Math.ceil((parseFloat(cs.paddingTop)||0)+box($("mgSay"),true)+84+cvM+64);
+  const v=Math.max(floor,Math.min(h,Math.round(avail*.62),avail-need))+"px";
+  if(bt.style.getPropertyValue("--acad-h")!==v){ bt.style.setProperty("--acad-h",v); if(window.mgFitReset)mgFitReset(); }
+}
+function acadSay(main,sub,miss){
+  const m=$("mgSayMain"), s=$("mgSaySub"), box=$("mgSay"); if(!m||!s)return;
+  if(m.textContent!==main)m.textContent=main;
+  if(s.textContent!==(sub||""))s.textContent=sub||"";
+  box.classList.toggle("miss",!!miss);
+  if(miss){ box.classList.remove("pop"); void box.offsetWidth; box.classList.add("pop"); }
+  acadTail();
+}
+function acadIntro(){
+  const p=mgState&&mgState.proj; if(!p)return;
+  const l=ACAD_SAY[p.id]||[p.brief||p.desc||"",""];
+  acadSay(l[0],l[1],false);
+}
+/* the bubble's tail points at the robot where it stands now */
+function acadTail(){
+  const box=$("mgSay"), cv=$("mgCanvas"), st=mgState; if(!box||!cv||!st||!st.robot)return;
+  const br=box.getBoundingClientRect(), cr=cv.getBoundingClientRect();
+  if(!br.width||!cr.width)return;
+  const x=cr.left+(st.robot.x+.5)*cr.width/st.proj.gw-br.left;
+  box.style.setProperty("--tx",Math.round(Math.max(22,Math.min(br.width-22,x)))+"px");
+}
+function acadCard(open){
+  const ed=$("editor"); if(!ed)return;
+  ed.classList.toggle("ls-pop",open);
+  if(open){ const l=$("mgLesson"); if(l){l.classList.remove("hid");l.scrollTop=0;} }
+  if(typeof nudgeHide==="function")nudgeHide();
+}
+/* A run that missed, in the robot's words. Returns true when it said
+   something, so the engine's toast can stay quiet. */
+function acadMiss(st){
+  if(!acadOn()||!st||st!==mgState)return false;
+  const p=st.proj, r=st.robot, gt=p.goalType;
+  const again="Change your blocks and press ▶ again.";
+  if(gt==="reach"&&p.goal&&r){
+    const gx=p.goal[0], gy=p.goal[1], dx=gx-r.x, dy=gy-r.y;
+    const fx=DX[r.dir], fy=DY[r.dir];
+    /* straight ahead: how many more steps */
+    const ahead=(dx===0||dy===0)&&(dx*fx+dy*fy)>0&&(dx*fy===dy*fx);
+    if(ahead){
+      const n=Math.abs(dx)+Math.abs(dy);
+      acadSay(n===1?"Almost! 1 more step to the 🚩.":"Almost! "+n+" more steps to the 🚩.",again,true);
+      return true;
+    }
+    if(dx===0||dy===0){ acadSay("The 🚩 is not in front of me. ↪️ Turn me first!",again,true); return true; }
+    acadSay("I'm not on the 🚩 yet.",again,true); return true;
+  }
+  if(gt==="chop"){ acadSay("There is still a 🌳 to chop.",again,true); return true; }
+  if(gt==="collect"){ acadSay("The 💎 is still here. ✋ Collect it!",again,true); return true; }
+  if(st.failMsg){ acadSay(st.failMsg,again,true); return st.cases&&st.cases.length<=1; }
+  return false;
+}
+/* a new run starts from the lesson's own words */
+function acadRun(){ if(acadOn())acadIntro(); }
+function acadOff(){
+  const ed=$("editor"); if(!ed)return;
+  ed.classList.remove("acad","acad-core","ls-pop");
+  const bt=$("boardTab"); if(bt)bt.style.removeProperty("--acad-h");
+}
+if($("mgSayHelp"))$("mgSayHelp").addEventListener("click",()=>acadCard(!$("editor").classList.contains("ls-pop")));
+window.addEventListener("resize",()=>{ if(acadOn()){ acadBoardRoom(); if(window.mgFitReset)mgFitReset(); mgDraw(); acadTail(); } });
+/* a block tapped into the program is a block the player sees land: the
+   program is a short window under the board, and lesson 1's fourth Move
+   used to go in below its edge */
+if($("palette"))$("palette").addEventListener("click",()=>{
+  if(!acadOn())return;
+  requestAnimationFrame(()=>{
+    const w=$("programWrap"), b=w&&w.querySelector(".blk.new"); if(!b)return;
+    const d=b.getBoundingClientRect().bottom-w.getBoundingClientRect().bottom+8;
+    if(d<=0)return;
+    const still=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+    w.scrollBy({top:d,behavior:still?"auto":"smooth"});
+  });
+});
 // jump to the first stage the player hasn't cleared yet (or the first, on replay)
 function academyStart(){
   player.academy=player.academy||{};
@@ -161,20 +328,33 @@ function academySolved(proj){
   /* every ending is a card; what follows is the player's choice (see
      mgWinCard in challenges.js) — never a lesson loading by itself */
   const st=mgState, leave=()=>{ if(mgState===st)academyExitToWorld(); };
+  if(acadOn())acadSay("I did it! 🎉","",false);
   if(i===ACADEMY_CORE-1){
     mgWinCard("🎓","ACADEMY COMPLETE!","The world is yours!",
-      "Four harder lessons wait in the Academy, whenever you want them.","Let's play! 🎉",{onClose:leave});
+      acadPath(ACADEMY_CORE)+'<span>Four harder lessons wait in the Academy, whenever you want them.</span>',"Let's play! 🎉",{onClose:leave});
     return;
   }
+  /* the first six count toward the world, and say so: "Lesson 1 of 10"
+     read as ten lessons before anything else, and the last four are a
+     bonus the player is offered, not a wall */
+  const core=i<ACADEMY_CORE;
   if(next){
-    mgWinCard("✅","Lesson "+(i+1)+" of "+TUTS.length,esc(proj.name),
-      '<span>Next</span> <b>'+esc(next.em+" "+next.name)+'</b>',"Next lesson ▶",
+    mgWinCard("✅",core?"Lesson "+(i+1)+" of "+ACADEMY_CORE:"Bonus lesson "+(i+1-ACADEMY_CORE)+" of "+(TUTS.length-ACADEMY_CORE),esc(proj.name),
+      (core?acadPath(i+1):"")+'<span>Next</span> <b>'+esc(next.em+" "+next.name)+'</b>',"Next lesson ▶",
       {alt:"Not now",onClose:why=>{ if(why==="cta"&&mgState===st)academyEnter(i+1); }});
   }else{
     mgWinCard("🧠","EVERY LESSON DONE!","You can write real programs now",
       "Loops, conditions, variables, functions and algorithms — that is genuinely what programming is. "+
       "Go and build something nobody has built yet.","Onwards! 🚀",{onClose:leave});
   }
+}
+/* the way to the world: one dot a basic lesson, the ones done filled in,
+   and the world at the end of the row. Drawn, not emoji — the only glyph
+   is the 🌍 the dots lead to. Said in words by the card's own kicker. */
+function acadPath(done){
+  let h='<span class="acad-path" aria-hidden="true">';
+  for(let k=0;k<ACADEMY_CORE;k++)h+='<i class="'+(k<done?"on":"")+(k===done-1?" now":"")+'"></i>';
+  return h+'<b class="'+(done>=ACADEMY_CORE?"on":"")+'">🌍</b></span>';
 }
 // leave the academy straight back to the open world (not the Projects sheet)
 function academyExitToWorld(){
@@ -254,6 +434,9 @@ function renderLessonCard(proj){
   if(!proj||!(proj.tut||py)||(!proj.teach&&!proj.steps)){el.innerHTML="";el.style.display="none";return;}
   el.style.display="";
   const i=py?pyTrackIndex(proj.id):academyIndex(proj.id), of=py?PY_TRACK.length:TUTS.length;
+  /* the same count the win card gives: six to the world, then four bonus */
+  const badge=py?"Lesson "+(i+1)+" of "+of
+    :i<ACADEMY_CORE?"Lesson "+(i+1)+" of "+ACADEMY_CORE:"Bonus lesson "+(i+1-ACADEMY_CORE)+" of "+(TUTS.length-ACADEMY_CORE);
   const teach=py?"":(proj.teach||[]).map(t=>
     '<div class="ls-block"><span class="ls-em">'+t.em+'</span>'+
       '<span><b>'+esc(t.name)+'</b> — '+esc(t.txt)+'</span></div>').join("");
@@ -267,9 +450,9 @@ function renderLessonCard(proj){
   el.innerHTML=
     '<button type="button" class="ls-peek" id="lsPeek"><span class="ls-pk-ic">📖</span>'+
       '<span class="ls-pk-t">How do I do this?</span>'+
-      '<span class="ls-badge">Lesson '+(i+1)+' of '+of+'</span>'+
+      '<span class="ls-badge">'+badge+'</span>'+
       '<span class="ls-pk-go" aria-hidden="true">›</span></button>'+
-    '<div class="ls-head"><span class="ls-badge">Lesson '+(i+1)+' of '+of+'</span>'+
+    '<div class="ls-head"><span class="ls-badge">'+badge+'</span>'+
       '<button class="ls-x" id="lsClose" title="Hide">✕</button></div>'+
     (!py&&proj.brief&&proj.desc?'<div class="ls-intro">'+esc(proj.desc)+'</div>':"")+
     (teach?'<div class="ls-sec">🧩 What these blocks do</div>'+teach:"")+

@@ -23,10 +23,12 @@ await pg.click('#ageGo'); await pg.click('#playBtn'); await wait(2500);
 
 ## Where a fresh game lands
 
-In lesson 1 (`mgState.proj.id === 't_move'`), on the **Board** tab. The
-palette is on the Blocks tab: tap `button[data-tab="blocks"]` first, then
-`#palette .pblk[data-t="move"]`. Four Moves and `#runBtn` solve it (the
-win sets `player.academy.t_move`). Leave with `mgExit(false); navHome()`.
+In lesson 1 (`mgState.proj.id === 't_move'`). A lesson is one screen with
+no tabs (`#editor.acad`): the board and the palette are both showing, so
+tap `#palette .pblk[data-t="move"]` straight away. Four Moves and `#runBtn`
+solve it (the win sets `player.academy.t_move`); what the robot says is
+`#mgSayMain`. Leave with `mgExit(false); navHome()`. A fresh page opens in
+the device's language: pass `locale:'en-US'` (or `'he-IL'`) to `newPage`.
 
 ## Handles that are real taps
 

@@ -56,9 +56,28 @@ function langSet(v){
   try{ localStorage.setItem(LANG_KEY,lang); }catch(_){}
   if(typeof i18nApply==="function")i18nApply();
 }
+/* What the device itself is set to, for a player who has never picked.
+   The game used to open in English everywhere, so a child on a Hebrew
+   iPhone met a birthday form in a language they may not read and had to
+   find the switch in Settings. Hebrew is the one other language the game
+   speaks; any other device language stays English. Not stored: a player
+   who never picks keeps following the device, and the first tap on the
+   switch (langPick, boot.js) is what is remembered. */
+function langDevice(){
+  try{
+    const ls=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||""];
+    for(const l of ls){
+      const p=String(l||"").toLowerCase().slice(0,2);
+      if(p==="he"||p==="iw")return "he";
+      if(p==="en")return "en";
+    }
+  }catch(_){}
+  return "en";
+}
 function langInit(){
   const v=langStored();
   if(v)langSet(v);
+  else if(langDevice()==="he"){ lang="he"; if(typeof i18nApply==="function")i18nApply(); }
 }
 langInit();
 

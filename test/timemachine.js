@@ -422,7 +422,9 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   console.log('▶ when the recording stops being true');
   const C = await pg.evaluate(async () => {
     const out = {};
-    await __lesson(0);
+    /* lesson 1's board as a plain level: in the Academy the robot's bubble
+       stands where the line under the board would come back (academy.js) */
+    await __level(TUTS[0], 'tm_plain');
     await __run([{ t: 'move' }, { t: 'move' }]);
     tmGo(1);
     const end = mgState.robot.x;
