@@ -97,6 +97,17 @@ const ck=(n,ok,d)=>{ok?pass++:fail++; console.log((ok?'  ✅ ':'  ❌ ')+n+(ok?'
     .map(u=>u.toLowerCase()).filter(u=>!u.startsWith('http://www.w3.org') && u!==HOME))];
   ck('CLAIM only one backend origin is contacted', origins.length===1 && /supabase\.co/.test(origins[0]), origins);
 
+  /* Since v250 an account is a username and a password, no email
+     (challenges.js). The policy has to say so, and say what that costs. */
+  const chal = fs.readFileSync(path.join(ROOT,'js','game','challenges.js'),'utf8');
+  const noMail = /const USER_HOST="[^"]+\.invalid";/.test(chal);
+  ck('CLAIM "no email address is asked for" — sign-up takes a username',
+     noMail && /Username and password/.test(page.body) && !/Email address and password/.test(page.body));
+  ck('the policy says a forgotten password cannot be reset',
+     /no password reset/i.test(page.body));
+  ck('the policy says where delete account is now',
+     /Me ▸ Account & save/.test(page.body));
+
   ck('the policy is cached, so it opens offline',
      /"\.\/privacy\.html"/.test(fs.readFileSync(path.join(ROOT,'sw.js'),'utf8')));
 
