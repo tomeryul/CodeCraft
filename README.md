@@ -52,11 +52,11 @@ Plus an **Inventor Level** (XP from everything you do), an endless **quest board
 
 **🏦 Bank:** deposit a robot's whole bag with the Bank All block (or by dropping into a chest); the bank is never sold unless you sell it, and any robot can **build straight from the bank** when its own bag runs short — stockpile now, build later.
 
-**🌍 Online (optional):** minimal email + password accounts and **community challenges** — design your own blueprint challenge (you must solve it yourself first), publish it, and let players everywhere try it. Powered by Supabase with row-level security; the game stays fully playable offline if online mode isn't configured.
+**🌍 Online (optional):** minimal username + password accounts (no email, so no password reset) and **community challenges** — design your own blueprint challenge (you must solve it yourself first), publish it, and let players everywhere try it. Powered by Supabase with row-level security; the game stays fully playable offline if online mode isn't configured.
 
 ### Online setup (Supabase)
 
-The client is wired to a Supabase project via `SB` in `index.html`. To point it at your own project: create a Supabase project, run [`supabase/migrations/0001_challenges.sql`](supabase/migrations/0001_challenges.sql), and set `SB.url` / `SB.key` to your project URL and publishable (anon) key. For a friction-free kids experience, turn **off** *Authentication → Sign In / Up → Email → Confirm email* so players can start right after signing up.
+The client is wired to a Supabase project via `SB` in `index.html`. To point it at your own project: create a Supabase project, run [`supabase/migrations/0001_challenges.sql`](supabase/migrations/0001_challenges.sql), and set `SB.url` / `SB.key` to your project URL and publishable (anon) key. Turn **off** *Authentication → Sign In / Up → Email → Confirm email*: a username becomes an address on `players.codecraft.invalid`, which can never receive mail, so with confirmation on every sign-up waits forever.
 
 ## From blocks to real Python 🐍
 

@@ -342,6 +342,13 @@ function bridge(seed){
   ck('the app ships a privacy manifest',
      /NSPrivacyAccessedAPICategoryUserDefaults/.test(priv) && /<string>CA92\.1<\/string>/.test(priv),
      priv ? 'present, reason missing' : 'missing');
+  /* what it declares as collected mirrors the App Store answers
+     (docs/store-listing.md): a username is a User ID, and there is no
+     email since v250 */
+  const kinds = (priv.match(/NSPrivacyCollectedDataType[A-Z][A-Za-z]+(?=<)/g) || []);
+  ck('it declares the username as a User ID and no email address',
+     kinds.includes('NSPrivacyCollectedDataTypeUserID') &&
+     !kinds.includes('NSPrivacyCollectedDataTypeEmailAddress'), kinds);
   ck('which says the app does not track',
      /<key>NSPrivacyTracking<\/key>\s*<false\/>/.test(priv));
   const pbx = rd('ios/App/App.xcodeproj/project.pbxproj');

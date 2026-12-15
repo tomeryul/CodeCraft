@@ -101,12 +101,14 @@ CodeCraft הוא עולם פתוח שרץ על הקוד שלכם.
 
 | סוג נתון | נאסף? | מקושר לזהות? | למעקב? | מטרה |
 |---|---|---|---|---|
-| Contact Info ← Email Address | כן, רק למי שפותח חשבון | כן | לא | App Functionality |
+| Identifiers ← User ID (שם המשתמש) | כן, רק למי שפותח חשבון | כן | לא | App Functionality |
 | User Content ← Gameplay Content | כן (שמירה בענן ואתגרים שמתפרסמים) | כן | לא | App Functionality |
 | User Content ← Other (כינוי) | כן | כן | לא | App Functionality |
-| כל השאר (מיקום, מזהים, אנליטיקה, קריסות, פרסום) | לא | | | |
+| כל השאר (מיקום, מזהה מכשיר, אנליטיקה, קריסות, פרסום) | לא | | | |
 
 "Do you or your third-party partners use data for tracking?" ← **No**.
+
+מאז v250 נרשמים עם שם משתמש וסיסמה, בלי אימייל, ולכן **Contact Info ← Email Address כבר לא נאסף** ושם המשתמש נכנס תחת User ID. חשבונות ישנים שנפתחו עם אימייל עדיין מתחברים איתו, אבל אף חשבון חדש לא נותן אימייל. אין איפוס סיסמה, כי אין לאן לשלוח אותו. אותם שלושה סוגי נתונים כתובים גם ב-`ios/App/App/PrivacyInfo.xcprivacy`, ומי שמשנה כאן משנה גם שם.
 
 ## Age Rating
 
