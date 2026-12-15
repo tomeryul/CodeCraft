@@ -9,10 +9,20 @@
 # authenticated by the App Store Connect API key (-allowProvisioningUpdates).
 # That key therefore needs the Admin role.
 #
+# The archive itself is built unsigned and the app is signed only at export.
+# A signed archive uses a development profile, and Apple creates one only for
+# a team with a registered device; an App Store profile needs no device.
+# The app has no entitlements file or capabilities, so nothing is lost by
+# signing late. If a capability is ever added, check that it survives export
+# (verify_ipa below fails the run before upload if signing looks wrong).
+#
 # Environment (all from GitHub secrets):
 #   ASC_KEY_ID, ASC_ISSUER_ID   the API key's id and its issuer
 #   ASC_KEY_PATH                where the workflow wrote the .p8
 #   APPLE_TEAM_ID               the 10-character team id
+
+require "shellwords"
+require "tmpdir"
 
 default_platform(:ios)
 
@@ -51,7 +61,6 @@ platform :ios do
     increment_build_number(xcodeproj: PROJECT, build_number: (latest + 1).to_s)
 
     team = ENV.fetch("APPLE_TEAM_ID")
-    args = signing_args
     build_app(
       project: PROJECT,
       scheme: SCHEME,
@@ -60,11 +69,46 @@ platform :ios do
       clean: true,
       output_directory: "build/ios",
       output_name: "CodeCraft.ipa",
-      xcargs: "#{args} DEVELOPMENT_TEAM=#{team} CODE_SIGN_STYLE=Automatic",
-      export_xcargs: args,
+      # archive unsigned: no development profile, so no device needed
+      xcargs: "DEVELOPMENT_TEAM=#{team} CODE_SIGN_STYLE=Automatic CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO",
+      # sign at export, with the cloud-managed distribution certificate
+      export_xcargs: signing_args,
       export_team_id: team,
-      export_options: { signingStyle: "automatic", teamID: team }
+      export_options: { signingStyle: "automatic", teamID: team },
+      skip_profile_detection: true
     )
+    verify_ipa(team: team)
+  end
+
+  # Stop before uploading if the exported app is not signed for the App Store
+  # by this team, so a signing problem shows up here and not as an e-mail
+  # from Apple after the upload.
+  private_lane :verify_ipa do |options|
+    team = options[:team]
+    ipa = lane_context[SharedValues::IPA_OUTPUT_PATH].to_s
+    UI.user_error!("No .ipa was exported") unless File.exist?(ipa)
+
+    Dir.mktmpdir do |dir|
+      sh("unzip -q #{ipa.shellescape} -d #{dir.shellescape}", log: false)
+      app = Dir.glob(File.join(dir, "Payload", "*.app")).first
+      UI.user_error!("The .ipa has no app inside") unless app
+
+      info = sh("codesign -dvv #{app.shellescape} 2>&1", log: false)
+      authority = info.lines.grep(/^Authority=/).first.to_s.strip
+      UI.message("Signed by: #{authority}")
+      unless authority.include?("Distribution")
+        UI.user_error!("The app is not signed with a distribution certificate (#{authority.empty? ? 'unsigned' : authority})")
+      end
+
+      ents = sh("codesign -d --entitlements - --xml #{app.shellescape} 2>/dev/null", log: false)
+      unless ents.include?("#{team}.#{APP_ID}")
+        UI.user_error!("The signed app has no application-identifier for #{team}.#{APP_ID}")
+      end
+      if ents.match?(%r{<key>get-task-allow</key>\s*<true/>})
+        UI.user_error!("The app is signed for development (get-task-allow), not for the App Store")
+      end
+      UI.success("The .ipa is signed for the App Store by team #{team}")
+    end
   end
 
   desc "Build, sign and upload a new build to TestFlight"
