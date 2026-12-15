@@ -3,6 +3,7 @@
 #
 #   bundle exec fastlane ios beta     -> a new build on TestFlight
 #   bundle exec fastlane ios release  -> the same, then submitted for App Store review
+#   bundle exec fastlane ios metadata -> the store page text and screenshots only
 #
 # Signing needs no certificate or profile in the repository or in secrets:
 # xcodebuild signs with Apple's cloud-managed distribution certificate,
@@ -121,6 +122,28 @@ platform :ios do
       # processing takes 10-30 minutes; the build shows up in TestFlight by
       # itself, so the runner does not wait and pay macOS minutes for it
       skip_waiting_for_build_processing: true
+    )
+  end
+
+  # The store page: fastlane/metadata (name, subtitle, description, keywords,
+  # promotional text, support and privacy links, per language) and
+  # fastlane/screenshots (one folder per language; deliver tells iPhone from
+  # iPad by the image size). Overwrites what is in App Store Connect for
+  # version 1.0, uploads no build and submits nothing. Age rating, App
+  # Privacy, price and review contact stay in App Store Connect.
+  desc "Upload the store page text and screenshots"
+  lane :metadata do
+    upload_to_app_store(
+      api_key: asc_key,
+      app_identifier: APP_ID,
+      skip_binary_upload: true,
+      skip_metadata: false,
+      skip_screenshots: false,
+      overwrite_screenshots: true,
+      submit_for_review: false,
+      force: true,
+      run_precheck_before_submit: false,
+      precheck_include_in_app_purchases: false
     )
   end
 
