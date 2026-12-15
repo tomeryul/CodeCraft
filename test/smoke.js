@@ -399,7 +399,7 @@ async function ev(expr) {
   check("creator solve marks challenge as proven", await ev("mgState && mgState.solved === true") === true, await ev("mgState&&JSON.stringify({solved:mgState.solved,bricks:[...mgState.robot.bricks]})"));
   check("offline publish is blocked gracefully", await ev(`(()=>{document.getElementById('mgPublish').click();return mgState!==null;})()`) === true);
   await ev(`mgExit(false); document.getElementById('editor').classList.remove('open','max'); 'ok'`);
-  check("online configured: auth box shows email/password login form", await ev(`(()=>{renderAuthBox();return !!document.getElementById('authEmail')&&!!document.getElementById('authPass');})()`) === true);
+  check("online configured: auth box shows the username/password form", await ev(`(()=>{renderAuthBox();return !!document.getElementById('authUser')&&!!document.getElementById('authPass')&&!document.querySelector('#authBox input[type=email]');})()`) === true);
   check("Supabase project is wired up", await ev("sbReady()") === true);
 
   console.log("▶ world actions: multi-hit nodes need loops");
@@ -3366,9 +3366,10 @@ async function ev(expr) {
     Array.isArray(MADE.clean) && MADE.clean.length === 1 &&
     MADE.clean[0] === 'my:a1|img src=x onerror=|144|0', JSON.stringify(MADE.clean));
 
-  console.log("▶ splash login gate");
-  check("splash shows an email/password login card when online is configured",
-    await ev(`(()=>{renderSplashAuth();return !!document.getElementById('spEmail')&&!!document.getElementById('spLogin')&&!!document.getElementById('spSignup');})()`) === true);
+  console.log("▶ the splash asks for nothing");
+  /* signing in lives on Me ▸ Account & save; the first screen is ▶ Play */
+  check("the splash has no sign-in form, only ▶ Play",
+    await ev(`(()=>{renderSplashAuth();return !document.querySelector('#splashAuth input')&&!document.getElementById('spLogin')&&!document.getElementById('spSignup')&&/Play$/.test(document.getElementById('playBtn').textContent.trim());})()`) === true);
 
   console.log("▶ Academy: guided starter tutorials");
   const acad = await ev(`(()=>{

@@ -31,6 +31,7 @@ jobs:
           node test/delete-account.js
           node test/privacy.js
           node test/native.js
+          node test/accounts.js
 
   android:
     name: Android APK

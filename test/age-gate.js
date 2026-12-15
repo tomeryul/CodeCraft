@@ -111,8 +111,10 @@ async function answer(pg, month, year){
   pg = await ctx.newPage(); pg.on('pageerror',e=>errs.push(String(e)));
   await pg.goto(APP); await pg.waitForTimeout(1200);
   await answer(pg, 6, thisYear-30);
+  /* not on the first screen (that is ▶ Play for everyone), but on
+     Me ▸ Account & save */
   ck('over the cutoff the sign-in box is offered',
-     await pg.evaluate(()=>!!document.getElementById('spEmail')));
+     await pg.evaluate(()=>{ renderAuthBox(); return !!document.getElementById('authUser') && !document.getElementById('spEmail'); }));
   ck('over the cutoff the stored answer is yes',
      await pg.evaluate(()=>localStorage.getItem('codecraft_age_v1')==='y'));
   const okUi = await pg.evaluate(()=>{

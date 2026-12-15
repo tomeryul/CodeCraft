@@ -495,6 +495,25 @@ nudge, Back and Escape close it), never the win card.
 `test/share.js` reads every code back with its own decoder; it was also
 checked against jsQR and the `qrcode` package bit for bit.
 
+## 👤 Accounts: a username, no email
+
+Since v250 a player signs up with a USERNAME and a password
+(`js/game/challenges.js`, `test/accounts.js`). Supabase's own mailer reaches
+only the project's team, so email sign-ups waited for a confirmation that
+never came. The username becomes `name@players.codecraft.invalid` (a domain
+that can never receive mail) and Supabase's **Confirm email is OFF** — turn
+it back on and every sign-up fails. There is no password reset; the form
+says so. An address typed with an @ still logs in, for older accounts. The
+username is a credential: a published level is signed with the nickname
+(`nickOf`), never with anything from the account.
+
+It is an app, not a website: the first screen is ▶ Play for everyone,
+signing in lives on Me ▸ Account & save, and a session lasts until Log out.
+`sbFresh` renews the token before any request, and only the server refusing
+the refresh token ends a session — no internet never does. Whichever world
+an account plays is `cloudAdopt`: the account's, unless this device's copy
+of it is newer; and nothing goes up while that is decided (`cloudHold`).
+
 ## 🐍 The Python track
 
 Eight lessons solved by TYPING (`js/game/pytrack.js`, `test/pytrack.js`), a

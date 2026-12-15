@@ -409,6 +409,8 @@ button{font-family:inherit;border:none;cursor:pointer;color:var(--ink);}
 .authbtn:active{transform:translateY(2px);}
 .authbtn.go{background:linear-gradient(180deg,#43b862,#2e9e4a);border-bottom-color:#1c6e32;}
 #authMsg{font-size:var(--fs-sm);color:var(--accent2);min-height:14px;}
+/* no email: said once, quietly, under the buttons (challenges.js) */
+.authhint{font-size:var(--fs-sm);color:var(--ink2);line-height:1.35;}
 #ccCreate{display:block;width:100%;text-align:left;background:linear-gradient(180deg,#2492bd,#17708f);color:#fff;
   border-radius:var(--r-card);padding:12px 14px;font-size:var(--fs-sm);margin:10px 0 2px;border-bottom:4px solid #0f4f66;
   box-shadow:inset 0 1.5px 0 rgba(255,255,255,.25);transition:transform .08s;line-height:1.4;}

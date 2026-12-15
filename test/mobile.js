@@ -45,24 +45,36 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     await pg.selectOption('#ageYear', String(new Date().getFullYear() - 30));
     await pg.click('#ageGo'); await wait(500);
 
-    const sp = await pg.evaluate(() => {
-      const e = document.getElementById('spEmail'), p = document.getElementById('spPass');
-      const card = document.querySelector('#splashAuth .sp-card');
-      return { fonts: [e && getComputedStyle(e).fontSize, p && getComputedStyle(p).fontSize],
+    /* The sign-in form is on Me ▸ Account & save, folded behind its row,
+       not on the first screen: open it the way a player would. */
+    const sp = await pg.evaluate(async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      const splashForm = !!document.querySelector('#splashAuth input');
+      renderAuthBox();
+      document.getElementById('projects').classList.add('open');
+      const box = document.getElementById('authBox');
+      box.style.display = ''; if (!box.classList.contains('open')) box.classList.add('open');
+      await wait(80);
+      const e = document.getElementById('authUser'), p = document.getElementById('authPass');
+      const form = box.querySelector('.authform');
+      return { splashForm, fonts: [e && getComputedStyle(e).fontSize, p && getComputedStyle(p).fontSize],
         hints: [e && e.getAttribute('enterkeyhint'), p && p.getAttribute('enterkeyhint')],
         caps: e && e.getAttribute('autocapitalize'), correct: e && e.getAttribute('autocorrect'),
-        cardFits: !!card && card.scrollWidth <= card.clientWidth + 1,
+        auto: e && e.getAttribute('autocomplete'), type: e && e.type,
+        formFits: !!form && form.scrollWidth <= form.clientWidth + 1,
         page: document.documentElement.scrollWidth <= window.innerWidth };
     });
+    ck(`${W}: the first screen has no sign-in form`, !sp.splashForm, sp);
     ck(`${W}: the sign-in fields are 16px`, sp.fonts.every(f => f === '16px'), sp.fonts);
-    ck(`${W}: and the card still fits`, sp.cardFits && sp.page, sp);
+    ck(`${W}: and the form still fits`, sp.formFits && sp.page, sp);
     /* The keyboard's return key says what it will do. */
-    ck(`${W}: the keyboard says "next" on the email and "go" on the password`,
+    ck(`${W}: the keyboard says "next" on the username and "go" on the password`,
       sp.hints[0] === 'next' && sp.hints[1] === 'go', sp.hints);
-    /* An email is not a sentence: no capital first letter, no "correcting"
-       a made-up address into a dictionary word. */
-    ck(`${W}: the email is neither capitalised nor autocorrected`,
-      sp.caps === 'none' && sp.correct === 'off', sp);
+    /* A username is not a sentence: no capital first letter, no "correcting"
+       a made-up name into a dictionary word — and the password manager
+       knows it is the account's name. */
+    ck(`${W}: the username is neither capitalised nor autocorrected`,
+      sp.caps === 'none' && sp.correct === 'off' && sp.auto === 'username' && sp.type === 'text', sp);
 
     const misc = await pg.evaluate(() => {
       const a = document.getElementById('askInput');
@@ -85,43 +97,18 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 
     if (W === 390) {
       console.log('▶ the return key actually does something');
-      /* There is no <form> on either sign-in, so nothing used to listen for
+      /* There is no <form> round the sign-in, so nothing used to listen for
          Enter at all: "next" and "go" on the keyboard were dead keys. */
       await pg.evaluate(() => { window.__login = 0;
         window.sbAuth = async () => { window.__login++; throw new Error('stubbed'); }; });
-      await pg.focus('#spEmail'); await pg.keyboard.type('kid@example.com');
+      await pg.focus('#authUser'); await pg.keyboard.type('kid_7');
       await pg.keyboard.press('Enter'); await wait(60);
       const moved = await pg.evaluate(() => document.activeElement && document.activeElement.id);
-      ck('Return on the email moves to the password', moved === 'spPass', moved);
+      ck('Return on the username moves to the password', moved === 'authPass', moved);
       await pg.keyboard.type('secret123'); await pg.keyboard.press('Enter'); await wait(150);
       const pressed = await pg.evaluate(() => window.__login);
       ck('Return on the password presses Log in', pressed === 1, pressed);
-
-      /* The same fields exist a second time, on the Projects sheet. */
-      const again = await pg.evaluate(async () => {
-        const wait = ms => new Promise(r => setTimeout(r, ms));
-        const c = document.querySelector('#ccCele .cc-cta'); if (c) c.click();
-        if (typeof renderAuthBox === 'function') renderAuthBox();
-        /* The form is folded behind its "Sign in" toggle, and a field that
-           is display:none cannot take focus — open the sheet and unfold it
-           the way a player would. */
-        document.getElementById('projects').classList.add('open');
-        const box = document.getElementById('authBox');
-        if (box && !box.classList.contains('open')) box.classList.add('open');
-        await wait(80);
-        const e = document.getElementById('authEmail'), p = document.getElementById('authPass');
-        if (!e || !p) return { missing: true };
-        window.__login = 0;
-        e.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
-        const focus1 = document.activeElement && document.activeElement.id;
-        e.value = 'kid@example.com'; p.value = 'secret123';
-        p.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
-        await wait(100);
-        return { focus1, login: window.__login, hints: [e.getAttribute('enterkeyhint'), p.getAttribute('enterkeyhint')] };
-      });
-      ck('the Projects sheet sign-in has the same working return key',
-        again.focus1 === 'authPass' && again.login === 1 &&
-        again.hints[0] === 'next' && again.hints[1] === 'go', again);
+      await pg.evaluate(() => document.getElementById('projects').classList.remove('open'));
     }
 
     /* A big board on a small screen makes tiny cells, and the brick the

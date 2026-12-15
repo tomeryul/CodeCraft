@@ -53,69 +53,47 @@ async function enterGame(tryCloud){
   entering=true;
   let keepLocal=false;
   try{ keepLocal=sessionStorage.getItem("cc_keep_local")==="1"; sessionStorage.removeItem("cc_keep_local"); }catch(_){}
+  /* a restored session may still be renewing (offline, or a slow network):
+     wait for it a moment, never for long */
+  if(sbUser&&sbReady()&&typeof sbFresh==="function")
+    await Promise.race([sbFresh(),new Promise(r=>setTimeout(r,2500))]);
   if(keepLocal&&sbUser&&sbReady()){
     /* the player just imported a file or asked for a New World: what is on
        this device is the world now, here and in their account */
     try{ saveOwner=sbUser.uid; await cloudSave(buildSave()); }catch(_){}
   }else if(tryCloud&&sbUser&&sbReady()){
+    // which world the account plays: challenges.js, cloudAdopt
     splashMsg("☁️ Loading your world…");
-    try{
-      const cloud=await cloudLoad();
-      if(cloud){ if(applySave(cloud)){isNew=false;saveOwner=sbUser.uid;refreshAllUI();} }
-      else {
-        // brand-new account with no cloud save yet. Only keep the current on-screen
-        // progress if it's this account's own (or a guest's) — never inherit a
-        // DIFFERENT signed-in user's local data (that leaked their My Challenges etc.)
-        if(saveOwner&&saveOwner!==sbUser.uid){ newGame(); isNew=true; refreshAllUI(); }
-        saveOwner=sbUser.uid;
-        await cloudSave(buildSave());
-      }
-    }catch(_){ splashMsg("⚠️ Couldn't reach the cloud — playing on this device."); }
+    try{ await cloudAdopt(); }
+    catch(_){ splashMsg("⚠️ Couldn't reach the cloud — playing on this device."); }
   }
   entering=false;
   startGame();
 }
 const PRIV_LINK='<div class="sp-priv"><a href="./privacy.html" target="_blank" rel="noopener">Privacy policy</a></div>';
+/* The first screen asks nothing of a player who is not signed in: ▶ Play
+   and the privacy policy. Signing in lives on Me ▸ Account & save
+   (renderAuthBox, challenges.js), and a session, once made, is kept until
+   the player logs out — a sign-in form on every launch was a website's
+   habit, not an app's (the owner, 2026-12-15). */
 function renderSplashAuth(){
   const box=$("splashAuth"); if(!box)return;
-  if(!sbReady()){ box.innerHTML=PRIV_LINK; $("playBtn").textContent="▶ Play"; return; }
+  $("playBtn").textContent="▶ Play";
+  if(!sbReady()){ box.innerHTML=PRIV_LINK; return; }
   // under the cutoff: no sign-in offered, and nothing to try
-  if(!ageOk()){ box.innerHTML='<div class="agenote">'+AGE_NOTE+'</div>'+PRIV_LINK; $("playBtn").textContent="▶ Play"; return; }
+  if(!ageOk()){ box.innerHTML='<div class="agenote">'+AGE_NOTE+'</div>'+PRIV_LINK; return; }
   if(sbUser){
     // "delete account" sits next to "log out" so it is findable without
-    // digging — App Store review has to be able to reach it too.
-    box.innerHTML='<div class="sp-welcome">☁️ Signed in as <b>'+esc(sbUser.email||"player")+'</b> · <button id="spLogout" class="sp-link">log out</button> · <button id="spDelete" class="sp-link danger">delete account</button></div>';
-    $("playBtn").textContent="▶ Play";
+    // digging — App Store review has to be able to reach it too. Every
+    // part is its own element: Hebrew matches whole text nodes.
+    box.innerHTML='<div class="sp-welcome"><span>☁️ Signed in as</span> <b></b> · <button id="spLogout" class="sp-link">log out</button> · <button id="spDelete" class="sp-link danger">delete account</button></div>';
+    box.querySelector(".sp-welcome b").textContent=userName(sbUser)||"player";
     $("spLogout").addEventListener("click",()=>{sbLogout();renderSplashAuth();});
     $("spDelete").addEventListener("click",openDeleteAccount);
     box.insertAdjacentHTML("beforeend",PRIV_LINK);
     return;
   }
-  box.innerHTML=
-    '<div class="sp-card"><div class="sp-h">☁️ Sign in to save your world to your account</div>'+
-    '<input id="spEmail" type="email" placeholder="Email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next">'+
-    '<input id="spPass" type="password" placeholder="Password (6+)" autocomplete="current-password" enterkeyhint="go">'+
-    '<div class="sp-row"><button class="authbtn go" id="spLogin">Log in</button><button class="authbtn" id="spSignup">Sign up</button></div>'+
-    '<div id="spMsg" class="sp-msg"></div></div>'+PRIV_LINK;
-  $("playBtn").textContent="▶ Play offline";
-  const m=t=>{$("spMsg").textContent=t;};
-  const creds=()=>[($("spEmail").value||"").trim(),$("spPass").value||""];
-  if(typeof authKeys==="function")authKeys($("spEmail"),$("spPass"),$("spLogin"));
-  $("spLogin").addEventListener("click",async()=>{
-    const[e,p]=creds(); if(!e||p.length<6)return m("Enter your email and a 6+ character password");
-    m("⏳ Logging in…");
-    try{ sbSaveSession(await sbAuth("token?grant_type=password",{email:e,password:p})); if(typeof renderAuthBox==="function")renderAuthBox(); enterGame(true); }
-    catch(err){ m("⚠️ "+err.message); }
-  });
-  $("spSignup").addEventListener("click",async()=>{
-    const[e,p]=creds(); if(!e||p.length<6)return m("Enter your email and a 6+ character password");
-    m("⏳ Creating your account…");
-    try{
-      const d=await sbAuth("signup",{email:e,password:p});
-      if(sbSaveSession(d)){ if(typeof renderAuthBox==="function")renderAuthBox(); enterGame(true); }
-      else m("📧 Check your email to confirm your address, then log in!");
-    }catch(err){ m("⚠️ "+err.message); }
-  });
+  box.innerHTML=PRIV_LINK;
 }
 // In the native shell the save may need recovering from device storage
 // before anything reads it; nativeInit resolves true only when it reloaded.
