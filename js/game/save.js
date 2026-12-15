@@ -40,7 +40,9 @@ function saveNow(){
   scheduleCloud(data); // logged-in players also sync to their account
 }
 function scheduleCloud(data){
-  if(!(sbUser&&sbReady()))return;
+  // cloudHold: while cloudAdopt (challenges.js) decides which world the
+  // account keeps, this device's world must not go up over it
+  if(!(sbUser&&sbReady())||cloudHold)return;
   clearTimeout(cloudT);
   cloudT=setTimeout(()=>{cloudSave(data||buildSave()).catch(()=>{});},4000);
 }

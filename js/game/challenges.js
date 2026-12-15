@@ -39,46 +39,111 @@ const PROJECTS=[
 ];
 function countBlocks(list){let n=0;for(const b of list){n++;if(b.body)n+=countBlocks(b.body);if(b.els)n+=countBlocks(b.els);}return n;}
 
-/* ---------------- online: Supabase (email+password only, zero-dependency REST) ---------------- */
+/* ---------------- online: Supabase (username + password, zero-dependency REST) ---------------- */
 const SB={url:"https://tqeswkurpznpwefbdoig.supabase.co",key:"sb_publishable_EPoUdw-xJZClvtN61SrwnA_aTQI8Uym"}; // CodeCraft — publishable anon key, safe for client use (RLS enforced)
 const SB_AUTH_KEY="codecraft_auth_v1";
 let sbUser=null;
 const sbReady=()=>!!(SB.url&&SB.key);
+
+/* ---- a username, not an email (2026-12-15, the owner's call) ----
+   The mail Supabase sends on its own reaches only the project's own team,
+   so a child who signed up with an email waited for a confirmation that
+   never came. Now there is no email at all: a player picks a username and
+   a password, and the username is turned into an address that can never
+   receive anything (".invalid" is reserved for exactly that, RFC 2606).
+   Supabase's "Confirm email" is off, so a new account is ready at once and
+   no mail is ever sent. The cost, said on the form: a forgotten password
+   cannot be reset by mail.
+
+   The username is a credential, never a name other players see: what goes
+   on a published level is the nickname (moderation.js). An address typed
+   with an @ still logs in, for the accounts made before. */
+const USER_HOST="players.codecraft.invalid";
+const USER_RE=/^[a-z0-9_]{3,16}$/;
+function userClean(s){ return String(s||"").trim().toLowerCase(); }
+function userAddr(name){ const n=userClean(name); return n.indexOf("@")>=0?n:n+"@"+USER_HOST; }
+/* what to call the account on screen: its username, or an old address */
+function userName(u){
+  const e=String((u&&u.email)||"");
+  return e.endsWith("@"+USER_HOST)?e.slice(0,-USER_HOST.length-1):e;
+}
+/* Supabase's sentences are English and technical; the ones a player can
+   cause are said in the game's own words */
+function sbSay(err){
+  const c=(err&&err.code)||"";
+  if(c==="invalid_credentials")return "Wrong username or password.";
+  if(c==="user_already_exists"||c==="email_exists")return "That username is taken. Try another one.";
+  if(c==="weak_password")return "Pick a longer password: 6 or more characters.";
+  if(c==="over_request_rate_limit"||(err&&err.status===429))return "Too many tries. Wait a minute and try again.";
+  if(err&&!err.status)return "Couldn't reach the server. Check the internet and try again.";
+  return (err&&err.message)||"Something went wrong.";
+}
+
 function sbHeaders(auth){
   const h={"apikey":SB.key,"Content-Type":"application/json"};
   if(auth&&sbUser)h["Authorization"]="Bearer "+sbUser.access;
   return h;
 }
+/* A failure carries the server's status and code, so a caller can tell
+   "that password is wrong" from "there is no internet" (no status). */
 async function sbAuth(path,body){
   const res=await fetch(SB.url+"/auth/v1/"+path,{method:"POST",headers:sbHeaders(false),body:JSON.stringify(body)});
   const d=await res.json().catch(()=>({}));
-  if(!res.ok)throw new Error(d.msg||d.error_description||d.message||("error "+res.status));
+  if(!res.ok){
+    const e=new Error(d.msg||d.error_description||d.message||("error "+res.status));
+    e.status=res.status; e.code=d.error_code||d.code||""; throw e;
+  }
   return d;
 }
 function sbSaveSession(d){
   if(!d.access_token)return false;
-  sbUser={email:(d.user&&d.user.email)||"",uid:(d.user&&d.user.id)||"",
+  sbUser={email:(d.user&&d.user.email)||(sbUser&&sbUser.email)||"",uid:(d.user&&d.user.id)||(sbUser&&sbUser.uid)||"",
     access:d.access_token,refresh:d.refresh_token,exp:Date.now()+(d.expires_in||3600)*1000};
-  try{localStorage.setItem(SB_AUTH_KEY,JSON.stringify(sbUser));}catch(_){}
+  const json=JSON.stringify(sbUser);
+  try{localStorage.setItem(SB_AUTH_KEY,json);}catch(_){}
+  /* iOS can throw a web view's storage away. The save is mirrored to the
+     device for that reason (native.js), and the session is too, or a
+     player who never logs out would find themselves logged out one day. */
+  if(typeof nativeMirror==="function")nativeMirror(SB_AUTH_KEY,json);
   return true;
 }
-function sbLogout(){sbUser=null;localStorage.removeItem(SB_AUTH_KEY);renderAuthBox();}
+function sbDrop(){
+  sbUser=null;
+  try{localStorage.removeItem(SB_AUTH_KEY);}catch(_){}
+  if(typeof nativeMirror==="function")nativeMirror(SB_AUTH_KEY,null);
+}
+function sbLogout(){sbDrop();renderAuthBox();if(typeof renderSplashAuth==="function")renderSplashAuth();}
+
+/* ---- staying signed in ----
+   An access token lasts an hour; the refresh token lasts until the player
+   logs out. So the session is renewed whenever it is close to running out,
+   before any request, and a launch with no internet keeps it: only the
+   SERVER saying the refresh token is no good ends a session. It used to
+   end on any failure, so opening the app offline logged you out. */
+let sbFreshP=null;
+function sbFresh(){
+  if(!sbUser||!sbReady()||Date.now()<sbUser.exp-120000)return Promise.resolve();
+  if(sbFreshP)return sbFreshP;
+  sbFreshP=sbAuth("token?grant_type=refresh_token",{refresh_token:sbUser.refresh})
+    .then(r=>{sbSaveSession(r);})
+    .catch(e=>{ if(e.status>=400&&e.status<500){ sbDrop(); if(typeof renderSplashAuth==="function")renderSplashAuth(); } })
+    .finally(()=>{sbFreshP=null;});
+  return sbFreshP;
+}
 async function sbRestore(){
   try{
     const d=JSON.parse(localStorage.getItem(SB_AUTH_KEY));
-    if(!d)return;
+    if(!d||!d.access||!d.refresh)return;
     sbUser=d;
-    if(sbReady()&&Date.now()>d.exp-120000){
-      const r=await sbAuth("token?grant_type=refresh_token",{refresh_token:d.refresh});
-      sbSaveSession(r);
-    }
-  }catch(_){sbUser=null;localStorage.removeItem(SB_AUTH_KEY);}
+  }catch(_){sbDrop();return;}
+  await sbFresh();
 }
 async function sbRest(path,opts){
+  await sbFresh();
   const o=Object.assign({headers:sbHeaders(true)},opts||{});
   if(o.body&&!o.method)o.method="POST";
   const res=await fetch(SB.url+"/rest/v1/"+path,o);
-  if(!res.ok){const d=await res.json().catch(()=>({}));throw new Error(d.message||("error "+res.status));}
+  if(!res.ok){const d=await res.json().catch(()=>({}));const e=new Error(d.message||("error "+res.status));e.status=res.status;throw e;}
   return res.status===204?null:res.json();
 }
 /* ---- cloud player save (Supabase 'saves' table, one row per user) ---- */
@@ -93,17 +158,55 @@ async function cloudSave(data){
     headers:Object.assign(sbHeaders(true),{Prefer:"resolution=merge-duplicates,return=minimal"}),
     body:JSON.stringify({user_id:sbUser.uid,data,updated_at:new Date().toISOString()})});
 }
+/* ---- which world an account plays ----
+   Run when a session starts: on ▶ Play with a session kept from before,
+   and the moment a player logs in or signs up inside the game. Logging in
+   inside the game used to set the session and nothing else, so the next
+   autosave sent THIS device's world up over the one in the account.
+
+   - The account has a world, and this device's copy of it is newer (the
+     app was closed before the last change went up): this device's copy is
+     kept, and sent up.
+   - The account has a world otherwise: it replaces the one on screen.
+   - The account has none yet (it is new): the world on screen becomes its
+     world — unless that world belongs to a DIFFERENT account, which stays
+     theirs, so this one starts fresh.
+   Nothing goes up while this is being decided (cloudHold, save.js). */
+let cloudHold=false;
+function localSavedAt(uid){
+  try{const d=JSON.parse(localStorage.getItem(SAVE_KEY));return (d&&d.owner===uid&&d.savedAt)||0;}catch(_){return 0;}
+}
+async function cloudAdopt(){
+  if(!sbUser||!sbReady())return "none";
+  const uid=sbUser.uid;
+  cloudHold=true;
+  try{
+    const cloud=await cloudLoad();
+    if(!sbUser||sbUser.uid!==uid)return "none";
+    if(cloud){
+      if(localSavedAt(uid)>(cloud.savedAt||0)){ saveOwner=uid; await cloudSave(buildSave()); return "kept"; }
+      if(applySave(cloud)){ isNew=false; saveOwner=uid; refreshAllUI(); }
+      return "loaded";
+    }
+    if(saveOwner&&saveOwner!==uid){ newGame(); isNew=true; refreshAllUI(); }
+    saveOwner=uid;
+    await cloudSave(buildSave());
+    return "new";
+  }finally{
+    cloudHold=false;
+    if(typeof saveNow==="function")saveNow();
+  }
+}
+
 /* The keyboard's return key on a phone was dead on both sign-in forms:
    there is no <form> and nothing listened for Enter, so a child who typed
-   an email and pressed "next" on the keyboard got nothing, and pressing
+   a name and pressed "next" on the keyboard got nothing, and pressing
    "go" after the password got nothing either. The key now does what it
    says — next field, then the primary button — and enterkeyhint in the
-   markup makes the key SAY that, so the label and the action agree.
-   Shared by the splash (boot.js) and the Projects sheet, which build the
-   same two fields. */
-function authKeys(email,pass,go){
-  if(!email||!pass||!go)return;
-  email.addEventListener("keydown",e=>{
+   markup makes the key SAY that, so the label and the action agree. */
+function authKeys(name,pass,go){
+  if(!name||!pass||!go)return;
+  name.addEventListener("keydown",e=>{
     if(e.key!=="Enter")return;
     e.preventDefault(); pass.focus();
   });
@@ -113,13 +216,17 @@ function authKeys(email,pass,go){
   });
 }
 
+/* The one place to sign in: Me ▸ Account & save. It is not on the first
+   screen any more — the app opens on ▶ Play, and a session, once made,
+   stays until the player logs out (the owner: "it is a real app now"). */
 function renderAuthBox(){
   const box=$("authBox");
   box.className="";
   if(!sbReady()){box.innerHTML='<div class="authnote">🔌 Online accounts & shared challenges are coming online soon — everything else works offline!</div>';return;}
   if(!ageOk()){box.innerHTML='<div class="agenote">'+AGE_NOTE+'</div>';return;}
   if(sbUser){
-    box.innerHTML='<div class="authrow">🟢 <b title="'+esc(sbUser.email).replace(/"/g,"&quot;")+'">'+esc(sbUser.email)+'</b><span class="spacer"></span></div>';
+    const who=userName(sbUser);
+    box.innerHTML='<div class="authrow">🟢 <b title="'+esc(who).replace(/"/g,"&quot;")+'">'+esc(who)+'</b><span class="spacer"></span></div>';
     const out=document.createElement("button");out.className="authbtn out";out.textContent="Log out";
     out.addEventListener("click",sbLogout);
     box.firstChild.appendChild(out);
@@ -138,30 +245,50 @@ function renderAuthBox(){
      line under it — not a strip of its own (design-audit stage 5) */
   tog.innerHTML='<span class="pico">🌍</span><span class="at-t"><b>Sign in</b><span>publish challenges &amp; sync progress</span></span><span class="at-chev" aria-hidden="true">›</span>';
   tog.addEventListener("click",()=>box.classList.toggle("open"));
+  /* a username is not a sentence: no capital letter, no autocorrect */
   box.innerHTML='<div class="authform">'+
-    '<input id="authEmail" type="email" placeholder="Email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next">'+
-    '<input id="authPass" type="password" placeholder="Password (6+)" autocomplete="current-password" enterkeyhint="go">'+
+    '<input id="authUser" type="text" placeholder="Username" aria-label="Username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="64" enterkeyhint="next">'+
+    '<input id="authPass" type="password" placeholder="Password (6+)" aria-label="Password" autocomplete="current-password" enterkeyhint="go">'+
     '<div class="authbtns"><button class="authbtn go" id="authLogin">Log in</button>'+
     '<button class="authbtn" id="authSignup">Sign up</button></div>'+
+    '<div class="authhint">No email needed, so a forgotten password can\'t be reset. Write it down somewhere safe.</div>'+
     '<div id="authMsg"></div></div>';
   box.insertBefore(tog,box.firstChild);
   const msg=t=>{$("authMsg").textContent=t;};
-  const creds=()=>[($("authEmail").value||"").trim(),$("authPass").value||""];
-  authKeys($("authEmail"),$("authPass"),$("authLogin"));
+  const creds=()=>[userClean($("authUser").value),$("authPass").value||""];
+  let busy=false;
+  /* both buttons end the same way: the session is kept, and the account's
+     world is the one on screen */
+  const signedIn=async(hi)=>{
+    msg("⏳ Loading your world…");
+    try{ await cloudAdopt(); }catch(_){ toast("⚠️ Couldn't reach the cloud — playing on this device."); }
+    renderAuthBox(); renderProjects(); toast(hi);
+    if(typeof renderSplashAuth==="function")renderSplashAuth();
+  };
+  authKeys($("authUser"),$("authPass"),$("authLogin"));
   $("authLogin").addEventListener("click",async()=>{
-    const[e,p]=creds();if(!e||p.length<6)return msg("Enter email and a 6+ char password");
-    msg("⏳ Logging in…");
-    try{sbSaveSession(await sbAuth("token?grant_type=password",{email:e,password:p}));renderAuthBox();renderProjects();toast("🟢 Welcome back!");}
-    catch(err){msg("⚠️ "+err.message);}
+    if(busy)return;
+    const[u,p]=creds();
+    if(!u||p.length<6)return msg("Enter your username and a password of 6 or more characters.");
+    busy=true; msg("⏳ Logging in…");
+    try{ sbSaveSession(await sbAuth("token?grant_type=password",{email:userAddr(u),password:p})); await signedIn("🟢 Welcome back!"); }
+    catch(err){ msg("⚠️ "+sbSay(err)); }
+    busy=false;
   });
   $("authSignup").addEventListener("click",async()=>{
-    const[e,p]=creds();if(!e||p.length<6)return msg("Enter email and a 6+ char password");
-    msg("⏳ Creating account…");
+    if(busy)return;
+    const[u,p]=creds();
+    if(!USER_RE.test(u))return msg("A username is 3 to 16 English letters, numbers or _.");
+    if(p.length<6)return msg("Pick a password of 6 or more characters.");
+    busy=true; msg("⏳ Creating account…");
     try{
-      const d=await sbAuth("signup",{email:e,password:p});
-      if(sbSaveSession(d)){renderAuthBox();renderProjects();toast("🎉 Account created!");}
-      else msg("📧 Check your email to confirm, then log in!");
-    }catch(err){msg("⚠️ "+err.message);}
+      const d=await sbAuth("signup",{email:userAddr(u),password:p});
+      /* with "Confirm email" on in Supabase there is no session here, and
+         a mail that can never arrive: say so rather than wait for it */
+      if(sbSaveSession(d))await signedIn("🎉 Account created!");
+      else msg("⚠️ Sign-up isn't open right now. Try again later.");
+    }catch(err){ msg("⚠️ "+sbSay(err)); }
+    busy=false;
   });
 }
 const CC_ALLOWED=["move","turnL","turnR","build","repeat","countLoop"];

@@ -201,7 +201,7 @@ $("mgPublish").addEventListener("click",()=>{
   if(!banked&&!curHas){toast("🖌️ Paint the target tiles first (where blocks must end up)!");return;}
   if(curHas&&!mgState.solved){toast("🧪 First prove this level is solvable — build a program and press ▶! (or ➕ Add it)");return;}
   if(!sbReady()){toast("🔌 Online mode isn't connected yet.");return;}
-  if(!sbUser){toast("🔐 Log in first — account box at the top of Projects.");return;}
+  if(!sbUser){toast("🔐 Log in first: Me ▸ Account & save.");return;}
   publishChallenge();
 });
 // Thin dispatcher — all the painting rules (and the solved=false invariant) live

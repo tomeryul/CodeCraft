@@ -2,7 +2,7 @@
 /* =====================================================================
    Age gate
    ---------------------------------------------------------------------
-   CodeCraft offers accounts (email + password) and a public list of
+   CodeCraft offers accounts (a username and a password) and a public list of
    player-made levels. Collecting either from a child under 13 needs
    verifiable parental consent under COPPA — which a game cannot do
    honestly with a checkbox. So it does not collect it at all: below the

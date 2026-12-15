@@ -696,6 +696,20 @@ const HE={
 "Amazing!":"מדהים!","Awesome!":"אדיר!","Nice!":"יפה!","Sweet!":"מתוק!",
 "Medium":"בינוני","Hard":"קשה","Colour":"צבע","Function":"פונקציה",
 "Enter email and a 6+ char password":"הזן אימייל וסיסמה של 6 תווים ומעלה",
+/* signing in with a username, no email (challenges.js). "Username" and
+   "Password" alone are in SCOPED, under #authBox */
+"No email needed, so a forgotten password can't be reset. Write it down somewhere safe.":
+  "אין צורך במייל, ולכן אי אפשר לשחזר סיסמה שנשכחה. כתוב אותה במקום בטוח.",
+"Enter your username and a password of 6 or more characters.":"הזן שם משתמש וסיסמה של 6 תווים או יותר.",
+"A username is 3 to 16 English letters, numbers or _.":"שם משתמש הוא 3 עד 16 אותיות באנגלית, ספרות או _.",
+"Pick a password of 6 or more characters.":"בחר סיסמה של 6 תווים או יותר.",
+"Wrong username or password.":"שם משתמש או סיסמה לא נכונים.",
+"That username is taken. Try another one.":"שם המשתמש הזה תפוס. נסה שם אחר.",
+"Pick a longer password: 6 or more characters.":"בחר סיסמה ארוכה יותר: 6 תווים או יותר.",
+"Too many tries. Wait a minute and try again.":"יותר מדי ניסיונות. חכה דקה ונסה שוב.",
+"Couldn't reach the server. Check the internet and try again.":"אין חיבור לשרת. בדוק את האינטרנט ונסה שוב.",
+"Something went wrong.":"משהו השתבש.",
+"Sign-up isn't open right now. Try again later.":"ההרשמה סגורה כרגע. נסה שוב מאוחר יותר.",
 "Creating account…":"יוצר חשבון…","Welcome back!":"ברוך שובך!",
 "Account created!":"החשבון נוצר!","Solved your challenge!":"פתרת את האתגר שלך!",
 "Check your email to confirm, then log in!":"אשר את המייל שלך ואז התחבר!",
@@ -1062,8 +1076,8 @@ const HE={
 "Every challenge you published — they come off the community list for everyone":
   "כל אתגר שפרסמת — הם יורדים מרשימת הקהילה של כולם",
 "The progress saved on this device":"ההתקדמות ששמורה במכשיר הזה",
-"Your email and password. You won't be able to log in again":
-  "האימייל והסיסמה שלך. לא תוכל להתחבר שוב",
+"Your username and password. You won't be able to log in again":
+  "שם המשתמש והסיסמה שלך. לא תוכל להתחבר שוב",
 "Your saved game in the cloud — coins, levels, robots and every program you wrote":
   "המשחק השמור שלך בענן — מטבעות, רמות, רובוטים וכל תוכנית שכתבת",
 "delete account":"מחק חשבון",
@@ -1496,6 +1510,8 @@ const SCOPED=[
   [".sk-nm",         {"Woodcutting":"כריתת עצים","Mining":"כרייה","Agility":"זריזות","Building":"בנייה","Trading":"מסחר"}],
   ["#statsBox",      {"Collected":"נאספו","Earned":"הרווחת"}],
   ["#playBtn",       {"Play":"שחק","Play offline":"שחק במצב לא מקוון"}],
+  /* the sign-in fields' names (placeholder and VoiceOver label) */
+  ["#authBox",       {"Username":"שם משתמש","Password":"סיסמה"}],
   ["#actionBar",     {"Reset":"אפס","ALL":"כולם"}],
   /* what the time machine saw go wrong on a step: short enough to be a
      challenge's name anywhere else */
@@ -1652,8 +1668,8 @@ const HE_RAW={
     "💡 טיפ: במסך מלא, לחיצה כפולה על בלוק מוחקת אותו!",
   "🖌️ Paint the target tiles first (where blocks must end up)!":
     "🖌️ קודם צבע את משבצות היעד (איפה שהבלוקים צריכים לסיים)!",
-  "🔐 Log in first — account box at the top of Projects.":
-    "🔐 קודם התחבר — תיבת החשבון בראש עמוד החשבון.",
+  "🔐 Log in first: Me ▸ Account & save.":
+    "🔐 קודם התחבר: אני ▸ חשבון ושמירה.",
   "👋 Hi! I'm Byte, your coding mentor. Let's run through a few quick lessons at the Academy — then the whole open world is yours! 🦉":
     "👋 היי! אני Byte, המנטור שלך לתכנות. בוא נעבור כמה שיעורים קצרים באקדמיה — ואז כל העולם הפתוח שלך! 🦉",
 

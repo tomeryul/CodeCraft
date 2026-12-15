@@ -653,6 +653,10 @@ window.publishChallenge=async function(){
   const p=mgState.proj;
   if(!gate(p))return;
   if(typeof sbUser==="undefined"||!sbUser){toast("🔑 Log in first to publish.");return;}
+  /* the same two sieves as a flat level (challenges.js): a name the list
+     may show, and a nickname to sign it with */
+  if(typeof nameOk==="function"){const bad=nameOk(p.name);if(bad){toast("\u270F\uFE0F "+bad);return;}}
+  if(typeof askNick==="function"&&!askNick()){toast("\u270F\uFE0F Pick a name to publish under first.");return;}
   const stage=levelFrom(p);
   stage.mode3d=true;stage.t3=true;
   stage.sol=(mgRobot?packProg(mgRobot):[]);
@@ -661,7 +665,10 @@ window.publishChallenge=async function(){
     cells:p.plan.map(c=>[c[0],c[1]]),initial:[],tiles:[],
     max_blocks:p.maxBlocks,diff:p.diff||2,
     stages:[stage],solution:stage.sol,cases:[],preset:[],
-    author_name:(sbUser.email||"builder").split("@")[0].slice(0,20)};
+    /* the nickname, never the account: the username is half of a login
+       (and an old account's address was often a child's real name) */
+    display_name:(typeof nickOf==="function")?nickOf():"builder",
+    author_name:(typeof nickOf==="function")?nickOf():"builder"};
   try{
     if(mgState.publishId){
       await sbRest("challenges?id=eq."+encodeURIComponent(mgState.publishId),{method:"PATCH",

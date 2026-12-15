@@ -45,8 +45,8 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       # the suites that guard what a store build ships: the game boots, the
-      # age gate and account deletion work (both are App Review checks), and
-      # the native shell is wired
+      # age gate and account deletion work (both are App Review checks), the
+      # native shell is wired, and signing in with a username keeps working
       - name: Store-critical suites
         run: |
           node test/smoke.js
@@ -54,6 +54,7 @@ jobs:
           node test/delete-account.js
           node test/privacy.js
           node test/native.js
+          node test/accounts.js
 
   ios:
     name: Build, sign, upload

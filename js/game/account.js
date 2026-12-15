@@ -24,9 +24,8 @@
    a confusing 401, so refresh first if it is close. */
 async function sbEnsureToken(){
   if(!sbUser)throw new Error("You're not signed in.");
-  if(Date.now()<sbUser.exp-60000)return;
-  const r=await sbAuth("token?grant_type=refresh_token",{refresh_token:sbUser.refresh});
-  if(!sbSaveSession(r))throw new Error("Your session expired — log in again first.");
+  await sbFresh();                    // challenges.js: renews, or ends a dead session
+  if(!sbUser)throw new Error("Your session expired — log in again first.");
 }
 
 /* Everything this device keeps. player.blocked, player.reported and the
@@ -35,6 +34,7 @@ function accountWipeLocal(){
   saveOff=true;                       // stop autosave writing the game back
   try{localStorage.removeItem(SAVE_KEY);}catch(_){}
   try{localStorage.removeItem(SB_AUTH_KEY);}catch(_){}
+  sbUser=null;
   // the native mirror is a copy of the same data, so deleting has to reach
   // it as well or the next launch would restore what was just deleted
   if(typeof nativeMirror==="function"){nativeMirror(SAVE_KEY,null);nativeMirror(SB_AUTH_KEY,null);}
@@ -43,7 +43,7 @@ function accountWipeLocal(){
 const DEL_GONE=[
   {em:"☁",  txt:"Your saved game in the cloud — coins, levels, robots and every program you wrote"},
   {em:"🌍", txt:"Every challenge you published — they come off the community list for everyone"},
-  {em:"🔐", txt:"Your email and password. You won't be able to log in again"},
+  {em:"🔐", txt:"Your username and password. You won't be able to log in again"},
   {em:"🧹", txt:"The progress saved on this device"}
 ];
 
@@ -52,7 +52,7 @@ let delArmed=0, delArmT=null, delBusy=false;
 function openDeleteAccount(){
   if(!sbReady()||!sbUser){toast("🔐 You're not signed in.");return;}
   const el=$("delList"); if(!el)return;
-  $("delWho").textContent=sbUser.email||"";
+  $("delWho").textContent=userName(sbUser);
   el.innerHTML="";
   for(const g of DEL_GONE){
     const r=document.createElement("div");
