@@ -7,6 +7,7 @@
 | push ל-`main` | בונה, חותם ומעלה build חדש ל-**TestFlight** |
 | Actions ← iOS release ← Run workflow ← `beta` | אותו דבר, ידנית |
 | Actions ← iOS release ← Run workflow ← `release` | בונה, מעלה **ושולח לבדיקה של App Store** |
+| Actions ← iOS release ← Run workflow ← `metadata` | מעלה את הטקסט והצילומים של דף החנות מ-`fastlane/metadata` ו-`fastlane/screenshots` |
 
 רק `main` מעלה. ענף העבודה מקבל הרבה pushes ביום, ו-build לכל אחד היה קובר את זה ששווה לבדוק.
 
@@ -59,7 +60,7 @@ App Store Connect ← האפליקציה ← TestFlight ← Internal Testing ←
 
 ## 6. לפני ה-`release` הראשון
 
-ה-lane `release` מעלה את הקובץ ושולח לבדיקה, אבל **לא** ממלא את דף החנות. את הדף ממלאים פעם אחת ב-App Store Connect:
+ה-lane `release` מעלה את הקובץ ושולח לבדיקה, אבל **לא** ממלא את דף החנות. את הטקסט והצילומים מעלה ה-lane `metadata`. את השאר ממלאים פעם אחת ב-App Store Connect:
 
 - **תיאור ומילות מפתח.** אפשר בעברית ובאנגלית, לכל שפה בנפרד.
 - **צילומי מסך:**

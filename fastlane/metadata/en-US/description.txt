@@ -1,0 +1,24 @@
+CodeCraft is an open world that runs on your code.
+
+You start with one small robot in a big, living world. You never steer it. You program it, with blocks you build by tapping: move, turn, chop, mine, build, sell. Press play and watch your program come alive.
+
+LEARN BY DOING, NOT BY LESSONS
+• Loops, if/else, variables, routines and recursion unlock as you play, when you need them.
+• Every block program is shown live as real Python, so kids see they've been writing code all along.
+• Algorithm challenges run your program on several inputs, including a hidden one, so a memorised path won't pass. Only a real algorithm does.
+
+A WORLD THAT KEEPS GOING
+• Trees regrow, rocks respawn, animals wander.
+• Every robot runs its own program at the same time. Build a fleet and chain them into supply lines.
+• Come back later to a "while you were away" report.
+
+NO LEVELS, JUST NEW POWERS
+• Earn coins, buy robots and upgrades, build bridges to new lands.
+• Build Projects: blueprint challenges with a tight block budget that rewards nested loops.
+• Make your own challenges and send them to a friend as a link.
+
+MADE FOR KIDS AND PARENTS
+• Works fully offline. No account needed.
+• No ads, no tracking, no in-app purchases.
+• Accounts are optional and offered only from age 13.
+• Full Hebrew and English.

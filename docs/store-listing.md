@@ -1,7 +1,7 @@
 # דף החנות ב-App Store: טקסט מוכן להדבקה
 
-ממלאים פעם אחת ב-App Store Connect ← האפליקציה ← גרסה 1.0, לכל שפה בנפרד (עברית ואנגלית).
-ה-lane `release` לא נוגע בטקסט הזה (`skip_metadata: true`), כך שמה שמודבק שם נשאר.
+הטקסט הזה נמצא גם ב-`fastlane/metadata`, והצילומים ב-`fastlane/screenshots`. כדי להעלות אותם: Actions ← iOS release ← Run workflow ← `metadata`. זה מחליף את מה שיש ב-App Store Connect לגרסה, לא מעלה build ולא מגיש לבדיקה.
+ה-lane `release` לא נוגע בטקסט (`skip_metadata: true`). מי שמשנה טקסט כאן צריך לשנות גם ב-`fastlane/metadata`.
 
 המגבלות של Apple: שם 30 תווים, כותרת משנה 30, טקסט קידום 170, מילות מפתח 100 (מופרדות בפסיק, בלי רווחים), תיאור 4000.
 
@@ -9,7 +9,7 @@
 
 ## English (U.S.)
 
-**Name:** CodeCraft – Learn to Code
+**Name:** CodeCraft: Learn to Code
 
 **Subtitle:** Program robots, build a world
 
@@ -52,7 +52,7 @@ MADE FOR KIDS AND PARENTS
 
 ## עברית
 
-**Name:** CodeCraft – לומדים לתכנת
+**Name:** CodeCraft: לומדים לתכנת
 
 **Subtitle:** מתכנתים רובוטים, בונים עולם
 
@@ -60,7 +60,9 @@ MADE FOR KIDS AND PARENTS
 כותבים תוכניות אמיתיות עם בלוקים בהקשה, רואים את הרובוטים מחיים עולם שלם, ומגלים שכל הזמן כתבתם Python.
 
 **Keywords:**
-תכנות,קוד,ילדים,פייתון,רובוטים,לימוד,אלגוריתמים,לולאות,מדעים,משחק,לוגיקה,בלוקים,חינוך
+תכנות,ילדים,פייתון,רובוטים,קוד,לולאות,אלגוריתמים,משחק
+
+(מילות המפתח מוגבלות ל-100 בתים, ובעברית כל אות היא שני בתים.)
 
 **Description:**
 CodeCraft הוא עולם פתוח שרץ על הקוד שלכם.

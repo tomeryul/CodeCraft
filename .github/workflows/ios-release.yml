@@ -3,7 +3,9 @@ name: iOS release
 # Builds, signs and uploads the iOS app with fastlane (fastlane/Fastfile).
 #
 #   push to main         -> a new build on TestFlight
-#   Run workflow (manual) -> TestFlight, or "release" to submit for App Store review
+#   Run workflow (manual) -> TestFlight, "release" to submit for App Store
+#                            review, or "metadata" for the store page text
+#                            and screenshots only (fastlane/metadata, /screenshots)
 #
 # Only main uploads: the working branch is pushed many times a day, and a
 # TestFlight build per push would bury the one worth testing, at ten times
@@ -12,12 +14,18 @@ name: iOS release
 on:
   push:
     branches: [main]
+    # store page text and screenshots are uploaded with the "metadata" lane,
+    # so changing only them does not build a new TestFlight version
+    paths-ignore:
+      - "fastlane/metadata/**"
+      - "fastlane/screenshots/**"
+      - "docs/**"
   workflow_dispatch:
     inputs:
       lane:
-        description: "beta = TestFlight, release = submit for App Store review"
+        description: "beta = TestFlight, release = submit for App Store review, metadata = store page text and screenshots"
         type: choice
-        options: [beta, release]
+        options: [beta, release, metadata]
         default: beta
 
 # one upload at a time; a newer push replaces a build still waiting to start
