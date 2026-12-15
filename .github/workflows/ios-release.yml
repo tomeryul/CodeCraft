@@ -58,7 +58,8 @@ jobs:
   ios:
     name: Build, sign, upload
     needs: test
-    runs-on: macos-15
+    # the store page needs no Xcode, so it runs on Linux at a tenth of the cost
+    runs-on: ${{ inputs.lane == 'metadata' && 'ubuntu-latest' || 'macos-15' }}
     timeout-minutes: 60
     env:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
@@ -88,7 +89,7 @@ jobs:
 
       # App Store Connect only accepts builds from a current Xcode
       - uses: maxim-lobanov/setup-xcode@v1
-        if: steps.ready.outputs.ok == 'yes'
+        if: steps.ready.outputs.ok == 'yes' && inputs.lane != 'metadata'
         with:
           xcode-version: latest-stable
 
@@ -99,7 +100,7 @@ jobs:
           bundler-cache: true
 
       - name: Stage the web app into the iOS project
-        if: steps.ready.outputs.ok == 'yes'
+        if: steps.ready.outputs.ok == 'yes' && inputs.lane != 'metadata'
         run: |
           npm ci
           npm run sync:ios
@@ -118,6 +119,10 @@ jobs:
 
       - name: fastlane ${{ inputs.lane || 'beta' }}
         if: steps.ready.outputs.ok == 'yes'
+        env:
+          # the App Review contact, used by the metadata lane only
+          REVIEW_PHONE: ${{ secrets.REVIEW_PHONE }}
+          REVIEW_EMAIL: ${{ secrets.REVIEW_EMAIL }}
         run: bundle exec fastlane ios ${{ inputs.lane || 'beta' }}
 
       - uses: actions/upload-artifact@v4

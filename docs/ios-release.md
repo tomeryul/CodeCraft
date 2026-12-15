@@ -7,7 +7,7 @@
 | push ל-`main` | בונה, חותם ומעלה build חדש ל-**TestFlight** |
 | Actions ← iOS release ← Run workflow ← `beta` | אותו דבר, ידנית |
 | Actions ← iOS release ← Run workflow ← `release` | בונה, מעלה **ושולח לבדיקה של App Store** |
-| Actions ← iOS release ← Run workflow ← `metadata` | מעלה את הטקסט והצילומים של דף החנות מ-`fastlane/metadata` ו-`fastlane/screenshots` |
+| Actions ← iOS release ← Run workflow ← `metadata` | מעלה את הצילומים ואת הטקסט של דף החנות מ-`fastlane/metadata` ו-`fastlane/screenshots`, ואת פרטי הקשר לביקורת מהסודות. רץ על Linux, בלי Mac |
 
 רק `main` מעלה. ענף העבודה מקבל הרבה pushes ביום, ו-build לכל אחד היה קובר את זה ששווה לבדוק.
 
@@ -51,6 +51,10 @@ github.com/tomeryul/codecraft ← Settings ← Secrets and variables ← Actions
 | `ASC_ISSUER_ID` | ה-Issuer ID |
 | `ASC_KEY_P8` | כל התוכן של קובץ ה-`.p8`, כולל שורות ה-`BEGIN`/`END` |
 | `APPLE_TEAM_ID` | ה-Team ID |
+| `REVIEW_PHONE` | טלפון ל-App Review, עם קידומת מדינה, למשל `+972501234567` (בשביל `metadata` בלבד) |
+| `REVIEW_EMAIL` | מייל ל-App Review (בשביל `metadata` בלבד) |
+
+בלי שני האחרונים `metadata` עדיין מעלה את הצילומים. הטקסט יעלה רק אם פרטי הקשר לביקורת כבר מולאו ב-App Store Connect.
 
 אחרי זה: Actions ← iOS release ← Run workflow ← `beta`. זה ייקח בערך 15–25 דקות. אחר כך ה-build מופיע ב-TestFlight אחרי עוד 10–30 דקות של עיבוד אצל Apple.
 
