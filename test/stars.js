@@ -206,38 +206,37 @@ async function open(he) {
   ck('no star line on a lesson, a build, the designer or a pack of your own, nor after leaving',
     !B.lesson && !B.build && !B.designer && !B.own && !B.after, B);
 
-  console.log('▶ the chapter cards and the Play tab');
+  console.log('▶ the Island Path and the Play tab');
+  /* v254: the chapters are one road of stops (js/game/island.js) */
   const C = await pg.evaluate(async () => {
     const wait = ms => new Promise(r => setTimeout(r, ms));
     player.stars = { pack_maze_0: 3, pack_maze_1: 1, pack_gap_2: 2 };
-    delete player.projects.pack_maze; delete player.projects.pack_gap;
+    for (const k of Object.keys(player.projects)) if (/^pack_/.test(k)) delete player.projects[k];
     hubPage('puzzles'); await wait(300);
-    const cards = [...document.querySelectorAll('#projList .pcard')].filter(c => c.querySelector('.acad-track'));
-    const card = i => {
-      const c = cards[i];
+    const regs = [...document.querySelectorAll('#projList .isl-reg')];
+    const reg = i => {
+      const c = regs[i];
       return { sum: c.querySelector('.star-sum') ? c.querySelector('.star-sum').textContent.trim() : null,
         label: c.querySelector('.star-sum') ? c.querySelector('.star-sum').getAttribute('aria-label') : null,
-        dots: [...c.querySelectorAll('.acad-dot')].map(d => d.querySelectorAll('.star-mini .star.on').length + (d.classList.contains('done') ? 'd' : '')),
-        diff: !!c.querySelector('.pname s') };
+        dots: [...c.querySelectorAll('.isl-stop')].map(d => d.querySelectorAll('.star-mini .star.on').length + (d.classList.contains('done') ? 'd' : '')) };
     };
-    const out = { n: cards.length, maze: card(0), gap: card(1), keys: card(2) };
-    /* a dot is still the door into its level */
-    cards[0].querySelectorAll('.acad-dot')[1].click(); await wait(50);
+    const out = { n: regs.length, maze: reg(0), gap: reg(1), keys: reg(2) };
+    /* a stop behind you is still the door into its level */
+    regs[0].querySelectorAll('.isl-stop')[1].click(); await wait(50);
     out.door = !!(mgState && mgState.packCtx && mgState.packCtx.packId === 'maze' && mgState.packCtx.i === 1);
     if (mgState) mgExit(false);
     hubOpen('play'); await wait(300);
-    const t = [...document.querySelectorAll('#hubBody .hub-tile')].find(x => /Puzzle Chapters/.test(x.textContent));
+    const t = [...document.querySelectorAll('#hubBody .hub-tile')].find(x => /Island Path/.test(x.textContent));
     out.tile = t ? t.querySelector('.ht-n').textContent.replace(/\s+/g, ' ').trim() : null;
     hubClose && hubClose();
     return out;
   });
-  ck('every chapter card has its stars beside its levels', C.n === 7 && C.maze.sum === '4/12' && C.gap.sum === '2/12' && C.keys.sum === '0/12', C);
+  ck('every region of the path has its stars by its name', C.n === 7 && C.maze.sum === '4/12' && C.gap.sum === '2/12' && C.keys.sum === '0/12', C);
   ck('…read out as a sentence, not as shapes', C.maze.label === '4 of 12 stars', C.maze);
-  ck('each level\'s dot carries its own stars, and is done once it has one',
+  ck('each stop carries its own stars, and is done once it has one',
     C.maze.dots.join() === '3d,1d,0,0' && C.gap.dots.join() === '0,0,2d,0', C);
-  ck('the difficulty stars by a chapter\'s name are gone (one meaning of a star per card)', !C.maze.diff && !C.gap.diff, C);
-  ck('a dot still opens its own level', C.door === true, C);
-  ck('the Play tab counts the stars across every chapter', C.tile === '6/102' || C.tile === '⭐ 6/102', C.tile);
+  ck('a stop behind you still opens its own level', C.door === true, C);
+  ck('the Play tab counts the stops walked', C.tile === '3/34', C.tile);
 
   console.log('▶ the save');
   const S = await pg.evaluate(() => {

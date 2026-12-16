@@ -3,10 +3,15 @@
 function checkUnlocks(){
   if(!unlocks.loops&&totals.collected>=5){unlocks.loops=true;bigToast("🔁 LOOPS UNLOCKED! Repeat & Forever blocks are yours!");confetti();sfx(660,.1);sfx(880,.1,.12);sfx(1100,.12,.24);renderPalette();}
   if(!unlocks.logic&&totals.earned>=1){unlocks.logic=true;bigToast("❓ LOGIC UNLOCKED! Your robots can now make decisions with If!");confetti();sfx(660,.1);sfx(880,.1,.12);sfx(1100,.12,.24);renderPalette();}
-  if(!unlocks.smart&&(totals.earned>=150||robots.length>=2)){unlocks.smart=true;bigToast("🧭 SMART BLOCKS UNLOCKED! Face Nearest, Go Home & Sell All!");confetti();sfx(660,.1);sfx(880,.1,.12);sfx(1320,.14,.24);renderPalette();}
-  if(!unlocks.vars&&totals.earned>=250){unlocks.vars=true;bigToast("🧠 MEMORY UNLOCKED! Variables, counting loops & Say!");confetti();sfx(660,.1);sfx(880,.1,.12);sfx(1320,.14,.24);renderPalette();}
-  // the moment there IS a team, the problem of them fighting over one tree exists
-  if(!unlocks.team&&robots.length>=2){unlocks.team=true;bigToast("🤝 TEAMWORK UNLOCKED! 🚶 Walk To already keeps your robots off each other's trees — now use 📡 Tell Team and 📻 Go To Call to send one scout ahead for the whole fleet.");confetti();sfx(660,.1);sfx(880,.1,.12);sfx(1320,.14,.24);renderPalette();}
+  /* 🗺️ the rest come from the Island Path (island.js): a region finished
+     teaches the robots in the world, with a card of its own */
+  if(typeof islTaught!=="function")return;
+  for(const ab of ["team","smart","vars"]){
+    if(unlocks[ab]||!islTaught(ab))continue;
+    unlocks[ab]=true; renderPalette();
+    if(typeof islLearned==="function")islLearned(ab);
+    if(typeof saveSoon==="function")saveSoon();
+  }
 }
 
 /* ---------------- shop ---------------- */

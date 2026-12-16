@@ -154,12 +154,12 @@ const CATS=[
   {id:"basic",name:"Basics",types:["goNear","collect","chop","mine","scoop","drop","build","rest","wait"],lock:null},
   {id:"loops",name:"Loops",types:["repeat","forever","whileLoop"],lock:"loops",need:"Collect 5 resources to unlock 🔁 loops!"},
   {id:"logic",name:"Logic",types:["if"],lock:"logic",need:"Sell something at the market 🏪 to unlock ❓ logic!"},
-  {id:"smart",name:"Smart",types:["faceNearest","goHome","sellAll","bankAll"],lock:"smart",need:"Earn 150 🪙 total (or own 2 robots) to unlock 🧭 smart blocks!"},
-  {id:"vars",name:"Memory",types:["setVar","changeVar","countLoop","read","say"],lock:"vars",need:"Earn 250 🪙 total to unlock 🧠 memory & variables!"},
-  {id:"funcs",name:"Functions",types:["call","ret"],lock:"vars",need:"Earn 250 🪙 total to unlock 🔧 functions!"},
+  {id:"smart",name:"Smart",types:["faceNearest","goHome","sellAll","bankAll"],lock:"smart",need:"Finish 🚶 Errands on the 🏝️ Island Path to unlock 🧭 smart blocks!"},
+  {id:"vars",name:"Memory",types:["setVar","changeVar","countLoop","read","say"],lock:"vars",need:"Finish 🧠 Algorithms on the 🏝️ Island Path to unlock memory & variables!"},
+  {id:"funcs",name:"Functions",types:["call","ret"],lock:"vars",need:"Finish 🧠 Algorithms on the 🏝️ Island Path to unlock 🔧 functions!"},
   // unlocked by owning a second robot — exactly when "they keep bumping into each
   // other" becomes a problem worth programming around
-  {id:"team",name:"Teamwork",types:["claim","broadcast","goTo","give"],lock:"team",need:"Buy a 2nd robot 🤖 to unlock 🤝 teamwork blocks!"},
+  {id:"team",name:"Teamwork",types:["claim","broadcast","goTo","give"],lock:"team",need:"Finish 🔘 The Machine on the 🏝️ Island Path to unlock 🤝 teamwork blocks!"},
 ];
 function newBlock(t){
   const b={t,uid:uid()};

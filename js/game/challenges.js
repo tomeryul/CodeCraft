@@ -310,15 +310,6 @@ function ccToPack(row){
    The whole row is the tap target, so no per-card action button is needed; small
    round side-buttons (✏️ / 🗑) hang off the right for rows the player owns. */
 function ccCard(parent,o){
-  /* ⚡ a level outside the Academy costs one energy the first time it is
-     opened (power.js). `ticket` is the level's key; the row says what it
-     takes beside its ▶ until it is yours, and the tap goes through the
-     ticket. Replays are free, so a done row never shows a cost. */
-  const cost=o.ticket&&!o.locked&&typeof powerCost==="function"?powerCost(o.ticket):0;
-  if(o.ticket&&o.onTap&&typeof powerTicket==="function"){
-    const go=o.onTap, key=o.ticket;
-    o=Object.assign({},o,{onTap:e=>powerTicket(key,()=>go(e))});
-  }
   const d=document.createElement("div");
   d.className="pcard"+(o.locked?" locked":"")+(o.done?" done":"")+(o.hot?" hot":"")+(o.cls?" "+o.cls:"");
   d.innerHTML='<div class="pico">'+o.em+'</div>'+
@@ -328,7 +319,7 @@ function ccCard(parent,o){
     /* the amber circle means "play this", and only that: a ＋, a ⤓ or a 📖
        is another kind of action and gets the quiet circle (design-audit
        stage 4) */
-    '<div class="pgo">'+(cost?'<span class="pw-cost" title="Costs 1 energy">⚡'+cost+'</span>':'')+
+    '<div class="pgo">'+
     '<span class="pbadge'+(o.badge&&o.badge!=="▶"?" pb-alt":"")+'">'+(o.badge||"▶")+'</span></div>';
   if(!o.locked&&o.onTap)d.addEventListener("click",o.onTap);
   parent.appendChild(d);
@@ -2811,10 +2802,18 @@ function mgSuccess(){
   /* 📜 today's tasks (today.js): a level solved, without a hint, by another
      player. Not an Academy lesson, not the creator proving its own board,
      not your own saved level. */
-  if(!proj.tut&&!mgState.creator&&!proj.mine&&typeof todayEv==="function"){
-    todayEv("solve");
-    if(!mgState.hintsSeen)todayEv("clean");
-    if(proj.community||(mgState.packCtx&&mgState.packCtx.community))todayEv("community");
+  /* 🗺️ a stop for today (today.js): a level solved for the first time.
+     Not a lesson, not the creator proving its own board, not your own
+     saved level. A chapter level counts through its stars instead
+     (stars.js), so a better program on an old level is a stop too. */
+  if(!proj.tut&&!mgState.creator&&!proj.mine&&typeof todayStop==="function"){
+    const pc=mgState.packCtx, chap=pc&&!pc.community&&typeof puzzlePack==="function"&&puzzlePack(pc.packId);
+    if(!chap){
+      const key=pc?"pack_"+pc.packId+"_"+pc.i:proj.id;
+      const P=player.projects||{}, done=proj.pyl?!!(player.pyTrack&&player.pyTrack[proj.id]):
+        pc?!!P["pack_"+pc.packId]:!!P[proj.id];
+      if(!done)todayStop(key);
+    }
   }
   if(proj.tut){academySolved(proj);return;} // Academy stage: record + advance to the next lesson
   if(proj.pyl&&typeof pyTrackSolved==="function"){pyTrackSolved(proj);return;} // 🐍 Python lesson

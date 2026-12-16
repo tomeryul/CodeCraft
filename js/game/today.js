@@ -1,239 +1,232 @@
 "use strict";
 /* =====================================================================
-   📜 Today — three small tasks a day
+   🏝️ Today — three stops a day, and the week
    ---------------------------------------------------------------------
-   The quests were three drawn at random from thirteen, with no day to
-   them: a to-do list, never a reason to come back tomorrow. The owner
-   asked for "a few things to do every day to improve your game".
+   v253 had three random chores a day (gather 12 stone, dress a robot)
+   that a fleet finished in twenty seconds and that led nowhere. The owner
+   asked for a reason to play every day and for real progress (2026-12-16),
+   and picked two directions together: the night shift (night.js) and the
+   Island Path (island.js).
 
-   So, every day: three tasks, one of each kind — something in the WORLD,
-   a LEVEL, and something to MAKE — drawn only from what this player can
-   already do (a task never asks for a shut mode). Each pays ⚡ 2 and a
-   few coins; all three open a chest. They turn over at midnight on the
-   device. A day skipped costs nothing, and there is no streak to lose
-   (game-app-design §10: no loss aversion).
+   So the day asks one thing: THREE STOPS. A stop is a level solved for
+   the first time (anywhere but the Academy) or a new star on a level
+   already solved — a step along the path, or a better program. Three is
+   the day's goal, never its limit: "Keep going" is always there.
 
-   They start when the market wakes (economy.js marketAwake: the Academy
-   done, or level 3), so the first lesson has nothing on it. They live on
-   the energy sheet (#quests, power.js), and the ⚡ button carries a dot
-   when one is waiting to be claimed.
+   THE WEEK is seven days, Sunday to Saturday on this device. A day with
+   three stops is a ✓, five of them open the weekly chest. A day missed
+   costs nothing and there is no streak to lose (game-app-design §10: no
+   loss aversion) — Duolingo found the streak that pressures children is
+   the part to take out, and we never put it in.
    ===================================================================== */
 
-const TODAY_TASKS=[
-  /* the world */
-  {id:"wood", col:"world",em:"🪓",txt:"Gather 20 wood",ev:"collect",res:"wood",n:20},
-  {id:"stone",col:"world",em:"⛏️",txt:"Gather 12 stone",ev:"collect",res:"stone",n:12},
-  {id:"earn", col:"world",em:"💰",txt:"Earn 60 coins at the market",ev:"earn",n:60},
-  {id:"order",col:"world",em:"📋",txt:"Fill a market order",ev:"order",n:1},
-  {id:"site", col:"world",em:"🏗️",txt:"Bring 15 things to the build site",ev:"site",n:15,
-   need:()=>typeof villageIsOpen==="function"&&villageIsOpen()&&!!villageCur()},
-  {id:"duo",  col:"world",em:"🤖",txt:"Run 2 robots at the same time",ev:"duo",n:1,
-   need:()=>robots.length>=2},
-  /* a level */
-  {id:"solve",col:"play",em:"🧩",txt:"Solve a level",ev:"solve",n:1},
-  {id:"two",  col:"play",em:"🧩",txt:"Solve 2 levels",ev:"solve",n:2},
-  {id:"stars",col:"play",em:"🏆",txt:"Win 2 new puzzle stars",ev:"star",n:2},
-  {id:"clean",col:"play",em:"💡",txt:"Solve a level without a hint",ev:"clean",n:1},
-  /* something to make */
-  {id:"dress",col:"make",em:"🎩",txt:"Dress a robot in something new",ev:"dress",n:1},
-  {id:"wear", col:"make",em:"🎨",txt:"Make a piece of clothing",ev:"wear",n:1},
-  {id:"design",col:"make",em:"✏️",txt:"Save a level you designed",ev:"design",n:1,
-   need:()=>typeof powerModeOpen==="function"&&powerModeOpen("create")},
-  {id:"friend",col:"make",em:"🌍",txt:"Solve a level by another player",ev:"community",n:1,
-   need:()=>typeof powerModeOpen==="function"&&powerModeOpen("community")&&(typeof ageOk!=="function"||ageOk())}
-];
-const TODAY_BY={}; for(const t of TODAY_TASKS)TODAY_BY[t.id]=t;
-const TODAY_COLS=["world","play","make"];
-/* what one task pays, and the chest for all three */
-const TODAY_PW=2, TODAY_COINS=25, TODAY_XP=10, CHEST_PW=3, CHEST_COINS=50;
+const TODAY_GOAL=3;                 // stops a day
+const WEEK_GOAL=5;                  // days of the week with three stops
+const WEEK_COINS=300, WEEK_XP=150;  // the weekly chest
+const TODAY_MAX=40;                 // keys kept for one day
 
 function todayKey(d){
   d=d||new Date();
   const two=v=>(v<10?"0":"")+v;
   return d.getFullYear()+"-"+two(d.getMonth()+1)+"-"+two(d.getDate());
 }
+/* the Sunday that starts the week of d */
+function weekKey(d){
+  d=d||new Date();
+  return todayKey(new Date(d.getFullYear(),d.getMonth(),d.getDate()-d.getDay()));
+}
 function todayOn(){ return typeof marketAwake==="function"?marketAwake():true; }
 
 /* ---------------- state ----------------
-   player.today = {d, t:[{id, p, c}], chest}. Read through this: a save can
-   come from a file, and a task id it names may no longer exist. */
+   player.today = {d, s:[the keys of today's stops]}
+   player.week  = {w, days:{date: stops}, chest}
+   Read through these: a save can come from a file. */
 function todayState(){
   let s=player.today;
-  if(!s||typeof s!=="object"||Array.isArray(s))s=player.today={d:"",t:[],chest:0};
+  if(!s||typeof s!=="object"||Array.isArray(s))s=player.today={d:"",s:[]};
   if(typeof s.d!=="string"||s.d.length>12)s.d="";
-  if(!Array.isArray(s.t))s.t=[];
-  s.t=s.t.filter(x=>x&&typeof x==="object"&&TODAY_BY[x.id]).slice(0,3).map(x=>{
-    const d=TODAY_BY[x.id];
-    return {id:x.id,p:Math.max(0,Math.min(d.n,Math.floor(+x.p)||0)),c:x.c?1:0};
-  });
-  s.chest=s.chest?1:0;
+  if(!Array.isArray(s.s))s.s=[];
+  s.s=s.s.filter(k=>typeof k==="string"&&k.length<=80).slice(0,TODAY_MAX);
+  delete s.t; delete s.chest;          // v253's three tasks
+  if(s.d!==todayKey()){s.d=todayKey();s.s=[];}
   return s;
 }
-/* a small hash, so a day's three are the same however often it is rolled */
-function todayHash(str){
-  let h=2166136261;
-  for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}
-  return h>>>0;
+function weekState(){
+  let w=player.week;
+  if(!w||typeof w!=="object"||Array.isArray(w))w=player.week={w:"",days:{},chest:0};
+  if(w.w!==weekKey()){w.w=weekKey();w.days={};w.chest=0;}
+  const d=(w.days&&typeof w.days==="object"&&!Array.isArray(w.days))?w.days:{}, c={};
+  for(const k of Object.keys(d).slice(0,7))
+    if(/^\d{4}-\d\d-\d\d$/.test(k)){const n=Math.floor(+d[k]);if(n>0)c[k]=Math.min(TODAY_MAX,n);}
+  w.days=c;
+  w.chest=w.chest?1:0;
+  return w;
 }
-function todayRoll(force){
-  const s=todayState(), d=todayKey();
-  if(!force&&s.d===d&&s.t.length)return false;
-  if(!todayOn())return false;
-  s.d=d; s.t=[]; s.chest=0;
-  let h=todayHash(d+"|"+(typeof seed!=="undefined"?seed:0));
-  for(const col of TODAY_COLS){
-    const can=TODAY_TASKS.filter(t=>{ if(t.col!==col)return false; try{return !t.need||!!t.need();}catch(_){return false;} });
-    if(!can.length)continue;
-    const pick=can[h%can.length]; h=todayHash(String(h));
-    s.t.push({id:pick.id,p:0,c:0});
-  }
+function todayStops(){ return todayOn()?todayState().s.length:0; }
+function weekDays(){
+  const w=weekState(); let n=0;
+  for(const k in w.days)if(w.days[k]>=TODAY_GOAL)n++;
+  return n;
+}
+function weekClaimable(){ return todayOn()&&!weekState().chest&&weekDays()>=WEEK_GOAL; }
+
+/* ---------------- a stop ----------------
+   Called with the level's key when one is solved for the first time
+   (challenges.js mgSuccess) or wins a new star (stars.js). One level is
+   one stop a day, however often it is won. */
+function todayStop(key){
+  if(!todayOn()||!key)return false;
+  const s=todayState();
+  key=String(key).slice(0,80);
+  if(s.s.indexOf(key)>=0||s.s.length>=TODAY_MAX)return false;
+  s.s.push(key);
+  const w=weekState(); w.days[s.d]=s.s.length;
+  if(typeof pwSync==="function")pwSync();
+  if(typeof pwBump==="function")pwBump();
+  if(typeof saveSoon==="function")saveSoon();
+  todayLive();
+  if(s.s.length===TODAY_GOAL)whenCalm("today:done",todayDone,Infinity,true);
   return true;
-}
-function todayTasks(){ todayRoll(); return todayState().t; }
-function todayClaimable(){
-  if(!todayOn())return false;
-  const s=todayState(); if(s.d!==todayKey())return false;
-  for(const x of s.t){ const d=TODAY_BY[x.id]; if(d&&x.p>=d.n&&!x.c)return true; }
-  return !s.chest&&s.t.length===3&&s.t.every(x=>x.c);
 }
 
-/* ---------------- progress ----------------
-   Fed by the same events the old quests were (qProg in engagement.js) and
-   by the few they never had: a solved level, a star, an order, the site. */
-function todayEv(ev,extra,n){
-  if(!todayOn())return;
-  n=Math.max(1,Math.floor(+n)||1);
-  todayRoll();
-  const s=todayState(); let changed=false;
-  for(const x of s.t){
-    const d=TODAY_BY[x.id]; if(!d||d.ev!==ev||x.p>=d.n)continue;
-    if(d.res&&d.res!==extra)continue;
-    x.p=Math.min(d.n,x.p+n); changed=true;
-    if(x.p>=d.n)whenCalm("today:"+x.id,()=>toast("📜 Task done: "+d.txt+" — tap ⚡ to claim!"),Infinity,false);
+/* ---------------- the week, drawn ----------------
+   Seven circles, Sunday first, a ✓ in each day that had three stops and
+   a ring round today. The letters come from the language, not the
+   dictionary: one letter is too short to translate on its own. */
+function weekDots(){
+  const w=weekState(), base=new Date(), sun=new Date(base.getFullYear(),base.getMonth(),base.getDate()-base.getDay());
+  const L=(typeof lang!=="undefined"&&lang==="he")?["א","ב","ג","ד","ה","ו","ש"]:["S","M","T","W","T","F","S"];
+  const box=document.createElement("div");box.className="wk-dots";
+  for(let i=0;i<7;i++){
+    const d=todayKey(new Date(sun.getFullYear(),sun.getMonth(),sun.getDate()+i));
+    const on=(w.days[d]||0)>=TODAY_GOAL, now=d===todayKey();
+    const c=document.createElement("div");c.className="wk-day"+(on?" on":"")+(now?" now":"");
+    const o=document.createElement("span");o.className="wk-o";o.setAttribute("aria-hidden","true");
+    if(on)o.textContent="✓";
+    const l=document.createElement("span");l.className="wk-l";l.textContent=L[i];l.setAttribute("aria-hidden","true");
+    c.appendChild(o);c.appendChild(l);box.appendChild(c);
   }
-  if(!changed)return;
-  if(typeof pwSync==="function")pwSync();
-  todayLive();
+  box.setAttribute("role","img");
+  box.setAttribute("aria-label",weekDays()+" of 7 days");
+  return box;
 }
-function todayClaim(id){
-  const s=todayState(), x=s.t.find(y=>y.id===id), d=x&&TODAY_BY[x.id];
-  if(!d||x.c||x.p<d.n)return false;
-  x.c=1;
-  coins+=TODAY_COINS; if(typeof addXP==="function")addXP(TODAY_XP);
-  if(typeof powerGive==="function")powerGive(TODAY_PW);
-  if(typeof coinFlash==="function")coinFlash();
-  if(typeof ccFeel==="function")ccFeel("success");
-  if(typeof sfx==="function"){sfx(760,.07);sfx(1040,.08,.08);}
-  if(typeof updateHud==="function")updateHud();
-  if(typeof saveSoon==="function")saveSoon();
-  return true;
+function weekLine(){
+  const n=weekDays(), w=weekState();
+  if(w.chest)return "The weekly chest is open. A new week starts on Sunday.";
+  if(n>=WEEK_GOAL)return "The weekly chest is ready!";
+  return n+" of 7 days. "+WEEK_GOAL+" days open the weekly chest. A missed day costs nothing.";
 }
-function todayChest(){
-  const s=todayState();
-  if(s.chest||s.t.length!==3||!s.t.every(x=>x.c))return false;
-  s.chest=1;
-  coins+=CHEST_COINS;
-  if(typeof powerGive==="function")powerGive(CHEST_PW);
+function weekChest(){
+  if(!weekClaimable())return false;
+  const w=weekState(); w.chest=1;
+  coins+=WEEK_COINS; if(typeof addXP==="function")addXP(WEEK_XP);
   if(typeof confetti==="function")confetti();
   if(typeof coinFlash==="function")coinFlash();
   if(typeof ccFeel==="function")ccFeel("success");
   if(typeof sfx==="function"){sfx(660,.1);sfx(880,.1,.12);sfx(1320,.14,.24);}
   if(typeof updateHud==="function")updateHud();
+  if(typeof pwSync==="function")pwSync();
   if(typeof saveSoon==="function")saveSoon();
   return true;
 }
 
-/* ---------------- the section on the energy sheet ----------------
-   One row a task: what to do, how far, what it pays, and Claim. Every
-   word its own element (Hebrew matches whole text nodes). Numbers move in
-   place (todayLive); the rows are rebuilt only when one turns claimable or
-   is claimed — the lesson questsRefresh learned: a list rebuilt under a
-   finger swaps the button out of it. */
-function todayShape(){
-  const s=todayState();
-  return s.d+"|"+s.chest+"|"+s.t.map(x=>{const d=TODAY_BY[x.id];return x.id+(x.c?"c":x.p>=d.n?"!":"");}).join(",");
+/* ---------------- the day's three, done ----------------
+   A card at the next calm moment — after the level's own win card, never
+   on top of it. It ends the day well ("See you tomorrow") and leaves the
+   door open ("Keep going"). */
+function todayDone(){
+  if(typeof pwOpen!=="function")return;
+  pwOpen(c=>{
+    c.classList.add("td-done");
+    c.appendChild(pwEl("div","pw-ic","✅"));
+    c.appendChild(pwEl("div","pw-kick","Today"));
+    c.appendChild(pwEl("div","pw-title","Today's 3 stops: done!"));
+    c.appendChild(pwEl("p","pw-how","You moved 3 stops along the island."));
+    const wk=pwEl("div","wk-box");
+    wk.appendChild(pwEl("div","wk-h","This week"));
+    wk.appendChild(weekDots());
+    wk.appendChild(pwEl("p","wk-line",weekLine()));
+    c.appendChild(wk);
+    const bs=pwEl("div","pw-btns");
+    if(weekClaimable())pwBtn(bs,"pw-go","🎁","Open the weekly chest",()=>{ weekChest(); });
+    pwBtn(bs,weekClaimable()?"pw-alt":"pw-go","🌙","See you tomorrow",()=>{});
+    pwBtn(bs,"pw-alt","🏝️","Keep going",()=>{ if(typeof hubPage==="function")hubPage("puzzles"); });
+    c.appendChild(bs);
+  },"Today's 3 stops: done!");
+  if(typeof confetti==="function")confetti();
+  if(typeof ccFeel==="function")ccFeel("success");
 }
+
+/* ---------------- the section on the Today sheet ----------------
+   Today's three as three boxes, then the week. Every word its own
+   element (Hebrew matches whole text nodes). */
+function todayShape(){ return todayStops()+"|"+weekDays()+"|"+weekState().chest+"|"+todayKey(); }
 function todayRender(el){
+  const w=document.createElement("div");w.className="td-sec";
   if(!todayOn()){
-    const w=document.createElement("div");w.className="td-sec td-off";
-    w.innerHTML='<h4 class="qsec">Today</h4><div class="td-none">Daily tasks start once you finish the Academy\'s six basic lessons.</div>';
+    w.classList.add("td-off");
+    w.innerHTML='<h4 class="qsec">Today</h4><div class="td-none">The path and the night shift start once you finish the Academy\'s six basic lessons.</div>';
     el.appendChild(w);
     return;
   }
-  todayRoll();
-  const s=todayState();
-  const w=document.createElement("div");w.className="td-sec";w.dataset.shape=todayShape();
-  let h='<h4 class="qsec">Today</h4><div class="td-list">';
-  for(const x of s.t){
-    const d=TODAY_BY[x.id], ready=x.p>=d.n&&!x.c;
-    h+='<div class="td-row'+(x.c?" done":ready?" ready":"")+'" data-id="'+x.id+'">'+
-      '<span class="td-em" aria-hidden="true">'+d.em+'</span>'+
-      '<div class="td-main"><div class="td-top"><span class="td-txt">'+d.txt+'</span>'+
-        '<span class="td-n"></span></div>'+
-        '<div class="td-bar" aria-hidden="true"><i></i></div>'+
-        '<div class="td-pay"><span>+'+TODAY_PW+' ⚡</span><span>+'+TODAY_COINS+' 🪙</span></div></div>'+
-      (x.c?'<span class="td-ok" aria-label="Claimed">✅</span>':
-        ready?'<button type="button" class="td-claim">Claim</button>':'')+
-      '</div>';
+  w.dataset.shape=todayShape();
+  const n=todayStops();
+  const h=document.createElement("h4");h.className="qsec";h.textContent="Today";
+  w.appendChild(h);
+  const row=document.createElement("div");row.className="td-stops"+(n>=TODAY_GOAL?" done":"");
+  const boxes=document.createElement("div");boxes.className="td-boxes";boxes.setAttribute("aria-hidden","true");
+  for(let i=0;i<TODAY_GOAL;i++){
+    const b=document.createElement("span");b.className="td-box"+(i<n?" on":"");
+    if(i<n)b.textContent="✓";
+    boxes.appendChild(b);
   }
-  h+='</div>';
-  const all=s.t.length===3&&s.t.every(x=>x.c);
-  h+='<div class="td-chest'+(s.chest?" open":all?" ready":"")+'">'+
-     '<span class="td-gem" aria-hidden="true">🎁</span>'+
-     '<div class="td-main"><b>'+(s.chest?"Chest opened":"All three: a chest")+'</b>'+
-       '<div class="td-pay"><span>+'+CHEST_PW+' ⚡</span><span>+'+CHEST_COINS+' 🪙</span></div></div>'+
-     (all&&!s.chest?'<button type="button" class="td-claim td-open">Open</button>':'')+
-     '</div>'+
-     '<div class="td-note">New tasks every day. A day you skip costs nothing.</div>';
-  w.innerHTML=h;
-  w.querySelectorAll(".td-row .td-claim").forEach(b=>b.addEventListener("click",()=>{
-    const id=b.closest(".td-row").dataset.id;
-    if(todayClaim(id)){ todayLive(true); }
-  }));
-  const ob=w.querySelector(".td-open");
-  if(ob)ob.addEventListener("click",()=>{ if(todayChest())todayLive(true); });
+  row.appendChild(boxes);
+  const tx=document.createElement("div");tx.className="td-tx";
+  const t1=document.createElement("b");
+  t1.appendChild(Object.assign(document.createElement("span"),{textContent:Math.min(n,TODAY_GOAL)+" of "+TODAY_GOAL}));
+  t1.appendChild(Object.assign(document.createElement("span"),{textContent:"stops"}));
+  tx.appendChild(t1);
+  tx.appendChild(Object.assign(document.createElement("small"),{textContent:n>=TODAY_GOAL?
+    "Done for today. More stops still count.":"A new level, or a new star on an old one."}));
+  row.appendChild(tx);
+  const go=document.createElement("button");go.type="button";go.className="td-path";
+  go.appendChild(Object.assign(document.createElement("span"),{textContent:"🏝️"}));
+  go.appendChild(Object.assign(document.createElement("span"),{textContent:"The path"}));
+  go.addEventListener("click",()=>{ $("quests").classList.remove("open"); if(typeof hubPage==="function")hubPage("puzzles"); });
+  row.appendChild(go);
+  w.appendChild(row);
+  /* the week */
+  const wk=document.createElement("div");wk.className="wk-box";
+  const wh=document.createElement("div");wh.className="wk-h";wh.textContent="This week";
+  wk.appendChild(wh);
+  wk.appendChild(weekDots());
+  const ln=document.createElement("p");ln.className="wk-line";ln.textContent=weekLine();
+  wk.appendChild(ln);
+  const ch=document.createElement("div");ch.className="wk-chest"+(weekState().chest?" open":weekClaimable()?" ready":"");
+  ch.innerHTML='<span class="wk-gem" aria-hidden="true">🎁</span><div class="wk-cm"><b></b><small></small></div>';
+  ch.querySelector("b").textContent=weekState().chest?"Chest opened":"The weekly chest";
+  ch.querySelector("small").textContent="+"+WEEK_COINS+" 🪙";
+  if(weekClaimable()){
+    const ob=document.createElement("button");ob.type="button";ob.className="td-claim";ob.textContent="Open";
+    ob.addEventListener("click",()=>{ if(weekChest())todayLive(true); });
+    ch.appendChild(ob);
+  }
+  wk.appendChild(ch);
+  w.appendChild(wk);
   el.appendChild(w);
-  todayFill(w);
-}
-function todayFill(w){
-  const s=todayState();
-  for(const x of s.t){
-    const row=w.querySelector('.td-row[data-id="'+x.id+'"]'), d=TODAY_BY[x.id]; if(!row||!d)continue;
-    const n=row.querySelector(".td-n"), t=x.p+"/"+d.n;
-    if(n&&n.textContent!==t)n.textContent=t;
-    const bar=row.querySelector(".td-bar i"), f=(x.p/d.n).toFixed(3);
-    if(bar&&bar.style.transform!=="scaleX("+f+")")bar.style.transform="scaleX("+f+")";
-  }
 }
 function todayLive(force){
   const q=$("quests"); if(!q||!q.classList.contains("open"))return;
   const w=document.querySelector("#questList .td-sec"); if(!w)return;
-  if(force||w.dataset.shape!==todayShape()){
-    const holder=document.createElement("div");
-    todayRender(holder);
-    w.replaceWith(holder.firstChild);
-    return;
-  }
-  todayFill(w);
+  if(!force&&w.dataset.shape===todayShape())return;
+  const holder=document.createElement("div");
+  todayRender(holder);
+  w.replaceWith(holder.firstChild);
 }
-
-/* ---------------- a new day ----------------
-   Checked on the slow tick; announced once, in the world, at a calm
-   moment (fx.js whenCalm) — never over a lesson or a menu. */
-let tdAnnounced="";
-function todayTick(){
-  if(!todayOn())return;
-  const fresh=todayRoll();
-  const s=todayState();
-  if(fresh&&tdAnnounced!==s.d){
-    tdAnnounced=s.d;
-    whenCalm("today:new",()=>bigToast("📜 Today's three tasks are ready — tap ⚡ at the top."),Infinity,true,3000);
-    if(typeof saveSoon==="function")saveSoon();
-  }
-}
+/* a new day while the sheet is open: its boxes empty again */
 const _tdUpdateHud=window.updateHud;
 window.updateHud=function(){
   const r=_tdUpdateHud.apply(this,arguments);
-  try{todayTick();}catch(_){}
+  try{ if(todayOn())todayLive(false); }catch(_){}
   return r;
 };

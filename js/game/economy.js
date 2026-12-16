@@ -145,9 +145,6 @@ function orderCredit(res,n){
   if(orderDone(o)){
     coins+=o.reward;totals.earned+=o.reward;
     player.orders=(player.orders|0)+1;   // the Journey asks for one filled order
-    /* ⚡ an order on a clock is the world's hardest everyday job: it pays a
-       bolt of energy too (power.js), and counts for today's tasks */
-    if(typeof powerGive==="function")powerGive(1);
     if(typeof todayEv==="function")todayEv("order");
     // how fast it went, for the 🏁 best time on the Orders board
     const took=Math.round((now-(o.at||(o.until-ORDER_MS)))/1000);

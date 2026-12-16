@@ -35,7 +35,8 @@ const num=fn=>{try{const v=fn();return v==null?null:v;}catch(_){return null;}};
 const PAGES={
   academy  :{em:"🎓",title:"Academy",     sub:"A lesson for every block.",bands:["academy"]},
   python   :{em:"🐍",title:"Python",      sub:"No blocks. Type real code.",bands:["python"]},
-  puzzles  :{em:"🧩",title:"Puzzle Chapters",sub:"One new trick a chapter.",bands:["puzzles"]},
+  /* the chapters, as one road (island.js) */
+  puzzles  :{em:"🏝️",title:"The Island Path",sub:"One stop at a time. Three a day.",bands:["puzzles"]},
   builds   :{em:"🏗️",title:"Build Projects",sub:"Each joins your world.",bands:["builds"]},
   tower    :{em:"🧊",title:"Tower Mode — 3D",sub:"The board, with height.",bands:["tower"]},
   cyber    :{em:"🔐",title:"Cyber Lab",     sub:"Locks, codes, lying notes.",bands:["cyber"]},
@@ -59,9 +60,9 @@ const GROUPS=[
     /* the lessons you type (pytrack.js): beside the Academy, the lessons you drag */
     {em:"🐍",name:"Python",tag:"real code",page:"python",mode:"python",
      meta:()=>num(()=>pyTrackDone()+"/"+PY_TRACK.length)},
-    /* the stars collected across every chapter level (stars.js) */
-    {em:"🧩",name:"Puzzle Chapters",tag:"2D",page:"puzzles",
-     meta:()=>num(()=>{const t=starsTotal();return "⭐ "+t[0]+"/"+t[1];})},
+    /* the chapters as one road (island.js): the stops walked so far */
+    {em:"🏝️",name:"Island Path",tag:"3 a day",page:"puzzles",
+     meta:()=>num(()=>islMeta())},
     /* `mode`: a building of the village opens it (power.js PW_GATE). Until
        then the tile stays, quiet, and says which building — a tap explains
        instead of opening it. */
@@ -357,6 +358,7 @@ function bands(){
     /* the bolted-on sections each build one .t3sec of their own, so which
        one it is comes from the class beside it rather than from its text */
     if(n.classList&&n.classList.contains("vil-sec")){out.push({key:"village",nodes:[n]});cur=null;continue;}
+    if(n.classList&&n.classList.contains("isl-sec")){out.push({key:"puzzles",nodes:[n]});cur=null;continue;}
     if(n.classList&&n.classList.contains("t3sec")){
       out.push({key:n.classList.contains("cy-sec")?"cyber":"tower",nodes:[n]});cur=null;continue;}
     if(n.tagName==="H4"&&n.classList.contains("qsec")){
@@ -404,6 +406,8 @@ function hubPage(key,pointSel,restore){
      menu instead of the Academy. */
   window.mgOriginHint="projects";
   $("projList").scrollTop=restore?(hubScroll[key]||0):0;
+  /* the path opens on its next stop, not on its first region */
+  if(key==="puzzles"&&!restore&&has("islFocus"))islFocus();
   if(pointSel)setTimeout(()=>{
     const c=document.querySelector(pointSel); if(!c)return;
     c.classList.add("j-point");setTimeout(()=>c.classList.remove("j-point"),2600);

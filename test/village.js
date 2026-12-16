@@ -23,6 +23,10 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   const errs = [];
   pg.on('pageerror', e => errs.push(String(e)));
   await pg.goto(APP); await wait(1100);
+  /* v254: a full site is built the next night (village.js villageDue);
+     this suite is about the building itself, so the builders work now.
+     test/night.js holds the night. */
+  await pg.evaluate(() => { window.ccBuildNow = 1; });
   await pg.selectOption('#ageMonth', '6');
   await pg.selectOption('#ageYear', String(new Date().getFullYear() - 30));
   await pg.click('#ageGo'); await wait(400);

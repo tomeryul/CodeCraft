@@ -90,10 +90,6 @@ function makerOpen(slot,id){
       toast("You already have "+CC_WEAR.max+" of these. Delete one to make another.");
       return;
     }
-    /* ⚡ a new piece takes two energy, paid when it is saved (power.js).
-       The door asks first, so nobody draws a whole hat they cannot keep;
-       repainting a piece you have is free. */
-    if(typeof powerNow==="function"&&powerNow()<PW_WEAR){ powerEmpty(PW_WEAR); return; }
     mkId=wearNewId(); mkName="";
   }
   mkColor=0;
@@ -1359,12 +1355,7 @@ function mkSave(){
     return;
   }
   const nm=safeText(mkName,18)||"My piece";
-  /* ⚡ the first save of a new piece is when it costs (power.js); the door
-     already checked there was enough, and a drawing is never lost over it */
-  if(at<0){
-    if(typeof powerSpend==="function")powerSpend(PW_WEAR);
-    if(typeof todayEv==="function")todayEv("wear");
-  }
+  if(at<0&&typeof todayEv==="function")todayEv("wear");
   const piece={id:mkId,slot:mkSlot,name:nm,kind:"parts",parts:mkParts.map(p=>({...p})),root:{...mkRoot}};
   if(at<0)list.push(piece); else list[at]=piece;
   /* wearing it is the point of making it — on the robot Style was

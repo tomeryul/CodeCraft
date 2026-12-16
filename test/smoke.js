@@ -289,7 +289,7 @@ async function ev(expr) {
 
   console.log("▶ engagement");
   check("collecting granted XP", (await ev("player.xp")) > 0 || (await ev("player.level")) > 1, await ev("JSON.stringify({xp:player.xp,lvl:player.level})"));
-  check("today's three tasks are drawn (today.js; they took the random quests' place)", await ev("todayTasks().length") === 3, await ev("JSON.stringify(todayState())"));
+  check("today's three stops count once each (today.js; v254 took the daily tasks' place)", await ev("(()=>{player.today=null;todayStop('a');todayStop('a');todayStop('b');return todayStops();})()") === 2, await ev("JSON.stringify(todayState())"));
   check("treasure chests exist in the world", await ev(`[...objects.values()].filter(o=>o.type==='gift').length`) >= 5, await ev(`[...objects.values()].filter(o=>o.type==='gift').length`));
   check("say quest progressed", await ev(`(player.quests.find(q=>q.id==='say1')||{prog:1}).prog`) >= 1);
 
@@ -3425,19 +3425,21 @@ async function ev(expr) {
     // the 🐍 Python track's rows share the look and carry data-pylesson instead
     out.acadTrack=document.querySelectorAll('#projList .pcard.acad-lesson[data-lesson]').length;
     out.oldMarkup=document.querySelectorAll('#projList .quest.proj').length; // must be zero
-    const packCards=[...document.querySelectorAll('#projList .pcard:not(.acad-card):not(.acad-lesson)')]
-      .filter(c=>c.querySelector('.acad-track'));
-    out.packCards=packCards.length;                 // one per chapter
-    out.packDots=packCards.every((c,i)=>
-      c.querySelectorAll('.pmain .acad-track .acad-dot').length===PUZZLE_PACKS[i].stages.length);
-    out.packLocked=packCards.filter(c=>c.classList.contains('locked')).length; // must be zero
-    // every dot is a door: tap the LAST level of the LAST (hardest) chapter, which
-    // no prerequisite has been met for, and it must open that exact level
+    // v254: the chapters are the 🏝️ Island Path, one region per chapter
+    // (island.js), walked in order once the Academy's six basics are done
+    hubPage('puzzles');
+    const lastPack0=PUZZLE_PACKS[PUZZLE_PACKS.length-1];
+    const regs=[...document.querySelectorAll('#projList .isl-reg')];
+    out.packCards=regs.length;
+    out.packDots=regs.every((c,i)=>c.querySelectorAll('.isl-stop').length===PUZZLE_PACKS[i].stages.length);
+    // the first region is open once the market is awake (this save's is), the last waits its turn
+    out.packLocked=(islShut(PUZZLE_PACKS[0])?1:0)+(islShut(lastPack0)||islRegionDone(lastPack0)?0:1);
+    // a stop far ahead is not a door yet: tapping it opens nothing
     const lastPack=PUZZLE_PACKS[PUZZLE_PACKS.length-1];
-    const dots=packCards[packCards.length-1].querySelectorAll('.acad-track .acad-dot');
+    const dots=regs[regs.length-1].querySelectorAll('.isl-stop');
     dots[dots.length-1].click();
-    out.deepJump=!!(mgState&&mgState.packCtx&&mgState.packCtx.packId===lastPack.id
-      &&mgState.packCtx.i===lastPack.stages.length-1);
+    out.deepJump=islPlayable(lastPack,lastPack.stages.length-1)?!!mgState:!mgState;
+    navHome();
     if(mgState)mgExit(false);
     // same for a lesson the player has not reached
     renderProjects();
@@ -3467,11 +3469,11 @@ async function ev(expr) {
   check("Academy card is a compact .pcard with progress meta, and every lesson a row of its own",
     AC.acadTrack === AC.count && /4\/10 done/.test(AC.acadMeta || "")
       && /basics 4\/6/.test(AC.acadMeta || ""), AC.acadMeta + " dots=" + AC.acadTrack);
-  check("Puzzle chapters use the same card, one dot per level",
+  check("the Island Path: one region per chapter, one stop per level",
     AC.packCards === 7 && AC.packDots === true, "packs=" + AC.packCards + " dots=" + AC.packDots);
-  check("no chapter is locked — every one is open from the start",
+  check("the path's first region is open and the last waits its turn, and nothing old is left",
     AC.packLocked === 0 && AC.oldMarkup === 0, "locked=" + AC.packLocked + " old=" + AC.oldMarkup);
-  check("tapping a level dot jumps straight into that level",
+  check("a stop far ahead opens nothing; a lesson row still jumps straight into its lesson",
     AC.deepJump === true && AC.lessonJump === true, "chapter=" + AC.deepJump + " lesson=" + AC.lessonJump);
 
   console.log("▶ creator: multi-level packs + difficulty");

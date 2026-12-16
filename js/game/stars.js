@@ -91,7 +91,7 @@ function starsAward(){
     player.stars=player.stars||{};
     player.stars[L.id]=best;
     coins+=fresh*STAR_COINS;
-    if(typeof todayEv==="function")todayEv("star",null,fresh);   // 📜 today's tasks (today.js)
+    if(typeof todayStop==="function")todayStop(L.id);   // 🗺️ a stop for today (today.js)
     if(typeof coinFlash==="function")coinFlash();
     if(typeof updateHud==="function")updateHud();
     saveNow();

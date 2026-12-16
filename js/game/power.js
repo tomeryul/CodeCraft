@@ -1,132 +1,58 @@
 "use strict";
 /* =====================================================================
-   ⚡ Energy — what the world makes, and what everything else costs
+   🏘️ The village opens the game, and the Today button
    ---------------------------------------------------------------------
-   The problem (the owner, 2026-12-15): a new player met nineteen open
-   doors on the first day and nothing that said why to pick one. The open
-   world earned coins that bought robots that earned coins; nothing in it
-   opened or powered anything else, and nothing outside it needed the
-   world. A child could jump from lesson two to the Cyber Lab, get stuck,
-   and leave.
+   v253 (2026-12-15) made the world the power plant: ⚡ energy, spent on
+   every new level and piece of clothing, and each building of the village
+   opening a mode. The owner played it and said it gave no reason to come
+   back and no real progression (2026-12-16): energy only ever stopped the
+   keen child, and the village was built in one sitting.
 
-   So the world becomes the power plant, and two things hang off it:
-
-     ⚡ ENERGY is the player's, not a robot's. Ten to start, one more every
-       half hour, filling while the game is closed. Opening a level for the
-       first time costs one (outside the Academy); making a new piece of
-       clothing costs two. A level once opened is yours: every run, every
-       retry, every hint and every replay is free — failing costs nothing,
-       because trying and failing is how programs get written.
-
-     🏘️ THE VILLAGE opens the game. Each of the six buildings the robots
-       build also opens a mode (PW_GATE) and makes energy faster or bigger
-       (PW_BUILD). On day one the world, the Academy, the Puzzle Chapters
-       and the clothes maker are open; the rest wait for their building.
-
-   Never sold for money, no ads, no streak to lose. The robots' own
-   battery is 🔋 now, so the ⚡ at the top means one thing.
-
-   A save keeps what it earned: a mode it already played stays open, a
-   level it already solved stays free, and its energy starts full.
+   v254 keeps what worked and drops what did not:
+     - THE VILLAGE STILL OPENS THE GAME. Each of the six buildings opens a
+       mode (PW_GATE): Camp → Build Projects, Sawmill → Create, Charging
+       Station → Cyber Lab, Forge → Tower, Factory → Python, Town Hall →
+       Community. A mode this save already played stays open.
+     - NOTHING COSTS ENERGY. No ticket on a level, none on clothing. The
+       buildings make the NIGHT SHIFT longer instead (night.js).
+     - THE BUTTON AT THE TOP is today's stops (0/3 to 3/3, today.js) and
+       opens the Today sheet (#quests): last night's report, the night
+       shift, today's stops and the week.
    ===================================================================== */
 
-/* the start, and what each building raises it to */
-const PW_MAX0=10, PW_MIN0=30;               // ⚡ max, minutes per ⚡
-const PW_BUILD={camp:{max:12},sawmill:{min:25},charger:{min:20},forge:{max:15},factory:{min:15},hall:{max:20,min:10}};
 /* which building opens which mode */
 const PW_GATE={builds:"camp",create:"sawmill",cyber:"charger",tower:"forge",python:"factory",community:"hall"};
 const PW_MODES={builds:{em:"🏗️",name:"Build Projects"},create:{em:"✏️",name:"Create"},
   cyber:{em:"🔐",name:"Cyber Lab"},tower:{em:"🧊",name:"Tower Mode"},
   python:{em:"🐍",name:"Python"},community:{em:"🌍",name:"Community"}};
-const PW_LEVEL=1, PW_WEAR=2;
-/* rewards may fill past the top; not without end */
-const PW_CEIL=99, PW_KEYS=2000;
+const PW_KEYS=2000;
 
 const pwHas=id=>typeof villageHas==="function"&&villageHas(id);
 
 /* ---------------- state ----------------
-   player.power = {n, at, open:{key:1}, seen}. `at` is when the next ⚡
-   started filling. A save can come from a file someone else wrote, so it
-   is read through this and cleaned once per object it is handed. */
+   player.power = {tried:{mode:1}, seen}. The ⚡ count, its clock and the
+   levels it had opened (v253) are gone: nothing costs anything to open
+   any more. `tried` is which opened modes the bar already pointed at. */
 let pwFor=null;
 function powerState(){
   let p=player.power;
   if(p&&pwFor===p)return p;
   if(!p||typeof p!=="object"||Array.isArray(p))p=player.power={};
-  const n=Math.floor(+p.n);
-  p.n=isFinite(n)?Math.max(0,Math.min(PW_CEIL,n)):PW_MAX0;
-  const at=+p.at;
-  p.at=isFinite(at)&&at>0?at:Date.now();
-  const o=(p.open&&typeof p.open==="object"&&!Array.isArray(p.open))?p.open:{}, clean={};
-  let k=0;
-  for(const key of Object.keys(o)){
-    if(k>=PW_KEYS)break;
-    if(typeof key==="string"&&key.length<=80&&key!=="__proto__"&&o[key]){clean[key]=1;k++;}
-  }
-  p.open=clean;
   const t=(p.tried&&typeof p.tried==="object"&&!Array.isArray(p.tried))?p.tried:{}, tc={};
   for(const m in PW_GATE)if(t[m])tc[m]=1;
   p.tried=tc;
   p.seen=p.seen?1:0;
+  delete p.n; delete p.at; delete p.open;
   pwFor=p;
   return p;
 }
-function powerMax(){
-  let m=PW_MAX0;
-  for(const id in PW_BUILD){ const b=PW_BUILD[id]; if(b.max&&b.max>m&&pwHas(id))m=b.max; }
-  return m;
-}
-function powerEvery(){
-  let m=PW_MIN0;
-  for(const id in PW_BUILD){ const b=PW_BUILD[id]; if(b.min&&b.min<m&&pwHas(id))m=b.min; }
-  return m*60000;
-}
-/* what there is right now, time counted in. A clock put back gives
-   nothing and takes nothing: the wait just starts again. */
-function powerNow(){
-  const p=powerState(), now=Date.now(), max=powerMax(), every=powerEvery();
-  if(p.at>now)p.at=now;
-  if(p.n>=max){p.at=now;return p.n;}
-  const k=Math.floor((now-p.at)/every);
-  if(k>0){ p.n=Math.min(max,p.n+k); p.at=p.n>=max?now:p.at+k*every; }
-  return p.n;
-}
-/* ms to the next ⚡, and to full; 0 when it is full */
-function powerNext(){
-  const n=powerNow(), p=powerState();
-  return n>=powerMax()?0:Math.max(0,p.at+powerEvery()-Date.now());
-}
-function powerFullIn(){
-  const n=powerNow(), max=powerMax();
-  return n>=max?0:powerNext()+(max-n-1)*powerEvery();
-}
-function powerGive(n){
-  n=Math.floor(+n); if(!(n>0))return;
-  powerNow();
-  const p=powerState();
-  p.n=Math.min(PW_CEIL,p.n+n);
-  if(p.n>=powerMax())p.at=Date.now();
-  pwBump(); pwSync();
-  if(typeof saveSoon==="function")saveSoon();
-}
-/* a level up, a new building: topped up to the max (never down from above it) */
-function powerFill(){
-  powerNow();
-  const p=powerState(), max=powerMax();
-  if(p.n<max){ p.n=max; p.at=Date.now(); pwBump(); }
-  pwSync();
-}
-function powerSpend(n){
-  powerNow();
-  const p=powerState(), max=powerMax();
-  if(p.n<n)return false;
-  const was=p.n; p.n-=n;
-  if(was>=max&&p.n<max)p.at=Date.now();     // the wait starts now, not when it was last full
-  p.seen=1;
-  pwSync();
-  if(typeof saveSoon==="function")saveSoon();
-  return true;
-}
+/* v253 spent and filled energy here. Kept as names that do nothing, so a
+   caller that still asks gets a free door and no error. */
+function powerGive(){}
+function powerFill(){}
+function powerCost(){ return 0; }
+function powerOwned(){ return true; }
+function powerTicket(key,go){ go(); return true; }
 
 /* ---------------- what is open ---------------- */
 /* a mode this save already played stays open whatever was built */
@@ -154,46 +80,11 @@ function powerGateOf(mode){
 /* the modes a building opens */
 function powerOpensOf(id){ return Object.keys(PW_GATE).filter(m=>PW_GATE[m]===id); }
 
-/* a level that is already yours: opened before, or solved before there was
-   any energy */
-function powerOwned(key){
-  if(!key)return true;
-  const p=powerState(); if(p.open[key])return true;
-  const P=player.projects||{}; if(P[key])return true;
-  if(player.stars&&player.stars[key]>0)return true;
-  if(player.pyTrack&&player.pyTrack[key])return true;
-  const m=/^pack_(.+)_\d+$/.exec(key); if(m&&P["pack_"+m[1]])return true;
-  return false;
-}
-function powerCost(key){ return powerOwned(key)?0:PW_LEVEL; }
-/* The door to every level outside the Academy: free if it is yours, one ⚡
-   the first time, and the empty card when there is none. Only the taps go
-   through here — mgEnter itself charges nothing, so a level the game opens
-   for its own reasons (a test, a link from a friend) is never billed. */
-function powerTicket(key,go){
-  if(powerOwned(key)){go();return true;}
-  if(powerSpend(PW_LEVEL)){
-    const p=powerState();
-    const ks=Object.keys(p.open); if(ks.length>=PW_KEYS)delete p.open[ks[0]];
-    p.open[key]=1;
-    go();
-    return true;
-  }
-  powerEmpty(PW_LEVEL);
-  return false;
-}
-
-/* ---------------- the clock, as words ---------------- */
-function pwClock(ms){
-  const s=Math.max(0,Math.ceil(ms/1000)), h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60;
-  const two=v=>(v<10?"0":"")+v;
-  return h?h+":"+two(m)+":"+two(x):m+":"+two(x);
-}
-
 /* ---------------- the cards ----------------
    A dialog over a dimmed screen, like 📤 Send to a friend (css/power.css):
-   each answers a tap the player just made — a level with no ⚡ left, a
-   mode that is still shut — and wants one answer. */
+   each answers a tap the player just made — a mode that is still shut, a
+   region of the path that is still shut, the day's three stops done — and
+   wants one answer. */
 let pwDlg=null, pwDlgT=0;
 function pwEl(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
 function pwKey(e){ if(e.key==="Escape"&&pwDlg){e.preventDefault();powerDialogClose();} }
@@ -237,34 +128,6 @@ function pwToWorld(){
   if(typeof navHome==="function")navHome();
   if(typeof villageIsOpen==="function"&&villageIsOpen()&&typeof villageCur==="function"&&villageCur()&&
      typeof villageCardOpen==="function")setTimeout(()=>villageCardOpen(),320);
-}
-function pwToToday(){
-  if(typeof powerSheet==="function")powerSheet();
-}
-/* "No ⚡ left": when the next one comes, and the two ways to more */
-function powerEmpty(need){
-  pwOpen(c=>{
-    c.classList.add("pw-empty");
-    c.appendChild(pwEl("div","pw-ic","⚡"));
-    c.appendChild(pwEl("div","pw-kick","Out of energy"));
-    const t=pwEl("div","pw-title");
-    t.appendChild(pwEl("span","pw-tl","Next one in"));
-    const clk=pwEl("b","pw-clock",pwClock(powerNext()));
-    t.appendChild(clk);
-    c.appendChild(t);
-    c.appendChild(pwEl("p","pw-how",need>=PW_WEAR?"A new piece of clothing takes 2 energy.":"A new level takes 1 energy. Levels you opened before are free."));
-    c.appendChild(pwEl("p","pw-how","Energy fills up by itself, and every building in your village makes it faster."));
-    const bs=pwEl("div","pw-btns");
-    pwBtn(bs,"pw-go","🏘️","Build in my world",pwToWorld);
-    if(typeof todayOn==="function"&&todayOn())pwBtn(bs,"pw-alt","📜","Today's tasks give more",pwToToday);
-    c.appendChild(bs);
-    pwDlgT=setInterval(()=>{
-      if(!pwDlg){clearInterval(pwDlgT);return;}
-      const ms=powerNext();
-      if(powerNow()>=need){ powerDialogClose(); return; }
-      const s=pwClock(ms); if(clk.textContent!==s)clk.textContent=s;
-    },1000);
-  },"Out of energy");
 }
 /* A mode that is still shut: which building opens it, and where that
    building is — on the site now, later in the plan, or after the journey */
@@ -319,22 +182,30 @@ function powerLocked(mode){
    what it does for energy, beside the perk it always had. Each label its
    own element: Hebrew matches whole text nodes. */
 function powerGiftHTML(id){
-  const B=PW_BUILD[id]||{}, opens=powerOpensOf(id);
+  const opens=powerOpensOf(id);
   let h='';
   for(const m of opens){
     const M=PW_MODES[m];
     h+='<div class="pw-gl"><span class="pw-gk">Opens</span><span class="pw-gv"><span aria-hidden="true">'+M.em+'</span> <span>'+M.name+'</span></span></div>';
   }
-  if(B.max)h+='<div class="pw-gl"><span class="pw-gk">Energy</span><span class="pw-gv"><span aria-hidden="true">⚡</span> <span>Holds '+B.max+'</span></span></div>';
-  if(B.min)h+='<div class="pw-gl"><span class="pw-gk">Energy</span><span class="pw-gv"><span aria-hidden="true">⚡</span> <span>One every '+B.min+' min</span></span></div>';
+  /* 🏝️ the next region of the Island Path (island.js) */
+  if(typeof ISL_GATE!=="undefined"&&typeof puzzlePack==="function")
+    for(const pid in ISL_GATE)if(ISL_GATE[pid]===id){
+      const p=puzzlePack(pid);
+      if(p)h+='<div class="pw-gl"><span class="pw-gk">Island Path</span><span class="pw-gv"><span aria-hidden="true">'+p.em+'</span> <span>'+p.name+'</span></span></div>';
+    }
+  /* 🌙 the night shift gets longer (night.js) */
+  const H=typeof NIGHT_BUILD!=="undefined"&&NIGHT_BUILD[id];
+  if(H)h+='<div class="pw-gl"><span class="pw-gk">Night shift</span><span class="pw-gv"><span aria-hidden="true">🌙</span> <span>'+H+' hours</span></span></div>';
   return h?'<div class="pw-gift">'+h+'</div>':'';
 }
 
 /* ---------------- the button at the top ----------------
-   A raised button in the HUD row (css/hud.css), like the market and the
-   order: what you have, and a tap opens the energy sheet. It comes when
-   it first matters — the Academy done, or the first ⚡ spent — so the
-   first lesson has nothing on it. */
+   The raised button at the top of the right-hand column (css/hud.css):
+   today's stops, 0/3 to 3/3 (today.js), and a tap opens the Today sheet.
+   It comes when it first matters — the Academy done — so the first lesson
+   has nothing on it. A dot when something waits: the night's report, or
+   the week's chest. */
 function pwShown(){
   const p=powerState();
   if(p.seen)return true;
@@ -348,61 +219,77 @@ function pwSync(){
   const show=pwShown();
   if(b.hidden===show)b.hidden=!show;
   if(!show)return;
-  const n=powerNow(), max=powerMax();
-  const claim=typeof todayClaimable==="function"&&todayClaimable();
-  const sig=n+"|"+max+"|"+(claim?1:0);
+  const n=typeof todayStops==="function"?todayStops():0, goal=typeof TODAY_GOAL!=="undefined"?TODAY_GOAL:3;
+  const wait=(typeof nightFresh==="function"&&nightFresh())||(typeof weekClaimable==="function"&&weekClaimable());
+  const sig=n+"|"+(wait?1:0);
   if(sig===pwHudSig)return;
   pwHudSig=sig;
-  const el=$("pwEl"); if(el&&el.textContent!==String(n))el.textContent=String(n);
-  b.classList.toggle("empty",n<=0);
-  b.classList.toggle("full",n>=max);
-  b.classList.toggle("badge",!!claim);
+  const t=Math.min(n,goal)+"/"+goal;
+  const el=$("pwEl"); if(el&&el.textContent!==t)el.textContent=t;
+  b.classList.toggle("full",n>=goal);
+  b.classList.toggle("empty",false);
+  b.classList.toggle("badge",!!wait);
 }
-/* a ⚡ came in: the bolt hops once */
+/* a stop came in: the button hops once */
 function pwBump(){
   const b=$("pwBtn"); if(!b||b.hidden)return;
   b.classList.remove("got"); void b.offsetWidth; b.classList.add("got");
 }
 
-/* ---------------- the sheet ----------------
-   The ⚡ button opens #quests, which is the energy sheet now: the meter
-   and its clock on top, today's three tasks (today.js), then the skills.
-   The random quests it used to hold are gone — today's tasks took their
-   place. */
+/* ---------------- the Today sheet ----------------
+   The button opens #quests, which is the Today sheet: last night's report
+   on top while it is new (night.js), the night shift, today's three stops
+   and the week (today.js), then the skills. */
+function powerHead(){
+  const q=$("quests"); if(!q)return;
+  const fresh=typeof nightFresh==="function"&&nightFresh();
+  const face=q.querySelector(".m-head .face"), h=q.querySelector(".m-head h3"), p=q.querySelector(".m-head h3+p");
+  const em=fresh?"🌙":"🏝️";
+  if(face&&face.dataset.em!==em){face.dataset.em=em;face.textContent=em;}
+  let t="Today", sub="Today's stops and the night shift.";
+  if(fresh){
+    const R=player.night.r;
+    t=typeof nightGreeting==="function"?nightGreeting():"Welcome back!";
+    sub="While you were away: "+(typeof nightAway==="function"?nightAway(R.away):"");
+  }
+  if(h&&h.dataset.v!==t){h.dataset.v=t;h.textContent=t;}
+  if(p&&p.dataset.v!==sub){p.dataset.v=sub;p.textContent=sub;}
+}
 function powerSheet(){
+  powerHead();
   if(typeof renderQuests==="function")renderQuests();
   $("quests").classList.add("open");
   if(typeof sfx==="function")sfx(560,.04);
 }
+/* the top of the sheet: the report while it is new, then the night shift */
 function powerCard(el){
-  const n=powerNow(), max=powerMax();
-  const c=document.createElement("div");c.className="pw-meter"+(n>=max?" full":"")+(n<=0?" none":"");
-  c.innerHTML='<div class="pw-mtop"><span class="pw-mic" aria-hidden="true">⚡</span>'+
-    '<b class="pw-mn"><span class="pw-n"></span><span class="pw-of">/</span><span class="pw-max"></span></b>'+
-    '<span class="pw-mline"><span class="pw-next-k">Next one in</span><b class="pw-next"></b>'+
-      '<b class="pw-full-k">Full</b></span></div>'+
-    '<div class="pw-bar" aria-hidden="true"><i></i></div>'+
-    '<div class="pw-mrate"><span class="pw-rv"></span><i aria-hidden="true">·</i><span class="pw-rmax"></span></div>'+
-    '<div class="pw-mhow">New levels take 1, a new piece of clothing 2. Levels you opened before are free.</div>';
+  if(typeof nightFresh==="function"&&nightFresh()&&typeof nightReport==="function")nightReport(el);
+  const H=typeof nightHours==="function"?nightHours():6;
+  const crew=typeof nightCrew==="function"?nightCrew():[];
+  const c=document.createElement("div");c.className="nt-card";
+  c.innerHTML='<div class="nt-ctop"><span class="nt-moon" aria-hidden="true">🌙</span>'+
+    '<div class="nt-ch"><b class="nt-ct"><span>Night shift</span><span class="nt-h"></span></b>'+
+    '<small class="nt-cs"></small></div></div>'+
+    '<div class="nt-how">When the game is closed, every robot that is running its program keeps working, up to this many hours. Each new building adds more.</div>'+
+    '<div class="nt-crew"></div>';
+  c.querySelector(".nt-h").textContent=H+" h";
+  c.querySelector(".nt-cs").textContent=!crew.length?"No robot is running. Press ▶ before you go.":
+    crew.length===1?"1 robot will work tonight":crew.length+" robots will work tonight";
+  const cr=c.querySelector(".nt-crew");
+  for(const r of robots){
+    const k=document.createElement("span");k.className="nt-chip"+(crew.includes(r)?" on":"");
+    const a=document.createElement("span");a.setAttribute("aria-hidden","true");a.textContent=crew.includes(r)?"▶":"💤";
+    const b=document.createElement("span");b.textContent=r.name;
+    k.appendChild(a);k.appendChild(b);cr.appendChild(k);
+  }
+  const n=typeof nightState==="function"?nightState():null;
+  if(n&&n.r&&n.seen){
+    const again=document.createElement("button");again.type="button";again.className="nt-again";
+    again.textContent="Last night's report";
+    again.addEventListener("click",()=>{ n.seen=0; powerHead(); renderQuests(); });
+    c.appendChild(again);
+  }
   el.appendChild(c);
-  pwCardLive();
-}
-/* the numbers move in place, once a second while the sheet is open */
-function pwCardLive(){
-  const c=document.querySelector("#questList .pw-meter"); if(!c)return;
-  const n=powerNow(), max=powerMax(), full=n>=max;
-  const set=(s,v)=>{const e=c.querySelector(s); if(e&&e.textContent!==v)e.textContent=v;};
-  set(".pw-n",String(n)); set(".pw-max",String(max));
-  set(".pw-next",full?"":pwClock(powerNext()));
-  set(".pw-rv","One every "+Math.round(powerEvery()/60000)+" min");
-  set(".pw-rmax","Holds "+max);
-  if(c.classList.contains("full")!==full)c.classList.toggle("full",full);
-  const nk=c.querySelector(".pw-next-k"), fk=c.querySelector(".pw-full-k");
-  if(nk&&nk.hidden!==full)nk.hidden=full;
-  if(fk&&fk.hidden===full)fk.hidden=!full;
-  const bar=c.querySelector(".pw-bar i");
-  const f=Math.max(0,Math.min(1,n/max)).toFixed(3);
-  if(bar&&bar.style.transform!=="scaleX("+f+")")bar.style.transform="scaleX("+f+")";
 }
 
 /* ---------------- "try what it opened" ----------------
@@ -461,9 +348,7 @@ if(typeof journeyNext==="function"){
 const _pwUpdateHud=window.updateHud;
 window.updateHud=function(){
   const r=_pwUpdateHud.apply(this,arguments);
-  try{pwSync();
-    const q=$("quests"); if(q&&q.classList.contains("open"))pwCardLive();
-  }catch(_){}
+  try{pwSync();}catch(_){}
   return r;
 };
 (function(){

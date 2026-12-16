@@ -1,0 +1,229 @@
+/* =====================================================================
+   🌙 The night report, the Today sheet, and 🗺️ the Island Path
+   (js/game/night.js, js/game/today.js, js/game/island.js)
+   ---------------------------------------------------------------------
+   Three surfaces, one look: the cards of the rest of the sheet (a glass
+   fill, a hairline, --r-card), gold only for the one commit on each, and
+   green for what is done. Nothing here moves on its own except the next
+   stop's glow, which is still under reduced motion (apple.css).
+   ===================================================================== */
+
+/* ---------------- the night report (top of the Today sheet) ---------------- */
+#questList .nt-rep{display:flex;flex-direction:column;gap:10px;margin:6px 0 14px;}
+#questList .nt-tot{display:flex;justify-content:space-around;gap:6px;padding:12px 10px;border-radius:var(--r-card);
+  background:rgba(138,212,255,.08);border:1px solid rgba(138,212,255,.24);}
+#questList .nt-cell{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;}
+#questList .nt-v{display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-lg);font-weight:var(--fw-bold);
+  color:var(--ink);font-variant-numeric:tabular-nums;}
+#questList .nt-v .ui-emoji{width:20px;height:20px;}
+#questList .nt-k{font-size:var(--fs-xs);font-weight:var(--fw-medium);color:var(--ink2);}
+#questList .nt-lab{margin:4px 2px 0;font-size:var(--fs-xs);font-weight:var(--fw-bold);letter-spacing:.08em;
+  text-transform:uppercase;color:var(--ink2);}
+:root[lang="he"] #questList .nt-lab{letter-spacing:0;}
+#questList .nt-bots{display:flex;flex-direction:column;border-radius:var(--r-card);
+  background:var(--glass-hi);border:1px solid var(--hair);overflow:hidden;}
+#questList .nt-bot{display:flex;align-items:center;gap:10px;min-height:60px;padding:8px 12px;}
+#questList .nt-bot + .nt-bot,#questList .nt-why + .nt-bot{border-top:1px solid var(--hair);}
+#questList .nt-face{flex:0 0 auto;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.06);}
+#questList .nt-mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+#questList .nt-nm{display:flex;flex-wrap:wrap;gap:0 5px;font-size:var(--fs-md);font-weight:var(--fw-bold);color:var(--ink);}
+#questList .nt-job{display:flex;align-items:center;gap:4px;font-size:var(--fs-sm);color:var(--ink2);line-height:1.35;}
+#questList .nt-job .ui-emoji{width:15px;height:15px;}
+#questList .nt-end{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:end;}
+#questList .nt-num{display:inline-flex;align-items:center;gap:3px;font-size:var(--fs-md);font-weight:var(--fw-bold);
+  color:var(--ink);font-variant-numeric:tabular-nums;}
+#questList .nt-num .ui-emoji{width:16px;height:16px;}
+#questList .nt-st{display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-xs);font-weight:var(--fw-bold);color:#8ff0a0;}
+#questList .nt-st .ui-emoji{width:13px;height:13px;}
+#questList .nt-bot.stop .nt-st{color:#ffb4a0;}
+#questList .nt-bot.stop .nt-st.ok{color:#8ff0a0;}
+#questList .nt-st b{font-variant-numeric:tabular-nums;}
+/* why it stopped, and the way to fix it, under its row */
+#questList .nt-why{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:0 12px 12px 62px;
+  font-size:var(--fs-sm);color:#ffcfbf;line-height:1.4;}
+:root[lang="he"] #questList .nt-why{padding:0 62px 12px 12px;}
+#questList .nt-fix{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:var(--r-ctl);
+  font-size:var(--fs-sm);font-weight:var(--fw-bold);
+  background:linear-gradient(180deg,var(--accent2),var(--accent));color:var(--accent-text);
+  border:0;border-bottom:3px solid var(--accent-deep);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45);}
+#questList .nt-fix .ui-emoji{width:16px;height:16px;}
+#questList .nt-fix:active{transform:scale(.97);transition:transform var(--dur-quick) var(--ease-settle);}
+#questList .nt-idle{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border-radius:var(--r-card);
+  font-size:var(--fs-sm);color:var(--ink2);line-height:1.4;background:rgba(255,255,255,.03);border:1px dashed var(--hair);}
+#questList .nt-idle .ui-emoji{width:18px;height:18px;flex:0 0 auto;}
+#questList .nt-built{display:flex;align-items:center;gap:12px;padding:12px;border-radius:var(--r-card);
+  background:rgba(255,214,107,.1);border:1px solid rgba(255,214,107,.42);}
+#questList .nt-built.nt-soon{background:rgba(155,140,255,.1);border-color:rgba(155,140,255,.42);}
+#questList .nt-bem{flex:0 0 auto;font-size:30px;line-height:1;}
+#questList .nt-bem .ui-emoji{width:32px;height:32px;}
+#questList .nt-go{width:100%;min-height:52px;border-radius:var(--r-ctl);display:flex;align-items:center;justify-content:center;
+  font-size:var(--fs-md);font-weight:var(--fw-bold);
+  background:linear-gradient(180deg,var(--accent2),var(--accent));color:var(--accent-text);
+  border:0;border-bottom:3px solid var(--accent-deep);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45);}
+#questList .nt-go:active{transform:scale(.98);transition:transform var(--dur-quick) var(--ease-settle);}
+
+/* ---------------- the night shift card ---------------- */
+#questList .nt-card{display:flex;flex-direction:column;gap:8px;margin:8px 0 4px;padding:12px 14px;border-radius:var(--r-card);
+  background:rgba(120,110,220,.12);border:1px solid rgba(160,150,255,.3);}
+#questList .nt-ctop{display:flex;align-items:center;gap:10px;}
+#questList .nt-moon{font-size:26px;line-height:1;}
+#questList .nt-moon .ui-emoji{width:28px;height:28px;}
+#questList .nt-ch{display:flex;flex-direction:column;gap:2px;min-width:0;}
+#questList .nt-ct{display:flex;align-items:baseline;gap:8px;font-size:var(--fs-lg);color:var(--ink);}
+#questList .nt-h{color:#cfc8ff;font-variant-numeric:tabular-nums;}
+#questList .nt-cs{font-size:var(--fs-sm);color:var(--ink2);}
+#questList .nt-how{font-size:var(--fs-sm);color:var(--ink2);line-height:1.4;}
+#questList .nt-crew{display:flex;flex-wrap:wrap;gap:6px;}
+#questList .nt-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px 4px 8px;border-radius:999px;
+  font-size:var(--fs-sm);font-weight:var(--fw-bold);color:var(--ink2);background:rgba(255,255,255,.06);}
+#questList .nt-chip.on{color:#8ff0a0;background:rgba(84,214,106,.14);}
+#questList .nt-chip .ui-emoji{width:14px;height:14px;}
+#questList .nt-again{align-self:flex-start;min-height:36px;padding:0 12px;border-radius:999px;
+  font-size:var(--fs-sm);font-weight:var(--fw-bold);color:var(--ink);background:rgba(255,255,255,.08);border:1px solid var(--hair);}
+
+/* ---------------- today's three, and the week ---------------- */
+#questList .td-stops{display:flex;align-items:center;gap:12px;padding:12px;border-radius:var(--r-card);
+  background:var(--glass-hi);border:1px solid var(--hair);}
+#questList .td-stops.done{border-color:rgba(84,214,106,.5);background:rgba(84,214,106,.08);}
+.td-boxes{display:inline-flex;gap:5px;flex:0 0 auto;}
+.td-box{width:24px;height:24px;border-radius:7px;border:2.5px solid #8d82c4;display:inline-flex;align-items:center;
+  justify-content:center;font-size:var(--fs-sm);font-weight:var(--fw-bold);color:#fff;}
+.td-box.on{background:#37c85c;border-color:#37c85c;}
+#questList .td-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+#questList .td-tx b{display:flex;flex-wrap:wrap;gap:0 5px;font-size:var(--fs-md);color:var(--ink);font-variant-numeric:tabular-nums;}
+#questList .td-tx small{font-size:var(--fs-sm);color:var(--ink2);line-height:1.35;}
+#questList .td-path{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;
+  border-radius:var(--r-ctl);font-size:var(--fs-sm);font-weight:var(--fw-bold);color:var(--ink);
+  background:rgba(255,255,255,.08);border:1px solid var(--hair);}
+#questList .td-path .ui-emoji{width:16px;height:16px;}
+#questList .td-none{padding:12px;border-radius:var(--r-card);background:var(--glass-hi);border:1px solid var(--hair);
+  font-size:var(--fs-sm);color:var(--ink2);line-height:1.4;}
+.wk-box{display:flex;flex-direction:column;gap:8px;margin-top:10px;padding:12px;border-radius:var(--r-card);
+  background:var(--glass-hi);border:1px solid var(--hair);text-align:start;width:100%;box-sizing:border-box;}
+.wk-h{font-size:var(--fs-md);font-weight:var(--fw-bold);color:var(--ink);}
+.wk-dots{display:flex;justify-content:space-between;gap:2px;direction:ltr;}
+:root[lang="he"] .wk-dots{direction:rtl;}
+.wk-day{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;}
+.wk-o{width:32px;height:32px;border-radius:50%;border:2.5px solid #5b4f8f;display:flex;align-items:center;justify-content:center;
+  font-size:var(--fs-md);font-weight:var(--fw-bold);color:#fff;box-sizing:border-box;}
+.wk-day.on .wk-o{background:#37c85c;border-color:#37c85c;}
+.wk-day.now .wk-o{box-shadow:0 0 0 2px rgba(255,214,107,.9);}
+.wk-l{font-size:var(--fs-xs);font-weight:var(--fw-bold);color:var(--ink2);}
+.wk-line{margin:0;font-size:var(--fs-sm);color:var(--ink2);line-height:1.4;}
+#questList .wk-chest{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:var(--r-ctl);
+  background:rgba(255,255,255,.04);border:1px dashed var(--hair);}
+#questList .wk-chest.ready{border-style:solid;border-color:rgba(255,214,107,.55);background:rgba(255,214,107,.1);}
+#questList .wk-chest.open{opacity:.62;}
+#questList .wk-gem{font-size:24px;line-height:1;}
+#questList .wk-gem .ui-emoji{width:26px;height:26px;}
+#questList .wk-cm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+#questList .wk-cm b{font-size:var(--fs-md);color:var(--ink);}
+#questList .wk-cm small{font-size:var(--fs-sm);color:var(--ink2);}
+#questList .wk-cm .ui-emoji{width:13px;height:13px;}
+/* the day's three done: the week inside the card */
+#pwDlg .wk-box{margin-top:6px;}
+
+/* ---------------- 🌙 a site that is ready for the night ---------------- */
+#vilCard .vc-night{display:flex;align-items:center;gap:12px;margin:8px 0;padding:12px;border-radius:var(--r-card);
+  background:rgba(120,110,220,.14);border:1px solid rgba(160,150,255,.34);}
+#vilCard .vc-moon{font-size:28px;line-height:1;}
+#vilCard .vc-moon .ui-emoji{width:30px;height:30px;}
+
+/* ---------------- 🗺️ the Island Path ---------------- */
+#projList .isl-sec{display:flex;flex-direction:column;gap:14px;padding-bottom:10px;}
+#projList .isl-today{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--r-card);
+  background:var(--glass-hi);border:1px solid var(--hair);}
+#projList .isl-today.done{border-color:rgba(84,214,106,.5);background:rgba(84,214,106,.08);}
+#projList .isl-tk{font-size:var(--fs-md);color:var(--ink);flex:1;}
+#projList .isl-tn{display:inline-flex;gap:4px;font-size:var(--fs-sm);font-weight:var(--fw-bold);color:var(--ink2);
+  font-variant-numeric:tabular-nums;}
+#projList .isl-acad{font-size:var(--fs-sm);color:var(--ink2);line-height:1.4;}
+#projList .isl-acad .ui-emoji{width:20px;height:20px;flex:0 0 auto;}
+#projList .isl-acad > span:first-child{display:inline-flex;width:20px;height:20px;align-items:center;justify-content:center;line-height:1;flex:0 0 auto;}
+/* a region: its name over its own stretch of island */
+#projList .isl-reg{position:relative;border-radius:22px;overflow:hidden;
+  background:linear-gradient(180deg,#3b8fd6,#2f7bc0);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);}
+/* a fixed height: the emoji turn into icon art a moment after the page is
+   drawn, and a row that grew then moved a restored scroll (test/pages.js) */
+#projList .isl-rh{display:flex;align-items:center;gap:8px;padding:12px 14px 4px;height:52px;box-sizing:border-box;}
+#projList .isl-rn{display:inline-flex;gap:4px;padding:3px 9px;border-radius:999px;font-size:var(--fs-xs);font-weight:var(--fw-bold);
+  color:#fff;background:rgba(36,27,69,.6);white-space:nowrap;}
+#projList .isl-rt{flex:1;min-width:0;display:flex;align-items:center;gap:6px;font-size:var(--fs-lg);color:#fff;
+  text-shadow:0 1px 2px rgba(0,0,0,.35);}
+#projList .isl-rem{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;line-height:1;flex:0 0 auto;}
+#projList .isl-rem .ui-emoji{width:22px;height:22px;}
+#projList .isl-rh .star-sum{display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:999px;
+  font-size:var(--fs-sm);font-weight:var(--fw-bold);color:#fff;background:rgba(36,27,69,.6);font-variant-numeric:tabular-nums;}
+#projList .isl-teach{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 14px 0;font-size:var(--fs-sm);
+  color:#eaf4ff;}
+#projList .isl-abil{display:inline-flex;align-items:center;gap:5px;padding:3px 10px 3px 8px;border-radius:999px;
+  font-weight:var(--fw-bold);color:#3a2800;background:#ffd66b;}
+#projList .isl-teach.got .isl-abil{background:#8ff0a0;color:#0f3d1b;}
+#projList .isl-abil .ui-emoji{width:15px;height:15px;}
+/* the island under the road: sand round grass */
+#projList .isl-map{position:relative;margin:10px 12px 12px;border-radius:30px;
+  background:#6cc04a;box-shadow:0 0 0 7px #e9cf8e,inset 0 -6px 0 rgba(0,0,0,.08);}
+#projList .isl-road{position:absolute;inset:0;width:100%;height:100%;overflow:visible;}
+#projList .isl-sand{fill:none;stroke:#f6e3a6;stroke-width:16;stroke-linecap:round;opacity:.92;}
+#projList .isl-dash{fill:none;stroke:#d9b968;stroke-width:3;stroke-linecap:round;stroke-dasharray:2 12;}
+/* a stop: a round button on the road */
+#projList .isl-stop{position:absolute;width:50px;height:50px;margin:-25px 0 0 -25px;padding:0;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font:inherit;cursor:pointer;
+  background:#3a2c68;border:3px solid #8d82c4;color:#cfc8ff;}
+#projList .isl-stop::after{content:"";position:absolute;inset:-6px;border-radius:50%;}
+#projList .isl-num{font-size:var(--fs-md);font-weight:var(--fw-bold);font-variant-numeric:tabular-nums;}
+#projList .isl-stop.done{background:#37c85c;border-color:#1f7a3a;color:#fff;}
+#projList .isl-ok{font-size:var(--fs-xl);font-weight:var(--fw-bold);line-height:1;}
+#projList .isl-stop .star-mini{position:absolute;top:100%;left:50%;transform:translate(-50%,3px);display:flex;gap:1px;
+  white-space:nowrap;}
+#projList .isl-stop.now{width:60px;height:60px;margin:-30px 0 0 -30px;background:#2b2050;border:4px solid #ffd66b;
+  box-shadow:0 0 0 8px rgba(255,214,107,.3);}
+#projList .isl-bot{width:46px;height:46px;}
+#projList .isl-stop:active{transform:scale(.94);transition:transform var(--dur-quick) var(--ease-settle);}
+#projList .isl-stop[aria-disabled="true"]{cursor:default;}
+/* the next stop's name, beside it */
+#projList .isl-tag{position:absolute;margin:-24px 0 0 40px;display:flex;flex-direction:column;align-items:flex-start;gap:1px;
+  max-width:52%;padding:6px 10px;border-radius:12px;font:inherit;text-align:start;cursor:pointer;
+  background:#241b45;border:1px solid rgba(255,214,107,.6);color:var(--ink);}
+#projList .isl-tag.left{transform:translateX(-100%);margin-left:-40px;}
+#projList .isl-tag b{display:flex;align-items:center;gap:5px;font-size:var(--fs-sm);line-height:1.25;}
+#projList .isl-tag b .ui-emoji{width:16px;height:16px;flex:0 0 auto;}
+#projList .isl-tag small{font-size:var(--fs-xs);font-weight:var(--fw-bold);color:#ffd66b;}
+#projList .isl-goal{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;display:flex;align-items:center;
+  justify-content:center;font-size:30px;line-height:1;opacity:.55;}
+#projList .isl-goal.done{opacity:1;}
+#projList .isl-goal .ui-emoji{width:32px;height:32px;}
+/* a shut region: dim, and a card over its middle that says why */
+#projList .isl-reg.shut .isl-map{filter:saturate(.35) brightness(.7);}
+#projList .isl-lock{position:absolute;left:50%;top:50%;transform:translate(-50%,-30%);width:min(86%,300px);
+  display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 14px 12px;border-radius:var(--r-card);
+  text-align:center;background:rgba(36,27,69,.96);border:1px solid rgba(255,214,107,.35);box-shadow:0 12px 28px rgba(0,0,0,.4);}
+#projList .isl-lic{font-size:26px;line-height:1;display:inline-flex;width:28px;height:28px;align-items:center;justify-content:center;}
+#projList .isl-lic .ui-emoji{width:28px;height:28px;}
+#projList .isl-lt{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:var(--fs-md);color:var(--ink2);
+  line-height:1.35;}
+#projList .isl-bld{display:inline-flex;align-items:center;gap:6px;padding:5px 12px 5px 9px;border-radius:999px;
+  font-size:var(--fs-md);color:var(--ink);background:rgba(255,214,107,.12);border:1px solid rgba(255,214,107,.3);}
+#projList .isl-bld .ui-emoji{width:20px;height:20px;}
+#projList .isl-go{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:var(--r-ctl);
+  font-size:var(--fs-md);font-weight:var(--fw-bold);
+  background:linear-gradient(180deg,var(--accent2),var(--accent));color:var(--accent-text);
+  border:0;border-bottom:3px solid var(--accent-deep);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45);}
+#projList .isl-go .ui-emoji{width:18px;height:18px;}
+#projList .isl-end{display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 0 4px;height:32px;box-sizing:border-box;
+  font-size:var(--fs-sm);color:var(--ink2);}
+#projList .isl-end .ui-emoji{width:18px;height:18px;}
+#projList .isl-eem{display:inline-flex;width:18px;height:18px;align-items:center;justify-content:center;line-height:1;}
+
+/* ---------------- "your robots learned" (the win card) ---------------- */
+#ccCele .isl-blks{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:10px 0 2px;}
+#ccCele .isl-blk{display:inline-flex;align-items:center;gap:4px;padding:6px 11px;border-radius:10px;
+  font-size:var(--fs-sm);font-weight:var(--fw-bold);color:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2);}
+#ccCele .isl-blk .ui-emoji{width:16px;height:16px;}
+#ccCele .isl-from{display:flex;justify-content:center;gap:4px;margin-top:8px;font-size:var(--fs-sm);opacity:.85;}
+#ccCele .isl-from .ui-emoji{width:15px;height:15px;}
+
+@media (prefers-contrast:more){
+  #projList .isl-stop{border-color:#fff;}
+  #projList .isl-lock{border-color:rgba(255,255,255,.7);}
+}

@@ -1,0 +1,256 @@
+/* 🌙 The night shift and the building that goes up overnight
+   (js/game/night.js, js/game/village.js).
+
+   The rules a child relies on: a robot that was running when the game
+   closed keeps working while it is closed, for at most the night's hours;
+   what it brought is really there in the morning; a robot that stopped is
+   named with the reason, and the report's button goes straight to its
+   program; a robot that was not running rests; a short break is not a
+   night and a clock put back gives nothing; a build site that has
+   everything goes up at the first dawn after it filled, so one building a
+   day; and the morning report is seen BEFORE the new building's card.
+   Run: NODE_PATH=/opt/node22/lib/node_modules /opt/node22/bin/node test/night.js */
+const { chromium } = require('playwright');
+const fs = require('fs');
+const path = require('path');
+const ROOT = path.join(__dirname, '..');
+const CHROME = process.env.CHROME_PATH || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
+const LAUNCH = fs.existsSync(CHROME) ? { executablePath: CHROME } : {};
+const APP = 'file://' + path.join(ROOT, 'index.html');
+
+let pass = 0, fail = 0;
+const ck = (n, ok, d) => { ok ? pass++ : fail++;
+  console.log((ok ? '  ✅ ' : '  ❌ ') + n + (ok ? '' : ' — ' + JSON.stringify(d))); };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+async function boot(b, locale) {
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale });
+  const pg = await ctx.newPage();
+  const errs = [];
+  pg.on('pageerror', e => errs.push(String(e)));
+  await pg.goto(APP); await wait(1100);
+  await pg.selectOption('#ageMonth', '6');
+  await pg.selectOption('#ageYear', String(new Date().getFullYear() - 30));
+  await pg.click('#ageGo'); await wait(400);
+  await pg.evaluate(() => $('playBtn').click()); await wait(1500);
+  /* a player on day two: the Academy done, the journey done, the Camp built */
+  await pg.evaluate(() => {
+    player.academy = player.academy || {}; TUTS.slice(0, ACADEMY_CORE).forEach(t => player.academy[t.id] = 1);
+    if (mgState) mgExit(false); navHome(); muted = true;
+    player.fresh = false; tut.done = true;
+    totals.collected = Math.max(200, totals.collected); totals.earned = Math.max(600, totals.earned); player.orders = 1;
+    const js = journeyState(); for (const s of JOURNEY) js.claimed[s.id] = 1;
+    const v = villageState(); v.open = 1; v.n = 1; v.got = {}; v.ready = 0; villageSync();
+    checkUnlocks(); HELD.length = 0; document.querySelectorAll('#ccCele').forEach(e => e.remove());
+    window.__loop = (res, act, to) => [{ t: 'forever', uid: 'f' + res + to, body: [{ t: 'goNear', opt: res }, { t: act },
+      { t: 'if', cond: 'bagFull', body: [{ t: 'goNear', opt: to }, { t: 'drop' }], els: [] }] }];
+    window.__go = (r, prog) => { r.program = prog; r.frames = [{ blocks: r.program, i: 0, reps: 1 }]; r.running = true; r.wait = 0; };
+    window.__night = (away, from) => new Promise(res => nightRun(away, from, res));
+    updateHud();
+  });
+  return { pg, errs };
+}
+
+(async () => {
+  const b = await chromium.launch(LAUNCH);
+  const { pg, errs } = await boot(b, 'en-US');
+
+  console.log('▶ how long a night is');
+  const H = await pg.evaluate(() => {
+    const v = villageState(), out = {};
+    v.n = 0; out.none = nightHours();
+    v.n = 1; out.camp = nightHours();
+    v.n = 6; out.all = nightHours();
+    v.n = 1;
+    return out;
+  });
+  ck('six hours to start, eight with the Builders\' Camp, sixteen with the whole village',
+    H.none === 6 && H.camp === 8 && H.all === 16, H);
+
+  console.log('▶ a robot that was running is still running after a reload');
+  const R0 = await pg.evaluate(() => {
+    while (robots.length < 4) { const p = robotSpot(); robots.push(makeRobot(p.x, p.y)); }
+    __go(robots[0], __loop('tree', 'chop', 'market'));
+    robots[1].running = false; robots[1].program = [{ t: 'chop', uid: 'c1' }];
+    const d = buildSave();
+    const run = d.robots.map(r => r.run);
+    robots[0].running = false;
+    applySave(JSON.parse(JSON.stringify(d)));
+    return { run, back: robots[0].running, at: robots[0].frames && robots[0].frames.length === 1 && robots[0].frames[0].i === 0,
+      idle: robots[1].running };
+  });
+  ck('the save says which robots were running', R0.run[0] === 1 && R0.run[1] === 0, R0);
+  ck('…and those start again from the top of their program, the others stay still', R0.back && R0.at && R0.idle === false, R0);
+
+  console.log('▶ a night of 9 hours 36 minutes');
+  const N = await pg.evaluate(async () => {
+    const v = villageState(); v.n = 1; v.got = {}; v.ready = 0;
+    __go(robots[0], __loop('tree', 'chop', 'market'));                     // works all night
+    __go(robots[1], [{ t: 'goNear', uid: 'g', opt: 'tree' }, { t: 'chop', uid: 'c' }]);  // its program ends
+    __go(robots[2], [{ t: 'forever', uid: 'f2', body: [{ t: 'goNear', uid: 'g2', opt: 'tree' }, { t: 'chop', uid: 'c2' }] }]); // never empties its bag
+    robots[3].running = false; robots[3].program = [];                        // rests
+    const idlePos = [robots[3].x, robots[3].y];
+    const c0 = coins, e0 = totals.earned, k0 = totals.collected;
+    const away = 9.6 * 3600000, from = Date.now() - away;
+    const t0 = performance.now();
+    const R = await __night(away, from);
+    const ms = performance.now() - t0;
+    const by = n => R.bots.find(x => x.name === robots[n].name) || null;
+    return { ms, hours: R.hours, cap: R.cap, nb: R.bots.length, idle: R.idle, coins: coins - c0, rc: R.coins,
+      earned: totals.earned - e0, got: totals.collected - k0, tot: R.tot,
+      b0: by(0), b1: by(1), b2: by(2), idleStill: robots[3].x === idlePos[0] && robots[3].y === idlePos[1] && !robots[3].running,
+      sound: typeof sfx === 'function' && !/function\(\)\{\}/.test(String(window.sfx).replace(/\s/g, '')),
+      busy: nightBusy };
+  });
+  console.log(`    (the night took ${Math.round(N.ms)} ms here)`);
+  ck('the robots worked the night\'s hours, not the whole absence', N.hours === 8 && N.cap === 8, N);
+  ck('three robots in the report; the one that was not running is listed as resting',
+    N.nb === 3 && N.idle.length === 1, N);
+  ck('what was sold is really in the purse, and counted (a level-up\'s coins on top, never multiplied by the night)',
+    N.rc > 0 && N.coins >= N.rc && N.coins - N.rc < 400 && N.earned >= N.rc * 0.9 && N.got > 0, N);
+  ck('the robot on a forever loop worked all night', N.b0 && !N.b0.stop && N.b0.to === 'market' && N.b0.res === 'wood', N.b0);
+  ck('a program that came to an end is named as the reason', N.b1 && N.b1.stop && N.b1.stop.why === 'ended', N.b1);
+  ck('a bag that filled and was never emptied is named as the reason', N.b2 && N.b2.stop && N.b2.stop.why === 'bag', N.b2);
+  ck('a stop has a time between going and coming back',
+    [N.b1, N.b2].every(x => x && x.stop.at >= Date.now() - 9.6 * 3600000 - 60000 && x.stop.at <= Date.now()), [N.b1, N.b2]);
+  ck('the resting robot did not move', N.idleStill, N);
+  ck('the world\'s sounds and the HUD are back on after the night', N.sound && N.busy === false, N);
+  ck('a night is worked out quickly (under 4 s even here)', N.ms < 4000, Math.round(N.ms));
+
+  console.log('▶ what is not a night');
+  const no = await pg.evaluate(() => {
+    const out = {};
+    out.short = nightCheck(10 * 60000, Date.now() - 10 * 60000);
+    out.back = nightCheck(-3600000, Date.now() + 3600000);
+    const all = robots.map(r => r.running); robots.forEach(r => r.running = false);
+    out.nobody = nightCheck(8 * 3600000, Date.now() - 8 * 3600000);
+    robots.forEach((r, i) => r.running = all[i]);
+    const f = player.fresh, ac = player.academy, lv = player.level; player.academy = {}; player.fresh = true; player.level = 1;
+    out.lesson = nightCheck(8 * 3600000, Date.now() - 8 * 3600000);
+    player.academy = ac; player.fresh = f; player.level = lv;
+    return out;
+  });
+  ck('ten minutes away is not a night, and a clock put back gives nothing', no.short === false && no.back === false, no);
+  ck('no robot running and nothing to build: no report', no.nobody === false, no);
+  ck('before the Academy is done there is no night', no.lesson === false, no);
+
+  console.log('▶ a build site that has everything waits for the night');
+  const B = await pg.evaluate(async () => {
+    const w = ms => new Promise(r => setTimeout(r, ms));
+    window.ccBuildNow = 0;
+    const v = villageState(); v.n = 1; v.ready = 0;
+    const st = villageCur(); v.got = Object.assign({}, st.need);
+    const n0 = v.n;
+    const out = {};
+    out.check = villageCheck();
+    out.ready = !!v.ready; out.n = v.n === n0; out.due = villageDue();
+    out.bar = villageStep() && villageStep().title;
+    /* the same day, after dawn: still waiting. The next day after dawn: built */
+    const d = new Date(); d.setHours(VIL_DAWN + 1, 0, 0, 0);
+    v.ready = d.getTime() - 86400000;           // yesterday after dawn
+    out.dueNext = villageDue();
+    const y = new Date(); y.setHours(VIL_DAWN - 1, 0, 0, 0);
+    v.ready = y.getTime();                      // today, before dawn
+    out.dueBefore = villageDue();
+    v.ready = Date.now() - 60000;
+    if (new Date().getHours() >= VIL_DAWN) out.dueSame = villageDue();
+    return out;
+  });
+  ck('a full site is ready, not built', B.check === false && B.ready && B.n && B.due === false, B);
+  ck('the bar says the builders work tonight', /Built tonight/.test(B.bar || ''), B.bar);
+  ck('it goes up at the first dawn after it filled, not before', B.dueNext === true && B.dueBefore === true && B.dueSame !== true, B);
+
+  console.log('▶ the morning: the report first, then the building');
+  const M = await pg.evaluate(async () => {
+    const w = ms => new Promise(r => setTimeout(r, ms));
+    const out = {};
+    const v = villageState(), st = villageCur();
+    v.got = Object.assign({}, st.need);
+    const y = new Date(); y.setDate(y.getDate() - 1); y.setHours(22, 0, 0, 0);
+    v.ready = y.getTime();
+    __go(robots[0], __loop('tree', 'chop', 'market'));
+    HELD.length = 0; document.querySelectorAll('#ccCele').forEach(e => e.remove()); navHome();
+    /* the game opens on the save: the world ticks before the night is read */
+    nightFrom = y.getTime();
+    updateHud();
+    out.builtEarly = v.n;
+    out.celeEarly = !!document.querySelector('#ccCele');
+    nightBoot();
+    for (let i = 0; i < 80 && !$('quests').classList.contains('open'); i++) await w(100);
+    out.sheet = $('quests').classList.contains('open');
+    out.cele = !!document.querySelector('#ccCele');
+    out.title = document.querySelector('#quests .m-head h3').textContent;
+    out.list = $('questList').textContent;
+    out.firstIsBuilt = !!document.querySelector('#questList .nt-rep > .nt-built:first-child');
+    out.badge = $('pwBtn').classList.contains('badge');
+    out.n = v.n;
+    const go = document.querySelector('#questList .nt-go');
+    go.click();
+    await w(400);
+    out.closed = !$('quests').classList.contains('open');
+    for (let i = 0; i < 40 && !document.querySelector('#ccCele'); i++) await w(100);
+    out.after = document.querySelector('#ccCele') ? document.querySelector('#ccCele').textContent : '';
+    out.seen = nightState().seen;
+    out.badgeAfter = $('pwBtn').classList.contains('badge');
+    document.querySelectorAll('#ccCele').forEach(e => e.remove()); HELD.length = 0;
+    return out;
+  });
+  ck('the building waits while the report is still to come', M.celeEarly === false, M);
+  ck('the report opens on its own, with a greeting', M.sheet && !M.cele && /Good morning|Welcome back/.test(M.title), M);
+  ck('what went up overnight is the first thing in it', M.firstIsBuilt && /Built overnight/.test(M.list) && M.n === 2, M);
+  ck('the 🏝️ button carries a dot until it is read', M.badge && !M.badgeAfter, M);
+  ck('"Collect it all" goes back to the world, and the building\'s card follows', M.closed && /BUILT|Sawmill/.test(M.after) && M.seen === 1, M);
+
+  console.log('▶ the report\'s button goes to the program');
+  const F = await pg.evaluate(async () => {
+    const w = ms => new Promise(r => setTimeout(r, ms));
+    const n = nightState();
+    n.r = { at: Date.now(), from: Date.now() - 8 * 3600000, away: 8 * 3600000, hours: 8, cap: 8, idle: [], tot: { wood: 4 }, coins: 0, built: [],
+      bots: [{ name: robots[2].name, kind: 'robo', color: robots[2].color, idx: 2, res: 'wood', n: 4, to: 'bag', coins: 0,
+        stop: { at: Date.now() - 3600000, why: 'bag' } }] };
+    n.seen = 0;
+    powerSheet(); await w(500);
+    const out = { why: ($('questList').querySelector('.nt-why') || {}).textContent || '' };
+    $('questList').querySelector('.nt-fix').click(); await w(600);
+    out.sel = selRobot; out.closed = !$('quests').classList.contains('open');
+    out.editor = $('editor').classList.contains('open');
+    navHome(); await w(300);
+    return out;
+  });
+  ck('a stopped robot says why, with a button', /full/.test(F.why) && /Fix the program/.test(F.why), F);
+  ck('the button opens that robot\'s program', F.sel === 2 && F.closed && F.editor, F);
+
+  console.log('▶ a save from a file');
+  const S = await pg.evaluate(() => {
+    player.night = { r: 'x', seen: 'yes' }; const a = nightState();
+    player.night = [1]; const b2 = nightState();
+    player.night = { r: { bots: 3 } }; const c = nightState();
+    return { a: a.r === null && a.seen === 1, b: !Array.isArray(player.night) && b2.seen === 0, c: c.r === null };
+  });
+  ck('a report of the wrong shape is dropped, not drawn', S.a && S.b && S.c, S);
+
+  console.log('▶ in Hebrew');
+  const he = await boot(b, 'he-IL');
+  const heOut = await he.pg.evaluate(async () => {
+    const w = ms => new Promise(r => setTimeout(r, ms));
+    while (robots.length < 2) { const p = robotSpot(); robots.push(makeRobot(p.x, p.y)); }
+    __go(robots[0], __loop('tree', 'chop', 'market'));
+    __go(robots[1], [{ t: 'goNear', uid: 'g', opt: 'tree' }, { t: 'chop', uid: 'c' }]);
+    const R = await __night(9 * 3600000, Date.now() - 9 * 3600000);
+    R.built = ['camp']; R.ready = null;
+    const n = nightState(); n.r = R; n.seen = 0;
+    powerSheet(); await w(600);
+    const names = robots.map(r => r.name);
+    let t = document.querySelector('#quests .m-head').textContent + ' ' + $('questList').textContent;
+    for (const nm of names) t = t.split(nm).join(' ');
+    return { t, btn: $('pwBtn').getAttribute('aria-label') };
+  });
+  const latin = s => (s.match(/[A-Za-z]{3,}/g) || []);
+  ck('the morning report is Hebrew (robots\' names aside)', latin(heOut.t).length === 0 && /בוקר טוב|ברוך שובך/.test(heOut.t), latin(heOut.t));
+  ck('VoiceOver reads the 🏝️ button in Hebrew', heOut.btn === 'היום', heOut.btn);
+
+  ck('no page errors', errs.length === 0 && he.errs.length === 0, errs.concat(he.errs));
+  console.log(`\n${pass} passed, ${fail} failed`);
+  await b.close();
+  process.exit(fail ? 1 : 0);
+})();

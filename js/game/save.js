@@ -8,7 +8,8 @@ let saveOwner=null;
 function buildSave(){
   return {v:2,owner:(typeof sbUser!=="undefined"&&sbUser)?sbUser.uid:saveOwner,savedAt:Date.now(),seed,coins,stash,totals,unlocks,muted,musicOff,sheetFull,lang,selRobot,tutDone:tut.done,player,skills,
     robots:robots.map(r=>({x:r.x,y:r.y,dir:r.dir,kind:r.kind||"robo",name:r.name,color:r.color,inv:r.inv,cap:r.cap,speed:r.speed,energy:r.energy,program:packProg(r),vars:r.vars,hat:r.hat,outfit:r.outfit,shoes:r.shoes,
-      py:typeof pyKept==="function"?pyKept(r):undefined})),   // the Python as the player typed it, notes and all
+      py:typeof pyKept==="function"?pyKept(r):undefined,      // the Python as the player typed it, notes and all
+      run:r.running?1:0})),                                    // 🌙 running when the game closed: it works the night (night.js)
     objects:[...objects.entries()].map(([k2,o])=>{
       const c={...o};
       if(c.growAt!==undefined){c.growIn=Math.max(0,c.growAt-now);delete c.growAt;} // timers as ms-remaining
@@ -139,11 +140,19 @@ function applySave(d){
         energy:rd.energy==null?100:rd.energy});
       applyProg(r,rd.program); // an array (old saves) or {main,routines} — both load
       if(typeof pyRestore==="function")pyRestore(r,rd.py);
+      /* 🌙 a robot that was running keeps running, from its program's start */
+      if(rd.run&&typeof robotResume==="function")robotResume(r);
       return r;
     });
     selRobot=clamp(d.selRobot||0,0,robots.length-1);
     // fast-forward growth and respawns by the real time spent away (sim clock restarts at 0)
     const elapsed=Math.max(0,Date.now()-(d.savedAt||Date.now()));
+    /* 🌙 the night shift counts from here once the game starts (night.js) */
+    if(typeof nightFrom!=="undefined"){
+      nightFrom=+d.savedAt>0&&+d.savedAt<=Date.now()?+d.savedAt:0;
+      /* a save adopted mid-game (the cloud's) is read at once */
+      if(typeof started!=="undefined"&&started&&typeof nightBoot==="function")setTimeout(nightBoot,600);
+    }
     let grew=0,back=0;
     for(const [,o] of objects){
       if(o.type==="tree"&&o.stage<2){
