@@ -145,7 +145,10 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     more.remove();
     // 5. finishing a journey step says what was done; the bar says what is next
     await home(); $('toasts').innerHTML = '';
-    const st = journeyState(), first = JOURNEY.find(j => !st.claimed[j.id]);
+    /* (graduating is cheered once, by the Academy's own card, since v256:
+       the step after it is the first the journey cheers itself) */
+    const st = journeyState(); st.claimed.academy = 1;
+    const first = JOURNEY.find(j => !st.claimed[j.id]);
     const was = first.done; first.done = () => true;
     journeyCheck(); await w(300);
     first.done = was;

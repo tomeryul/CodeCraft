@@ -46,9 +46,30 @@ function skillXP(name,n){
   s.xp+=n;
   while(s.lvl<SKILL_MAX&&s.xp>=skillNeed(s.lvl)){
     s.xp-=skillNeed(s.lvl);s.lvl++;
-    const d=SKILL_DEFS[name];
-    const msg=d.em+" "+d.name+" Lv "+s.lvl+"! "+d.perk(s.lvl);
-    whenCalm("skill:"+name+s.lvl,()=>{confetti();sfx(700,.09);sfx(940,.09,.11);bigToast(msg);},Infinity,false,3000);
+    skillUpSoon(name,s.lvl);
   }
+}
+/* A skill going up is the world working, not a moment to stop for: four
+   robots used to set off a big card and confetti every few minutes, on
+   top of everything else the world had to say (18 messages in two
+   minutes, v255). Now the level-ups of a few seconds are one small line —
+   "🏅 Skills up: 🪓 2 · 🏃 2" — said when the world is calm. The perks are
+   on the Skills page. Made overnight, they are the morning report's. */
+const skillUps={}; let skillUpT=0, skillUpLast=0;
+function skillUpSoon(name,lvl){
+  if(typeof nightBusy!=="undefined"&&nightBusy)return;
+  skillUps[name]=lvl;
+  if(skillUpT)return;               // the line already coming says this one too
+  /* a few seconds to gather, and at most one line every half minute */
+  const wait=Math.max(3000,skillUpLast+30000-Date.now());
+  skillUpT=setTimeout(()=>{skillUpT=0;whenCalm("skills",skillUpSay,Infinity,false,1500);},wait);
+}
+function skillUpSay(){
+  const ks=Object.keys(skillUps); if(!ks.length)return;
+  const line=ks.map(k=>SKILL_DEFS[k].em+" "+skillUps[k]).join(" · ");
+  for(const k of ks)delete skillUps[k];
+  skillUpLast=Date.now();
+  sfx(700,.06);
+  toast("🏅 Skills up: "+line);
 }
 const key=(x,y)=>y*W+x;

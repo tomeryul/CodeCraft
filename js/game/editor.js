@@ -1,6 +1,10 @@
 "use strict";
 /* ---------------- editor UI ---------------- */
 let selBlock=null, elseSel=null;
+/* the container addBlock picked by itself: its bar says only where the
+   next block goes (updateSelUI); the move/copy/delete row is for a block
+   the child picked */
+let selAuto=null;
 function findList(list,blk){
   for(let i=0;i<list.length;i++){
     if(list[i]===blk)return {list,i};
@@ -121,6 +125,13 @@ function updateUndoBtns(){
   $("redoBtn").style.opacity=(r.redoS&&r.redoS.length)?"1":".35";
 }
 $("undoBtn").addEventListener("click",doUndo);
+/* in a level a tap on the program's empty space lets go of the selection,
+   so a loop that took the last blocks lets the next one land after it */
+$("programWrap").addEventListener("click",e=>{
+  if(typeof mgState==="undefined"||!mgState||(!selBlock&&!elseSel))return;
+  if(e.target.closest(".blk,button,input,select,.wgap"))return;
+  selBlock=null;elseSel=null;renderProgram();
+});
 $("redoBtn").addEventListener("click",doRedo);
 function programChanged(){
   const r=R();
@@ -148,6 +159,13 @@ function addBlock(t){
   else if(selBlock&&selBlock.body){selBlock.body.push(b);}
   else if(selBlock){const f=findList(curList(),selBlock);if(f)f.list.splice(f.i+1,0,b);else curList().push(b);}
   else curList().push(b);
+  /* in a level a new 🔁 Repeat or ❓ If takes the blocks that come after it:
+     it is selected as it lands, so the next tap goes inside, the way a child
+     reads "repeat: move, chop". It used to be left unselected, the next block
+     landed after the loop, and the child had to tap the loop first — onto
+     its middle, where the − sits. A tap on the loop again, or on the empty
+     program, lets go (and the world has its ＋ seams instead) */
+  if(!at&&b.body&&typeof mgState!=="undefined"&&mgState){selBlock=b;elseSel=null;selAuto=b.uid;}
   sfx(440,.04);
   programChanged();
   if(typeof wedAdded==="function")wedAdded(b);

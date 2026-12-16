@@ -81,9 +81,16 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
       const cv = $('mgCanvas'), g = cv.getContext('2d');
       const px = g.getImageData(cv.width >> 1, cv.height >> 1, 1, 1).data;
       const w0 = cv.width;
-      $('edMax').click(); await wait(700);
-      out[k] = { boards: w.boards, canvasWrites, painted: px[3] > 0, resizes: cv.width !== w0 };
-      $('edMax').click(); await wait(500);
+      /* a level played on a flat board is one screen with no size to
+         choose (v256, academy.js lvOne): what changes there is the room
+         the board is given (a rotated phone, a smaller window) */
+      const one = $('editor').classList.contains('acad'), bt = $('boardTab'), h0 = bt.style.getPropertyValue('--acad-h');
+      const room = h => { bt.style.setProperty('--acad-h', h); if (window.mgFitReset) mgFitReset(); };
+      if (one) room((parseFloat(h0) - 90) + 'px'); else $('edMax').click();
+      await wait(700);
+      out[k] = { boards: w.boards, canvasWrites, painted: px[3] > 0, resizes: cv.width !== w0, one };
+      if (one) room(h0); else $('edMax').click();
+      await wait(500);
       mgExit(false); await wait(300);
     }
     return out;

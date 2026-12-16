@@ -40,8 +40,10 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   console.log('▶ a size change glides; it does not jump or relayout per frame');
   const S = await pg.evaluate(async () => {
     const wait = ms => new Promise(r => setTimeout(r, ms));
-    /* a chapter level: an Academy lesson is always the whole screen */
-    packEnter(PUZZLE_PACKS[0], 0); await wait(700);
+    /* the world's code editor: an Academy lesson and (since v256) a level
+       played on a flat board are always the whole screen, with no size to
+       choose (academy.js) */
+    $('codeBtn').click(); await wait(700);
     const ed = $('editor');
     const tops = [];
     $('edMax').click();
@@ -50,7 +52,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     const out = { first: Math.round(tops[0]), last: Math.round(tops[tops.length - 1]), biggest: Math.round(Math.max(...steps)),
       heightCurve: /height/.test(getComputedStyle(ed).transitionProperty) };
     $('edMax').click(); await wait(700);
-    mgExit(false); await wait(300);
+    if (mgState) mgExit(false); navHome(); await wait(300);
     return out;
   });
   /* from half height (top ~370) to full (~50): 320px, over many frames —

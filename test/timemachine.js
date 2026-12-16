@@ -66,7 +66,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     };
     window.__lesson = async i => { if (mgState) mgExit(false); academyEnter(i); await wait(500); };
     window.__level = async (lv, id) => { if (mgState) mgExit(false);
-      const p = JSON.parse(JSON.stringify(lv)); p.id = id || 'tm_test'; mgEnter(p); await wait(500); };
+      const p = JSON.parse(JSON.stringify(lv)); p.id = id || 'tm_test'; mgEnter(p); await wait(900); };   // a level glides to full height as it opens (v256)
     window.__run = async prog => { applyProg(mgRobot, prog); renderProgram(); mgRun();
       for (let i = 0; i < 400 && mgState && mgState.running; i++) await wait(30);
       await wait(250); };

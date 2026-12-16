@@ -2291,6 +2291,7 @@ const HE_RAW={
 "Orders filled":"הזמנות שמולאו",
 "Best time":"הזמן הטוב ביותר",
 "The market opens once you finish the six basic lessons at the Academy.":"השוק נפתח אחרי שמסיימים את שישת שיעורי הבסיס באקדמיה.",
+"The first order goes up once you have a second robot. Until then, gather and sell.":"ההזמנה הראשונה עולה כשיש לך רובוט שני. עד אז, תאסוף ותמכור.",
 "🎓 Go to the Academy":"🎓 לאקדמיה",
 "📡 Can't reach the internet right now.":"📡 אין חיבור לאינטרנט כרגע.",
 "⚠️ The levels didn't load.":"⚠️ השלבים לא נטענו.",
@@ -2623,6 +2624,7 @@ const HE_T={
 "🎁 Day {s} of your adventure! Daily gift: +{s} 🪙":
   "🎁 יום {1} של ההרפתקה שלך! מתנה יומית: +{2} 🪙",
 "new blocks → inside {s}":"בלוקים חדשים ← בתוך {1}",
+"Tap {s} again when it has all its blocks.":"לחץ שוב על {1} כשיש בו את כל הבלוקים.",
 "📋 Copied {s}":"📋 הועתק {1}",
 "🪙/min {s}":"🪙 לדקה {1}",
 "tap {s} then add blocks inside":"לחץ על {1} ואז תוסיף בלוקים בפנים",
@@ -2634,7 +2636,6 @@ const HE_T={
 "💾 World exported!":"💾 העולם יוצא לקובץ!",
 "How many blocks may the player use? (3-{s})":"בכמה בלוקים השחקן רשאי להשתמש? (3-{1})",
 "🎯 Following {s}":"🎯 עוקב אחרי {1}",
-"💰 Sold goods for {s} 🪙":"💰 סחורה נמכרה ב-{1} 🪙",
 "🧩 {s} has no program yet! Open the Code editor.":"🧩 ל-{1} אין עדיין תוכנית! פתח את עורך הקוד.",
 "😕 Need {s} — send robots to gather & bank more!":"😕 חסר {1} — תשלח רובוטים לאסוף ולהפקיד עוד!",
 "{n} steps done —":"{1} צעדים הושלמו —",
@@ -2651,7 +2652,7 @@ const HE_T={
 "Bank: {s}{s} {s}{s} {s}{s} {s}{s}{s} — or keep it and let robots 🔨 Build from it!":
   "בנק: {1}{2} {3}{4} {5}{6} {7}{8}{9} — או תשאיר אותו ותן לרובוטים 🔨 לבנות ממנו!",
 /* ---- level-up readouts ---- */
-"{s} {s} Lv {s}! {s}":"{1} {2} רמה {3}! {4}",
+"🏅 Skills up: {s}":"🏅 הכישורים עלו: {1}",
 "⭐ LEVEL {s}! +{s} 🪙{s}":"⭐ רמה {1}! +{2} 🪙{3}",
 "Lv {s}{s}":"רמה {1}{2}",
 /* ---- walkthrough leftovers ---- */

@@ -225,6 +225,8 @@ function go(ci,at,play){
   if(typeof mgDraw==="function")mgDraw();
   if(typeof mgVarsUI==="function")mgVarsUI();
   if(typeof updateExecHighlight==="function")updateExecHighlight();
+  /* on one screen the program is under the board while the bar moves */
+  const ed=$("editor"); if(ed&&ed.classList.contains("acad")&&window.tmReveal)tmReveal();
   paint(false);
 }
 function replay(R,at){

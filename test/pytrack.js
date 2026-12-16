@@ -130,7 +130,10 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     o.emptyRun = toasts.join('|');
     // …and on any other level, the blocks are back
     mgExit(false); packEnter(PUZZLE_PACKS[0], 0); await wait(400);
-    o.back = shown(blocksTab()) && !$('editor').classList.contains('pyl');
+    /* (a level is one screen since v256: its blocks are under the board,
+       with no tab to them, and the 🐍 in the header swaps them for this) */
+    o.back = (shown(blocksTab()) || ($('editor').classList.contains('acad-lv') && shown($('programWrap')) && shown($('edPy'))))
+      && !$('editor').classList.contains('pyl');
     setTab('python'); await wait(300);
     o.chipsBack = [...document.querySelectorAll('#pySnips .pblk')].filter(shown).length;
     CC_PY.type('# x\n'); await wait(200);

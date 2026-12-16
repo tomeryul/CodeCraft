@@ -197,6 +197,10 @@ function mirrorSize(){
    control moves its canvas rather than its top edge. */
 function halfHeight(el){
   if(el.id==="maker"||!isFull(el)||!sizeCtl(el))return 0;
+  /* a lesson or a level on one screen has no size to choose (academy.js):
+     a pull down stays or leaves, it never lands at a half that the screen
+     was not laid out for */
+  if(el.id==="editor"&&el.classList.contains("acad"))return 0;
   const ed=$("editor"), h=el.offsetHeight;
   el.classList.add("sheet-resize"); ed.classList.add("sheet-resize");
   ed.classList.remove("max"); mirrorSize();

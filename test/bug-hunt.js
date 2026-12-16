@@ -163,9 +163,12 @@ async function open(he) {
     mgExit(false); packEnter(__B, 1); await wait(50);
     out.kept = mgRobot.program[0].n === 2;
     mgExit(false);
-    /* any other level: the usual hint, no bug line */
+    /* any other level: no bug line. (Nor "tap Blocks to write your
+       program": since v256 a level is one screen, the blocks are under the
+       board and there is no Blocks tab to send anyone to.) */
     packEnter(PUZZLE_PACKS[0], 0); setTab('board'); await wait(150);
-    out.other = { bug: $('mgPanel').classList.contains('bug'), usual: shown('mgBoardHint'), line: shown('mgBug') };
+    out.other = { bug: $('mgPanel').classList.contains('bug'), usual: shown('mgBoardHint'), line: shown('mgBug'),
+      one: $('editor').classList.contains('acad-lv') };
     mgExit(false);
     /* nor in the designer */
     window.confirm = () => true;
@@ -183,8 +186,8 @@ async function open(he) {
     U.afterRun.bar && !U.afterRun.tip && U.afterRun.back, U.afterRun);
   ck('the way back puts the buggy program back, and ↶ undoes it', U.restored && U.undone, U);
   ck('the player\'s own half-fixed program is what a level reopens with', U.kept === true, U);
-  ck('any other level keeps the usual hint, and the designer has no bug line',
-    !U.other.bug && U.other.usual && !U.other.line && !U.designer && U.gone, U);
+  ck('any other level has no bug line (and, on one screen, no "tap Blocks" either), nor has the designer',
+    !U.other.bug && U.other.usual === !U.other.one && !U.other.line && !U.designer && U.gone, U);
 
   console.log('▶ looking back, then at the blocks');
   const V = await pg.evaluate(async () => {

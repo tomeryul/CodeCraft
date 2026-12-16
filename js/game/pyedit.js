@@ -561,7 +561,9 @@ try{new ResizeObserver(()=>{if(shownErr())say();}).observe(pane);}catch(_){}
 window.pyHold=function(){
   const r=R();
   if(!r||!r.py||!ed.classList.contains("open")||$("blocksTab").style.display!=="none")return false;
-  if(ed.classList.contains("acad"))return false;   // a lesson is one screen of blocks (academy.js)
+  /* a lesson or a level is one screen of blocks (academy.js), unless its 🐍
+     has swapped them for this listing */
+  if(ed.classList.contains("acad")&&!ed.classList.contains("lv-py"))return false;
   if(S.owner!==r||r.py.base!==pyCanon(r))return false;
   if(S.tCheck)check(true);                       // a line typed a moment ago still counts
   const p=pyParse(ta.value);

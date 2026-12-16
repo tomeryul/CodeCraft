@@ -162,7 +162,9 @@ async function open(he) {
     const out = {};
     player.stars = { pack_maze_1: 2 };
     const p = PUZZLE_PACKS[0];
-    packEnter(p, 0); setTab('board'); await wait(350);
+    /* (a level is one screen since v256 and glides to full height as it
+       opens: the first look is once it is there) */
+    packEnter(p, 0); setTab('board'); await wait(900);
     const w0 = $('mgCanvas').getBoundingClientRect();
     out.fresh = { on: on(), text: $('mgStars').textContent, lit: $('mgStars').querySelectorAll('.star.on').length,
       label: document.querySelector('#mgStars .star-row') ? document.querySelector('#mgStars .star-row').getAttribute('aria-label') : null };
