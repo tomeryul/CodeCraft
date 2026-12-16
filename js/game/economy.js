@@ -58,9 +58,12 @@ function priceOf(res){
   let p=m.prices[res]||RES[res].price;
   if(m.want===res)p*=1.8;
   const e=m.event;
-  if(e&&e.kind==="rush"&&e.res===res&&now<e.until)p*=2.5;
+  /* a Rush is always worth more: 💧 water drifts down to 0.45, and 2.5× of
+     that rounded to the same 1 🪙 the calm price was (test/smoke.js) */
+  const rush=!!(e&&e.kind==="rush"&&e.res===res&&now<e.until);
+  if(rush)p*=2.5;
   if(e&&e.kind==="night"&&res==="crystal"&&now<e.until)p*=1.6;
-  return Math.max(1,Math.round(p));
+  return Math.max(rush?2:1,Math.round(p));
 }
 function priceTrend(res){
   const m=marketReady();
