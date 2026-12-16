@@ -26,6 +26,8 @@ async function toWorld(pg,he){
     if(typeof langSet==="function")langSet("he"); else { lang="he"; i18nApply(); } });
   await pg.evaluate(()=>{ ageSet(true); document.getElementById('agegate').classList.remove('open'); });
   await pg.click('#playBtn').catch(()=>{}); await pg.waitForTimeout(1400);
+  /* v253: every mode a village building opens (power.js) is open here, and the bar full — this suite is about those modes, not the gate */
+  await pg.evaluate(() => { window.powerModeOpen = () => true; powerGive(89); });
   for(let i=0;i<4;i++){
     await pg.evaluate(()=>{ const c=document.querySelector('#ccCele .cc-cta'); if(c)c.click(); });
     await pg.waitForTimeout(400);

@@ -371,6 +371,42 @@ sits above it (`camAim` in `input.js`/`render.js`, let go by any drag), and
 back. The village page's strip of six is buttons: any building, built or to
 come, shows its own card (`villageSel`). `test/village.js`.
 
+## ⚡ Energy, and the village that opens the game
+
+Chosen by the owner (v253, "a ticket per new level"): a new player met
+nineteen open doors on day one and no reason to play the world. Now the
+world powers everything else (`js/game/power.js`, `js/game/today.js`,
+`css/power.css`, `test/power.js`).
+
+**Energy is the player's, ⚡; a robot's battery is 🔋.** 10 to start, one
+every 30 minutes, filling while the game is closed (`powerNow` counts the
+clock; a clock put back gives nothing). A NEW level outside the Academy
+costs 1 the first time (`powerTicket(key, go)`), a new piece of clothing 2
+(asked at `makerOpen`, paid at `mkSave`). A level once opened, or solved
+before energy existed (`powerOwned`: `player.projects`, stars, `pyTrack`),
+is free forever — replays, retries and hints never cost. Only TAPS go
+through the ticket (`ccCard`'s `ticket:` option, a chapter's dots, the win
+cards' Next); `mgEnter` itself charges nothing, so a test, a friend's link
+or the game opening a level is never billed. An empty bar answers with a
+card (`powerEmpty`, `#pwDlg`), never a dead tap. Never sold, no ads, no
+streak.
+
+**Each village building opens a mode and speeds energy** (`PW_GATE`,
+`PW_BUILD`): Camp → Build Projects (max 12), Sawmill → Create (25 min),
+Charging Station → Cyber Lab (20 min), Forge → Tower (max 15), Factory →
+Python (15 min), Town Hall → Community (max 20, 10 min). A shut tile stays
+on the menu, quiet, naming its building, and `hubPage` asks the same
+question, so no other door gets in. A mode this save already played stays
+open (`powerKept`). The journey is six steps in the world, then the
+village; when a building opens a mode, the bar says "try it" once
+(`powerTryStep`, wrapping `journeyNext`).
+
+**Today's three** replaced the random quests: one in the world, one level,
+one to make, drawn only from what this player can do (`need`), seeded by
+the date. +2 ⚡ each, +3 for all three. They live on the ⚡ sheet (`#quests`),
+fed by `qProg` and a few direct `todayEv` calls (a solve in `mgSuccess`,
+a star, an order, the site, a dress, a piece, a saved design).
+
 ## 🚶 Walk To on a board
 
 A challenge board can hand out the world's 🚶 Walk To (`goNear`): it

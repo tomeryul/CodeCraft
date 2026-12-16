@@ -18,6 +18,8 @@ async function toWorld(pg){
   await pg.goto('file://'+ROOT+'/index.html'); await pg.waitForTimeout(1000);
   await pg.evaluate(()=>{ ageSet(true); document.getElementById('agegate').classList.remove('open'); });
   await pg.click('#playBtn').catch(()=>{}); await pg.waitForTimeout(1400);
+  /* v253: every mode a village building opens (power.js) is open here, and the bar full — this suite is about those modes, not the gate */
+  await pg.evaluate(() => { window.powerModeOpen = () => true; powerGive(89); });
   await pg.evaluate(()=>{ const c=document.querySelector('#ccCele .cc-cta'); if(c)c.click(); });
   await pg.waitForTimeout(1500);
   await pg.evaluate(()=>{ if(mgState)mgExit(false); tutSet(0);
@@ -47,7 +49,9 @@ const shownBands = () => [...document.getElementById('projList').children]
   /* The ☰ and its menu of three groups became a tab bar: World, and one tab
      per group. Every destination the menu held is still one tap from the
      bar — 19 tiles across the three tabs that have pages (the Robot Village
-     made it 18, the 🐍 Python track 19). */
+     made it 18, the 🐍 Python track 19). v253 took Market Orders and
+     Quests off Me: the 📋 order and the ⚡ energy each have their own button
+     at the top of the world, so 17. */
   const tabs={};
   for (const k of ['play','create','me']) {
     await pg.click('#tab'+k[0].toUpperCase()+k.slice(1)); await pg.waitForTimeout(500);
@@ -65,7 +69,7 @@ const shownBands = () => [...document.getElementById('projList').children]
   ck('each tab raises its own page, titled and lit', ['play','create','me'].every(k=>
      tabs[k].open && tabs[k].lit.join()===k) &&
      tabs.play.title==='Play' && tabs.create.title==='Create' && tabs.me.title==='Me', tabs);
-  ck('every destination is on a tab', all.length===19 && new Set(all).size===19 && all.indexOf('Robot Village')>=0 &&
+  ck('every destination is on a tab', all.length===17 && new Set(all).size===17 && all.indexOf('Robot Village')>=0 &&
      all.indexOf('Python')>=0, all);
   ck('every tile carries a dimension tag', ['play','create','me'].every(k=>tabs[k].tagged), tabs);
   ck('"Next up" answers what to do, on Play', tabs.play.next && !tabs.create.next && !tabs.me.next, tabs);

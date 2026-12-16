@@ -267,7 +267,9 @@ function pyTrackSolved(proj){
   if(next){
     mgWinCard("✅","Lesson "+(i+1)+" of "+PY_TRACK.length,esc(proj.name),
       '<span>Next</span> <b>'+esc(next.em+" "+next.name)+'</b>',"Next lesson ▶",
-      {alt:"Not now",onClose:why=>{ if(why==="cta"&&mgState===st)pyTrackEnter(nx); }});
+      {alt:"Not now",onClose:why=>{ if(why!=="cta"||mgState!==st)return;
+        /* ⚡ a lesson not yet opened is a new level (power.js) */
+        if(typeof powerTicket==="function")powerTicket(next.id,()=>pyTrackEnter(nx)); else pyTrackEnter(nx); }});
   }else{
     mgWinCard("🐍","SOLVED!",esc(proj.name),"Every lesson in the track is done. Replay any of them any time.",
       "Nice! 🎉",{onClose:mgLeaveAfter(st)});
@@ -290,14 +292,14 @@ function renderPyTrackSection(el){
     desc:all
       ? "Every lesson typed, not dragged. Replay any of them any time."
       : "Eight lessons with no blocks at all: you type real Python, the language programmers use, and the robot runs it.",
-    badge:all?"🔁":"▶",
+    badge:all?"🔁":"▶",ticket:PY_TRACK[nextI<0?0:nextI].id,
     onTap:()=>go(nextI<0?0:nextI)});
   card.dataset.pytrack="card";
   PY_TRACK.forEach((t,i)=>{
     const isDone=!!d[t.id], isNext=i===nextI;
     const row=ccCard(el,{em:t.em,name:t.name,cls:"acad-lesson"+(isNext?" hot":""),done:isDone,
       meta:'<i>Lesson '+(i+1)+'</i>'+(isDone?' · <i>✓</i>':isNext?' · <i>next</i>':''),
-      badge:isDone?"🔁":"▶",
+      badge:isDone?"🔁":"▶",ticket:t.id,
       onTap:()=>go(i)});
     row.dataset.pylesson=String(i);
   });

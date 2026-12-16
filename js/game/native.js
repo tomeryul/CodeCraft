@@ -96,6 +96,8 @@ function nativeBack(){
   if(gate&&gate.classList.contains("open"))return true;
   /* the 📤 card (share.js) sits over everything below it: Back shuts it */
   if(typeof shareCardOpen==="function"&&shareCardOpen()){shareCloseCard();return true;}
+  /* ⚡ the energy cards (power.js) are dialogs over everything: Back shuts them */
+  if(typeof powerDialogOpen==="function"&&powerDialogOpen()){powerDialogClose();return true;}
   /* the village's build card is over the world: Back puts it away */
   if(typeof villageCardIsOpen==="function"&&villageCardIsOpen()){villageCardClose();return true;}
   /* the world editor's ＋ picker is over the program: Back puts it away */

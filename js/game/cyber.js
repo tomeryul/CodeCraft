@@ -508,7 +508,7 @@ function card(lv){
   const c=ccCard(holder,{em:lv.em,name:'<span class="t3name">'+esc(lv.name)+'</span>',
     cls:"t3card cy-card"+(open?"":" locked"),done:solved,hot:lv.id===hotId,
     meta:"⭐".repeat(lv.diff)+' · 🧩 '+lv.maxBlocks+(inputs?' · 🔀 '+inputs:''),
-    desc:lv.desc?esc(lv.desc):"", badge:solved?"✓":open?"▶":"🔒",
+    desc:lv.desc?esc(lv.desc):"", badge:solved?"✓":open?"▶":"🔒",ticket:open?lv.id:null,
     onTap:open?()=>{$("projects").classList.remove("open");enter(lv);}
               :()=>toast("🔒 Finish “"+levelName(lv.needs)+"” first.")});
   return c;

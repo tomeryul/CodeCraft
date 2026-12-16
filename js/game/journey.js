@@ -52,7 +52,8 @@ const jCard=re=>()=>[...document.querySelectorAll("#projList .pcard, #projList .
 
 /* ---------------- the spine ----------------
    Ordered so each step is the smallest next thing that is possible, and
-   so the thing it teaches is what the NEXT step needs. */
+   so the thing it teaches is what the NEXT step needs. Six steps, all in
+   the world, then the Robot Village (village.js). */
 const JOURNEY=[
   {id:"academy", em:"🎓", title:"Finish the Starter Academy",
    hint:"Six short lessons. They teach every block you need to start.",
@@ -93,23 +94,10 @@ const JOURNEY=[
      if(typeof ordersOpen==="function")ordersOpen();
      else{$("ticker").classList.add("open");if(typeof renderMarket==="function")renderMarket();}}},
 
-  {id:"project", em:"🏗️", title:"Finish a Build Project",
-   hint:"A blueprint to fill in. What you build appears in your world.",
-   where:"Projects ▸ Build Projects",
-   done:()=>Object.keys(player.projects||{}).some(k=>k.indexOf("t3_")!==0),
-   go:()=>jProjects(jCard(/Big House|Build Projects/i))},
-
-  {id:"tower", em:"🧊", title:"Build upwards in Tower Mode",
-   hint:"The board gets a third dimension. You can only reach one brick above your feet.",
-   where:"Projects ▸ Tower Mode",
-   done:()=>typeof TOWER_LEVELS!=="undefined"&&TOWER_LEVELS.some(l=>player.projects[l.id]),
-   go:()=>jProjects(jCard(/First Steps/i),"tower")},
-
-  {id:"create", em:"✏️", title:"Design a challenge of your own",
-   hint:"Draw a board, prove it can be solved, then share it with everyone.",
-   where:"My Challenges ▸ Design a level",
-   done:()=>((player.myChallenges||[]).length)>=1,
-   go:()=>jProjects(jCard(/Design a level|Continue/i),"mine")}
+  /* Build Projects, Tower Mode and designing a level were the last three
+     steps. Each is opened by a building of the village now (power.js), so
+     the journey ends at the market and the village is the next step: the
+     world is what opens the rest of the game. */
 ];
 
 /* What a step's pill says: the step's OWN progress where it has one (the

@@ -145,6 +145,10 @@ function orderCredit(res,n){
   if(orderDone(o)){
     coins+=o.reward;totals.earned+=o.reward;
     player.orders=(player.orders|0)+1;   // the Journey asks for one filled order
+    /* ⚡ an order on a clock is the world's hardest everyday job: it pays a
+       bolt of energy too (power.js), and counts for today's tasks */
+    if(typeof powerGive==="function")powerGive(1);
+    if(typeof todayEv==="function")todayEv("order");
     // how fast it went, for the 🏁 best time on the Orders board
     const took=Math.round((now-(o.at||(o.until-ORDER_MS)))/1000);
     if(took>0&&(!player.orderBest||took<player.orderBest))player.orderBest=took;
@@ -154,7 +158,7 @@ function orderCredit(res,n){
        the world — robots fill orders while you are in a level */
     coinFlash();updateHud();
     whenCalm("order-filled",()=>{
-      if(window.CC_EXTRAS)CC_EXTRAS.celebrate("📋","ORDER FILLED!","+"+o.reward+" 🪙",
+      if(window.CC_EXTRAS)CC_EXTRAS.celebrate("📋","ORDER FILLED!","+"+o.reward+" 🪙  +1 ⚡",
         "Delivered before the clock ran out — that is what a fast program buys you.","Nice! 🎉");
       else bigToast("📋 Order filled! +"+o.reward+" 🪙");
       confetti();sfx(880,.1);sfx(1320,.12,.12);

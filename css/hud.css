@@ -17,12 +17,13 @@
    - the LEVEL is a gold medallion at the corner, its number on the coin,
      a ring round it filling with XP (hud.js writes --p, 0..1, on .sk);
    - a slim bar of what you HAVE runs out of it: 🪙 coins with commas,
-     🎒 the bag — amber near full, red when full — and ⚡ the battery
-     where there is room;
+     🎒 the bag — amber near full, red when full — and 🔋 the robot's
+     battery once it runs low;
    - then what you can OPEN, raised like the Run button so they read as
      buttons: 📈 the market (round) and ⏱ the order (violet). They open
      two different screens, so they are two buttons with a gap;
-   - 💡 and 🎯, the same raised round buttons, in the column on the right.
+   - ⚡ the player's energy (power.js), 💡 and 🎯, the same raised round
+     buttons, in the column on the right.
 
    The bar is the tab bar's material (tabbar.css). No blur: the HUD gave
    that up in codecraft-v5.css §M (iOS samples it into the status bar).
@@ -105,12 +106,30 @@
    384px only once it is below full (hud.js .low), and hudFit folds it
    first if the row still does not fit — unless it is about to stop the
    robot (.crit) */
-#statCap #energyChip{display:flex;}
+#statCap #energyChip{display:none;}
+#statCap #energyChip.low,#statCap #energyChip.crit{display:flex;}
 #energyChip.crit #energyEl{color:#ff8a9b;}
-@media (max-width:383px){
-  #statCap #energyChip{display:none;}
-  #statCap #energyChip.low{display:flex;}
-}
+
+/* ---- ⚡ the player's energy (power.js) ----
+   The first of the round tools in the column, over 💡 and 🎯: the bolt and
+   what you have, one over the other, like a gauge. It is not in the row —
+   the row is the owner's medallion and bar and folds to fit; a button
+   that may never fold does not belong in it. A tap opens the energy sheet
+   with today's tasks. */
+#tbBtns #pwBtn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  font:inherit;font-size:var(--fs-sm);font-weight:var(--fw-bold);line-height:1;color:#fff;
+  font-variant-numeric:tabular-nums;cursor:pointer;}
+#tbBtns #pwBtn[hidden]{display:none;}
+#tbBtns #pwBtn .sk{display:block;line-height:0;}
+#tbBtns #pwBtn .sk .ui-emoji{width:16px;height:16px;}
+#tbBtns #pwBtn:focus-visible{outline:2px solid var(--accent2);outline-offset:2px;}
+#pwBtn.full #pwEl{color:#ffe27a;}
+#pwBtn.empty #pwEl{color:#ff8a9b;}
+/* a task waiting to be claimed: the dot the rest of the app uses */
+#pwBtn.badge::before{content:"";position:absolute;top:-1px;right:-1px;width:10px;height:10px;border-radius:50%;
+  background:#ff5d73;box-shadow:0 0 0 2px var(--hud-bg);}
+/* a ⚡ came in: the bolt hops once (power.js pwBump) */
+#pwBtn.got .sk .ui-emoji{animation:hudCoin .5s var(--ease-settle) 1;}
 
 /* ---- the buttons: raised, like Run ---- */
 #topbar #ticker{display:flex;flex-direction:row;align-items:center;gap:6px;height:100%;

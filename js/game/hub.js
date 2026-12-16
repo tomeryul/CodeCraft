@@ -57,19 +57,22 @@ const GROUPS=[
     {em:"🎓",name:"Academy",tag:"lessons",page:"academy",
      meta:()=>num(()=>academyDoneCount()+"/"+TUTS.length)},
     /* the lessons you type (pytrack.js): beside the Academy, the lessons you drag */
-    {em:"🐍",name:"Python",tag:"real code",page:"python",
+    {em:"🐍",name:"Python",tag:"real code",page:"python",mode:"python",
      meta:()=>num(()=>pyTrackDone()+"/"+PY_TRACK.length)},
     /* the stars collected across every chapter level (stars.js) */
     {em:"🧩",name:"Puzzle Chapters",tag:"2D",page:"puzzles",
      meta:()=>num(()=>{const t=starsTotal();return "⭐ "+t[0]+"/"+t[1];})},
-    {em:"🏗️",name:"Build Projects",tag:"2D",page:"builds",
+    /* `mode`: a building of the village opens it (power.js PW_GATE). Until
+       then the tile stays, quiet, and says which building — a tap explains
+       instead of opening it. */
+    {em:"🏗️",name:"Build Projects",tag:"2D",page:"builds",mode:"builds",
      meta:()=>num(()=>PROJECTS.filter(p=>player.projects[p.id]).length+"/"+PROJECTS.length)},
-    {em:"🔐",name:"Cyber Lab",tag:"security",page:"cyber",
+    {em:"🔐",name:"Cyber Lab",tag:"security",page:"cyber",mode:"cyber",
      meta:()=>{const L=(window.CC_CYBER&&CC_CYBER.levels)||[];
        return L.length?(L.filter(l=>player.projects[l.id]).length+"/"+L.length):null;}},
-    {em:"🧊",name:"Tower Mode",tag:"3D",page:"tower",
+    {em:"🧊",name:"Tower Mode",tag:"3D",page:"tower",mode:"tower",
      meta:()=>num(()=>TOWER_LEVELS.filter(l=>player.projects[l.id]).length+"/"+TOWER_LEVELS.length)},
-    {em:"🌍",name:"Community",tag:"2D + 3D",page:"community",
+    {em:"🌍",name:"Community",tag:"2D + 3D",page:"community",mode:"community",
      show:()=>!has("ageOk")||ageOk()}
   ]},
   {name:"Create",tab:"create",tiles:[
@@ -77,16 +80,16 @@ const GROUPS=[
     /* a function, not a string: GROUPS is built once at load, so a fixed
        label here would answer "is there a draft?" before there ever is one */
     {em:"✏️",name:()=>(window.mgHasDraft&&mgHasDraft())?"Continue my challenge":"New challenge",
-     tag:"2D",go:()=>{hubClose();
+     tag:"2D",mode:"create",go:()=>{hubClose();
        if(window.mgHasDraft&&mgHasDraft())mgResumeDraft(); else mgEnterCreator();}},
     /* opens the designer in 3D, the same as the Tower page's "Design a level"
        card — it opened the Tower page itself, so it and "Tower Mode" went to
        the same place */
-    {em:"📐",name:"New tower level",tag:"3D",go:()=>{hubClose();mgEnterCreator();if(window.t3SetMode)t3SetMode(true);}},
-    {em:"🛠️",name:"My Challenges",tag:"yours",page:"mine",
+    {em:"📐",name:"New tower level",tag:"3D",mode:["create","tower"],go:()=>{hubClose();mgEnterCreator();if(window.t3SetMode)t3SetMode(true);}},
+    {em:"🛠️",name:"My Challenges",tag:"yours",page:"mine",mode:"create",
      meta:()=>num(()=>((player.myChallenges||[]).length||null)+"")},
     {em:"📚",name:"My Functions",tag:"reusable",go:()=>{hubClose();openFuncLib();}},
-    {em:"📘",name:"How to design",tag:"guide",go:()=>{hubClose();openGuide();}}
+    {em:"📘",name:"How to design",tag:"guide",mode:"create",go:()=>{hubClose();openGuide();}}
   ]},
   {name:"Your world",tab:"me",tiles:[
     {em:"🏘️",name:"Robot Village",tag:"the big goal",page:"village",
@@ -94,9 +97,10 @@ const GROUPS=[
     {em:"🛒",name:"Shop",tag:"robots & upgrades",go:()=>{hubClose();openShop();}},
     {em:"🎩",name:"Style",tag:"dress your robots",go:()=>{hubClose();styleOpen();}},
     {em:"⚙️",name:"Settings",tag:"sound & world",go:()=>{hubClose();openSettings();}},
-    {em:"📋",name:"Market Orders",tag:"on a clock",go:()=>{hubClose();ordersOpen();}},
-    {em:"📜",name:"Quests",tag:"progress",go:()=>{hubClose();
-      if(has("renderQuests"))renderQuests();$("quests").classList.add("open");}},
+    /* Market Orders and Quests were tiles here too. Both have a button of
+       their own at the top of the world — the 📋 order and the ⚡ energy
+       sheet, where today's tasks are — so the menu kept a second door to
+       each (game-app-design §2, one way to each place). */
     {em:"👤",name:"Account & save",tag:"sign in · export",page:"account"}
   ]}
 ];
@@ -169,6 +173,31 @@ function hubClose(){
   $("hub").classList.remove("open");
 }
 
+/* ---------------- shut modes (power.js) ----------------
+   The first of a tile's modes that no building has opened yet, or null */
+function shutOf(t){
+  if(!t.mode||!has("powerModeOpen"))return null;
+  const ms=Array.isArray(t.mode)?t.mode:[t.mode];
+  for(const m of ms)if(!powerModeOpen(m))return m;
+  return null;
+}
+/* which mode a page is, so any way in (a journey step, a link) meets the
+   same door as the tile */
+const PAGE_MODE={builds:"builds",tower:"tower",cyber:"cyber",python:"python",community:"community",mine:"create"};
+/* The Create tab before the Sawmill: one card that says what opens it, in
+   place of four tiles that would each say the same thing. */
+function createGate(el){
+  const b=has("powerGateOf")?powerGateOf("create"):null; if(!b)return;
+  const w=document.createElement("div");w.className="pw-gate";
+  w.innerHTML='<span class="pw-gem" aria-hidden="true">✏️</span>'+
+    '<b>Make your own levels</b>'+
+    '<p>Design a board, prove it can be solved, and share it. It opens when your robots build:</p>'+
+    '<span class="pw-bld"><span aria-hidden="true">'+b.em+'</span><span>'+esc(b.name)+'</span></span>'+
+    '<button type="button">🏘️ How to get there</button>';
+  w.querySelector("button").addEventListener("click",()=>{ if(has("sfx"))sfx(620,.035); powerLocked("create"); });
+  el.appendChild(w);
+}
+
 /* What the menu would show right now, as one string: the journey's next
    step and every tile's name and count. Back to the menu is the commonest
    tap in the game, and rebuilding fourteen tiles that had not changed —
@@ -180,7 +209,7 @@ function hubSig(){
   if(hubTab==="me")parts.push(meSig());
   for(const g of GROUPS){ if(g.tab!==hubTab)continue; for(const t of g.tiles){
     if(t.show&&!t.show())continue;
-    parts.push((typeof t.name==="function"?t.name():t.name)+"|"+(t.meta?t.meta():""));
+    parts.push((typeof t.name==="function"?t.name():t.name)+"|"+(t.meta?t.meta():"")+"|"+(shutOf(t)||""));
   }}
   return parts.join("\n");
 }
@@ -210,7 +239,18 @@ function hubRender(){
   let tileN=0;                 // each tile's place in the entrance stagger
   for(const g of GROUPS){
     if(g.tab!==hubTab)continue;
-    const tiles=g.tiles.filter(t=>!t.show||t.show());
+    let tiles=g.tiles.filter(t=>!t.show||t.show());
+    /* before the Sawmill the Create tab is one card, and only what is not
+       about designing (My Functions, which the world's editor uses too) */
+    if(hubTab==="create"&&has("powerModeOpen")&&!powerModeOpen("create")){
+      createGate(el);
+      tiles=tiles.filter(t=>!t.mode);
+    }
+    /* what is open first, then what is shut in the order the village opens
+       it — the grid reads as "here now, and next" */
+    const order=t=>{const m=shutOf(t); if(!m)return -1;
+      const b=has("powerGateOf")&&powerGateOf(m); return b&&typeof VILLAGE!=="undefined"?VILLAGE.indexOf(b):99;};
+    tiles=tiles.map((t,i)=>[t,i]).sort((a,b)=>(order(a[0])-order(b[0]))||(a[1]-b[1])).map(x=>x[0]);
     if(!tiles.length)continue;
     const head=TABS[hubTab].head;
     if(head){
@@ -219,16 +259,20 @@ function hubRender(){
     }
     const grid=document.createElement("div");grid.className="hub-grid";
     for(const t of tiles){
-      const m=t.meta?t.meta():null;
+      const shut=shutOf(t), gate=shut&&has("powerGateOf")?powerGateOf(shut):null;
+      const m=shut?null:(t.meta?t.meta():null);
       const nm=(typeof t.name==="function")?t.name():t.name;
-      const b=document.createElement("button");b.className="hub-tile";b.type="button";
+      const b=document.createElement("button");b.className="hub-tile"+(gate?" pw-shut":"");b.type="button";
       b.style.setProperty("--i",String(tileN++));  // its place in the stagger, see apple.css
       b.innerHTML='<span class="ht-em">'+t.em+'</span>'+
         '<span class="ht-name">'+esc(nm)+'</span>'+
+        (gate?'<span class="ht-foot"><i class="ht-tag">opens with</i><i class="ht-n">'+
+            '<span aria-hidden="true">'+gate.em+'</span><span class="pw-vis">'+esc(gate.name)+'</span></i></span>':
         '<span class="ht-foot"><i class="ht-tag">'+esc(t.tag||"")+'</i>'+
-        (m&&m!=="null"?'<i class="ht-n">'+esc(m)+'</i>':'')+'</span>';
+        (m&&m!=="null"?'<i class="ht-n">'+esc(m)+'</i>':'')+'</span>');
       b.addEventListener("click",()=>{
         if(has("sfx"))sfx(620,.035);
+        if(gate){powerLocked(shut);return;}
         if(t.go)t.go(); else hubPage(t.page);
       });
       grid.appendChild(b);
@@ -334,6 +378,9 @@ function hubPage(key,pointSel,restore){
      catalogue under a "Community" title. The menu hides the row; any other
      way in lands on the menu too. */
   if(key==="community"&&typeof ageOk==="function"&&!ageOk()){hubOpen();return;}
+  /* a mode no building has opened: the card that says which one (power.js) */
+  const mode=PAGE_MODE[key];
+  if(mode&&has("powerModeOpen")&&!powerModeOpen(mode)){powerLocked(mode);return;}
   hubClose();
   if(typeof mgState!=="undefined"&&mgState&&has("mgExit"))mgExit(false);
   $("editor").classList.remove("open");
@@ -439,9 +486,6 @@ if(typeof JOURNEY!=="undefined"){
     s.where=where; s.go=()=>hubPage(page,sel);
   };
   point("academy","Menu ▸ Academy","academy",".acad-card");
-  point("project","Menu ▸ Build Projects","builds",null);
-  point("tower","Menu ▸ Tower Mode (3D)","tower",null);
-  point("create","Menu ▸ New challenge","mine",".pnew");
   const r2=step("robot2");
   if(r2){r2.where="Menu ▸ Shop";r2.go=()=>{hubClose();openShop();};}
   const or=step("order");
@@ -462,17 +506,9 @@ if(typeof renderJourney==="function"){
   };
 }
 
-/* The quest badge lived on #questBtn, which is now hidden. Mirror it onto
-   the Me tab, where Quests lives — a reward you can claim is exactly the
-   kind of thing the tab bar should be able to tell you. */
-if(typeof updateQuestBadge==="function"){
-  const _uqb=window.updateQuestBadge;
-  window.updateQuestBadge=function(){
-    const r=_uqb.apply(this,arguments);
-    try{$("tabMe").classList.toggle("badge",$("questBtn").classList.contains("badge"));}catch(_){}
-    return r;
-  };
-}
+/* The quest badge used to be mirrored onto the Me tab, where Quests was a
+   tile. A task to claim is a dot on the ⚡ button now (power.js), which
+   opens the sheet it is on, so the tab no longer carries it. */
 
 /* Leaving a challenge reopened #projects directly — no band filter, no
    title — so going into Academy and coming back out landed you in the

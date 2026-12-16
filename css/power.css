@@ -1,0 +1,198 @@
+/* =====================================================================
+   ⚡ Energy, today's three tasks, and what a building opens
+   (js/game/power.js, js/game/today.js)
+   ---------------------------------------------------------------------
+   The ⚡ button itself is in the HUD row, so it is in css/hud.css with
+   the rest of that row. This file is everything it leads to:
+
+   - the two cards (#pwDlg): "Out of energy" and "Opens with a building".
+     A dialog over a dimmed screen, the shape of 📤 Send to a friend,
+     because each answers a tap the player just made and wants one answer.
+     It appears and settles — --ease-settle, nobody threw it. Solid fill,
+     so reduced transparency has nothing to take away.
+   - the energy sheet (#quests): the meter on top, today's three, then
+     the skills, then the four totals at the foot.
+   - the lines a building's card gains ("Opens", "Energy").
+   - a locked tile on the Play tab, and the Create tab before the Sawmill.
+   ===================================================================== */
+
+/* ---------------- the cards ---------------- */
+#pwDlg{position:fixed;inset:0;z-index:96;display:flex;align-items:center;justify-content:center;
+  padding:calc(var(--sat,0px) + 16px) 16px calc(var(--sab,0px) + 16px);
+  background:rgba(8,5,20,.66);opacity:0;transition:opacity var(--dur-move) var(--ease-settle);}
+#pwDlg.on{opacity:1;}
+#pwDlg .pw-card{position:relative;width:100%;max-width:340px;max-height:100%;overflow-y:auto;
+  display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;
+  padding:22px 20px 18px;border-radius:var(--r-sheet);
+  background:var(--panel);border:1px solid var(--hair);box-shadow:0 24px 60px rgba(0,0,0,.55);
+  transform:translateY(14px) scale(.97);transition:transform var(--dur-move) var(--ease-settle);}
+#pwDlg.on .pw-card{transform:none;}
+
+#pwDlg .pw-x{position:absolute;top:10px;right:10px;width:36px;height:36px;padding:0;
+  border-radius:999px;background:rgba(255,255,255,.08);color:var(--ink2);border:0;
+  font-size:var(--fs-md);font-weight:var(--fw-bold);line-height:36px;}
+#pwDlg .pw-x::after{content:"";position:absolute;inset:-6px;}
+#pwDlg .pw-x:active{transform:scale(.92);transition:transform var(--dur-quick) var(--ease-settle);}
+
+#pwDlg .pw-ic{font-size:40px;line-height:1;margin-top:2px;}
+#pwDlg .pw-ic .ui-emoji{width:44px;height:44px;}
+#pwDlg .pw-kick{font-size:var(--fs-xs);font-weight:var(--fw-bold);letter-spacing:.08em;text-transform:uppercase;
+  color:var(--ink2);}
+:root[lang="he"] #pwDlg .pw-kick{letter-spacing:0;}
+#pwDlg .pw-title{display:flex;flex-direction:column;align-items:center;gap:2px;
+  font-size:var(--fs-xl);font-weight:var(--fw-bold);color:var(--ink);line-height:1.2;margin:0 28px;}
+#pwDlg .pw-tl{font-size:var(--fs-md);font-weight:var(--fw-medium);color:var(--ink2);}
+#pwDlg .pw-clock{font-size:var(--fs-xxl);font-weight:var(--fw-bold);color:#ffe27a;
+  font-variant-numeric:tabular-nums;letter-spacing:0;}
+#pwDlg .pw-how{font-size:var(--fs-md);font-weight:var(--fw-regular);color:var(--ink2);line-height:1.4;margin:0;}
+
+/* the building that opens a mode: its name in a pill */
+#pwDlg .pw-bld{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 10px;border-radius:999px;
+  background:rgba(255,214,107,.1);border:1px solid rgba(255,214,107,.28);}
+#pwDlg .pw-bem{font-size:22px;line-height:1;}
+#pwDlg .pw-bem .ui-emoji{width:24px;height:24px;}
+#pwDlg .pw-bnm{font-size:var(--fs-md);font-weight:var(--fw-bold);color:var(--ink);}
+/* what the site still needs, or the buildings before it: the journey's chips */
+#pwDlg .pw-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:5px 6px;}
+#pwDlg .j-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 9px 3px 7px;border-radius:999px;
+  font-size:var(--fs-sm);font-weight:var(--fw-bold);color:var(--ink);background:rgba(255,255,255,.08);
+  font-variant-numeric:tabular-nums;white-space:nowrap;}
+#pwDlg .j-chip .ui-emoji{width:15px;height:15px;}
+#pwDlg .j-chip.ok{color:#8ff0a0;background:rgba(84,214,106,.18);}
+
+#pwDlg .pw-btns{display:flex;flex-direction:column;gap:8px;width:100%;margin-top:6px;}
+#pwDlg .pw-btns button{width:100%;min-height:50px;padding:0 16px;border-radius:var(--r-ctl);
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  font-size:var(--fs-md);font-weight:var(--fw-bold);}
+#pwDlg .pw-btns .ui-emoji{width:18px;height:18px;}
+/* the one commit on the card is gold, raised on a lip like Run's */
+#pwDlg .pw-go{background:linear-gradient(180deg,var(--accent2),var(--accent));color:var(--accent-text);
+  border:0;border-bottom:3px solid var(--accent-deep);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45);}
+#pwDlg .pw-alt{background:rgba(255,255,255,.08);color:var(--ink);border:1px solid var(--hair);}
+#pwDlg .pw-btns button:active{transform:scale(.98);transition:transform var(--dur-quick) var(--ease-settle);}
+
+/* ---------------- the energy sheet ----------------
+   The meter is what the sheet is for, so it is first; the four totals that
+   used to head it are the last thing in the list (engagement.js). */
+#questList #statsBox{padding:14px 0 4px;}
+#questList .pw-meter{margin:8px 0 4px;padding:12px 14px 11px;border-radius:var(--r-card);
+  background:rgba(255,214,107,.09);
+  border:1px solid rgba(255,214,107,.3);}
+#questList .pw-mtop{display:flex;align-items:center;gap:8px;}
+#questList .pw-mic{font-size:26px;line-height:1;}
+#questList .pw-mic .ui-emoji{width:28px;height:28px;}
+#questList .pw-mn{display:flex;align-items:baseline;gap:2px;font-size:var(--fs-xxl);font-weight:var(--fw-bold);
+  color:var(--ink);font-variant-numeric:tabular-nums;line-height:1;}
+#questList .pw-of,#questList .pw-max{font-size:var(--fs-lg);color:var(--ink2);}
+/* the clock to the next one, or Full, at the row's far end */
+#questList .pw-mline{margin-inline-start:auto;display:flex;align-items:baseline;gap:6px;
+  font-size:var(--fs-sm);color:var(--ink2);}
+#questList .pw-mline [hidden]{display:none;}
+#questList .pw-next{color:var(--ink);font-size:var(--fs-md);font-weight:var(--fw-bold);font-variant-numeric:tabular-nums;}
+#questList .pw-full-k{color:#ffe27a;font-size:var(--fs-md);font-weight:var(--fw-bold);}
+#questList .pw-bar{height:10px;margin:10px 0 8px;border-radius:999px;background:rgba(0,0,0,.3);overflow:hidden;}
+#questList .pw-bar i{display:block;height:100%;border-radius:inherit;transform-origin:left center;
+  background:linear-gradient(90deg,#ffb830,#ffe27a);transition:transform var(--dur-move) var(--ease-settle);}
+#questList .pw-mrate{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;
+  font-size:var(--fs-sm);font-weight:var(--fw-bold);color:var(--ink);}
+#questList .pw-mrate i{font-style:normal;color:var(--ink-dim);}
+#questList .pw-mhow{margin-top:4px;font-size:var(--fs-sm);color:var(--ink2);line-height:1.4;}
+
+/* ---------------- today's three ---------------- */
+#questList .td-list{display:flex;flex-direction:column;gap:8px;}
+#questList .td-row,#questList .td-chest{display:flex;align-items:center;gap:11px;min-height:64px;
+  padding:10px 12px;border-radius:var(--r-card);background:var(--glass-hi);border:1px solid var(--hair);}
+#questList .td-em,#questList .td-gem{flex:0 0 auto;width:30px;text-align:center;font-size:24px;line-height:1;}
+#questList .td-em .ui-emoji,#questList .td-gem .ui-emoji{width:26px;height:26px;}
+#questList .td-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;}
+#questList .td-top{display:flex;align-items:baseline;gap:8px;}
+#questList .td-txt{flex:1;min-width:0;font-size:var(--fs-md);font-weight:var(--fw-bold);color:var(--ink);line-height:1.25;}
+#questList .td-n{font-size:var(--fs-sm);font-weight:var(--fw-bold);color:var(--ink2);font-variant-numeric:tabular-nums;}
+#questList .td-bar{height:6px;border-radius:999px;background:rgba(0,0,0,.3);overflow:hidden;}
+#questList .td-bar i{display:block;height:100%;border-radius:inherit;background:#8ad4ff;transform-origin:left center;
+  transition:transform var(--dur-move) var(--ease-settle);}
+#questList .td-pay{display:flex;gap:10px;font-size:var(--fs-xs);font-weight:var(--fw-bold);color:var(--ink2);}
+#questList .td-pay span{display:inline-flex;align-items:center;gap:3px;}
+#questList .td-pay .ui-emoji{width:13px;height:13px;}
+#questList .td-row.ready{border-color:rgba(255,214,107,.55);background:rgba(255,214,107,.1);}
+#questList .td-row.ready .td-bar i{background:#ffd76b;}
+#questList .td-row.done{opacity:.62;}
+#questList .td-row.done .td-txt{text-decoration:line-through;text-decoration-color:rgba(255,255,255,.35);}
+#questList .td-row.done .td-bar i{background:#54d66a;}
+#questList .td-ok{flex:0 0 auto;font-size:22px;line-height:1;}
+#questList .td-ok .ui-emoji{width:24px;height:24px;}
+/* Claim is the commit on its row: gold, a lip, 44 tall */
+#questList .td-claim{flex:0 0 auto;min-width:76px;height:44px;padding:0 14px;border-radius:var(--r-ctl);
+  font-size:var(--fs-md);font-weight:var(--fw-bold);
+  background:linear-gradient(180deg,var(--accent2),var(--accent));color:var(--accent-text);
+  border:0;border-bottom:3px solid var(--accent-deep);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45);}
+#questList .td-claim:active{transform:scale(.96);transition:transform var(--dur-quick) var(--ease-settle);}
+#questList .td-chest{margin-top:8px;background:rgba(255,255,255,.04);border-style:dashed;}
+#questList .td-chest b{font-size:var(--fs-md);color:var(--ink);}
+#questList .td-chest.ready{border-style:solid;border-color:rgba(255,214,107,.55);background:rgba(255,214,107,.1);}
+#questList .td-chest.open{opacity:.62;}
+#questList .td-note,#questList .td-none{margin:8px 2px 2px;font-size:var(--fs-sm);color:var(--ink2);line-height:1.4;}
+#questList .td-none{padding:12px;border-radius:var(--r-card);background:var(--glass-hi);border:1px solid var(--hair);}
+
+/* ---------------- what a building gives ----------------
+   Under the perk on the build card and the village page: the mode it
+   opens and what it does for energy. A label column and a value column,
+   each its own element (Hebrew matches whole text nodes). */
+.pw-gift{display:flex;flex-direction:column;gap:5px;padding:9px 11px;border-radius:var(--r-ctl);
+  background:rgba(138,212,255,.07);border:1px solid rgba(138,212,255,.22);}
+.pw-gl{display:flex;align-items:center;gap:10px;font-size:var(--fs-sm);}
+.pw-gk{flex:0 0 64px;font-size:var(--fs-xs);font-weight:var(--fw-bold);letter-spacing:.05em;text-transform:uppercase;
+  color:var(--ink2);}
+:root[lang="he"] .pw-gk{letter-spacing:0;}
+.pw-gv{display:inline-flex;align-items:center;gap:4px;font-weight:var(--fw-bold);color:var(--ink);}
+.pw-gv .ui-emoji{width:16px;height:16px;}
+/* inside a building's own "What it gives" row and the built list it is
+   lines under the perk, not a second box */
+.vn-gift .pw-gift,.vil-built .pw-gift{margin-top:6px;padding:0;background:none;border:0;gap:3px;}
+.vn-gift .pw-gk,.vil-built .pw-gk{flex-basis:58px;}
+
+/* ---------------- a mode that is still shut ----------------
+   On the Play tab the tile stays where it is, quiet, with the building
+   that opens it where its count would be: the player sees what is coming
+   and what brings it. A tap explains, it never opens the mode. */
+.hub-tile.pw-shut{background:rgba(255,255,255,.03);border-style:dashed;}
+.hub-tile.pw-shut .ht-em,.hub-tile.pw-shut .ht-name{opacity:.55;}
+.hub-tile.pw-shut .ht-n{display:inline-flex;align-items:center;gap:3px;color:var(--ink2);}
+.hub-tile.pw-shut .ht-n .ui-emoji{width:15px;height:15px;}
+
+/* the Create tab before the Sawmill: one card in place of the tiles */
+#hubBody .pw-gate{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;
+  margin:4px 0 14px;padding:18px 16px 16px;border-radius:var(--r-card);
+  background:var(--glass-hi);border:1px dashed var(--hair);}
+#hubBody .pw-gate .pw-gem{font-size:34px;line-height:1;opacity:.7;}
+#hubBody .pw-gate .pw-gem .ui-emoji{width:36px;height:36px;}
+#hubBody .pw-gate b{font-size:var(--fs-lg);color:var(--ink);}
+#hubBody .pw-gate p{margin:0;font-size:var(--fs-md);color:var(--ink2);line-height:1.4;}
+#hubBody .pw-gate .pw-bld{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 10px;border-radius:999px;
+  background:rgba(255,214,107,.1);border:1px solid rgba(255,214,107,.28);
+  font-size:var(--fs-md);font-weight:var(--fw-bold);color:var(--ink);}
+#hubBody .pw-gate .pw-bld .ui-emoji{width:22px;height:22px;}
+#hubBody .pw-gate button{margin-top:4px;min-height:48px;padding:0 18px;border-radius:var(--r-ctl);
+  font-size:var(--fs-md);font-weight:var(--fw-bold);color:var(--ink);
+  background:rgba(255,255,255,.08);border:1px solid var(--hair);}
+#hubBody .pw-gate button:active{transform:scale(.98);transition:transform var(--dur-quick) var(--ease-settle);}
+
+/* ---------------- the cost on a level's row ----------------
+   A level not yet opened says what it takes, beside its ▶. Once opened it
+   is yours, and the tag is gone. */
+#projList .pcard .pw-cost{display:inline-flex;align-items:center;gap:1px;margin-right:6px;padding:2px 7px 2px 4px;
+  border-radius:999px;font-size:var(--fs-xs);font-weight:var(--fw-bold);color:#ffe27a;
+  background:rgba(255,214,107,.12);font-variant-numeric:tabular-nums;}
+#projList .pcard .pw-cost .ui-emoji{width:13px;height:13px;}
+#projList .pcard .pgo:has(.pw-cost){display:flex;align-items:center;}
+
+@media (prefers-contrast:more){
+  #pwDlg .pw-card{border-color:rgba(255,255,255,.6);}
+  #pwDlg{background:rgba(4,2,12,.85);}
+  .hub-tile.pw-shut .ht-em,.hub-tile.pw-shut .ht-name{opacity:.8;}
+}
+
+/* a shut tile's building is read by VoiceOver, and shown as its picture */
+.hub-tile .pw-vis{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;
+  clip:rect(0 0 0 0);white-space:nowrap;border:0;}
+.hub-tile.pw-shut{position:relative;}

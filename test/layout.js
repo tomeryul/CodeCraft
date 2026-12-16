@@ -67,13 +67,11 @@ const ck=(n,ok,d)=>{ok?pass++:fail++; console.log((ok?'  ✅ ':'  ❌ ')+n+(ok?'
     ck(`${W}x${H} world: nothing tappable stranded in the play area`, world.mid.length===0, world.mid);
     ck(`${W}x${H} world: the run button is a labelled pill`,
        world.fabH>=52 && /Run/.test(world.fabLabel||''), world);
-    /* Energy used to be hidden whenever it was full, because four status chips
-       and four tools would not fit across 390px. The status cluster is one
-       42px pill now and the room is there, so a full battery is a number you
-       can see — except at 359px and under, where it folds back to showing
-       only when it is low enough to act on. */
-    ck(`${W}x${H} energy chip follows the width, not the battery`,
-       world.energyShown === (W>=384), world);
+    /* The robot's 🔋 battery shows only when it is low enough to act on, at
+       every width: ⚡ at the top is the player's energy now (power.js), and a
+       full battery beside it read as a second energy (v253). */
+    ck(`${W}x${H} a full battery is not shown: the row's ⚡ is the player's energy`,
+       world.energyShown === false, world);
 
     // ---------------------------------------------- the bottom row fits
     /* Run is the primary and the one control here that has to keep its

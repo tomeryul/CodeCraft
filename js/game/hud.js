@@ -49,11 +49,13 @@ function updateHud(){
   bag.classList.toggle("near",n<cap&&n/cap>=.75);
   bag.classList.toggle("full",n>=cap);
   const en=Math.round(r.energy==null?100:r.energy);
-  hudIcon($("energyIc"),r.tired?"😴":"⚡");
+  /* The robot's battery is 🔋: ⚡ at the top is the player's energy now
+     (power.js), and one picture must mean one thing. It shows only once it
+     is low (.low) — a full battery is not a decision — and .crit keeps it
+     whatever folds, because it is about to stop the robot. */
+  hudIcon($("energyIc"),r.tired?"😴":"🔋");
   setTxt($("energyEl"),en);
-  /* .low shows the battery on the narrowest phones at all; .crit keeps it
-     whatever folds, because it is about to stop the robot */
-  $("energyChip").classList.toggle("low",en<100);
+  $("energyChip").classList.toggle("low",en<=30);
   $("energyChip").classList.toggle("crit",en<=20||!!r.tired);
   hudFit();
 }

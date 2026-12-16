@@ -422,6 +422,8 @@ function renderPuzzleSection(el){
         (after?' · 💡 easier after '+esc(after.name):''),
       desc:esc(pack.desc),
       badge:done?"🔁":"▶",
+      /* ⚡ its first level, the first time (power.js); a finished chapter is yours */
+      ticket:done?null:"pack_"+pack.id+"_0",
       onTap:()=>{$("projects").classList.remove("open");packEnter(pack,0);}});
     // every level is its own door: tap a dot to jump straight into that level
     const tr=document.createElement("div");tr.className="acad-track"+(won?" star-track":"");
@@ -437,7 +439,9 @@ function renderPuzzleSection(el){
         m.innerHTML='<i class="star'+(k>0?" on":"")+'"></i><i class="star'+(k>1?" on":"")+'"></i><i class="star'+(k>2?" on":"")+'"></i>';
         d.appendChild(m);
       }
-      d.addEventListener("click",e=>{e.stopPropagation();$("projects").classList.remove("open");packEnter(pack,i);});
+      d.addEventListener("click",e=>{e.stopPropagation();
+        const go=()=>{$("projects").classList.remove("open");packEnter(pack,i);};
+        if(typeof powerTicket==="function")powerTicket("pack_"+pack.id+"_"+i,go); else go();});
       tr.appendChild(d);
     });
     card.querySelector(".pmain").appendChild(tr);
