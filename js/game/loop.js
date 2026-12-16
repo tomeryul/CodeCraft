@@ -6,11 +6,11 @@ function robotStepMs(r){
   return ROBOT_STEP_MS*(heavy?HEAVY_SLOW:1)/(r.speed||1)/(1+(typeof skills!=="undefined"?skills.agility.lvl*.015:0))/(kindOf(r).pace||1);
 }
 let last=0, slowAcc=0, started=false, simTime=0;
-function loop(t){
-  requestAnimationFrame(loop);
-  if(!started){last=t;return;}
-  // simTime advances by clamped dt, so a suspended tab can never cause a tick flood
-  const dt=Math.min(100,t-last);last=t;
+/* One step of the world: every robot's ticks, then once a second the slow
+   things (batteries, trees, what comes back). The night shift (night.js)
+   runs the same step, quietly — no market, no HUD — so a program means the
+   same thing at night as it does on screen. */
+function worldStep(dt,quiet){
   simTime+=dt;now=simTime;lastDtSec=dt/1000;
   for(const r of robots){
     if(!r.nextAct)r.nextAct=simTime;
@@ -47,9 +47,18 @@ function loop(t){
         }
       }
     }
+    if(quiet)return;
     if(typeof marketTick==="function"){marketTick();renderMarket();}
     updateHud();updateExecHighlight();
   }
+}
+function loop(t){
+  requestAnimationFrame(loop);
+  if(!started){last=t;return;}
+  // simTime advances by clamped dt, so a suspended tab can never cause a tick flood
+  const dt=Math.min(100,t-last);last=t;
+  /* 🌙 while the night shift is being counted (night.js), the world is its */
+  if(!(typeof nightBusy!=="undefined"&&nightBusy))worldStep(dt,false);
   // animals hop
   for(const a of animals){
     if(now>=a.next){

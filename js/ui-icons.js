@@ -67,6 +67,8 @@ const ICONS={/* ---- v3: the last of the UI emoji ---- */
 "📈":W('<path d="M4 17.6 L9.6 11.4 L13.4 14.6 L20 6.8" stroke="#54d66a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M15.4 6.4 H20.4 V11.2" stroke="#54d66a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'),
 "📣":W('<path d="M4 10 h3.2 L15.4 5.2 v13.6 L7.2 14 H4 a1.6 1.6 0 0 1 -1.6-1.6 v-.8 A1.6 1.6 0 0 1 4 10 Z" fill="#ffd66b"/><path d="M18 8.6 a5 5 0 0 1 0 6.8" stroke="#ffb830" stroke-width="2.1" stroke-linecap="round" fill="none"/><path d="M7.6 14.6 l1.4 5 h3 l-1.4-5" fill="#e8b23e"/>'),
 "🌙":W('<path d="M20 14.6 A8.6 8.6 0 0 1 9.4 4 a8.8 8.8 0 1 0 10.6 10.6 Z" fill="#cfd9ea"/>'),
+/* 💤 a robot resting through the night (night.js, power.js): three z's, small to big */
+"💤":W('<path d="M3.4 14.2 h4.4 l-4.4 5.4 h4.4" stroke="#9b8cff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 8.6 h5 l-5 6.2 h5" stroke="#b4a8ff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.6 3 h5.2 l-5.2 6.4 h5.2" stroke="#cfc6ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'),
 "📻":W('<rect x="2.8" y="8.4" width="18.4" height="11.2" rx="2.4" fill="#8a91a4"/><path d="M8.6 8 L18.4 4.2" stroke="#9aa1b0" stroke-width="2" stroke-linecap="round"/><circle cx="8" cy="14" r="3" fill="#241b45"/><rect x="13.4" y="11.4" width="5.4" height="2" rx="1" fill="#cfd4e0"/><rect x="13.4" y="15.2" width="5.4" height="2" rx="1" fill="#cfd4e0"/>'),
 // ---- 🧊 Tower Mode (js/game/tower3d.js) ----
 "🪜":W('<path d="M7.4 3.4 V20.6 M16.6 3.4 V20.6" stroke="#c98d4b" stroke-width="2.4" stroke-linecap="round"/><path d="M7.4 7.6 H16.6 M7.4 12 H16.6 M7.4 16.4 H16.6" stroke="#e0a45f" stroke-width="2.1" stroke-linecap="round"/>'),
@@ -131,6 +133,8 @@ const ICONS={/* ---- v3: the last of the UI emoji ---- */
 "🎒":W('<rect x="5.4" y="7.6" width="13.2" height="12.4" rx="4" fill="#ff5d73"/><path d="M8.6 7.6 a3.4 3.4 0 0 1 6.8 0" stroke="#e04a5f" stroke-width="2.4" fill="none"/><rect x="9" y="12.4" width="6" height="4.6" rx="1.6" fill="#ffd66b"/>'),
 "⚡":W('<path d="M13.2 2.4 L5.4 13.4 H11 L9.6 21.6 L18.6 9.6 H12.4 Z" fill="#ffd66b" stroke="#e8b23e" stroke-width="1.1" stroke-linejoin="round"/>'),
 "🧩":W('<path d="M5 9.2 A2.6 2.6 0 0 1 7.6 6.6 H9.5 a2.5 2.5 0 0 1 5 0 h1.9 A2.6 2.6 0 0 1 19 9.2 v1.9 a2.5 2.5 0 0 1 0 5 V18 a2.6 2.6 0 0 1 -2.6 2.6 H7.6 A2.6 2.6 0 0 1 5 18 Z" fill="#54d66a"/>'),
+/* 🗺️ the Island Path (island.js): sea, a sandy island and its palm */
+"🏝️":W('<ellipse cx="12" cy="17.4" rx="10.4" ry="4" fill="#3b8fd6"/><ellipse cx="12" cy="16.2" rx="7.6" ry="2.7" fill="#e9cf8e"/><path d="M12.6 16 C12.9 12.4 12.4 9.8 11.2 7.6" stroke="#9a6638" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M11.2 7.7 C8.8 5.6 5.6 5.8 4.2 8 C6.8 7.2 8.8 7.5 11.2 7.7 Z" fill="#37c85c"/><path d="M11.2 7.7 C13.2 5.1 16.6 4.9 18.4 6.9 C15.6 6.6 13.4 7 11.2 7.7 Z" fill="#2fae5c"/><path d="M11.2 7.7 C10.6 4.9 11.9 3 14 2.6 C12.8 4.3 12 5.8 11.2 7.7 Z" fill="#48d06c"/>'),
 "🗺️":W('<rect x="4.4" y="4.4" width="15.2" height="15.2" rx="2.6" '+ST+' stroke-width="2.1"/><path d="M4.4 12 H19.6 M12 4.4 V19.6" '+ST+' stroke-width="2.1"/>'),
 "🐍":W('<path d="M9 5.5 L4.5 12 L9 18.5 M15 5.5 L19.5 12 L15 18.5" '+ST+' stroke-width="2.4"/>'),
 "🖌️":W('<path d="M13.8 4.2 l6 6 L12 18 l-6-6 Z" fill="#5ab8ff"/><path d="M5.6 12.4 l6 6 -1.4 1.4 c-2 2-6.6 2.2-6.6 2.2 s.2-4.6 2.2-6.6 Z" fill="#ffb830"/>'),

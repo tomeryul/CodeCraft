@@ -8,7 +8,6 @@ function addXP(n){
     player.xp-=xpNeed(player.level);
     player.level++;
     const bonus=player.level*10;coins+=bonus;
-    if(typeof powerFill==="function")powerFill();   // ⚡ a new level tops the energy up (power.js)
     const hat=HATS.find(h=>h.lvl===player.level);
     /* paid now; the fanfare waits for the world (a level-up earned inside
        a level lands after that level's own card, not on top of it) */

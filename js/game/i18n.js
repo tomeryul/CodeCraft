@@ -1205,19 +1205,9 @@ const HE={
 "What it needs":"מה צריך","What it gives":"מה זה נותן",
 "Already built":"כבר נבנה","Comes later":"בהמשך","Being built now":"בבנייה עכשיו",
 "Show the site":"להראות את אתר הבנייה","All buildings":"כל המבנים",
-/* ---- ⚡ energy (power.js), and today's three tasks (today.js). Short
-   words — Energy, Opens, Full, Today, the buildings' names — are in
-   SCOPED, under the elements they live in. ---- */
-"Your energy":"האנרגיה שלך",
-"Fills by itself. Tasks give more.":"מתמלאת לבד. משימות נותנות עוד.",
-"Out of energy":"נגמרה האנרגיה",
-"Next one in":"הבאה בעוד",
-"A new piece of clothing takes 2 energy.":"בגד חדש עולה 2 אנרגיה.",
-"A new level takes 1 energy. Levels you opened before are free.":"שלב חדש עולה אנרגיה אחת. שלבים שכבר פתחת הם בחינם.",
-"Energy fills up by itself, and every building in your village makes it faster.":
-  "האנרגיה מתמלאת לבד, וכל מבנה בכפר שלך מאיץ אותה.",
-"Build in my world":"לבנות בעולם שלי",
-"Today's tasks give more":"המשימות של היום נותנות עוד",
+/* ---- 🏘️ modes that a village building opens (power.js). Short words —
+   Opens, Today, the buildings' names — are in SCOPED, under the elements
+   they live in. ---- */
 "Opens with a building":"נפתח עם מבנה",
 "The village starts after your journey. The bar in the world shows its next step.":
   "הכפר מתחיל אחרי המסע שלך. הפס בעולם מראה את הצעד הבא.",
@@ -1225,9 +1215,6 @@ const HE={
 "Show the build site":"להראות את אתר הבנייה",
 "It comes after these buildings:":"הוא מגיע אחרי המבנים האלה:",
 "See the village":"לראות את הכפר",
-"New levels take 1, a new piece of clothing 2. Levels you opened before are free.":
-  "שלב חדש עולה 1, בגד חדש 2. שלבים שכבר פתחת הם בחינם.",
-"Costs 1 energy":"עולה אנרגיה אחת",
 "Make your own levels":"תבנה שלבים משלך",
 "Design a board, prove it can be solved, and share it. It opens when your robots build:":
   "תעצב לוח, תוכיח שאפשר לפתור אותו ותשתף אותו. זה נפתח כשהרובוטים שלך בונים:",
@@ -1249,25 +1236,94 @@ const HE={
 "Play levels by other players":"לשחק בשלבים של שחקנים אחרים",
 "Your Town Hall opened the Community. Try one, or publish yours.":
   "בניין העירייה שלך פתח את הקהילה. תנסה אחד, או תפרסם משלך.",
-/* today's three (today.js) */
-"Gather 20 wood":"לאסוף 20 עץ","Gather 12 stone":"לאסוף 12 אבן",
-"Earn 60 coins at the market":"להרוויח 60 מטבעות בשוק",
-"Fill a market order":"למלא הזמנה בשוק",
-"Bring 15 things to the build site":"להביא 15 דברים לאתר הבנייה",
-"Run 2 robots at the same time":"להריץ 2 רובוטים בבת אחת",
-"Solve a level":"לפתור שלב","Solve 2 levels":"לפתור 2 שלבים",
-"Win 2 new puzzle stars":"לזכות ב-2 כוכבי חידה חדשים",
-"Solve a level without a hint":"לפתור שלב בלי רמז",
-"Dress a robot in something new":"להלביש רובוט במשהו חדש",
-"Make a piece of clothing":"להכין בגד",
-"Save a level you designed":"לשמור שלב שעיצבת",
-"Solve a level by another player":"לפתור שלב של שחקן אחר",
-"Claim":"לקבל","Claimed":"התקבל",
-"Chest opened":"התיבה נפתחה","All three: a chest":"כל השלוש: תיבה",
-"New tasks every day. A day you skip costs nothing.":"משימות חדשות כל יום. יום שמדלגים עליו לא עולה כלום.",
-"Daily tasks start once you finish the Academy's six basic lessons.":
-  "המשימות היומיות מתחילות אחרי שתסיים את שישה שיעורי הבסיס של האקדמיה.",
-"📜 Today's three tasks are ready — tap ⚡ at the top.":"📜 שלוש המשימות של היום מוכנות — לחץ על ⚡ למעלה.",
+/* ---- 🌙 the night shift (night.js) and the morning report ---- */
+"Good morning!":"בוקר טוב!",
+"Today":"היום",
+"Today's stops and the night shift.":"התחנות של היום ומשמרת הלילה.",
+"The night shift":"משמרת הלילה","Night shift":"משמרת לילה",
+"Built overnight:":"נבנה בלילה:","has everything":"קיבל את הכול",
+"🌙 The builders build it tonight.":"🌙 הבונים יבנו אותו הלילה.",
+"Stopped at":"עצר בשעה","Done at":"סיים בשעה","Coins":"מטבעות","✅ All night":"✅ כל הלילה",
+"Fix the program":"לתקן את התוכנית","Give it a new job":"לתת לו עבודה חדשה",
+"Collect it all":"לאסוף הכול","Last night's report":"הדוח של אתמול בלילה",
+"Nothing to carry":"אין מה לסחוב","kept in its bag":"נשאר בתיק",
+"→ build site":"→ אתר הבנייה","→ market":"→ שוק","→ bank":"→ בנק",
+"Its program came to an end. ♾️ Forever keeps it going all night.":
+  "התוכנית שלו נגמרה. ♾️ לתמיד משאיר אותו בעבודה כל הלילה.",
+"The build site already had all of what it brought, so its bag stayed full.":
+  "באתר הבנייה כבר היה כל מה שהוא הביא, אז התיק שלו נשאר מלא.",
+"The build site has everything it needs. Its job is done: give it a new one.":
+  "לאתר הבנייה יש את כל מה שהוא צריך. העבודה שלו נגמרה: תן לו עבודה חדשה.",
+"Its bag was full, and its program never emptied it.":"התיק שלו התמלא, והתוכנית שלו אף פעם לא רוקנה אותו.",
+"Its 🔋 battery ran out.":"נגמרה לו ה-🔋 סוללה.",
+"It kept trying the same thing, and nothing happened.":"הוא ניסה שוב ושוב את אותו הדבר, ושום דבר לא קרה.",
+"Robots with no program running rested all night. Press ▶ before you go, and they work too.":
+  "רובוטים שהתוכנית שלהם לא רצה נחו כל הלילה. תלחץ ▶ לפני שאתה הולך, וגם הם יעבדו.",
+"When the game is closed, every robot that is running its program keeps working, up to this many hours. Each new building adds more.":
+  "כשהמשחק סגור, כל רובוט שהתוכנית שלו רצה ממשיך לעבוד, עד כמה שעות כאלה. כל מבנה חדש מוסיף עוד.",
+"1 robot will work tonight":"רובוט אחד יעבוד הלילה",
+"No robot is running. Press ▶ before you go.":"אף רובוט לא רץ. תלחץ ▶ לפני שאתה הולך.",
+"Island Path":"שביל האי",
+/* a site with everything waits for the night (village.js) */
+"🌙 Everything is here! The builders build it tonight. Come back tomorrow to see it standing.":
+  "🌙 הכול כאן! הבונים בונים אותו הלילה. תחזור מחר לראות אותו עומד.",
+"Everything is here. The builders work tonight: come back tomorrow to see it standing.":
+  "הכול כאן. הבונים עובדים הלילה: תחזור מחר לראות אותו עומד.",
+"🌙 Everything is here. The builders work at night: come back tomorrow and it will be standing.":
+  "🌙 הכול כאן. הבונים עובדים בלילה: תחזור מחר והוא יעמוד.",
+"Ready for tonight":"מוכן להלילה",
+"The builders work at night. Come back tomorrow: it will be standing.":"הבונים עובדים בלילה. תחזור מחר: הוא יעמוד.",
+"Built tonight":"נבנה הלילה",
+"Built tonight: Builders' Camp":"נבנה הלילה: מחנה הבונים","Built tonight: Sawmill":"נבנה הלילה: מנסרה",
+"Built tonight: Charging Station":"נבנה הלילה: תחנת טעינה","Built tonight: Forge":"נבנה הלילה: נפחייה",
+"Built tonight: Robot Factory":"נבנה הלילה: מפעל רובוטים","Built tonight: Town Hall":"נבנה הלילה: בניין העירייה",
+/* ---- today's three stops and the week (today.js) ---- */
+"A new level, or a new star on an old one.":"שלב חדש, או כוכב חדש בשלב ישן.",
+"Done for today. More stops still count.":"סיימת להיום. עוד תחנות עדיין נחשבות.",
+"The path":"השביל","This week":"השבוע",
+"The weekly chest":"התיבה השבועית","Chest opened":"התיבה נפתחה","Claim":"לקבל",
+"The weekly chest is open. A new week starts on Sunday.":"התיבה השבועית פתוחה. שבוע חדש מתחיל ביום ראשון.",
+"The weekly chest is ready!":"התיבה השבועית מוכנה!",
+"Today's 3 stops: done!":"3 התחנות של היום: בוצע!",
+"You moved 3 stops along the island.":"התקדמת 3 תחנות על האי.",
+"Open the weekly chest":"לפתוח את התיבה השבועית",
+"See you tomorrow":"נתראה מחר","Keep going":"להמשיך",
+"The path and the night shift start once you finish the Academy's six basic lessons.":
+  "השביל ומשמרת הלילה מתחילים אחרי שתסיים את שישה שיעורי הבסיס של האקדמיה.",
+/* ---- 🏝️ the Island Path (island.js). "Region" and "stops" are SCOPED ---- */
+"The Island Path":"שביל האי",
+"One stop at a time. Three a day.":"תחנה אחת בכל פעם. שלוש ביום.",
+"3 a day":"3 ביום",
+"The path starts after the Academy's six basic lessons.":"השביל מתחיל אחרי שישה שיעורי הבסיס של האקדמיה.",
+"More of the island is on its way.":"עוד חלקים של האי בדרך.",
+"Teaches your robots:":"מלמד את הרובוטים שלך:","Your robots learned:":"הרובוטים שלך למדו:",
+"Next stop ›":"התחנה הבאה ›",
+"Opens when your robots build":"נפתח כשהרובוטים שלך בונים",
+"First finish":"קודם תסיים את","Finish the Academy first.":"קודם תסיים את האקדמיה.",
+"To the village":"לכפר",
+"Every building your robots finish opens the next part of the island. Buildings go up overnight.":
+  "כל מבנה שהרובוטים שלך מסיימים פותח את החלק הבא של האי. מבנים נבנים בלילה.",
+"🎓 The path starts after the Academy.":"🎓 השביל מתחיל אחרי האקדמיה.",
+"🏝️ One stop at a time: solve the glowing stop first.":"🏝️ תחנה אחת בכל פעם: קודם תפתור את התחנה שזוהרת.",
+"YOUR ROBOTS LEARNED":"הרובוטים שלך למדו",
+"Try it in the world":"לנסות בעולם",
+"You finished":"סיימת את",
+"Your robots can share the work: one finds the spot, and the whole fleet goes there.":
+  "הרובוטים שלך יכולים להתחלק בעבודה: אחד מוצא את המקום, וכל הצי הולך לשם.",
+"Go Home, Sell All and Bank All: one block for a whole errand.":
+  "הביתה, מכור הכול ושמור הכול בבנק: בלוק אחד לסידור שלם.",
+"Your robots can remember and count: variables, counting loops and functions.":
+  "הרובוטים שלך יכולים לזכור ולספור: משתנים, לולאות ספירה ופונקציות.",
+"Smart blocks":"בלוקים חכמים",
+/* a palette category waits for its region (blocks.js) */
+"Finish 🔘 The Machine on the 🏝️ Island Path to unlock 🤝 teamwork blocks!":
+  "תסיים את 🔘 המכונה בשביל האי 🏝️ כדי לפתוח בלוקים של 🤝 עבודת צוות!",
+"Finish 🚶 Errands on the 🏝️ Island Path to unlock 🧭 smart blocks!":
+  "תסיים את 🚶 שליחויות בשביל האי 🏝️ כדי לפתוח 🧭 בלוקים חכמים!",
+"Finish 🧠 Algorithms on the 🏝️ Island Path to unlock memory & variables!":
+  "תסיים את 🧠 אלגוריתמים בשביל האי 🏝️ כדי לפתוח זיכרון ומשתנים!",
+"Finish 🧠 Algorithms on the 🏝️ Island Path to unlock 🔧 functions!":
+  "תסיים את 🧠 אלגוריתמים בשביל האי 🏝️ כדי לפתוח 🔧 פונקציות!",
 /* ---- 💡 the hint ladder (hints.js), and every level's idea (chapters.js, PROJECTS) ---- */
 "Your program is empty — so nothing is out of place yet.":
   "התוכנית שלך ריקה — אז עוד אין שום דבר לא במקום.",
@@ -1516,6 +1572,16 @@ const norm=s=>s.replace(STRIP,"").replace(/\s+/g," ").replace(EDGE,"").trim();
    in this table says that. */
 const NUM=/\d+(?:[.,]\d+)?/g;
 const HE_N={
+  /* 🌙 the night shift (night.js, power.js) and today's stops (today.js) */
+  "While you were away: {n} h {n} min":"בזמן שלא היית: {n} שעות ו-{n} דקות",
+  "While you were away: {n} h":"בזמן שלא היית: {n} שעות",
+  "While you were away: {n} min":"בזמן שלא היית: {n} דקות",
+  "{n} h":"{n} שעות","{n} hours":"{n} שעות",
+  "{n} robots will work tonight":"{n} רובוטים יעבדו הלילה",
+  "{n} of {n}":"{n} מתוך {n}",
+  "{n} of {n} days":"{n} מתוך {n} ימים",
+  "{n} of {n} days. {n} days open the weekly chest. A missed day costs nothing.":
+    "{n} מתוך {n} ימים. {n} ימים פותחים את התיבה השבועית. יום שמפספסים לא עולה כלום.",
   /* ⚡ energy (power.js): what a building does for it, and the meter's rate */
   "Holds {n}":"עד {n}",
   "One every {n} min":"אחת כל {n} דקות",
@@ -1627,7 +1693,9 @@ const SCOPED=[
                      {"Opens":"פותח","Energy":"אנרגיה","Full":"מלאה","Today":"היום","opens with":"נפתח עם",
                       "Builders' Camp":"מחנה הבונים","Sawmill":"מנסרה","Charging Station":"תחנת טעינה",
                       "Forge":"נפחייה","Robot Factory":"מפעל רובוטים","Town Hall":"בניין העירייה"}],
-  [".vil-sec,#vilCard,#ccCele .cc-title",
+  /* 🏝️ the Island Path's region pill and today's boxes: one-word labels */
+  [".isl-sec,#questList .td-sec",{"Region":"אזור","stops":"תחנות"}],
+  [".vil-sec,#vilCard,#ccCele .cc-title,#questList .nt-rep,.isl-sec",
                      {"Builders' Camp":"מחנה הבונים","Sawmill":"מנסרה","Charging Station":"תחנת טעינה",
                       "Forge":"נפחייה","Robot Factory":"מפעל רובוטים","Town Hall":"בניין העירייה",
                       "Journey":"המסע","robots":"רובוטים","Robots":"רובוטים","Built":"נבנו"}],
@@ -1987,16 +2055,16 @@ const HE_RAW={
   "🤔 שאלה מעניינת! אני יודע הרבה על: לולאות 🔁, לוגיקת אם ❓, איסוף ✋, בנייה 🔨, מכירה 💰, רובוטים 🤖, פייתון 🐍 ומהירות 🚀. תנסה לשאול על אחד מאלה — או תגיד „תן לי רעיון”!",
 "Loops repeat actions so YOU don't have to! 🔁\n\n• Repeat 5 → runs its inside blocks 5 times\n• Forever ♾️ → runs them until you press Stop — perfect for automation!\n\nIn Python it looks like:\nfor i in range(5):\n    robot.move()\n\nTap a loop block, then tap other blocks — they go INSIDE it.":
   "לולאות חוזרות על פעולות כדי שאתה לא תצטרך! 🔁\n\n• חזור 5 ← מריץ את הבלוקים שבפנים 5 פעמים\n• לתמיד ♾️ ← מריץ אותם עד שתלחץ עצור — מושלם לאוטומציה!\n\nבפייתון זה נראה כך:\nfor i in range(5):\n    robot.move()\n\nלחץ על בלוק לולאה, ואז על בלוקים אחרים — הם נכנסים לתוכו.",
-"🏅 Skills level up slowly as your robots WORK (tap ⚡ at the top → Skills):\n• 🪓 Woodcutting — chance of bonus wood per chop\n• ⛏️ Mining — chance of bonus ore\n• 🏃 Agility — all robots run a bit faster\n• 🔨 Building — chance the materials are free\n• 💰 Trading — better prices at the market\n\nEvery level is earned with real practice — just like real skills!":
-  "🏅 מיומנויות עולות ברמה לאט תוך כדי שהרובוטים שלך עובדים (לחץ על ⚡ למעלה ← מיומנויות):\n• 🪓 חטיבת עצים — סיכוי לעץ בונוס בכל כריתה\n• ⛏️ כרייה — סיכוי לעפרה בונוס\n• 🏃 זריזות — כל הרובוטים רצים קצת מהר יותר\n• 🔨 בנייה — סיכוי שהחומרים בחינם\n• 💰 מסחר — מחירים טובים יותר בשוק\n\nכל רמה מושגת בתרגול אמיתי — בדיוק כמו מיומנויות אמיתיות!",
+"🏅 Skills level up slowly as your robots WORK (tap 🏝️ at the top → Skills):\n• 🪓 Woodcutting — chance of bonus wood per chop\n• ⛏️ Mining — chance of bonus ore\n• 🏃 Agility — all robots run a bit faster\n• 🔨 Building — chance the materials are free\n• 💰 Trading — better prices at the market\n\nEvery level is earned with real practice — just like real skills!":
+  "🏅 מיומנויות עולות ברמה לאט תוך כדי שהרובוטים שלך עובדים (לחץ על 🏝️ למעלה ← מיומנויות):\n• 🪓 חטיבת עצים — סיכוי לעץ בונוס בכל כריתה\n• ⛏️ כרייה — סיכוי לעפרה בונוס\n• 🏃 זריזות — כל הרובוטים רצים קצת מהר יותר\n• 🔨 בנייה — סיכוי שהחומרים בחינם\n• 💰 מסחר — מחירים טובים יותר בשוק\n\nכל רמה מושגת בתרגול אמיתי — בדיוק כמו מיומנויות אמיתיות!",
 "🚀 Ways to go faster:\n1️⃣ Buy Speed Boost in the shop\n2️⃣ Write smarter code — 🧭 Face Nearest beats wandering randomly\n3️⃣ Bigger bag = fewer trips\n4️⃣ MORE ROBOTS working in parallel — that's real optimization thinking!":
   "🚀 דרכים להיות מהיר יותר:\n1️⃣ תקנה האצה בחנות\n2️⃣ תכתוב קוד חכם יותר — 🧭 פנה לקרוב עדיף על שיטוט אקראי\n3️⃣ תיק גדול יותר = פחות נסיעות\n4️⃣ יותר רובוטים עובדים במקביל — זו חשיבת אופטימיזציה אמיתית!",
 "✋ Collect grabs whatever is directly in FRONT of your robot: full-grown trees 🌳 → wood, rocks 🪨 → stone, ⛓️ iron, 💎 crystal.\n\nFace the thing first (turn blocks), and make sure your bag isn't full — check 🎒 at the top!":
   "✋ אסוף לוקח כל מה שנמצא ממש לפני הרובוט שלך: עצים בוגרים 🌳 ← עץ, סלעים 🪨 ← אבן, ⛓️ ברזל, 💎 גביש.\n\nקודם תפנה אל הדבר (בלוקי פנייה), ותוודא שהתיק לא מלא — תבדוק 🎒 למעלה!",
 "❓ If blocks let robots make decisions!\n\nExample: If tree ahead → Collect. Otherwise the robot skips it.\n\nCombine with Forever for smart bots:\n♾️ Forever\n  ❓ If tree ahead → ✋ Collect\n  ⬆️ Move\n\nThat robot harvests every tree it walks past!":
   "❓ בלוקי אם נותנים לרובוטים להחליט!\n\nדוגמה: אם עץ לפנים ← אסוף. אחרת הרובוט מדלג עליו.\n\nתשלב עם לתמיד לרובוטים חכמים:\n♾️ לתמיד\n  ❓ אם עץ לפנים ← ✋ אסוף\n  ⬆️ זוז\n\nהרובוט הזה קוצר כל עץ שהוא עובר לידו!",
-"⭐ Ways to grow:\n• 📜 Today — three small tasks a day, each pays ⚡ energy and coins\n• ⭐ Level up — every action gives XP; levels give coins, a full ⚡ and 🎩 hats for your robots (🛒 → Style)\n• 🏅 Skills — the more you chop/mine/build/sell, the better you get at it!\n• 🎁 Daily gift — a present every day you play\n• 🎁 Treasure chests are hidden FAR from home… send an explorer robot!":
-  "⭐ דרכים להתקדם:\n• 📜 היום — שלוש משימות קטנות ביום, כל אחת נותנת ⚡ אנרגיה ומטבעות\n• ⭐ עלייה ברמה — כל פעולה נותנת נקודות ניסיון; רמות נותנות מטבעות, ⚡ מלאה ו-🎩 כובעים לרובוטים שלך (🛒 ← סטייל)\n• 🏅 מיומנויות — ככל שתכרות/תכרה/תבנה/תמכור יותר, ככה תשתפר!\n• 🎁 מתנה יומית — מתנה בכל יום שאתה משחק\n• 🎁 תיבות אוצר מוסתרות רחוק מהבית… תשלח רובוט חוקר!",
+"⭐ Ways to grow:\n• 🏝️ Today — three stops a day on the Island Path; 5 days in a week open the weekly chest\n• ⭐ Level up — every action gives XP; levels give coins and 🎩 hats for your robots (🛒 → Style)\n• 🏅 Skills — the more you chop/mine/build/sell, the better you get at it!\n• 🎁 Daily gift — a present every day you play\n• 🎁 Treasure chests are hidden FAR from home… send an explorer robot!":
+  "⭐ דרכים להתקדם:\n• 🏝️ היום — שלוש תחנות ביום בשביל האי; 5 ימים בשבוע פותחים את התיבה השבועית\n• ⭐ עלייה ברמה — כל פעולה נותנת נקודות ניסיון; רמות נותנות מטבעות ו-🎩 כובעים לרובוטים שלך (🛒 ← סטייל)\n• 🏅 מיומנויות — ככל שתכרות/תכרה/תבנה/תמכור יותר, ככה תשתפר!\n• 🎁 מתנה יומית — מתנה בכל יום שאתה משחק\n• 🎁 תיבות אוצר מוסתרות רחוק מהבית… תשלח רובוט חוקר!",
 "🌊 At a river you can 🪣 Scoop water 💧 (face the water first!). To cross, collect 2 stone and 🔨 Build → bridge. Chain bridges to reach islands full of treasure.":
   "🌊 בנהר אפשר 🪣 לדלות מים 💧 (קודם תפנה אל המים!). כדי לעבור, תאסוף 2 אבן ו-🔨 בנה ← גשר. תשרשר גשרים כדי להגיע לאיים מלאי אוצרות.",
 "🏦 The Bank is your shared storage — it never gets sold unless YOU sell it (🛒 shop).\n\n• 🏦 Bank All block stores a robot's whole bag\n• Dropping into a chest 📦 also banks it\n• Any robot can 🔨 Build using bank materials when its own bag runs short — so stockpile wood, then send a builder to raise saplings, bridges and chests from the reserve!":
@@ -2005,10 +2073,10 @@ const HE_RAW={
   "💰 להרוויח מטבעות:\n1️⃣ תאסוף חומרים (עץ 2🪙, אבן 3🪙, ברזל 6🪙, גביש 15🪙)\n2️⃣ תוביל את הרובוט שלך ליד השוק 🏪 (קרוב לבית שלך)\n3️⃣ תפנה אליו ותשתמש ב-⤵️ הנח — או בבלוק החכם 💰 מכור הכול\n\nתוציא מטבעות ב-🛒 חנות על רובוטים ושדרוגים!",
 "🏘️ The Robot Village is the big goal after your journey: six buildings — a Builders' Camp, a Sawmill, a Charging Station, a Forge, a Robot Factory and a Town Hall.\n\nOne 🏗️ build site stands in your world at a time. Send robots there with 🚶 Walk To 🏗️ and ⤵️ Drop — the site takes what it still needs. Every building gives your fleet a new power. Tap 🏘️ Robot Village in the Me tab to see the plan!":
   "🏘️ כפר הרובוטים הוא המטרה הגדולה אחרי המסע: שישה מבנים — מחנה הבונים, מנסרה, תחנת טעינה, נפחייה, מפעל רובוטים ובניין העירייה.\n\nבכל פעם עומד בעולם שלך אתר בנייה 🏗️ אחד. תשלח לשם רובוטים עם 🚶 לך אל 🏗️ ו-⤵️ הנח — האתר לוקח את מה שעוד חסר לו. כל מבנה נותן לצי שלך כוח חדש. תלחץ על 🏘️ כפר הרובוטים בלשונית אני כדי לראות את התוכנית!",
-"⚡ Energy is yours, not a robot's. It holds 10 to start, and one more comes every half hour, even while the game is closed.\n\nA new level takes 1 ⚡ (the Academy is free) and a new piece of clothing takes 2. A level you opened once is yours forever: replays, retries and hints cost nothing.\n\nWant more? Do today's 3 tasks (tap ⚡ at the top) and build the 🏘️ Robot Village: every building makes energy come faster or hold more, and opens a new part of the game.":
-  "⚡ האנרגיה היא שלך, לא של רובוט. בהתחלה יש מקום ל-10, ועוד אחת מגיעה כל חצי שעה, גם כשהמשחק סגור.\n\nשלב חדש עולה ⚡ אחת (האקדמיה בחינם) ובגד חדש עולה שתיים. שלב שפתחת פעם אחת שלך לתמיד: לשחק שוב, לנסות שוב ולבקש רמז לא עולה כלום.\n\nרוצה עוד? תעשה את 3 המשימות של היום (לחץ על ⚡ למעלה) ותבנה את 🏘️ כפר הרובוטים: כל מבנה גורם לאנרגיה להגיע מהר יותר או להחזיק יותר, ופותח חלק חדש במשחק.",
-"🔓 You unlock powers by PLAYING:\n• 🔁 Loops — collect 5 resources\n• ❓ Logic — sell anything at the market\n• 🧭 Smart blocks — earn 150 🪙 total or own 2 robots\n• 🏘️ New parts of the game — each building in your Robot Village opens one\n\nNo lessons, no levels — just build stuff!":
-  "🔓 אתה פותח כוחות על ידי משחק:\n• 🔁 לולאות — תאסוף 5 חומרים\n• ❓ לוגיקה — תמכור משהו בשוק\n• 🧭 בלוקים חכמים — תרוויח 150 🪙 בסך הכול או שיהיו לך 2 רובוטים\n• 🏘️ חלקים חדשים במשחק — כל מבנה בכפר הרובוטים שלך פותח אחד\n\nבלי שיעורים, בלי שלבים — פשוט תבנה דברים!",
+"🌙 The night shift: when the game is closed, every robot that is running its program keeps working, for up to 6 hours. Each new building adds more hours.\n\nWhen you come back, the morning report says what each robot brought, and which one stopped and why, with a button to fix its program.\n\nA build site that has everything is built at night: one new building a day. Every building opens the next part of the 🏝️ Island Path.":
+  "🌙 משמרת הלילה: כשהמשחק סגור, כל רובוט שהתוכנית שלו רצה ממשיך לעבוד, עד 6 שעות. כל מבנה חדש מוסיף עוד שעות.\n\nכשאתה חוזר, דוח הבוקר מספר מה כל רובוט הביא, ומי עצר ולמה, עם כפתור לתקן את התוכנית שלו.\n\nאתר בנייה שיש בו הכול נבנה בלילה: מבנה חדש אחד ביום. כל מבנה פותח את החלק הבא של 🏝️ שביל האי.",
+"🔓 You unlock powers by PLAYING:\n• 🔁 Loops — collect 5 resources\n• ❓ Logic — sell anything at the market\n• 🤝 Teamwork, 🧭 Smart blocks and 🧠 Memory — finish their region of the 🏝️ Island Path\n• 🏘️ New parts of the game — each building in your Robot Village opens one":
+  "🔓 אתה פותח כוחות על ידי משחק:\n• 🔁 לולאות — תאסוף 5 חומרים\n• ❓ לוגיקה — תמכור משהו בשוק\n• 🤝 עבודת צוות, 🧭 בלוקים חכמים ו-🧠 זיכרון — תסיים את האזור שלהם ב-🏝️ שביל האי\n• 🏘️ חלקים חדשים במשחק — כל מבנה בכפר הרובוטים שלך פותח אחד",
 "🔨 Build creates things on the tile ahead:\n• 🌱 Sapling (1 wood) — grows into a tree. Renewable farming!\n• 🌉 Bridge (2 stone) — cross water into new lands!\n• 📦 Chest (5 wood) — Drop while facing a chest to store items, then sell storage in the shop.":
   "🔨 בנה יוצר דברים על המשבצת שלפנים:\n• 🌱 שתיל (1 עץ) — גדל לעץ. חקלאות מתחדשת!\n• 🌉 גשר (2 אבן) — לעבור מים לארצות חדשות!\n• 📦 תיבה (5 עץ) — הפל כשאתה פונה לתיבה כדי לאחסן פריטים, ואז תמכור את האחסון בחנות.",
 "😴 Working drains a robot\'s 🔋 battery, and 🔋 shows up top when it runs low. When a robot runs out it gets too tired to chop, mine or build!\n\nAdd a 😴 Rest block to recover — the smart trick is to put Rest INSIDE your loop, or use ❓ If tired → Rest, so your robot paces itself and never conks out. 🔋":
@@ -2348,6 +2416,8 @@ const HE_RAW={
    the ENTIRE node matches it; {1} {2} in the Hebrew pick captures by
    position, for the places where Hebrew wants them in a different order. */
 const HE_T={
+/* 🏝️ the Island Path (island.js): a shut region names the one before it */
+"🏝️ First finish {s}.":"🏝️ קודם תסיים את {1}.",
 "📜 Task done: {s} — tap ⚡ to claim!":"📜 משימה הושלמה: {1} — לחץ על ⚡ כדי לקבל!",
 "Tap blocks below to program {s}!":"לחץ על בלוקים למטה כדי לתכנת את {1}!",
 /* ---- academy ---- */

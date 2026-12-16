@@ -80,6 +80,9 @@ function villageState(){
   v.open=v.open?1:0;
   v.n=Math.max(0,Math.min(VILLAGE.length,Math.floor(+v.n||0)));
   if(!v.got||typeof v.got!=="object"||Array.isArray(v.got))v.got={};
+  /* 🌙 when the site got the last of what it needs: it stands the next
+     morning (villageDue). A time from the future is no time at all. */
+  const rd=+v.ready; v.ready=isFinite(rd)&&rd>0&&rd<=Date.now()+60000?rd:0;
   for(const k of Object.keys(v.got)){
     const n=Math.floor(+v.got[k]);
     if(VIL_RES.indexOf(k)<0||!(n>0))delete v.got[k]; else v.got[k]=n;
@@ -221,15 +224,48 @@ function villageFromBank(){
   return n;
 }
 
-/* ---------------- building ---------------- */
+/* ---------------- building ----------------
+   🌙 The builders work at night. A site that has everything it needs is
+   READY, and the building stands the next morning: the first 4 a.m. on
+   this device after it was ready (an Animal Crossing house takes a day
+   the same way). So the village is one building a day however fast the
+   robots are, and the morning has something new in it. The night shift
+   (night.js) says which ones went up while you were away. */
+const VIL_DAWN=4;                          // the hour a new day starts for the builders
+function villageDay(t){
+  const d=new Date(t-VIL_DAWN*3600000);
+  return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
+}
+function villageReady(){ const v=villageState(); return !!(v.open&&villageCur()&&v.ready); }
+function villageDue(){
+  const v=villageState();
+  if(!v.open||!villageCur()||!v.ready)return false;
+  return !!window.ccBuildNow||villageDay(Date.now())>villageDay(v.ready);
+}
+/* the buildings that went up because a night passed, for the report */
+let villageNightBuilt=[];
+function villageWake(){ return villageCheck(); }
 function villageCheck(){
   const v=villageState(), st=villageCur();
   if(!v.open||!st)return false;
   if(Object.keys(villageLeft(st)).length||!villageFleetOk(st))return false;
+  if(!v.ready){
+    v.ready=(typeof nightWallT!=="undefined"&&nightWallT)||Date.now();
+    if(typeof saveSoon==="function")saveSoon();
+    if(!window.ccBuildNow){
+      if(typeof nightBusy==="undefined"||!nightBusy)
+        worldNews("🌙 Everything is here! The builders build it tonight. Come back tomorrow to see it standing.",true,Infinity);
+      villageLive(true); villageCardLive();
+      return false;
+    }
+  }
+  if(!villageDue())return false;
+  const overnight=!window.ccBuildNow;
   let at=villageSiteKey();
   if(at<0){ const p=villageSpot(v.n); if(!p)return false; at=key(p.x,p.y); }
   objects.set(at,{type:"vill",id:st.id});
-  v.n++; v.got={};
+  v.n++; v.got={}; v.ready=0;
+  if(overnight){ villageNightBuilt.push(st.id); if(villageNightBuilt.length>6)villageNightBuilt.shift(); }
   coins+=st.coins|0;
   villagePerk(st);
   villageSync();                       // and the next site goes up
@@ -237,9 +273,6 @@ function villageCheck(){
   if(typeof burst==="function"){burst(bx,by,"sparkle");burst(bx,by,"coin");burst(bx,by,"leaf");}
   if(typeof robotsCheer==="function")robotsCheer();
   if(typeof addXP==="function")addXP(st.xp|0);
-  /* ⚡ a new building fills the energy, and may make it faster or bigger
-     and open a mode (power.js) */
-  if(typeof powerFill==="function")powerFill();
   if(typeof coinFlash==="function")coinFlash();
   if(typeof updateHud==="function")updateHud();
   if(typeof saveSoon==="function")saveSoon();
@@ -247,7 +280,7 @@ function villageCheck(){
   villageCardClose();                  // the card was about the site; the celebration has the stage now
   /* paid now; the card waits for the world, like an order filled while
      the player is inside a level */
-  whenCalm("village:"+st.id,()=>{
+  villageCele(overnight,"village:"+st.id,()=>{
     if(typeof confetti==="function")confetti();
     if(typeof sfx==="function"){sfx(660,.1);sfx(880,.1,.12);sfx(1320,.14,.24);}
     if(typeof ccFeel==="function")ccFeel("success");
@@ -255,9 +288,21 @@ function villageCheck(){
       '<span>'+st.perk+'</span>'+(typeof powerGiftHTML==="function"?powerGiftHTML(st.id):""),
       done?"Hooray! 🎉":"Nice! 🎉",{onClose:why=>{if(why==="cta"&&!done)villageCardOpen();}});
     else bigToast("🎉 "+st.name+" — "+st.perk);
-  },Infinity,true);
+  });
   villageLive(true);
   return true;
+}
+/* A building that went up because a night passed waits for the morning
+   report (night.js) to have been seen: the report says what happened, the
+   card celebrates it. Built while playing, it celebrates at once. */
+let villageCeleQ=[];
+function villageCele(overnight,key,run){
+  const wait=overnight&&typeof nightPending==="function"&&nightPending();
+  if(wait)villageCeleQ.push([key,run]);
+  else whenCalm(key,run,Infinity,true);
+}
+function villageCeleFlush(){
+  for(const [k,run] of villageCeleQ.splice(0))whenCalm(k,run,Infinity,true);
 }
 function villagePerk(st){
   if(st.id==="forge")for(const r of robots)r.cap+=2;
@@ -278,8 +323,10 @@ function villageStep(){
   const st=villageCur();
   if(!villageIsOpen()||!st)return null;
   const short=!Object.keys(villageLeft(st)).length&&!villageFleetOk(st);
-  return {id:"village",em:st.em,title:st.title,
-    hint:short?"Everything is here — it just needs "+st.robots+" robots.":st.hint,
+  const ready=villageReady();
+  return {id:"village",em:ready?"🌙":st.em,title:ready?"Built tonight: "+st.name:st.title,
+    hint:ready?"Everything is here. The builders work tonight: come back tomorrow to see it standing.":
+      short?"Everything is here — it just needs "+st.robots+" robots.":st.hint,
     /* no "where" toast: the tap answers it by opening the card at the site */
     where:"",
     prog:()=>villageProg(st),
@@ -476,10 +523,13 @@ function villagePlan(i){
      '<span class="spacer"></span></div>'+
      '<div class="vil-head"><span class="vil-em">'+s.em+'</span>'+
      '<div class="vil-hd"><b>'+s.name+'</b>'+
-     (built?'<small class="vil-state ok">Already built</small>':now?'<small class="vil-state now">Being built now</small>':
+     (built?'<small class="vil-state ok">Already built</small>':now&&villageReady()?'<small class="vil-state now">Built tonight</small>':
+       now?'<small class="vil-state now">Being built now</small>':
        '<small class="vil-state">Comes later</small>')+'</div></div>';
   h+=built?vnGift(s):villageNeedsHTML(i);
-  if(now){
+  if(now&&villageReady()){
+    h+='<div class="ord-how">🌙 Everything is here. The builders work at night: come back tomorrow and it will be standing.</div>';
+  }else if(now){
     h+='<div class="vil-btns">';
     if(villageBankHas())h+='<button type="button" class="ord-go" id="vilBank"><span aria-hidden="true">🏦</span> <span class="t"></span></button>';
     if(!villageFleetOk(s))h+='<button type="button" class="ord-go" id="vilShop">🛒 Buy a robot</button>';
@@ -498,7 +548,7 @@ function villageShape(){
   const v=villageState(), st=villageCur();
   if(!v.open)return "shut|"+(typeof journeyProgress==="function"?journeyProgress():0);
   if(!st)return "done|"+villageSel();
-  return [v.n,villageSel(),villageFleetOk(st)?1:0,villageBankHas()?1:0].join("|");
+  return [v.n,villageSel(),villageFleetOk(st)?1:0,villageBankHas()?1:0,v.ready?1:0].join("|");
 }
 function villageLive(force){
   const p=$("projects");
@@ -540,6 +590,12 @@ function vcHTML(i){
     h+=vnGift(st)+'<div class="vil-btns"><button type="button" class="vc-btn" data-act="page">🏘️ All buildings</button></div>';
     return h;
   }
+  if(i===v.n&&villageReady()){
+    h+='<div class="vc-night"><span class="vc-moon" aria-hidden="true">🌙</span>'+
+      '<div class="vil-hd"><b>Ready for tonight</b><small>The builders work at night. Come back tomorrow: it will be standing.</small></div></div>'+
+      vnGift(st)+'<div class="vil-btns"><button type="button" class="vc-btn" data-act="page">🏘️ All buildings</button></div>';
+    return h;
+  }
   h+=villageNeedsHTML(i)+'<div class="vil-btns">';
   if(villageBankHas())h+='<button type="button" class="vc-btn main" data-act="bank"><span aria-hidden="true">🏦</span> <span class="t"></span></button>';
   if(!villageFleetOk(st))h+='<button type="button" class="vc-btn" data-act="shop">🛒 Buy a robot</button>';
@@ -551,7 +607,7 @@ function vcHTML(i){
 }
 function vcShape(i){
   const v=villageState(), st=VILLAGE[i];
-  return [i,v.n,villageBankHas()?1:0,villageFleetOk(st)?1:0,villageStep()?villageStep().hint:""].join("|");
+  return [i,v.n,villageBankHas()?1:0,villageFleetOk(st)?1:0,villageStep()?villageStep().hint:"",v.ready?1:0].join("|");
 }
 function vcRender(force){
   const el=vcEl(), i=vcI; if(i<0)return;

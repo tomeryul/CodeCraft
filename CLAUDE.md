@@ -371,41 +371,76 @@ sits above it (`camAim` in `input.js`/`render.js`, let go by any drag), and
 back. The village page's strip of six is buttons: any building, built or to
 come, shows its own card (`villageSel`). `test/village.js`.
 
-## ⚡ Energy, and the village that opens the game
+## 🌙 The night shift, the 🏝️ Island Path, and the village that opens the game
 
-Chosen by the owner (v253, "a ticket per new level"): a new player met
-nineteen open doors on day one and no reason to play the world. Now the
-world powers everything else (`js/game/power.js`, `js/game/today.js`,
-`css/power.css`, `test/power.js`).
+v253 gave the player energy ⚡ and a ticket per new level; the owner said
+it gave no reason to play every day and no real progression. v254 (chosen
+by the owner, "add both A and B") replaced it with two things that feed
+each other: the town you build opens more of the path, and the code you
+learn on the path makes the night better. Energy is gone — **learning
+never costs anything**: `powerTicket(key, go)` just calls `go`,
+`powerCost` is 0, the clothes maker asks nothing. Never sold, no ads, no
+streak, no countdown.
 
-**Energy is the player's, ⚡; a robot's battery is 🔋.** 10 to start, one
-every 30 minutes, filling while the game is closed (`powerNow` counts the
-clock; a clock put back gives nothing). A NEW level outside the Academy
-costs 1 the first time (`powerTicket(key, go)`), a new piece of clothing 2
-(asked at `makerOpen`, paid at `mkSave`). A level once opened, or solved
-before energy existed (`powerOwned`: `player.projects`, stars, `pyTrack`),
-is free forever — replays, retries and hints never cost. Only TAPS go
-through the ticket (`ccCard`'s `ticket:` option, a chapter's dots, the win
-cards' Next); `mgEnter` itself charges nothing, so a test, a friend's link
-or the game opening a level is never billed. An empty bar answers with a
-card (`powerEmpty`, `#pwDlg`), never a dead tap. Never sold, no ads, no
-streak.
+**The night shift** (`js/game/night.js`, `test/night.js`). A robot that
+is running when the game closes keeps working while it is closed (the
+save writes `run:1`, `robotResume` starts it from the top), for at most
+`nightHours()` — 6, then 8/10/12/14/16 as the Camp, Charging Station,
+Forge, Factory and Town Hall stand (`NIGHT_BUILD`) — at one minute of
+work per hour away (`NIGHT_WORK`). Nothing under `NIGHT_AWAY` (20 min) is
+a night, and a clock put back gives nothing. It is not a second
+simulation: the real world runs for a SAMPLE (`NIGHT_SAMPLE`, 4 min of
+work) through `worldStep(dt,true)` (`loop.js`, which skips its own tick
+while `nightBusy`), in 24ms slices, with every sound, toast and HUD call
+muted (`NIGHT_MUTE`); `tickRobot` and `addXP` are wrapped to measure each
+robot, and the rest of the night is extrapolated at the sample's rate. A
+site robot stops when the site stops needing what it brings (`fullAt`),
+and a level-up's coins in the sample are NOT a sale (`bonus`), or they
+would be paid again for every hour. Stop reasons: ended, site, full (the
+site has everything: a job done, shown green), bag, tired, stuck. The
+report (`player.night.r`, read through `nightState`) opens the Today
+sheet at the next calm moment: what went up overnight first, then the
+totals, then robot by robot with "🔧 Fix the program" (`nightFix` →
+that robot's code). "Collect it all" goes back to the world.
 
-**Each village building opens a mode and speeds energy** (`PW_GATE`,
-`PW_BUILD`): Camp → Build Projects (max 12), Sawmill → Create (25 min),
-Charging Station → Cyber Lab (20 min), Forge → Tower (max 15), Factory →
-Python (15 min), Town Hall → Community (max 20, 10 min). A shut tile stays
+**A building goes up at night** (`village.js`). A site that has
+everything is READY (`v.ready`, stamped with `nightWallT` inside a night)
+and is built at the first local `VIL_DAWN` (4:00) after that
+(`villageDue`), so one building a day. A building finished by a night
+waits for the report (`villageCele` queues it while `nightPending()`;
+`nightCheck` flushes it behind the report). Tests that are about the
+building itself set `window.ccBuildNow = 1` (test/village.js does).
+
+**The Island Path** (`js/game/island.js`) is the 34 Puzzle Chapter levels
+as one road, one REGION per chapter, on the "puzzles" page
+(`renderPuzzleSection` → `renderIsland`). Stops are taken in order
+(`islNext`, `islPlayable`); a stop behind you can always be replayed.
+Region 2 on opens with a village building (`ISL_GATE`: gap←camp,
+keys←sawmill, machine←charger, errands←forge, bugs←factory, algo←hall),
+and three regions TEACH the world a category (`ISL_TEACH`: The Machine →
+🤝 team, Errands → 🧭 smart, Algorithms → 🧠 vars; `islTaught` in
+`checkUnlocks`, a card from `islLearned`). Loops and If still come from
+the world, since Academy lesson 6 already teaches If. A save keeps a
+region it already played (`islStarted`). 🗺️'s art is a grid, so the path
+is 🏝️ everywhere.
+
+**Today's three stops** (`js/game/today.js`): a stop is a first solve or a
+new star (`todayStop(key)`, from `stars.js` and `mgSuccess`), counted once
+a day. The 🏝️ button at the top of the right column shows n/3 and a dot
+while a report or the weekly chest waits (`pwSync`). The third opens a
+card ("See you tomorrow" / "Keep going"). Five days of three in a week
+(Sunday to Saturday) open the weekly chest once; a missed day costs
+nothing.
+
+**Each village building still opens a mode** (`PW_GATE` in `power.js`):
+Camp → Build Projects, Sawmill → Create, Charging Station → Cyber Lab,
+Forge → Tower, Factory → Python, Town Hall → Community. A shut tile stays
 on the menu, quiet, naming its building, and `hubPage` asks the same
 question, so no other door gets in. A mode this save already played stays
 open (`powerKept`). The journey is six steps in the world, then the
 village; when a building opens a mode, the bar says "try it" once
-(`powerTryStep`, wrapping `journeyNext`).
-
-**Today's three** replaced the random quests: one in the world, one level,
-one to make, drawn only from what this player can do (`need`), seeded by
-the date. +2 ⚡ each, +3 for all three. They live on the ⚡ sheet (`#quests`),
-fed by `qProg` and a few direct `todayEv` calls (a solve in `mgSuccess`,
-a star, an order, the site, a dress, a piece, a saved design).
+(`powerTryStep`). The building's card says what it opens: the mode, the
+next region and the night's new hours (`powerGiftHTML`).
 
 ## 🚶 Walk To on a board
 

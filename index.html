@@ -42,6 +42,7 @@
   <link rel="stylesheet" href="./css/world-editor.css">
   <link rel="stylesheet" href="./css/academy.css">
   <link rel="stylesheet" href="./css/power.css">
+  <link rel="stylesheet" href="./css/daily.css">
   <!-- last on purpose: the motion + material house rules answer for
        everything above them. See css/apple.css and CLAUDE.md. -->
   <link rel="stylesheet" href="./css/apple.css">
@@ -70,10 +71,11 @@
        "reward waiting" badge on #questBtn — hub.js mirrors that badge onto
        the menu button, so the signal still reaches the player. -->
   <div id="tbBtns">
-    <!-- ⚡ the player's energy (js/game/power.js): the bolt and the count,
-         first in the column. A tap opens the energy sheet with today's
-         three tasks. Hidden until the Academy is done. -->
-    <button type="button" class="iconbtn" id="pwBtn" aria-label="Energy" hidden><span class="sk">⚡</span><span id="pwEl">10</span></button>
+    <!-- 🏝️ today's stops (js/game/today.js, power.js): 0/3 to 3/3, first
+         in the column. A tap opens the Today sheet: last night's report,
+         the night shift, today's stops and the week. Hidden until the
+         Academy is done. -->
+    <button type="button" class="iconbtn" id="pwBtn" aria-label="Today" hidden><span class="sk">🏝️</span><span id="pwEl">0/3</span></button>
     <button class="iconbtn" id="questBtn" title="Quests" hidden>📜</button>
     <button class="iconbtn" id="shopBtn" title="Shop" hidden>🛒</button>
     <button class="iconbtn" id="mentorBtn" title="AI Mentor">💡</button>
@@ -271,8 +273,8 @@
 <!-- ============ QUESTS ============ -->
 <div class="sheet" id="quests">
   <div class="m-head">
-    <div class="face">⚡</div>
-    <div><h3>Your energy</h3><p>Fills by itself. Tasks give more.</p></div>
+    <div class="face">🏝️</div>
+    <div><h3>Today</h3><p>Today's stops and the night shift.</p></div>
     <button class="iconbtn x" id="qClose">✕</button>
   </div>
   <div id="questList"></div>
@@ -536,6 +538,8 @@
 <script src="./js/game/village.js"></script>
 <script src="./js/game/power.js"></script>
 <script src="./js/game/today.js"></script>
+<script src="./js/game/night.js"></script>
+<script src="./js/game/island.js"></script>
 <script src="./js/game/qr.js"></script>
 <script src="./js/game/share.js"></script>
 <script src="./js/game/hub.js"></script>

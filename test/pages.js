@@ -169,8 +169,12 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
      the Academy did; Tower and Cyber, which draw their own cards, did not. */
   const HOT = await pg.evaluate(async () => {
     const w = ms => new Promise(r => setTimeout(r, ms)); const out = {};
+    /* the Island Path starts after the Academy's six basics */
+    player.academy = player.academy || {}; TUTS.slice(0, ACADEMY_CORE).forEach(t => player.academy[t.id] = 1);
     for (const p of ['puzzles', 'builds', 'tower', 'cyber']) {
       navHome(); hubOpen(); hubPage(p); await w(400);
+      /* the Island Path (v254) is a road: its next stop is the one glowing */
+      if (p === 'puzzles') { out[p] = [...document.querySelectorAll('#projList .isl-stop.now')].filter(c => c.offsetParent).length; continue; }
       const vis = [...document.querySelectorAll('#projList .pcard')].filter(c => c.offsetParent);
       out[p] = vis.filter(c => c.classList.contains('hot')).length;
     }

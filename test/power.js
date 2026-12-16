@@ -1,12 +1,15 @@
-/* ⚡ Energy, the village that opens the game, and today's three tasks
-   (js/game/power.js, js/game/today.js).
+/* The village that opens the game, today's three stops, the week and the
+   Island Path (js/game/power.js, js/game/today.js, js/game/island.js).
+   The night shift has its own suite, test/night.js.
 
-   The rules a child relies on: energy fills by the clock and never by
-   turning the clock back; a NEW level costs one and only the first time;
-   a replay, a retry and a solved level are free; an empty bar answers with
-   a card, never a dead tap; a shut mode says which building opens it and
-   cannot be got into by another door; a save keeps what it already played;
-   and today's three never ask for something this player cannot do yet.
+   The rules a child relies on (v254): learning never costs anything — no
+   energy, no ticket, no card in front of a level or a piece of clothing; a
+   shut mode says which building opens it and cannot be got into by another
+   door; a save keeps what it already played; a stop counts once a day and
+   the third ends the day with a card; five days of three in a week open
+   the chest once, and a missed day costs nothing; the path is walked in
+   order, a region opens with a building, and three regions teach the
+   robots a block for the open world.
    Run: NODE_PATH=/opt/node22/lib/node_modules /opt/node22/bin/node test/power.js */
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -41,20 +44,19 @@ async function boot(b, locale) {
   console.log('▶ a new game');
   const fresh = await pg.evaluate(() => {
     const out = {};
-    out.n = powerNow(); out.max = powerMax(); out.every = powerEvery() / 60000;
     out.btnHidden = $('pwBtn').hidden;
     out.battery = $('energyIc').textContent;
     out.open = {}; for (const m of ['builds', 'create', 'cyber', 'tower', 'python', 'community']) out.open[m] = powerModeOpen(m);
     out.steps = JOURNEY.map(s => s.id);
     out.todayOn = todayOn();
+    out.path = islShut(PUZZLE_PACKS[0]);
     return out;
   });
-  ck('starts with 10 of 10, one every 30 minutes', fresh.n === 10 && fresh.max === 10 && fresh.every === 30, fresh);
-  ck('the ⚡ button waits until the Academy is done (the first lesson has nothing on it)', fresh.btnHidden, fresh);
-  ck('the robots\' battery is 🔋, so ⚡ means one thing', fresh.battery.indexOf('🔋') >= 0 || fresh.battery === '', fresh);
+  ck('the 🏝️ button waits until the Academy is done (the first lesson has nothing on it)', fresh.btnHidden, fresh);
+  ck('the robots\' battery is 🔋', fresh.battery.indexOf('🔋') >= 0 || fresh.battery === '', fresh);
   ck('every mode a building opens is shut on day one', Object.values(fresh.open).every(v => v === false), fresh);
   ck('the journey is six steps, all in the world', fresh.steps.join(',') === 'academy,chop,sell,loop,robot2,order', fresh);
-  ck('today\'s tasks wait for the Academy too', fresh.todayOn === false, fresh);
+  ck('today\'s stops and the path wait for the Academy too', fresh.todayOn === false && fresh.path && fresh.path.why === 'academy', fresh);
 
   await pg.evaluate(() => {
     player.academy = player.academy || {}; TUTS.slice(0, ACADEMY_CORE).forEach(t => player.academy[t.id] = 1);
@@ -63,102 +65,31 @@ async function boot(b, locale) {
   });
   await wait(300);
 
-  console.log('▶ the clock');
-  const clock = await pg.evaluate(() => {
-    const out = {}, p = powerState(), M = 60000;
-    out.btn = !$('pwBtn').hidden;
-    p.n = 3; p.at = Date.now() - 65 * M; out.after65 = powerNow();
-    out.nextMs = powerNext();
-    p.n = 3; p.at = Date.now() - 20 * 60 * M; out.overnight = powerNow();
-    p.n = 4; p.at = Date.now() + 5 * 60 * M; out.clockBack = powerNow(); out.atFixed = p.at <= Date.now();
-    p.n = 10; powerGive(5); out.overfill = powerNow();
-    powerGive(500); out.ceiling = powerNow();
-    p.n = 10; p.at = Date.now() - 3 * 60 * M;
-    out.fullStays = powerNow();
-    out.spent = powerSpend(1); const at = p.at;
-    out.waitStartsNow = Math.abs(at - Date.now()) < 2000;
-    p.n = 0; out.cannot = powerSpend(1); out.stillZero = p.n === 0;
-    return out;
-  });
-  ck('the ⚡ button is up once the Academy is done', clock.btn, clock);
-  ck('65 minutes gives two, and the third is 25 minutes off', clock.after65 === 5 && clock.nextMs > 24 * 60000 && clock.nextMs <= 25 * 60000, clock);
-  ck('a night away fills it, and no further than the top', clock.overnight === 10, clock);
-  ck('a clock put back gives nothing and takes nothing', clock.clockBack === 4 && clock.atFixed, clock);
-  ck('a reward may fill past the top', clock.overfill === 15, clock);
-  ck('but not without end', clock.ceiling === 99, clock);
-  ck('a full bar does not bank the hours it sat full: the wait starts at the first spend',
-    clock.fullStays === 10 && clock.spent && clock.waitStartsNow, clock);
-  ck('nothing is spent that is not there', clock.cannot === false && clock.stillZero, clock);
-
-  console.log('▶ a ticket per new level');
-  const tick = await pg.evaluate(async () => {
+  console.log('▶ learning never costs anything (v254: energy is gone)');
+  const free = await pg.evaluate(async () => {
     const w = ms => new Promise(r => setTimeout(r, ms));
-    const out = {}, p = powerState();
-    p.n = 5; p.open = {};
-    hubPage('puzzles'); await w(250);
-    const cards = [...document.querySelectorAll('#projList .pcard')];
-    out.cost = cards.slice(0, 3).map(c => (c.querySelector('.pw-cost') || {}).textContent || '');
-    cards[0].click(); await w(250);
-    out.inLevel = !!mgState && mgState.proj.id; out.after1 = powerNow();
-    mgExit(false); await w(100);
-    hubPage('puzzles'); await w(250);
-    out.costAfter = ((document.querySelectorAll('#projList .pcard')[0].querySelector('.pw-cost')) || {}).textContent || '';
-    document.querySelectorAll('#projList .pcard')[0].click(); await w(250);
-    out.again = powerNow();
-    mgExit(false); await w(100);
-    /* a dot on the chapter is its own level */
-    hubPage('puzzles'); await w(250);
-    document.querySelectorAll('#projList .pcard')[0].querySelectorAll('.acad-dot')[2].click(); await w(250);
-    out.dot = mgState && mgState.proj.id; out.afterDot = powerNow();
-    mgExit(false); await w(100);
-    /* a level solved before there was energy is free */
-    player.stars = player.stars || {}; player.stars[ 'pack_' + PUZZLE_PACKS[1].id + '_0' ] = 2;
-    out.solvedFree = powerCost('pack_' + PUZZLE_PACKS[1].id + '_0') === 0;
-    /* the Academy costs nothing, ever */
-    const n0 = powerNow(); academyStart && academyStart(); await w(200);
-    out.academyFree = powerNow() === n0 && !!mgState;
-    if (mgState) mgExit(false);
-    /* mgEnter on its own charges nothing: only the taps go through the ticket */
-    const n1 = powerNow(); packEnter(PUZZLE_PACKS[3], 0); out.mgEnterFree = powerNow() === n1;
-    mgExit(false); navHome();
+    const out = {};
+    let went = 0;
+    powerTicket('pack_maze_0', () => went++);
+    powerTicket('pack_maze_1', () => went++);
+    out.went = went; out.cost = powerCost('pack_algo_6');
+    out.dlg = !!$('pwDlg');
+    out.btn = $('pwBtn').hidden === false && $('pwEl').textContent;
+    out.icon = $('pwBtn').querySelector('.sk').textContent;
+    /* the clothes maker opens with no card in the way */
+    makerOpen && makerOpen(); await w(400);
+    out.maker = !$('pwDlg') && $('maker') && $('maker').classList.contains('open');
+    navHome(); await w(300);
     return out;
   });
-  ck('a level not yet opened says what it takes, beside its ▶', tick.cost.every(t => /1/.test(t)), tick);
-  ck('opening it takes one and opens it', /^pack_/.test(tick.inLevel) && tick.after1 === 4, tick);
-  ck('once opened it is yours: no cost on the row, nothing taken again', tick.costAfter === '' && tick.again === 4, tick);
-  ck('each level of a chapter is its own ticket', /_2$/.test(tick.dot || '') && tick.afterDot === 3, tick);
-  ck('a level solved before energy existed is free', tick.solvedFree, tick);
-  ck('the Academy is always free', tick.academyFree, tick);
-  ck('the game opening a level itself charges nothing', tick.mgEnterFree, tick);
-
-  console.log('▶ an empty bar');
-  const empty = await pg.evaluate(async () => {
-    const w = ms => new Promise(r => setTimeout(r, ms));
-    const out = {}, p = powerState();
-    p.n = 0; p.at = Date.now() - 60000; p.open = {};
-    hubPage('puzzles'); await w(250);
-    document.querySelectorAll('#projList .pcard')[4].click(); await w(300);
-    out.inLevel = !!mgState;
-    const d = $('pwDlg');
-    out.dlg = !!d; out.text = d ? d.textContent : '';
-    out.clock = d ? (d.querySelector('.pw-clock') || {}).textContent : '';
-    out.buttons = d ? [...d.querySelectorAll('.pw-btns button')].map(x => x.textContent.trim()) : [];
-    out.back = nativeBack(); await w(350);
-    out.gone = !$('pwDlg') && !powerDialogOpen();
-    navHome();
-    return out;
-  });
-  ck('a tap with nothing left opens no level', empty.inLevel === false, empty);
-  ck('it answers with a card: out of energy, and when the next one comes',
-    empty.dlg && /Out of energy/.test(empty.text) && /^\d+:\d\d$/.test(empty.clock), empty);
-  ck('the card offers the world and today\'s tasks', empty.buttons.length === 2 && /world/.test(empty.buttons[0]), empty);
-  ck('Back closes the card', empty.back === true && empty.gone, empty);
+  ck('a new level opens at once, every time, with no card', free.went === 2 && free.cost === 0 && !free.dlg, free);
+  ck('the button up top counts today\'s stops, 0/3', free.btn === '0/3', free);
+  ck('a new piece of clothing is free too', free.maker, free);
 
   console.log('▶ a mode still shut');
   const shut = await pg.evaluate(async () => {
     const w = ms => new Promise(r => setTimeout(r, ms));
     const out = {};
-    powerState().n = 8;
     hubOpen('play'); await w(300);
     const tiles = [...document.querySelectorAll('#hubBody .hub-tile')];
     out.names = tiles.map(t => (t.classList.contains('pw-shut') ? '-' : '+') + t.querySelector('.ht-name').textContent);
@@ -174,25 +105,22 @@ async function boot(b, locale) {
     hubOpen('create'); await w(300);
     out.create = $('hubBody').textContent;
     out.createTiles = [...document.querySelectorAll('#hubBody .hub-tile .ht-name')].map(t => t.textContent);
-    hubOpen('me'); await w(300);
-    out.me = [...document.querySelectorAll('#hubBody .hub-tile .ht-name')].map(t => t.textContent);
     navHome();
     return out;
   });
-  ck('the Play tab shows what is open first, then what is shut',
-    shut.names[0] === '+Academy' && shut.names[1] === '+Puzzle Chapters' && shut.names.slice(2).every(n => n[0] === '-'), shut.names);
+  ck('the Play tab shows what is open first (the Academy and the Island Path), then what is shut',
+    shut.names[0] === '+Academy' && shut.names[1] === '+Island Path' && shut.names.slice(2).every(n => n[0] === '-'), shut.names);
   ck('a shut tile opens a card that names its building, not the mode',
     shut.cyShut && !shut.page && /Charging Station/.test(shut.dlg), shut);
   ck('no other door gets in: hubPage asks the same building', shut.byPage, shut);
   ck('the Create tab before the Sawmill is one card, plus My Functions',
     /Sawmill/.test(shut.create) && shut.createTiles.join() === 'My Functions', shut);
-  ck('Market Orders and Quests left the Me tab (each has its own button up top)',
-    shut.me.indexOf('Market Orders') < 0 && shut.me.indexOf('Quests') < 0 && shut.me.indexOf('Shop') >= 0, shut.me);
 
-  console.log('▶ the village opens the game');
+  console.log('▶ the village opens the game, the path and the night');
   const vil = await pg.evaluate(async () => {
     const w = ms => new Promise(r => setTimeout(r, ms));
     const out = {};
+    window.ccBuildNow = 1;                       // this section is about what a building opens
     totals.collected = Math.max(3, totals.collected); totals.earned = Math.max(40, totals.earned);
     robots[0].program = [{ t: 'forever', uid: 'f', body: [{ t: 'collect', uid: 'c' }] }];
     while (robots.length < 2) robots.push(makeRobot(homePos.x + 1, homePos.y + 1));
@@ -200,29 +128,29 @@ async function boot(b, locale) {
     journeyCheck(); updateHud(); await w(100);
     out.villageOpen = villageIsOpen();
     out.step0 = journeyNext() && journeyNext().id;
-    powerState().n = 2;
+    out.gapShut = islShut(puzzlePack('gap'));
     villageState().got = { wood: 30 }; villageCheck(); HELD.length = 0;
     document.querySelectorAll('#ccCele').forEach(e => e.remove());
-    out.builds = powerModeOpen('builds'); out.max = powerMax(); out.filled = powerNow();
+    out.builds = powerModeOpen('builds'); out.hours = nightHours();
     out.step1 = journeyNext() && journeyNext().id;
     out.gift = powerGiftHTML('camp');
     journeyNext().go(); await w(300);
     out.page = $('projects').dataset.page;
     out.step2 = journeyNext() && journeyNext().id;
-    /* each building's numbers */
     const v = villageState();
-    v.n = 6; out.allMax = powerMax(); out.allEvery = powerEvery() / 60000;
-    out.allOpen = ['builds', 'create', 'cyber', 'tower', 'python', 'community'].every(powerModeOpen);
+    v.n = 6; out.allOpen = ['builds', 'create', 'cyber', 'tower', 'python', 'community'].every(powerModeOpen);
     v.n = 1;
+    window.ccBuildNow = 0;
     navHome();
     return out;
   });
   ck('the journey\'s six steps open the village', vil.villageOpen && vil.step0 === 'village', vil);
-  ck('the Builders\' Camp opens Build Projects, holds 12, and fills the bar', vil.builds && vil.max === 12 && vil.filled === 12, vil);
+  ck('the Builders\' Camp opens Build Projects and makes the night 8 hours', vil.builds && vil.hours === 8, vil);
   ck('what it opened is the next step on the bar, once', vil.step1 === 'try-builds' && vil.page === 'builds' && vil.step2 === 'village', vil);
-  ck('the build card says what it opens and what it does for energy', /Opens/.test(vil.gift) && /Holds 12/.test(vil.gift), vil.gift);
-  ck('the whole village: 20 at most, one every 10 minutes, every mode open',
-    vil.allMax === 20 && vil.allEvery === 10 && vil.allOpen, vil);
+  ck('the building\'s card says what it opens: the mode, the next region, the night',
+    /Opens/.test(vil.gift) && /Island Path/.test(vil.gift) && /Mind the Gap/.test(vil.gift) && /8 hours/.test(vil.gift), vil.gift);
+  ck('the second region waited for that building', vil.gapShut && vil.gapShut.why !== 'academy', vil.gapShut);
+  ck('the whole village opens every mode', vil.allOpen, vil);
 
   console.log('▶ a save keeps what it played');
   const kept = await pg.evaluate(() => {
@@ -231,115 +159,130 @@ async function boot(b, locale) {
     out.before = powerModeOpen('cyber');
     player.projects[CC_CYBER.levels[0].id] = 1;
     out.after = powerModeOpen('cyber');
-    out.lvlFree = powerCost(CC_CYBER.levels[0].id) === 0;
     player.pyTrack = { [PY_TRACK[0].id]: 1 };
     out.python = powerModeOpen('python');
-    /* a save from a file is read through powerState: garbage in, sane out */
-    player.power = { n: 'x', at: -5, open: { __proto__: null, a: 1, ['b'.repeat(200)]: 1 }, tried: [1], seen: 'yes' };
+    /* a save from a file is read through powerState: garbage in, sane out;
+       v253's energy fields are dropped */
+    player.power = { n: 'x', at: -5, open: { a: 1 }, tried: [1], seen: 'yes' };
     const p = powerState();
-    out.clean = p.n === 10 && p.at > 0 && p.open.a === 1 && Object.keys(p.open).length === 1 &&
-      !Array.isArray(p.tried) && p.seen === 1;
-    player.power = [1, 2]; out.arr = powerState().n === 10;
-    saveNow();
-    out.saved = JSON.parse(localStorage.getItem(SAVE_KEY)).player.power.n === 10;
+    out.clean = p.n === undefined && p.at === undefined && p.open === undefined && !Array.isArray(p.tried) && p.seen === 1;
+    player.power = [1, 2]; out.arr = !Array.isArray(powerState());
     v.n = 1;
     return out;
   });
   ck('a mode this save already played stays open whatever was built', !kept.before && kept.after && kept.python, kept);
-  ck('a level it solved is free', kept.lvlFree, kept);
-  ck('a save from a file is cleaned: a bad count, a key too long, the wrong shapes', kept.clean && kept.arr, kept);
-  ck('energy rides the save', kept.saved, kept);
+  ck('a save from a file is cleaned, and v253\'s energy is dropped', kept.clean && kept.arr, kept);
 
-  console.log('▶ a new piece of clothing');
-  const wear = await pg.evaluate(async () => {
-    const w = ms => new Promise(r => setTimeout(r, ms));
-    const out = {}, p = powerState();
-    p.n = 1;
-    makerOpen('hat', null); await w(200);
-    out.blocked = !$('maker').classList.contains('open') && !!$('pwDlg');
-    powerDialogClose(); await w(300);
-    p.n = 5;
-    makerOpen('hat', null); await w(200);
-    out.opened = $('maker').classList.contains('open');
-    out.notYet = powerNow() === 5;
-    mkParts = [{ x: 0, y: 0, w: 4, h: 4, c: 0 }];
-    const id = mkId; mkSave(); await w(200);
-    out.paid = powerNow() === 3;
-    makerOpen('hat', id); await w(200);
-    mkSave(); await w(200);
-    out.repaintFree = powerNow() === 3;
-    navHome();
-    return out;
-  });
-  ck('the ＋ asks for two before anything is drawn', wear.blocked, wear);
-  ck('with two it opens, and nothing is taken until it is saved', wear.opened && wear.notYet, wear);
-  ck('saving a new piece takes two', wear.paid, wear);
-  ck('repainting a piece you have is free', wear.repaintFree, wear);
-
-  console.log('▶ today\'s three');
+  console.log('▶ today\'s three stops, and the week');
   const today = await pg.evaluate(async () => {
     const w = ms => new Promise(r => setTimeout(r, ms));
     const out = {};
+    player.today = null; player.week = null; HELD.length = 0;
+    todayStop('pack_maze_0'); todayStop('pack_maze_0');
+    out.dedup = todayStops() === 1;
+    todayStop('pack_maze_1');
+    out.two = todayStops() === 2 && $('pwEl').textContent === '2/3';
+    navHome(); await w(200);
+    todayStop('pack_maze_2'); await w(900);
+    out.done = $('pwDlg') ? $('pwDlg').textContent : '';
+    out.full = $('pwBtn').classList.contains('full');
+    powerDialogClose(); await w(300);
+    todayStop('pack_maze_3');
+    out.more = todayStops() === 4 && !$('pwDlg');
+    /* a new day: the boxes are empty again, the week remembers */
+    const s = todayState(); s.d = '2000-01-01';
+    out.newDay = todayStops() === 0;
+    /* five days of three open the weekly chest, once */
+    const wk = weekState(); const base = new Date(); base.setDate(base.getDate() - base.getDay());
+    const days = {};
+    for (let i = 0; i < 5; i++) days[todayKey(new Date(base.getFullYear(), base.getMonth(), base.getDate() + i))] = 3;
+    wk.days = days; wk.chest = 0;
+    out.five = weekDays() === 5 && weekClaimable();
+    const c0 = coins;
+    out.chest = weekChest() && coins - c0 >= WEEK_COINS;
+    out.once = weekChest() === false;
+    wk.w = 'old'; out.newWeek = weekDays() === 0 && !weekState().chest;
+    /* a solved level that is not a chapter level counts, through mgSuccess */
     player.today = null;
-    out.t = todayTasks().map(x => x.id);
-    out.cols = out.t.map(id => TODAY_BY[id].col);
-    out.same = todayTasks().map(x => x.id).join() === out.t.join();
-    /* never something this player cannot do: 400 days, three worlds */
-    const v = villageState(), sv = v.n, so = v.open, sr = robots.length;
-    let bad = [];
-    for (const shape of [{ n: 0, open: 0 }, { n: 1, open: 1 }]) {
-      v.n = shape.n; v.open = shape.open;
-      for (let d = 0; d < 400; d++) {
-        player.today = { d: 'x' + d, t: [] };
-        const real = Date.prototype.getDate;
-        Date.prototype.getDate = function () { return (real.call(this) + d) % 28 + 1; };
-        try { todayRoll(true); } finally { Date.prototype.getDate = real; }
-        for (const x of todayState().t) {
-          const def = TODAY_BY[x.id];
-          if (def.need && !def.need()) bad.push(shape.n + ':' + x.id);
-        }
-      }
-    }
-    out.bad = bad.slice(0, 5);
-    v.n = sv; v.open = so;
-    /* the progress, the claim, the chest */
-    player.today = null; todayTasks();
-    const s = todayState();
-    s.t = [{ id: 'wood', p: 0, c: 0 }, { id: 'solve', p: 0, c: 0 }, { id: 'dress', p: 0, c: 0 }];
-    todayEv('collect', 'stone', 5); out.wrongRes = s.t[0].p === 0;
-    todayEv('collect', 'wood', 25); out.capped = s.t[0].p === 20;
-    out.claimable = todayClaimable();
-    const p = powerState(); p.n = 3; const c0 = coins;
-    out.claimed = todayClaim('wood') && powerNow() >= 5 && coins - c0 >= TODAY_COINS;   // >=: the XP may level up, which fills it
-    out.twice = todayClaim('wood') === false;
-    todayEv('solve'); todayEv('dress');
-    todayClaim('solve'); todayClaim('dress');
-    out.chestReady = todayClaimable();
-    const n0 = powerNow(); out.chest = todayChest() && powerNow() === n0 + CHEST_PW;
-    out.chestOnce = todayChest() === false;
-    /* a solved level counts, through mgSuccess */
-    player.today = null; todayTasks(); todayState().t = [{ id: 'two', p: 0, c: 0 }];
+    const id = PROJECTS[0].id; delete player.projects[id];
     mgEnter(JSON.parse(JSON.stringify(PROJECTS[0]))); await w(100);
     mgSuccess(); await w(100);
-    out.solveCounted = todayState().t[0].p === 1;
+    out.solveCounted = todayStops() === 1;
     document.querySelectorAll('#ccCele').forEach(e => e.remove());
     if (mgState) mgExit(false);
-    /* the sheet: meter, then today, then skills */
-    powerSheet(); await w(300);
+    mgEnter(JSON.parse(JSON.stringify(PROJECTS[0]))); await w(100);
+    mgSuccess(); await w(100);
+    out.replayNot = todayStops() === 1;
+    document.querySelectorAll('#ccCele').forEach(e => e.remove());
+    if (mgState) mgExit(false);
+    /* the sheet: the night shift, then today and the week, then skills */
+    HELD.length = 0;
+    powerSheet(); await w(400);
     out.sheet = [...document.querySelectorAll('#questList > *')].map(e => e.className || e.id).slice(0, 4);
+    out.title = document.querySelector('#quests .m-head h3').textContent;
     $('quests').classList.remove('open');
     navHome();
     return out;
   });
-  ck('three tasks: one in the world, one level, one thing to make', today.cols.join() === 'world,play,make', today);
-  ck('the same three however often the day is read', today.same, today);
-  ck('in 800 days not one task asks for something this player cannot do', today.bad.length === 0, today.bad);
-  ck('progress counts only the right thing, and stops at the goal', today.wrongRes && today.capped, today);
-  ck('a done task can be claimed once: +2 ⚡ and coins', today.claimable && today.claimed && today.twice, today);
-  ck('all three open the chest, once', today.chestReady && today.chest && today.chestOnce, today);
-  ck('a solved level counts for today', today.solveCounted, today);
-  ck('the ⚡ sheet: the meter, then today, then the skills',
-    /pw-meter/.test(today.sheet[0]) && /td-sec/.test(today.sheet[1]) && /qsec/.test(today.sheet[2]), today.sheet);
+  ck('a stop counts once a day, and the button shows it', today.dedup && today.two, today);
+  ck('the third stop ends the day with a card', /Today's 3 stops: done!/.test(today.done) && /See you tomorrow/.test(today.done) && today.full, today.done);
+  ck('stops after three still count, quietly', today.more, today);
+  ck('a new day starts empty', today.newDay, today);
+  ck('five days of three in a week open the weekly chest, once; a new week starts over',
+    today.five && today.chest && today.once && today.newWeek, today);
+  ck('a level solved the first time is a stop; solving it again is not', today.solveCounted && today.replayNot, today);
+  ck('the Today sheet: the night shift, then today and the week',
+    /nt-card/.test(today.sheet[0]) && /td-sec/.test(today.sheet[1]) && today.title === 'Today', today);
+
+  console.log('▶ the Island Path');
+  const path = await pg.evaluate(async () => {
+    const w = ms => new Promise(r => setTimeout(r, ms));
+    const out = {};
+    for (const k of Object.keys(player.projects)) if (/^pack_/.test(k)) delete player.projects[k];
+    player.stars = {};
+    const v = villageState(); v.n = 0; v.open = 1;
+    out.next0 = islNext() && islNext()[0].id + islNext()[1];
+    out.ahead = islPlayable(puzzlePack('maze'), 2);
+    hubPage('puzzles'); await w(400);
+    out.now = document.querySelectorAll('#projList .isl-stop.now').length;
+    out.robot = !!document.querySelector('#projList .isl-stop.now canvas');
+    /* a stop ahead does not open, and says why */
+    document.querySelectorAll('#projList .isl-reg')[0].querySelectorAll('.isl-stop')[2].click(); await w(200);
+    out.aheadOpened = !!mgState;
+    /* the whole first region: the second waits for the Builders' Camp */
+    PUZZLE_PACKS[0].stages.forEach((s, i) => player.stars['pack_maze_' + i] = 1);
+    out.gap = islShut(puzzlePack('gap'));
+    hubPage('puzzles'); await w(400);
+    const lock = document.querySelectorAll('#projList .isl-reg')[1].querySelector('.isl-lock');
+    out.lock = lock ? lock.textContent : '';
+    v.n = 1;
+    out.gapOpen = islShut(puzzlePack('gap')) === null && islNext()[0].id === 'gap';
+    /* a save that played a stop in a shut region keeps it */
+    v.n = 0; player.stars.pack_keys_0 = 2;
+    out.kept = islShut(puzzlePack('keys')) === null;
+    delete player.stars.pack_keys_0; v.n = 1;
+    /* a region that teaches the world: The Machine → 🤝 teamwork */
+    const had = unlocks.team; unlocks.team = false; unlocks.loops = unlocks.logic = true;
+    out.teamBefore = islTaught('team');
+    puzzlePack('machine').stages.forEach((s, i) => player.stars['pack_machine_' + i] = 1);
+    out.teamAfter = islTaught('team');
+    HELD.length = 0; navHome(); await w(200);
+    checkUnlocks(); await w(900);
+    out.unlocked = unlocks.team === true;
+    out.card = document.querySelector('#ccCele') ? document.querySelector('#ccCele').textContent : '';
+    document.querySelectorAll('#ccCele').forEach(e => e.remove()); unlocks.team = had || unlocks.team;
+    out.tile = islMeta();
+    navHome();
+    return out;
+  });
+  ck('the path starts at the first stop of the first region', path.next0 === 'maze0', path);
+  ck('one next stop, with your robot standing on it', path.now === 1 && path.robot, path);
+  ck('a stop ahead does not open', path.ahead === false && path.aheadOpened === false, path);
+  ck('the next region opens with a building, and says which', path.gap && path.gap.why === 'build' && /Builders' Camp/.test(path.lock) && /To the village/.test(path.lock), path);
+  ck('…and once it is built the road goes on', path.gapOpen, path);
+  ck('a region this save already played stays open', path.kept, path);
+  ck('finishing The Machine teaches the robots 🤝 teamwork, with a card', !path.teamBefore && path.teamAfter && path.unlocked && /YOUR ROBOTS LEARNED/.test(path.card) && /Teamwork/.test(path.card), path);
+  ck('the Play tile counts stops walked', /^\d+\/34$/.test(path.tile), path.tile);
 
   console.log('▶ in Hebrew');
   const he = await boot(b, 'he-IL');
@@ -348,23 +291,29 @@ async function boot(b, locale) {
     player.academy = player.academy || {}; TUTS.slice(0, ACADEMY_CORE).forEach(t => player.academy[t.id] = 1);
     HELD.length = 0; if (mgState) mgExit(false); navHome(); updateHud();
     const out = {};
-    powerState().n = 0;
-    powerEmpty(1); await w(400);
-    out.empty = $('pwDlg').textContent;
-    powerDialogClose(); await w(300);
     powerLocked('cyber'); await w(400);
     out.lock = $('pwDlg').textContent;
     powerDialogClose(); await w(300);
+    todayStop('a'); todayStop('b'); navHome(); await w(200); todayStop('c'); await w(900);
+    out.done = $('pwDlg') ? $('pwDlg').textContent : '';
+    powerDialogClose(); await w(300);
     powerSheet(); await w(500);
-    out.sheet = $('quests').textContent;
+    const names = robots.map(r => r.name);
+    let t = $('quests').textContent; for (const nm of names) t = t.split(nm).join(' ');
+    out.sheet = t;
+    navHome(); await w(300);
+    hubPage('puzzles'); await w(500);
+    out.path = $('projects').textContent;
     out.btn = $('pwBtn').getAttribute('aria-label');
+    navHome();
     return out;
   });
   const latin = s => (s.match(/[A-Za-z]{3,}/g) || []);
-  ck('the empty card is Hebrew', latin(heOut.empty).length === 0 && /נגמרה האנרגיה/.test(heOut.empty), latin(heOut.empty));
   ck('the shut-mode card is Hebrew, the building\'s name too', latin(heOut.lock).length === 0 && /תחנת טעינה/.test(heOut.lock), latin(heOut.lock));
-  ck('the energy sheet is Hebrew', latin(heOut.sheet).length === 0, latin(heOut.sheet));
-  ck('VoiceOver reads the ⚡ button in Hebrew', heOut.btn === 'אנרגיה', heOut.btn);
+  ck('the day-done card is Hebrew', latin(heOut.done).length === 0 && /נתראה מחר/.test(heOut.done), latin(heOut.done));
+  ck('the Today sheet is Hebrew', latin(heOut.sheet).length === 0, latin(heOut.sheet));
+  ck('the Island Path is Hebrew', latin(heOut.path).length === 0 && /שביל האי/.test(heOut.path), latin(heOut.path));
+  ck('VoiceOver reads the 🏝️ button in Hebrew', heOut.btn === 'היום', heOut.btn);
 
   ck('no page errors', errs.length === 0 && he.errs.length === 0, errs.concat(he.errs));
   console.log(`\n${pass} passed, ${fail} failed`);

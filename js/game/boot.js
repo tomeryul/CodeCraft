@@ -66,6 +66,8 @@ function startGame(){
      the queue, behind the daily gift, instead of landing on top of it */
   if(pendingAway){const msg=pendingAway;pendingAway=null;worldNews(msg,true);}
   setTimeout(dailyGift,tut.done?900:9000);
+  /* 🌙 what the robots did while the game was closed (night.js) */
+  if(typeof nightBoot==="function")setTimeout(nightBoot,600);
 }
 let entering=false;
 async function enterGame(tryCloud){

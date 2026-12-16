@@ -1,18 +1,17 @@
 /* =====================================================================
-   ⚡ Energy, today's three tasks, and what a building opens
-   (js/game/power.js, js/game/today.js)
+   The cards, and what a building opens (js/game/power.js)
    ---------------------------------------------------------------------
-   The ⚡ button itself is in the HUD row, so it is in css/hud.css with
-   the rest of that row. This file is everything it leads to:
+   The Today button itself is in the HUD column, so it is in css/hud.css
+   with the rest of that column. The Today sheet, the night report and the
+   Island Path are css/daily.css. This file is:
 
-   - the two cards (#pwDlg): "Out of energy" and "Opens with a building".
+   - the cards (#pwDlg): "Opens with a building", a shut region of the
+     path, the day's three stops done.
      A dialog over a dimmed screen, the shape of 📤 Send to a friend,
      because each answers a tap the player just made and wants one answer.
      It appears and settles — --ease-settle, nobody threw it. Solid fill,
      so reduced transparency has nothing to take away.
-   - the energy sheet (#quests): the meter on top, today's three, then
-     the skills, then the four totals at the foot.
-   - the lines a building's card gains ("Opens", "Energy").
+   - the lines a building's card gains ("Opens", "Night shift").
    - a locked tile on the Play tab, and the Create tab before the Sawmill.
    ===================================================================== */
 
@@ -71,69 +70,17 @@
 #pwDlg .pw-alt{background:rgba(255,255,255,.08);color:var(--ink);border:1px solid var(--hair);}
 #pwDlg .pw-btns button:active{transform:scale(.98);transition:transform var(--dur-quick) var(--ease-settle);}
 
-/* ---------------- the energy sheet ----------------
-   The meter is what the sheet is for, so it is first; the four totals that
-   used to head it are the last thing in the list (engagement.js). */
+/* ---------------- the Today sheet ----------------
+   The four totals that used to head it are the last thing in the list
+   (engagement.js). Everything else on it is css/daily.css. */
 #questList #statsBox{padding:14px 0 4px;}
-#questList .pw-meter{margin:8px 0 4px;padding:12px 14px 11px;border-radius:var(--r-card);
-  background:rgba(255,214,107,.09);
-  border:1px solid rgba(255,214,107,.3);}
-#questList .pw-mtop{display:flex;align-items:center;gap:8px;}
-#questList .pw-mic{font-size:26px;line-height:1;}
-#questList .pw-mic .ui-emoji{width:28px;height:28px;}
-#questList .pw-mn{display:flex;align-items:baseline;gap:2px;font-size:var(--fs-xxl);font-weight:var(--fw-bold);
-  color:var(--ink);font-variant-numeric:tabular-nums;line-height:1;}
-#questList .pw-of,#questList .pw-max{font-size:var(--fs-lg);color:var(--ink2);}
-/* the clock to the next one, or Full, at the row's far end */
-#questList .pw-mline{margin-inline-start:auto;display:flex;align-items:baseline;gap:6px;
-  font-size:var(--fs-sm);color:var(--ink2);}
-#questList .pw-mline [hidden]{display:none;}
-#questList .pw-next{color:var(--ink);font-size:var(--fs-md);font-weight:var(--fw-bold);font-variant-numeric:tabular-nums;}
-#questList .pw-full-k{color:#ffe27a;font-size:var(--fs-md);font-weight:var(--fw-bold);}
-#questList .pw-bar{height:10px;margin:10px 0 8px;border-radius:999px;background:rgba(0,0,0,.3);overflow:hidden;}
-#questList .pw-bar i{display:block;height:100%;border-radius:inherit;transform-origin:left center;
-  background:linear-gradient(90deg,#ffb830,#ffe27a);transition:transform var(--dur-move) var(--ease-settle);}
-#questList .pw-mrate{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;
-  font-size:var(--fs-sm);font-weight:var(--fw-bold);color:var(--ink);}
-#questList .pw-mrate i{font-style:normal;color:var(--ink-dim);}
-#questList .pw-mhow{margin-top:4px;font-size:var(--fs-sm);color:var(--ink2);line-height:1.4;}
 
-/* ---------------- today's three ---------------- */
-#questList .td-list{display:flex;flex-direction:column;gap:8px;}
-#questList .td-row,#questList .td-chest{display:flex;align-items:center;gap:11px;min-height:64px;
-  padding:10px 12px;border-radius:var(--r-card);background:var(--glass-hi);border:1px solid var(--hair);}
-#questList .td-em,#questList .td-gem{flex:0 0 auto;width:30px;text-align:center;font-size:24px;line-height:1;}
-#questList .td-em .ui-emoji,#questList .td-gem .ui-emoji{width:26px;height:26px;}
-#questList .td-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;}
-#questList .td-top{display:flex;align-items:baseline;gap:8px;}
-#questList .td-txt{flex:1;min-width:0;font-size:var(--fs-md);font-weight:var(--fw-bold);color:var(--ink);line-height:1.25;}
-#questList .td-n{font-size:var(--fs-sm);font-weight:var(--fw-bold);color:var(--ink2);font-variant-numeric:tabular-nums;}
-#questList .td-bar{height:6px;border-radius:999px;background:rgba(0,0,0,.3);overflow:hidden;}
-#questList .td-bar i{display:block;height:100%;border-radius:inherit;background:#8ad4ff;transform-origin:left center;
-  transition:transform var(--dur-move) var(--ease-settle);}
-#questList .td-pay{display:flex;gap:10px;font-size:var(--fs-xs);font-weight:var(--fw-bold);color:var(--ink2);}
-#questList .td-pay span{display:inline-flex;align-items:center;gap:3px;}
-#questList .td-pay .ui-emoji{width:13px;height:13px;}
-#questList .td-row.ready{border-color:rgba(255,214,107,.55);background:rgba(255,214,107,.1);}
-#questList .td-row.ready .td-bar i{background:#ffd76b;}
-#questList .td-row.done{opacity:.62;}
-#questList .td-row.done .td-txt{text-decoration:line-through;text-decoration-color:rgba(255,255,255,.35);}
-#questList .td-row.done .td-bar i{background:#54d66a;}
-#questList .td-ok{flex:0 0 auto;font-size:22px;line-height:1;}
-#questList .td-ok .ui-emoji{width:24px;height:24px;}
 /* Claim is the commit on its row: gold, a lip, 44 tall */
 #questList .td-claim{flex:0 0 auto;min-width:76px;height:44px;padding:0 14px;border-radius:var(--r-ctl);
   font-size:var(--fs-md);font-weight:var(--fw-bold);
   background:linear-gradient(180deg,var(--accent2),var(--accent));color:var(--accent-text);
   border:0;border-bottom:3px solid var(--accent-deep);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45);}
 #questList .td-claim:active{transform:scale(.96);transition:transform var(--dur-quick) var(--ease-settle);}
-#questList .td-chest{margin-top:8px;background:rgba(255,255,255,.04);border-style:dashed;}
-#questList .td-chest b{font-size:var(--fs-md);color:var(--ink);}
-#questList .td-chest.ready{border-style:solid;border-color:rgba(255,214,107,.55);background:rgba(255,214,107,.1);}
-#questList .td-chest.open{opacity:.62;}
-#questList .td-note,#questList .td-none{margin:8px 2px 2px;font-size:var(--fs-sm);color:var(--ink2);line-height:1.4;}
-#questList .td-none{padding:12px;border-radius:var(--r-card);background:var(--glass-hi);border:1px solid var(--hair);}
-
 /* ---------------- what a building gives ----------------
    Under the perk on the build card and the village page: the mode it
    opens and what it does for energy. A label column and a value column,
@@ -176,15 +123,6 @@
   font-size:var(--fs-md);font-weight:var(--fw-bold);color:var(--ink);
   background:rgba(255,255,255,.08);border:1px solid var(--hair);}
 #hubBody .pw-gate button:active{transform:scale(.98);transition:transform var(--dur-quick) var(--ease-settle);}
-
-/* ---------------- the cost on a level's row ----------------
-   A level not yet opened says what it takes, beside its ▶. Once opened it
-   is yours, and the tag is gone. */
-#projList .pcard .pw-cost{display:inline-flex;align-items:center;gap:1px;margin-right:6px;padding:2px 7px 2px 4px;
-  border-radius:999px;font-size:var(--fs-xs);font-weight:var(--fw-bold);color:#ffe27a;
-  background:rgba(255,214,107,.12);font-variant-numeric:tabular-nums;}
-#projList .pcard .pw-cost .ui-emoji{width:13px;height:13px;}
-#projList .pcard .pgo:has(.pw-cost){display:flex;align-items:center;}
 
 @media (prefers-contrast:more){
   #pwDlg .pw-card{border-color:rgba(255,255,255,.6);}

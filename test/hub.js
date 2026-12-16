@@ -31,10 +31,11 @@ async function toWorld(pg){
    resolves later into #ccList and tower-editor looks up .t3sec afterwards. */
 const shownBands = () => [...document.getElementById('projList').children]
   .filter(n=>n.style.display!=='none')
-  .filter(n=>(n.tagName==='H4'&&n.classList.contains('qsec'))||n.classList.contains('t3sec'))
+  .filter(n=>(n.tagName==='H4'&&n.classList.contains('qsec'))||n.classList.contains('t3sec')||n.classList.contains('isl-sec'))
   /* Tower and the Cyber Lab share the .t3sec band shell, so the band each
      one is has to be read off the class, not the shell. */
-  .map(n=>n.classList.contains('t3sec')
+  /* the Island Path (v254) is one section, its road, with no heading */
+  .map(n=>n.classList.contains('isl-sec')?'island':n.classList.contains('t3sec')
     ?(n.classList.contains('cy-sec')?'cyber':'tower')
     :n.textContent.trim());
 
@@ -131,7 +132,7 @@ const shownBands = () => [...document.getElementById('projList').children]
 
   // ------------------------------------------------ one band per page
   const want = {
-    academy  :['Academy'],       puzzles:['Puzzle'],
+    academy  :['Academy'],       puzzles:['island'],
     builds   :['Build Projects'],tower  :['tower'],
     cyber    :['cyber'],         community:['Community']
   };

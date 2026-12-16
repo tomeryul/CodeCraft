@@ -209,24 +209,26 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 
   /* Quests rebuilt its list on every robot step while a walk quest was on
      it: with three robots walking, a 600ms press on Claim paid 0 times in
-     5. Today's three (today.js, v253) keep that rule: a step moves the
-     numbers; the list only changes shape when a task becomes claimable. */
+     5. The Today sheet (today.js, v254) keeps that rule: the world ticking
+     under it changes nothing, and the sheet changes shape only when a stop
+     or the week did. */
   const Q = await pg.evaluate(() => {
-    player.fresh = false;
-    player.today = { d: todayKey(), t: [{ id: 'order', p: 1, c: 0 }, { id: 'stone', p: 3, c: 0 }, { id: 'dress', p: 0, c: 0 }], chest: 0 };
+    player.fresh = false; player.today = null;
+    const wk = weekState(); wk.days = {}; wk.chest = 0;
+    const base = new Date(); base.setDate(base.getDate() - base.getDay());
+    for (let i = 0; i < 5; i++) wk.days[todayKey(new Date(base.getFullYear(), base.getMonth(), base.getDate() + i))] = 3;
     renderQuests(); $('quests').classList.add('open');
-    const btn = document.querySelector('#questList .td-claim');
-    for (let i = 0; i < 5; i++) todayEv('collect', 'stone');
+    const btn = document.querySelector('#questList .td-claim'), path = document.querySelector('#questList .td-path');
+    for (let i = 0; i < 5; i++) updateHud();
     const out = { sameButton: !!btn && document.querySelector('#questList .td-claim') === btn,
-      shown: [...document.querySelectorAll('#questList .td-n')].map(n => n.textContent) };
-    todayEv('collect', 'stone', 20);
-    out.claimable = document.querySelectorAll('#questList .td-row .td-claim').length;
-    $('quests').classList.remove('open');
+      samePath: !!path && document.querySelector('#questList .td-path') === path };
+    todayStop('pack_maze_0');
+    out.shown = document.querySelector('#questList .td-tx b').textContent;
+    $('quests').classList.remove('open'); wk.days = {};
     return out;
   });
-  ck('a robot step moves the task numbers, not the Claim button under the finger',
-     Q.sameButton === true && Q.shown[1] === '8/12', Q);
-  ck('and a task that becomes claimable still gets its button', Q.claimable === 2, Q);
+  ck('the world ticking under the Today sheet leaves its buttons where they are', Q.sameButton === true && Q.samePath === true, Q);
+  ck('and a new stop still shows at once', /^1 of 3/.test(Q.shown), Q);
 
   /* Build mode: picking a piece rebuilt the bar and threw the row back to
      its start; and a placed piece's menu opened on top of the bar. */
