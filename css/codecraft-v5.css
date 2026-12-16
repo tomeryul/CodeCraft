@@ -145,9 +145,13 @@
    ------------------------------------------------------------------ */
 #shopWrap{
   position:fixed;inset:0;height:auto;z-index:45;padding:0;display:block;
-  background:rgba(8,4,24,.52);backdrop-filter:none;
+  background:none;backdrop-filter:none;
   opacity:0;pointer-events:none;transition:opacity .28s ease;
 }
+/* The dim is a layer of its own, under the panel, so a finger pulling the
+   shop down can fade it (--dim, sheet-drag.js) without fading the shop. */
+#shopWrap::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:rgba(8,4,24,.52);opacity:var(--dim,1);}
 #shopWrap.open{display:block;opacity:1;pointer-events:auto;}
 #shop{
   position:absolute;left:0;right:0;bottom:0;width:auto;max-width:none;
