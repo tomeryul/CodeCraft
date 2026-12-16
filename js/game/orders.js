@@ -48,6 +48,10 @@ function renderOrders(){
        order is seconds away would be a promise the game does not keep */
     h+='<div class="ord-none">📭 No orders yet.<small>The market opens once you finish the six basic lessons at the Academy.</small>'+
        '<button type="button" class="ord-go ord-code" id="ordToAcad">🎓 Go to the Academy</button></div>';
+  }else if(!o&&typeof orderWaits==="function"&&orderWaits()){
+    /* the first order waits for its step of the journey (economy.js) */
+    h+='<div class="ord-none">📭 No orders yet.<small>The first order goes up once you have a second robot. Until then, gather and sell.</small>'+
+       '<button type="button" class="ord-go ord-code" id="ordToCode">🧩 Open the code editor</button></div>';
   }else if(!o){
     h+='<div class="ord-none">📭 The board is empty right now.<small>A new order goes up every few seconds — keep gathering in the meantime.</small>'+
        '<button type="button" class="ord-go ord-code" id="ordToCode">🧩 Open the code editor</button></div>';

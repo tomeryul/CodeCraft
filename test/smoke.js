@@ -527,6 +527,10 @@ async function ev(expr) {
   check("challenge opens on the Board tab", await ev(`document.getElementById('boardTab').style.display!=='none' && document.getElementById('boardTabBtn').style.display!=='none'`) === true);
   check("Blocks tab is full code (no canvas eating space)", await ev(`document.getElementById('blocksTab').contains(document.getElementById('mgCanvas'))`) === false);
   await ev(`mgExit(false); document.getElementById('editor').classList.remove('open','max'); 'ok'`);
+  /* a level that stood on screen leaves as a still copy, and the real
+     editor is hidden under it until the copy has gone (edGhost in nav.js);
+     the checks below open the editor by hand, so let the copy finish */
+  await sleep(700);
   check("Board tab hidden after leaving a challenge", await ev(`document.getElementById('boardTabBtn').style.display==='none'`) === true);
 
   console.log("▶ 📈 ⏱ two chips, two screens");

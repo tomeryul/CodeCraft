@@ -100,6 +100,11 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     const market_ = __seen.filter(s => /📋|📈|📣|🌙|💎/.test(s));   // the journey's own ✅ is a response, not news
     const out = { quietWake: market_.length === 0 && !m.event && !m.order, seenAtWake: __seen.slice(),
       wantIn: m.wantAt - now, eventIn: m.eventAt - now, orderIn: m.orderNext - now };
+    /* v256: the first ORDER waits for the journey's order step (economy.js
+       orderWaits) — a graduate's first minutes have no clock on them */
+    m.orderNext = 1; marketTick(); renderMarket(); await wait(300);
+    out.heldForJourney = !m.order;
+    Object.assign(journeyState().claimed, { academy: 1, chop: 1, sell: 1, loop: 1, robot2: 1 });
     m.orderNext = 1; marketTick(); renderMarket(); await wait(1500);
     Object.assign(out, { order: !!m.order, ticker: getComputedStyle($('ticker')).display !== 'none',
       told: __seen.some(s => /order/i.test(s)), fresh: player.fresh });
@@ -108,8 +113,9 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     return out;
   });
   ck('waking is quiet: the market\'s clocks start then, nothing fires at once',
-    G.quietWake && G.wantIn > 5000 && G.eventIn > 5000 && G.orderIn > 3000, G);
-  ck('the first order arrives, and the ticker with it', G.order && G.ticker, G);
+    G.quietWake && G.wantIn > 5000 && G.eventIn > 5000, G);
+  ck('the first order waits for its step of the journey, not graduation', G.heldForJourney === true, G);
+  ck('then the first order arrives, and the ticker with it', G.order && G.ticker, G);
   ck('and the player hears about it, in the world', G.told === true, G);
   ck('once awake it stays awake', G.fresh === false && G.stays === true, G);
 

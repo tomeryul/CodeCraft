@@ -566,6 +566,9 @@ function open(){
      button, as the lesson card's does */
   const ed=$h("editor"), mx=$h("edMax");
   if(ed&&!ed.classList.contains("max")&&mx)mx.click();
+  /* a level on one screen (academy.js): the card takes the program's place
+     under the board, the way the lesson card does, until it is closed */
+  if(ed&&ed.classList.contains("acad"))ed.classList.add("hn-pop");
   paint();
   card.hidden=false;
   btn.setAttribute("aria-expanded","true");
@@ -574,6 +577,7 @@ function open(){
 }
 function close(){
   H.open=false;
+  const ed=$h("editor"); if(ed)ed.classList.remove("hn-pop");
   if(card)card.hidden=true;
   if(btn)btn.setAttribute("aria-expanded","false");
   if(H.mark){H.mark=null;markSync();}
@@ -700,6 +704,14 @@ function showMe(){
   const res=H.res; if(!res||!mgState)return;
   H.mark=marksFor(res);
   if(res.root&&edTarget!==res.root){edTarget=res.root;selBlock=null;elseSel=null;}
+  /* on one screen the blocks are under the card: it steps aside, and the
+     mark stays on the block it was about */
+  const ed=$h("editor");
+  if(ed&&ed.classList.contains("hn-pop")){
+    H.open=false;ed.classList.remove("hn-pop");
+    if(card)card.hidden=true;
+    if(btn)btn.setAttribute("aria-expanded","false");
+  }
   setTab("blocks");
   renderProgram();
   /* into view in the list's own scroller, never the sheet's (tmReveal) */

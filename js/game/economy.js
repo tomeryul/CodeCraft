@@ -166,8 +166,21 @@ function orderCredit(res,n){
     setTimeout(()=>{if(market&&!market.order)newOrder();},4000);
   }
 }
+/* …and the first ORDER waits for its step of the journey (journey.js:
+   academy, chop, sell, loop, robot 2, order). A graduate used to land in a
+   world with a 3:30 clock on 30 stone and two big cards while the coach
+   said "tap Code" — the clock came before the first block. Rushes, news
+   and the ticker still wake at graduation; the order board fills once
+   the second robot is hired, which is when the journey asks for it. A
+   save that has filled one, or is past that step, is never held. */
+function orderWaits(){
+  if((player.orders|0)>0||typeof journeyState!=="function")return false;
+  const c=journeyState().claimed||{};
+  return !c.robot2&&!c.order;
+}
 function orderTick(){
   const m=marketReady();
+  if(!m.order&&orderWaits()){ m.orderNext=0; return; }
   if(!m.order){ if(!m.orderNext)m.orderNext=now+6000; if(now>=m.orderNext){m.orderNext=0;newOrder();} return; }
   if(now>=m.order.until){
     worldNews("📋 The order expired — a new one will come up.",false,20000);

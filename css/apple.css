@@ -574,3 +574,34 @@ body:not(:has(#mgCreatorBar.on)) :is(#mgStatus,#t3EdRow,#t3Warn,#t3Hint){display
    the language. */
 @media (max-width:399px){ #mgCreatorBar .stprow{grid-template-columns:1fr;} }
 #mgCreatorBar .stp button{flex:0 0 auto;}
+
+/* ---- targets a finger can hit (v256) ----
+   A child's finger on the level screen met 26 controls under 44px. The
+   smallest were the − and + of a 🔁 Repeat (33×23): a tap on the middle of
+   the block took the loop from 3 to 2. The block's own row of − n + and
+   its choices are 40×34 now, the bar of a picked block's actions 46 tall
+   and as wide as the row shares out, a level's header squares 44 (every
+   other page keeps 40, the size its size button shares with the rest),
+   and every block in the palette 44 tall. The time machine's ‹ › stay 40:
+   the strip under the board is one row of 64px, and a taller row moves
+   the board. */
+#editor .blk .pbtn{min-width:40px;min-height:34px;display:inline-flex;align-items:center;justify-content:center;
+  padding:2px 10px;border-radius:10px;box-sizing:border-box;}
+#editor .blk .pbtn::after{inset:-5px -3px;}
+/* …and the block round them does not grow by their height: its own
+   padding gives way, so a 🔁 Repeat is 44 tall beside a ⬆️ Move's 40 */
+#editor .blk:has(> .pbtn){padding-top:3px;padding-bottom:3px;}
+#editor.acad-lv .v5-head .iconbtn{width:44px;height:44px;}
+#editor #palette .pblk{min-height:44px;}
+/* the bar under a picked block: six equal buttons, the line saying where
+   the next block goes on a row of its own over them */
+#selActions{flex-wrap:wrap;row-gap:4px;}
+#selActions .note{order:-1;flex:1 0 100%;min-width:0;text-align:start;}
+#selActions .note:empty{display:none;}
+#selActions button{flex:1 1 0;min-width:44px;height:46px;padding:0 6px;font-size:var(--fs-lg);}
+/* a 🔁 Repeat or ❓ If that took the next blocks by itself (editor.js
+   addBlock) says only that — move, copy and delete are for a block the
+   child picked */
+#selActions.auto button{display:none;}
+#selActions.auto{padding-top:4px;}
+#selActions.auto .note{font-size:var(--fs-sm);color:var(--ink2);}

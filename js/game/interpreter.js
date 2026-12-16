@@ -398,11 +398,12 @@ function sellInv(r){
     sfx(880,.09);sfx(1100,.09,.1);checkUnlocks();updateHud();
   }
 }
-let saleAcc=0,saleT=null;
-function queueSaleToast(n){
-  saleAcc+=n;clearTimeout(saleT);
-  saleT=setTimeout(()=>{worldNews("💰 Sold goods for "+saleAcc+" 🪙",false,20000);saleAcc=0;},1200);
-}
+/* A sale is already said where it happens: "+16 🪙" over the robot, the
+   coin burst, the 🪙 in the HUD flashing and counting up. It was said a
+   fourth time as a toast, and with four robots selling that was ten
+   toasts in two minutes (v255). The world sells quietly now; the
+   function stays, because the night shift mutes it by name. */
+function queueSaleToast(n){}
 function coinFlash(){
   const c=$("coinChip");
   c.classList.remove("flash");void c.offsetWidth;c.classList.add("flash");

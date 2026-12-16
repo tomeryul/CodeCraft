@@ -454,6 +454,7 @@ function mgEnterCreator(){
     mgRobot.hist=[];mgRobot.redoS=[];}
   edTarget="main";
   mgState.creator=true;mgState.solved=false;mgState.paintMode="paint";mgState.brickNum=1;mgState.tileArg=1;
+  if(typeof acadOff==="function")acadOff();   // the designer keeps its tabs (academy.js lvOne)
   mgState.stages=[];        // banked levels for a multi-level pack (empty = single challenge)
   mgState.editIndex=null;   // when re-editing a banked level, the slot to put it back
   mgState.caseEdit=null;    // when re-editing a banked input, the slot to put it back
@@ -1118,7 +1119,14 @@ function mgFitBoard(aspect,cols,rows){
   mgFitAt=t;
   /* the panel takes its natural height now, so the room to fit into is the
      scrollport's — the visible part of the board tab */
-  const ph=(panel.parentNode&&panel.parentNode.clientHeight)||panel.clientHeight;
+  let ph=(panel.parentNode&&panel.parentNode.clientHeight)||panel.clientHeight;
+  /* a one-screen level or lesson whose card (the lesson's, or the hint's)
+     has borrowed the program's room: the board keeps the size it had */
+  const one=$("editor");
+  if(one&&(one.classList.contains("hn-pop")||one.classList.contains("ls-pop"))&&panel.parentNode){
+    const v=parseFloat(panel.parentNode.style.getPropertyValue("--acad-h"));
+    if(v)ph=Math.min(ph,v-(panel.parentNode.offsetHeight-panel.parentNode.clientHeight));
+  }
   if(ph<40)return;
   /* every row's margins too, and the board's own, and the tab's padding:
      a flat "-8" stood in for 16px of them, and the strip under the board
@@ -1186,6 +1194,7 @@ function mgFitBoard(aspect,cols,rows){
   }
   const want=making
     ? Math.min(natural,Math.max(dockH+2,Math.round(room*(half?.35:.5))))
+    : (one&&one.classList.contains("acad"))?64     // one screen: the time machine's whole row, always (academy.js)
     : Math.min(Math.round(room*.30),64);
   const capH=Math.max(72,room-want);
   /* no floor under the width: a floor here would put the height back over
@@ -1891,7 +1900,9 @@ function packEnter(pack,i){
   /* ⭐ what this level's stars ask for (stars.js). mgEnter already fitted
      the board without that line; fit it again now, before anything is
      painted, or the board would shrink a quarter-second later */
-  if(typeof starsLine==="function"){ starsLine(); if(window.mgFitReset){ mgFitReset(); mgDraw(); } }
+  if(typeof starsLine==="function"){ starsLine();
+    if(typeof acadOn==="function"&&acadOn())acadBoardRoom();
+    if(window.mgFitReset){ mgFitReset(); mgDraw(); } }
 }
 function packStageSolved(){
   const c=mgState.packCtx, next=c.i+1;
@@ -2192,6 +2203,7 @@ function mgEnter(proj0){
   if(window.hintEnter)hintEnter();   // 💡 the hint ladder, on a level that has a solution (hints.js)
   if(typeof starsLine==="function")starsLine();   // off, until packEnter says which level this is
   setTab("board"); // show the goal & blueprint first, code is one tap away
+  if(typeof lvOne==="function")lvOne();   // a level played on a flat board is one screen (academy.js)
 }
 function mgExit(reopen){
   if(!mgState)return;
@@ -3077,7 +3089,7 @@ function mgSlab(cv,on){
   cv._edgeH=null;           // the slab has no border; mgCanvasSize reads it again
 }
 function mgDraw(){
-  if(!mgState||mgState.sim)return;
+  if(!mgState||mgState.sim||!mgState.robot)return;   // a state with no board yet has nothing to draw
   if($("boardTab").style.display==="none")return; // board hidden — nothing to draw
   const cv=$("mgCanvas"),st=mgState,p=st.proj;
   mgSlab(cv,true);          // before the fit: the slab's face takes room under the board

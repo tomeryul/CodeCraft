@@ -171,6 +171,9 @@ const ck=(n,ok,d)=>{ok?pass++:fail++; console.log((ok?'  ✅ ':'  ❌ ')+n+(ok?'
       const bar=$('actionBar').getBoundingClientRect(),
             tabs=$('tabs').getBoundingClientRect(),
             sh=$('editor').getBoundingClientRect();
+      /* a level is one screen since v256 (academy.js lvOne): no tab row, so
+         the run row is the last one, docked to the sheet's bottom itself */
+      if(!tabs.height) return { gap:0, tabsToSheet:Math.round(sh.bottom-bar.bottom), visible:bar.top<innerHeight, one:true };
       return { gap:Math.round(tabs.top-bar.bottom),
                tabsToSheet:Math.round(sh.bottom-tabs.bottom),
                visible:bar.top<innerHeight&&tabs.top<innerHeight };
@@ -182,7 +185,8 @@ const ck=(n,ok,d)=>{ok?pass++:fail++; console.log((ok?'  ✅ ':'  ❌ ')+n+(ok?'
     // The desktop engine reports env(safe-area-inset-bottom) as 0, so the
     // double-count is invisible here unless a real inset is simulated.
     await pg.addStyleTag({content:':root{--sab:34px !important;}'});
-    await pg.evaluate(()=>{ $('editor').classList.remove('max'); });
+    /* (a level on one screen has no half size to be in) */
+    await pg.evaluate(()=>{ if(!$('editor').classList.contains('acad'))$('editor').classList.remove('max'); });
     await pg.waitForTimeout(200);
     /* Stated against whichever row is last, so a future reshuffle moves the
        inset instead of silently losing it: exactly one row may reserve it,
@@ -237,7 +241,12 @@ const ck=(n,ok,d)=>{ok?pass++:fail++; console.log((ok?'  ✅ ':'  ❌ ')+n+(ok?'
       const ed=$('editor'), m=$('edMax');
       const vis=e=>!!(e&&e.offsetParent);
       const top=()=>Math.round(ed.getBoundingClientRect().top/innerHeight*100);
-      packEnter(PUZZLE_PACKS[0], 0);
+      /* the designer: a level PLAYED is one screen with no size to choose
+         since v256 (academy.js lvOne); the designer keeps its tabs, opens
+         on its Board tab, and is where the size control still lives */
+      window.confirm=()=>true;
+      if(mgState)mgExit(false);
+      mgNewChallenge();
       await new Promise(r=>setTimeout(r,600));
       /* it no longer matters which size a challenge opens at — that follows
          the player's preference now — only that the control is reachable
@@ -328,6 +337,7 @@ const ck=(n,ok,d)=>{ok?pass++:fail++; console.log((ok?'  ✅ ':'  ❌ ')+n+(ok?'
         out[want?'full':'half']={chose:now()};
         packEnter(PUZZLE_PACKS[0], 0); await wait(700);
         out[want?'full':'half'].inLesson=now();
+        out[want?'full':'half'].one=$('editor').classList.contains('acad-lv');
         mgExit(true); await wait(600);
         out[want?'full':'half'].afterLesson=now();
         navHome(); await wait(400);
@@ -339,7 +349,9 @@ const ck=(n,ok,d)=>{ok?pass++:fail++; console.log((ok?'  ✅ ':'  ❌ ')+n+(ok?'
       return out;
     });
     ck(`${W}x${H} the chosen size survives going in and out of code`,
-       holds.half.chose===false && holds.half.inLesson===false &&
+       /* a level is one screen, always full height (v256); the player's
+          own size is what they find when they leave it */
+       holds.half.chose===false && holds.half.inLesson===!!holds.half.one &&
        holds.half.afterLesson===false && holds.half.afterExit===false &&
        holds.full.chose===true && holds.full.inLesson===true &&
        holds.full.afterLesson===true && holds.full.afterExit===true &&

@@ -160,6 +160,10 @@ function journeyCheck(){
   }
   if(!jPrimed){jPrimed=true;return false;}   // priming pass: record, never celebrate
   if(!last)return false;
+  /* graduating has its own card already (the Academy's last win card, with
+     the way to the world on it): a second cheer for the same thing landed
+     over the world while the coach was pointing at Code */
+  if(n===1&&last.id==="academy"){ if(typeof saveSoon==="function")saveSoon(); return true; }
   const next=journeyStep();
   if(typeof confetti==="function")confetti();
   if(typeof sfx==="function"){sfx(760,.08);sfx(1040,.09,.09);}

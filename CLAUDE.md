@@ -127,6 +127,13 @@ after the last row's write (`fadeSoon` batches them). iOS shows
 `input.js` registers a passive one; take it away and every press goes
 silent on an iPhone.
 
+**A target is a finger's size.** The editor's controls are 44 where they
+can be (`css/apple.css`, "targets a finger can hit", v256): a block's
+− n + 40×34 with its row's padding giving way, so a 🔁 row is 44 tall; the
+bar of a picked block's actions six equal 46-tall buttons with its line on
+a row of its own; a level's header squares 44; the palette's blocks 44 tall.
+The time machine's ‹ › stay 40 — the strip under the board is one 64px row.
+
 **Answer the three accessibility settings.** `prefers-reduced-motion`,
 `prefers-reduced-transparency` and `prefers-contrast` are all handled in
 `css/apple.css`. New animation inherits that for free; a new translucent
@@ -175,7 +182,19 @@ A new game is quiet on purpose (topic 7): the market sleeps — no orders,
 events, news or ticker — until the Academy is graduated or level 3
 (`marketAwake()` in `js/game/economy.js`), and day one's gift is the
 starting purse, not a card. A test that needs the market in a fresh game
-sets `player.fresh = false` first.
+sets `player.fresh = false` first. Since v256 the first ORDER waits longer,
+for the journey's order step (`orderWaits()`: robot 2 hired, or an order
+ever filled), so a graduate's first minutes have no clock on them; a test
+that needs an order sooner claims the journey up to `robot2`. Graduating is
+cheered once, by the Academy's last card — `journeyCheck` claims the
+academy step without a second card.
+
+The world works quietly (v256, "18 messages in two minutes" with four
+robots): a sale is said by the +🪙 over the robot, the coin burst and the
+HUD, never a toast (`queueSaleToast` is empty, kept because the night
+mutes it by name); skill level-ups of a few seconds are ONE small line,
+"🏅 Skills up: 🪓 2 · 🏃 2" (`skillUpSoon` in `state.js`), no confetti, no
+big card, and none from a night.
 
 **A new player is pointed at the next tap** — the lesson nudge in
 `tutorial.js` (`nudgeTarget`: first block → ▶; at once in lessons 1–2,
@@ -190,7 +209,7 @@ with tabs (`js/game/academy.js`, `css/academy.css`, `test/onboarding.js`):
 the robot says what to do in a bubble over the board (`#mgSay`, the
 `ACAD_SAY` table, Hebrew in `i18n.js`), the board, then the program and the
 palette, then ↺ and ▶ — no tabs, no size to choose, no top bar. Everything
-hangs off `#editor.acad`, which only `academyEnter` → `acadLayout` puts on
+hangs off `#editor.acad`, which `academyEnter` → `acadLayout` (and `lvOne` for a level) puts on
 and `mgEnter`/`mgExit` take off (`acadOff`). The first six lessons
 (`.acad-core`) also hide Step and the speed. The lesson card is behind the
 bubble's ? (`#mgSayHelp`) and takes the program's place (`.ls-pop`).
@@ -204,6 +223,31 @@ and never lets the palette be cut: every block a lesson hands out is on
 screen (one flat row, no category names). A run that misses is answered by
 the robot in the bubble (`acadMiss`: how many steps short, "turn me first",
 what is left to chop or collect), never by a toast as well.
+
+**A level is one screen too** (v256, chosen by the owner from mock-ups):
+`lvOne()` (academy.js), called at the end of `mgEnter`, puts `.acad` and
+`.acad-lv` on every level PLAYED on a flat board — chapter levels, build
+projects, community, friends' and your own. Not a lesson (academyEnter
+does its own), the Tower (`mode3d`), the Cyber Lab (`cyber`), a 🐍 lesson
+(`pyl`) or the designer (`mgEnterCreator` calls `acadOff`). The bubble
+says the level's `desc` and "❓ question"; the 💡 (`#mgHintBtn`) moves into
+the bubble and its card takes the program's place (`.hn-pop`, the board
+keeps its size: `mgFitBoard` reads `--acad-h` while a card is up); ↺ ↻
+(`.ed-btns`) move up into the header beside a 🐍 (`#edPy`) that swaps the
+program for its Python (`.lv-py`; with the keyboard up the board steps
+aside). `acadOff` → `lvHome` puts all three back. While `.acad` is on, the
+tab handler in `hud.js` keeps `#boardTab` inline `flex` whatever tab is
+asked for, so a `setTab("blocks")` from a hint or the time machine never
+stops the board drawing. `acadOn()` is true for both, so `acadMiss`,
+`acadRun`, the resize fit and the palette's scroll-into-view all apply.
+The strip under a level's board scrolls (variables, a bug level's way back,
+costs). `test/comfort.js`.
+
+**In a level a new 🔁 Repeat or ❓ If takes the next blocks** (`addBlock`
+in editor.js; the world has its ＋ seams): it is picked as it lands
+(`selAuto`), its bar shows only "Tap Repeat again when it has all its
+blocks." (`#selActions.auto`), and a tap on it or on the program's empty
+space lets go.
 
 **The language is the device's** until the player picks one: `langDevice`
 (`save.js`) reads `navigator.languages`, and nothing is stored until the

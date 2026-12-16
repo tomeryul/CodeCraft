@@ -144,9 +144,15 @@ function updateSelUI(){
   const bar=$("selActions");
   if(selBlock||elseSel){
     bar.classList.add("show");
-    $("insNote").textContent = elseSel ? "new blocks → inside Else" :
+    const auto=!!selBlock&&!elseSel&&selAuto===selBlock.uid;
+    bar.classList.toggle("auto",auto);
+    /* a loop that took the blocks by itself says where it is going by its
+       gold frame; the one line under it is the way out */
+    $("insNote").textContent = auto ? "Tap "+DEFS[selBlock.t].lbl+" again when it has all its blocks." :
+      elseSel ? "new blocks → inside Else" :
       (selBlock.body ? "new blocks → inside "+DEFS[selBlock.t].lbl : "new blocks → after selection");
-  }else bar.classList.remove("show");
+  }else{bar.classList.remove("show");bar.classList.remove("auto");}
+  if(!selBlock||selAuto!==selBlock.uid)selAuto=null;
   updatePasteBtn();
 }
 

@@ -158,9 +158,14 @@ function academyEnter(i){
    old can act on ("Almost! 1 more step to the 🚩"), where the eyes already
    are. The lesson card is still there, behind the ? on the bubble.
 
-   Only TUTS lessons. A 🐍 Python lesson (pytrack.js) and every other level
-   keep their tabs: there the board and the code are both big enough to
-   want a screen each. */
+   Since v256 every level PLAYED on a flat board is the same one screen
+   (`lvOne`, class .acad-lv): a chapter level, a build project, a friend's
+   or a community level. Each try used to cost a tap back from the Board
+   tab ▶ had jumped to, and at half height the Blocks tab showed two blocks
+   of five with its palette cut. The bubble says the level's own words, the
+   💡 sits in it instead of the ?, ↺ ↻ go up to the header beside a 🐍 that
+   swaps the program for its Python (.lv-py). A 🐍 Python lesson
+   (pytrack.js), the Tower, the Cyber Lab and the designer keep their tabs. */
 const ACAD_SAY={
   t_move:   ["Hi! I'm Robo. Get me to the 🚩!","I only do what my blocks say. Tap ⬆️ Move once for every step."],
   t_turn:   ["The 🚩 is round the corner!","⬆️ Move me along, ↪️ turn me, then ⬆️ Move again."],
@@ -174,7 +179,9 @@ const ACAD_SAY={
   t_algo:   ["Count the 🧱 on every row!","One program has to get all four rows right."],
 };
 function acadOn(){
-  return typeof mgState!=="undefined"&&!!mgState&&!!mgState.proj&&!!mgState.proj.tut;
+  if(typeof mgState==="undefined"||!mgState||!mgState.proj)return false;
+  if(mgState.proj.tut)return true;
+  const ed=$("editor"); return !!(ed&&ed.classList.contains("acad-lv"));
 }
 function acadLayout(i){
   const ed=$("editor"), p=mgState&&mgState.proj; if(!ed||!p)return;
@@ -204,8 +211,18 @@ function acadLayout(i){
    lesson and a 13×3 one are not the same height, and the program under
    it gets everything the board does not need. The time machine's strip
    under the board is counted in, so a run does not move anything. */
+const LV_PAL=132;   // a level's palette: two rows of blocks and the top of a third
 function acadBoardRoom(){
   const ed=$("editor"), bt=$("boardTab"), p=mgState&&mgState.proj; if(!bt||!p)return;
+  /* a level's words are its own, often three lines: the bubble keeps the
+     height they need, so a shorter "not on the 🚩 yet" after a run does not
+     hand the board new room — the board would grow under the player's eyes */
+  const say=$("mgSay");
+  if(say&&ed.classList.contains("acad-lv")&&!say.classList.contains("miss")){
+    say.style.minHeight=""; say.style.minHeight=say.offsetHeight+"px"; }
+  /* the 🐍 listing has the board's room as the blocks left it: the board
+     does not change size because the program is shown another way */
+  if(ed.classList.contains("lv-py")&&bt.style.getPropertyValue("--acad-h"))return;
   const cs=getComputedStyle(bt);
   const w=Math.max(200,(bt.clientWidth||ed.clientWidth||360)-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0));
   const head=ed.querySelector(".v5-head"), bar=$("actionBar");
@@ -224,8 +241,11 @@ function acadBoardRoom(){
      of blocks tall, and the whole palette */
   const bk=$("blocksTab"), pal=$("palette"), row=bk&&bk.querySelector(".v5-edrow");
   const bc=bk?getComputedStyle(bk):null;
+  /* a level can hand out fifteen blocks: its palette is two rows and a
+     bit, and scrolls (css/academy.css); a lesson's is always whole */
+  const lv=ed.classList.contains("acad-lv"), palH=pal?(lv?Math.min(pal.scrollHeight,LV_PAL):pal.scrollHeight):116;
   const need=(bc?(parseFloat(bc.paddingTop)||0)+(parseFloat(bc.paddingBottom)||0)+1:20)
-    +box(row,true)+60+(pal?pal.scrollHeight+4:120);
+    +box(row,true)+60+palH+4;
   /* a small phone gives the board at least this much, and the blocks tab
      scrolls for the rest (css/academy.css) */
   const floor=Math.ceil((parseFloat(cs.paddingTop)||0)+box($("mgSay"),true)+84+cvM+64);
@@ -242,7 +262,9 @@ function acadSay(main,sub,miss){
 }
 function acadIntro(){
   const p=mgState&&mgState.proj; if(!p)return;
-  const l=ACAD_SAY[p.id]||[p.brief||p.desc||"",""];
+  /* a level says its own words, and its question under them (the line
+     #mgGoal used to hold, which the one screen hides) */
+  const l=ACAD_SAY[p.id]||[p.brief||p.desc||"",p.tut||!p.question?"":"❓ "+p.question];
   acadSay(l[0],l[1],false);
 }
 /* the bubble's tail points at the robot where it stands now */
@@ -268,6 +290,13 @@ function acadMiss(st){
   if(gt==="reach"&&p.goal&&r){
     const gx=p.goal[0], gy=p.goal[1], dx=gx-r.x, dy=gy-r.y;
     const fx=DX[r.dir], fy=DY[r.dir];
+    /* a level has walls: "1 more step" or "turn me" is only said where the
+       line to the 🚩 is open, so the robot never sends a child into one */
+    let open=dx===0||dy===0;
+    if(open&&typeof mgWalkable==="function")
+      for(let k=1,n=Math.abs(dx)+Math.abs(dy),sx=Math.sign(dx),sy=Math.sign(dy);k<=n&&open;k++)
+        open=mgWalkable(st,r.x+sx*k,r.y+sy*k);
+    if(!open){ acadSay("I'm not on the 🚩 yet.",again,true); return true; }
     /* straight ahead: how many more steps */
     const ahead=(dx===0||dy===0)&&(dx*fx+dy*fy)>0&&(dx*fy===dy*fx);
     if(ahead){
@@ -287,8 +316,55 @@ function acadMiss(st){
 function acadRun(){ if(acadOn())acadIntro(); }
 function acadOff(){
   const ed=$("editor"); if(!ed)return;
-  ed.classList.remove("acad","acad-core","ls-pop");
+  ed.classList.remove("acad","acad-core","ls-pop","acad-lv","lv-py","hn-pop");
   const bt=$("boardTab"); if(bt)bt.style.removeProperty("--acad-h");
+  const say=$("mgSay"); if(say)say.style.minHeight="";
+  lvHome();
+}
+
+/* ---------------- a level is one screen too (v256) ----------------
+   mgEnter ends here. Everything but a lesson (academyEnter puts its own
+   layout on after), the Tower's 3D board, the Cyber Lab's keypad, a 🐍
+   lesson that is typed, and the designer (mgEnterCreator takes it off). */
+function lvOne(){
+  const ed=$("editor"), st=typeof mgState!=="undefined"?mgState:null, p=st&&st.proj;
+  if(!ed||!p||p.tut||p.mode3d||p.cyber||p.pyl||st.creator||p.id==="custom")return;
+  ed.classList.add("acad","acad-lv");
+  ed.classList.remove("acad-core","ls-pop","lv-py","hn-pop");
+  (window.ccSizeFlip||(f=>f()))(()=>ed.classList.add("max"));
+  /* ↺ ↻ up to the header with the 🐍, the 💡 into the bubble */
+  const hd=ed.querySelector(".v5-head"), x=$("edClose"), btns=lvBtns();
+  if(hd&&btns&&x&&btns.parentNode!==hd)hd.insertBefore(btns,x);
+  const say=$("mgSay"), hb=$("mgHintBtn");
+  if(say&&hb&&hb.parentNode!==say)say.appendChild(hb);
+  setTab("board");
+  acadIntro();
+  acadBoardRoom();
+  requestAnimationFrame(()=>{ if(acadOn()){ acadBoardRoom(); mgDraw(); acadTail(); } });
+}
+/* the header's group: ↺ ↻ and the 🐍, made once */
+function lvBtns(){
+  const btns=$("undoBtn")&&$("undoBtn").parentNode; if(!btns)return null;
+  if(!$("edPy")){
+    const b=document.createElement("button");
+    b.type="button";b.id="edPy";b.className="lv-py-btn";b.textContent="🐍";
+    b.title="Python";b.setAttribute("aria-label","Python");b.setAttribute("aria-pressed","false");
+    b.addEventListener("click",()=>{
+      const on=!$("editor").classList.contains("lv-py");
+      setTab(on?"python":"blocks");
+      sfx(on?620:460,.04);
+    });
+    btns.insertBefore(b,btns.firstChild);
+  }
+  return btns;
+}
+/* and everything back where the tabs want it */
+function lvHome(){
+  const btns=$("undoBtn")&&$("undoBtn").parentNode, row=document.querySelector("#editor .v5-edrow");
+  if(btns&&row&&btns.parentNode!==row)row.appendChild(btns);
+  const hb=$("mgHintBtn"), panel=$("mgPanel");
+  if(hb&&panel&&hb.parentNode!==panel)panel.appendChild(hb);
+  const py=$("edPy"); if(py)py.setAttribute("aria-pressed","false");
 }
 if($("mgSayHelp"))$("mgSayHelp").addEventListener("click",()=>acadCard(!$("editor").classList.contains("ls-pop")));
 window.addEventListener("resize",()=>{ if(acadOn()){ acadBoardRoom(); if(window.mgFitReset)mgFitReset(); mgDraw(); acadTail(); } });
@@ -299,7 +375,15 @@ if($("palette"))$("palette").addEventListener("click",()=>{
   if(!acadOn())return;
   requestAnimationFrame(()=>{
     const w=$("programWrap"), b=w&&w.querySelector(".blk.new"); if(!b)return;
-    const d=b.getBoundingClientRect().bottom-w.getBoundingClientRect().bottom+8;
+    const wr=w.getBoundingClientRect(), br=b.getBoundingClientRect();
+    let d=br.bottom-wr.bottom+8;
+    if(d<=0)return;
+    /* a block that went into a 🔁 Repeat (editor.js addBlock) keeps the
+       loop's own row in view with it, where both fit: the gold frame is
+       how the child knows where the blocks are going */
+    const host=selBlock&&selBlock.body&&w.querySelector('.blk[data-uid="'+selBlock.uid+'"]');
+    if(host){ const top=host.getBoundingClientRect().top-wr.top-4;
+      if(top<d&&br.bottom-wr.top-top+8<=wr.height)d=Math.max(top,0); }
     if(d<=0)return;
     const still=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
     w.scrollBy({top:d,behavior:still?"auto":"smooth"});

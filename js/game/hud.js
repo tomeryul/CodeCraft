@@ -250,7 +250,15 @@ document.querySelectorAll("#tabs button").forEach(b=>b.addEventListener("click",
   if(typeof rulesBarHome==="function")rulesBarHome();
   if(e.isTrusted&&(tab==="blocks"||tab==="rules")&&!mgState&&typeof rulesPref!=="undefined")rulesPref=tab;
   if(tab==="rules"&&typeof rulesRender==="function")rulesRender();
-  $("boardTab").style.display=tab==="board"?"flex":"none";
+  /* a one-screen level or lesson (academy.js) keeps its board on screen
+     whatever tab is asked for — mgDraw draws nothing while it is "none" —
+     and the 🐍 swaps the program under it for its Python (.lv-py) */
+  const ed=$("editor"), one=ed.classList.contains("acad");
+  $("boardTab").style.display=(tab==="board"||one)?"flex":"none";
+  if(one&&tab!=="board"&&ed.classList.contains("lv-py")!==(tab==="python")){
+    ed.classList.toggle("lv-py",tab==="python");
+    const py=$("edPy"); if(py)py.setAttribute("aria-pressed",String(tab==="python"));
+  }
   $("designTab").style.display=tab==="design"?"flex":"none";
   if(tab==="python")renderPy();
   if(tab==="blocks"&&window.tmReveal)tmReveal();   // the step the time machine stands on
