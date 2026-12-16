@@ -457,6 +457,9 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   console.log('▶ in Hebrew');
   const he = await pg.evaluate(async () => {
     const w = ms => new Promise(r => setTimeout(r, ms));
+    /* v253: a building that opens a mode says "try it" on the bar once
+       (power.js); seen already here, so the bar is the next building */
+    for (const m in PW_GATE) powerState().tried[m] = 1;
     langSet('he'); await w(200);
     hubPage('village'); await w(500);
     const t = $('projList').innerText;

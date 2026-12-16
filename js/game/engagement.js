@@ -8,6 +8,7 @@ function addXP(n){
     player.xp-=xpNeed(player.level);
     player.level++;
     const bonus=player.level*10;coins+=bonus;
+    if(typeof powerFill==="function")powerFill();   // ⚡ a new level tops the energy up (power.js)
     const hat=HATS.find(h=>h.lvl===player.level);
     /* paid now; the fanfare waits for the world (a level-up earned inside
        a level lands after that level's own card, not on top of it) */
@@ -33,15 +34,15 @@ const QUEST_POOL=[
   {id:"proj1",txt:"Complete a 🏗️ Build Project",type:"proj",n:1,coins:80,xp:40},
 ];
 function qDef(q){return QUEST_POOL.find(p=>p.id===q.id);}
+/* The random three are gone: today's three tasks (today.js) took their
+   place, one in the world, one level, one thing to make, new every day.
+   A save that still carries old quests drops them here. */
 function fillQuests(){
-  while(player.quests.length<3){
-    const opts=QUEST_POOL.filter(p=>!player.quests.some(q=>q.id===p.id));
-    if(!opts.length)break;
-    player.quests.push({id:opts[(Math.random()*opts.length)|0].id,prog:0,noted:false});
-  }
+  if(!Array.isArray(player.quests)||player.quests.length)player.quests=[];
 }
 function qProg(type,extra,n){
   n=n||1;
+  if(typeof todayEv==="function")todayEv(type,extra,n);
   let changed=false;
   for(const q of player.quests){
     const d=qDef(q);if(!d||d.type!==type)continue;
@@ -90,17 +91,24 @@ function questStats(){
   const box=$("statsBox"); if(box._h!==h){box._h=h;box.innerHTML=h;}
 }
 function updateQuestBadge(){
-  const claim=player.quests.some(q=>{const d=qDef(q);return d&&q.prog>=d.n;});
+  const claim=typeof todayClaimable==="function"&&todayClaimable();
   $("questBtn").classList.toggle("badge",claim);
 }
 function renderQuests(){
   fillQuests();
-  const el=$("questList");el.innerHTML="";el._shape=questShape();
-  /* no Build Projects banner here any more: it is in the menu, and a second
-     door to the same room from inside Quests was one more thing to learn
-     (game-app-design §2, one way to each place; design-audit stage 5) */
+  const el=$("questList"), sb=$("statsBox");
+  /* the four totals ride at the END of the list (below): out of it before
+     the list is emptied, back in after */
+  if(sb&&sb.parentNode===el)el.parentNode.appendChild(sb);
+  el.innerHTML="";el._shape=questShape();
+  /* the energy sheet (power.js): the meter and its clock, then today's
+     three tasks (today.js), then the skills. No Build Projects banner: it
+     is in the menu, and a second door to the same room was one more thing
+     to learn (game-app-design §2; design-audit stage 5) */
+  if(typeof powerCard==="function")powerCard(el);
+  if(typeof todayRender==="function")todayRender(el);
   // skills grid
-  const sh=document.createElement("h4");sh.className="qsec";sh.textContent="⚡ Skills — level up by doing";
+  const sh=document.createElement("h4");sh.className="qsec";sh.textContent="🏅 Skills — level up by doing";
   el.appendChild(sh);
   const sg=document.createElement("div");sg.id="skillGrid";
   for(const k in SKILL_DEFS){
@@ -114,28 +122,10 @@ function renderQuests(){
     sg.appendChild(row);
   }
   el.appendChild(sg);
-  const qh=document.createElement("h4");qh.className="qsec";qh.textContent="📜 Quests";
-  el.appendChild(qh);
-  for(const q of player.quests){
-    const d=qDef(q);if(!d)continue;
-    const div=document.createElement("div");div.className="quest";
-    div.innerHTML='<div class="qt"><span>'+d.txt+'</span><span class="qr"><span class="qn">'+q.prog+'/'+d.n+'</span> · +'+d.coins+'🪙 +'+d.xp+'⭐</span></div>'+
-      '<div class="qbar"><i style="width:'+Math.round(q.prog/d.n*100)+'%"></i></div>';
-    if(q.prog>=d.n){
-      const b=document.createElement("button");b.textContent="🎉 Claim reward";
-      b.addEventListener("click",()=>{
-        coins+=d.coins;
-        player.quests=player.quests.filter(x=>x!==q);
-        fillQuests();addXP(d.xp);confetti();coinFlash();
-        toast("🎉 +"+d.coins+" 🪙 and +"+d.xp+" ⭐");
-        renderQuests();updateQuestBadge();updateHud();saveSoon();
-      });
-      div.appendChild(b);
-    }
-    el.appendChild(div);
-  }
-  /* four numbers, one strip, above the list: as four tiles pinned to the
-     foot they took a quarter of the sheet and read as the point of it */
+  /* four numbers, one strip. Pinned to the sheet (above the list, then at
+     its foot) they took room from what the sheet is for — the energy and
+     today's three — so they are the last thing in the list now */
+  if(sb)el.appendChild(sb);
   questStats();
 }
 function dailyGift(){

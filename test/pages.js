@@ -24,6 +24,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   await pg.selectOption('#ageYear', String(new Date().getFullYear() - 30));
   await pg.click('#ageGo'); await wait(400);
   await pg.evaluate(() => $('playBtn').click()); await wait(1600);
+  /* v253: every mode a village building opens (power.js) is open here, and the bar full — this suite is about those modes, not the gate */
+  await pg.evaluate(() => { window.powerModeOpen = () => true; powerGive(89); });
 
   const R = await pg.evaluate(async () => {
     const w = ms => new Promise(r => setTimeout(r, ms)), out = {};

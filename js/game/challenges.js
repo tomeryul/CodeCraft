@@ -310,6 +310,15 @@ function ccToPack(row){
    The whole row is the tap target, so no per-card action button is needed; small
    round side-buttons (✏️ / 🗑) hang off the right for rows the player owns. */
 function ccCard(parent,o){
+  /* ⚡ a level outside the Academy costs one energy the first time it is
+     opened (power.js). `ticket` is the level's key; the row says what it
+     takes beside its ▶ until it is yours, and the tap goes through the
+     ticket. Replays are free, so a done row never shows a cost. */
+  const cost=o.ticket&&!o.locked&&typeof powerCost==="function"?powerCost(o.ticket):0;
+  if(o.ticket&&o.onTap&&typeof powerTicket==="function"){
+    const go=o.onTap, key=o.ticket;
+    o=Object.assign({},o,{onTap:e=>powerTicket(key,()=>go(e))});
+  }
   const d=document.createElement("div");
   d.className="pcard"+(o.locked?" locked":"")+(o.done?" done":"")+(o.hot?" hot":"")+(o.cls?" "+o.cls:"");
   d.innerHTML='<div class="pico">'+o.em+'</div>'+
@@ -319,7 +328,8 @@ function ccCard(parent,o){
     /* the amber circle means "play this", and only that: a ＋, a ⤓ or a 📖
        is another kind of action and gets the quiet circle (design-audit
        stage 4) */
-    '<div class="pgo"><span class="pbadge'+(o.badge&&o.badge!=="▶"?" pb-alt":"")+'">'+(o.badge||"▶")+'</span></div>';
+    '<div class="pgo">'+(cost?'<span class="pw-cost" title="Costs 1 energy">⚡'+cost+'</span>':'')+
+    '<span class="pbadge'+(o.badge&&o.badge!=="▶"?" pb-alt":"")+'">'+(o.badge||"▶")+'</span></div>';
   if(!o.locked&&o.onTap)d.addEventListener("click",o.onTap);
   parent.appendChild(d);
   return d;
@@ -361,6 +371,7 @@ async function loadCommunity(){
         stars:"⭐".repeat(row.diff||2),
         meta:'<i>'+(multi?"🎬 "+row.stages.length+" lv":"🧩 "+row.max_blocks)+' · ✅ '+row.solves+'</i> by '+esc(row.display_name||row.author_name)+(mine?" (you)":""),
         badge:solved?"🏅":"▶",
+        ticket:"cc_"+row.id,
         onTap:()=> multi?packEnter(ccToPack(row),0):mgEnter(ccToProj(row))});
       // authors can edit their own published challenge (add levels, tweak it)
       if(mine)ccSideBtn(card,"✏️","Edit this challenge",()=>{$("projects").classList.remove("open");mgEditCommunity(row);});
@@ -1849,6 +1860,7 @@ function saveMyChallenge(){
          picking the draft back up — updates it. Without this every Save of a
          tweak added another copy to My Challenges. */
       mgState.editingId=entry.id;
+      if(typeof todayEv==="function")todayEv("design");   // 📜 today's tasks (today.js)
     }
     saveNow();
     toast((editId?"✅ Updated ":doneMsg)); sfx(760,.06);
@@ -1900,8 +1912,12 @@ function packStageSolved(){
     mgWinCard(here.em||c.em||"✅","Level "+(c.i+1)+" of "+c.total,esc(here.name||c.name),
       stars+'<span>Next</span> <b>'+esc((nx.em?nx.em+" ":"")+(nx.name||""))+'</b>',"Next level ▶",
       {alt:"Not now",onClose:why=>{
-        if(why==="cta"&&mgState===st)
-          packEnter({id:c.packId,name:c.name,em:c.em,stages:c.stages,community:c.community,coins:c.coins,xp:c.xp},next);
+        if(why!=="cta"||mgState!==st)return;
+        const go=()=>packEnter({id:c.packId,name:c.name,em:c.em,stages:c.stages,community:c.community,coins:c.coins,xp:c.xp},next);
+        /* ⚡ the next chapter level is a new level like any other (power.js);
+           a community pack was paid for once, at its row, and your own are yours */
+        const chap=typeof puzzlePack==="function"&&puzzlePack(c.packId);
+        if(chap&&typeof powerTicket==="function")powerTicket("pack_"+c.packId+"_"+next,go); else go();
       }});
   }else{
     if(c.community&&!player.projects["cc_"+c.community]){ // first clear of a community pack: count the solve
@@ -2792,6 +2808,14 @@ function mgSuccess(){
      creator proving a level, community boards — so the hand hears it once,
      on the same frame as the sound and the confetti. */
   if(typeof ccFeel==="function")ccFeel("success");
+  /* 📜 today's tasks (today.js): a level solved, without a hint, by another
+     player. Not an Academy lesson, not the creator proving its own board,
+     not your own saved level. */
+  if(!proj.tut&&!mgState.creator&&!proj.mine&&typeof todayEv==="function"){
+    todayEv("solve");
+    if(!mgState.hintsSeen)todayEv("clean");
+    if(proj.community||(mgState.packCtx&&mgState.packCtx.community))todayEv("community");
+  }
   if(proj.tut){academySolved(proj);return;} // Academy stage: record + advance to the next lesson
   if(proj.pyl&&typeof pyTrackSolved==="function"){pyTrackSolved(proj);return;} // 🐍 Python lesson
   if(mgState.packCtx){packStageSolved();return;} // multi-level pack: advance to the next level
@@ -3170,7 +3194,7 @@ function renderProjects(){
     ccCard(el,{em:p.em,name:p.name,done,hot:isHot,stars:"⭐".repeat(p.diff),
       meta:'<i>+'+p.coins+'🪙 +'+p.xp+'⭐</i>'+(after?' · 💡 easier after '+after.name:''),
       desc:p.desc,
-      badge:done?"✅":"▶",
+      badge:done?"✅":"▶",ticket:p.id,
       onTap:()=>mgEnter(p)});
   }
   }

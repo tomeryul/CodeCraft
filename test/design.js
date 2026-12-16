@@ -90,6 +90,8 @@ const WEIGHTS = ['400', '600', '700'];
   await pg.click('#ageGo'); await wait(400);
   add(await survey('splash'));
   await pg.evaluate(() => $('playBtn').click()); await wait(2400);
+  /* v253: every mode a village building opens (power.js) is open here, and the bar full — this suite is about those modes, not the gate */
+  await pg.evaluate(() => { window.powerModeOpen = () => true; powerGive(89); });
   await pg.evaluate(() => { player.fresh = false; HELD.length = 0; document.querySelectorAll('#ccCele').forEach(e => e.remove());
     if (mgState) mgExit(false); navHome(); });
   const pages = [

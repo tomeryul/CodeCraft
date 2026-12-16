@@ -1158,7 +1158,7 @@ const HE={
 "Me ▸ Robot Village":"אני ▸ כפר הרובוטים",
 "The builders move in. The village starts here!":"הבונים עוברים לגור כאן. מכאן הכפר מתחיל!",
 "Trees grow back twice as fast.":"עצים צומחים מחדש מהר פי שניים.",
-"Robots recharge their ⚡ battery twice as fast.":"הרובוטים מטעינים את סוללת ה-⚡ מהר פי שניים.",
+"Robots recharge their 🔋 battery twice as fast.":"הרובוטים מטעינים את ה-🔋 סוללה מהר פי שניים.",
 "Every robot's bag holds 2 more.":"התיק של כל רובוט מחזיק עוד 2.",
 "A free robot rolls off the line: Sabli the porter.":"רובוט במתנה יוצא מפס הייצור: סבלי הסבל.",
 "The village is finished — and you are its founder!":"הכפר גמור — ואתה המייסד שלו!",
@@ -1205,6 +1205,69 @@ const HE={
 "What it needs":"מה צריך","What it gives":"מה זה נותן",
 "Already built":"כבר נבנה","Comes later":"בהמשך","Being built now":"בבנייה עכשיו",
 "Show the site":"להראות את אתר הבנייה","All buildings":"כל המבנים",
+/* ---- ⚡ energy (power.js), and today's three tasks (today.js). Short
+   words — Energy, Opens, Full, Today, the buildings' names — are in
+   SCOPED, under the elements they live in. ---- */
+"Your energy":"האנרגיה שלך",
+"Fills by itself. Tasks give more.":"מתמלאת לבד. משימות נותנות עוד.",
+"Out of energy":"נגמרה האנרגיה",
+"Next one in":"הבאה בעוד",
+"A new piece of clothing takes 2 energy.":"בגד חדש עולה 2 אנרגיה.",
+"A new level takes 1 energy. Levels you opened before are free.":"שלב חדש עולה אנרגיה אחת. שלבים שכבר פתחת הם בחינם.",
+"Energy fills up by itself, and every building in your village makes it faster.":
+  "האנרגיה מתמלאת לבד, וכל מבנה בכפר שלך מאיץ אותה.",
+"Build in my world":"לבנות בעולם שלי",
+"Today's tasks give more":"המשימות של היום נותנות עוד",
+"Opens with a building":"נפתח עם מבנה",
+"The village starts after your journey. The bar in the world shows its next step.":
+  "הכפר מתחיל אחרי המסע שלך. הפס בעולם מראה את הצעד הבא.",
+"Your robots are building it now. This is what it still needs:":"הרובוטים שלך בונים אותו עכשיו. זה מה שעוד חסר לו:",
+"Show the build site":"להראות את אתר הבנייה",
+"It comes after these buildings:":"הוא מגיע אחרי המבנים האלה:",
+"See the village":"לראות את הכפר",
+"New levels take 1, a new piece of clothing 2. Levels you opened before are free.":
+  "שלב חדש עולה 1, בגד חדש 2. שלבים שכבר פתחת הם בחינם.",
+"Costs 1 energy":"עולה אנרגיה אחת",
+"Make your own levels":"תבנה שלבים משלך",
+"Design a board, prove it can be solved, and share it. It opens when your robots build:":
+  "תעצב לוח, תוכיח שאפשר לפתור אותו ותשתף אותו. זה נפתח כשהרובוטים שלך בונים:",
+"How to get there":"איך מגיעים לשם",
+/* the step on the world's bar once a building opened a mode (power.js PW_TRY) */
+"Try a Build Project":"תנסה פרויקט בנייה",
+"Your Builders' Camp opened Build Projects. What you build joins your world.":
+  "מחנה הבונים שלך פתח את פרויקטי הבנייה. מה שתבנה מצטרף לעולם שלך.",
+"Design your first level":"תעצב את השלב הראשון שלך",
+"Your Sawmill opened the Create tab. Draw a board, solve it, share it.":
+  "המנסרה שלך פתחה את הלשונית ליצור. תצייר לוח, תפתור אותו ותשתף אותו.",
+"Open the Cyber Lab":"לפתוח את מעבדת הסייבר",
+"Your Charging Station opened it: locks, codes and notes that lie.":
+  "תחנת הטעינה שלך פתחה אותה: מנעולים, קודים ופתקים שמשקרים.",
+"Your Forge opened it: the board gets a third dimension.":"הנפחייה שלך פתחה אותו: ללוח יש עכשיו מימד שלישי.",
+"Type real Python":"תכתוב פייתון אמיתי",
+"Your Robot Factory opened the Python lessons. No blocks, just code.":
+  "מפעל הרובוטים שלך פתח את שיעורי הפייתון. בלי בלוקים, רק קוד.",
+"Play levels by other players":"לשחק בשלבים של שחקנים אחרים",
+"Your Town Hall opened the Community. Try one, or publish yours.":
+  "בניין העירייה שלך פתח את הקהילה. תנסה אחד, או תפרסם משלך.",
+/* today's three (today.js) */
+"Gather 20 wood":"לאסוף 20 עץ","Gather 12 stone":"לאסוף 12 אבן",
+"Earn 60 coins at the market":"להרוויח 60 מטבעות בשוק",
+"Fill a market order":"למלא הזמנה בשוק",
+"Bring 15 things to the build site":"להביא 15 דברים לאתר הבנייה",
+"Run 2 robots at the same time":"להריץ 2 רובוטים בבת אחת",
+"Solve a level":"לפתור שלב","Solve 2 levels":"לפתור 2 שלבים",
+"Win 2 new puzzle stars":"לזכות ב-2 כוכבי חידה חדשים",
+"Solve a level without a hint":"לפתור שלב בלי רמז",
+"Dress a robot in something new":"להלביש רובוט במשהו חדש",
+"Make a piece of clothing":"להכין בגד",
+"Save a level you designed":"לשמור שלב שעיצבת",
+"Solve a level by another player":"לפתור שלב של שחקן אחר",
+"Claim":"לקבל","Claimed":"התקבל",
+"Chest opened":"התיבה נפתחה","All three: a chest":"כל השלוש: תיבה",
+"New tasks every day. A day you skip costs nothing.":"משימות חדשות כל יום. יום שמדלגים עליו לא עולה כלום.",
+"Daily tasks start once you finish the Academy's six basic lessons.":
+  "המשימות היומיות מתחילות אחרי שתסיים את שישה שיעורי הבסיס של האקדמיה.",
+"📜 Today's three tasks are ready — tap ⚡ at the top.":"📜 שלוש המשימות של היום מוכנות — לחץ על ⚡ למעלה.",
 /* ---- 💡 the hint ladder (hints.js), and every level's idea (chapters.js, PROJECTS) ---- */
 "Your program is empty — so nothing is out of place yet.":
   "התוכנית שלך ריקה — אז עוד אין שום דבר לא במקום.",
@@ -1453,6 +1516,9 @@ const norm=s=>s.replace(STRIP,"").replace(/\s+/g," ").replace(EDGE,"").trim();
    in this table says that. */
 const NUM=/\d+(?:[.,]\d+)?/g;
 const HE_N={
+  /* ⚡ energy (power.js): what a building does for it, and the meter's rate */
+  "Holds {n}":"עד {n}",
+  "One every {n} min":"אחת כל {n} דקות",
   "/min {n}":"{n} לדקה",
   /* a pack's size, on its row in My Challenges and on a friend's card */
   "{n} levels":"{n} שלבים","{n} level":"{n} שלב",
@@ -1553,6 +1619,14 @@ const SCOPED=[
   /* 🏘️ the Robot Village's page and its celebration card: the buildings'
      names and three one-word labels, which anywhere else could be a
      challenge's or a robot's name */
+  /* ⚡ energy (power.js, today.js): the button, the sheet's meter and
+     today's section, a building's lines, a shut tile on the menu and the
+     two cards. One-word labels and the buildings' names, which anywhere
+     else could be someone's level or robot. */
+  [".pw-gift,#questList .pw-meter,#pwBtn,#questList .td-sec,.hub-tile,#hubBody .pw-gate,#pwDlg",
+                     {"Opens":"פותח","Energy":"אנרגיה","Full":"מלאה","Today":"היום","opens with":"נפתח עם",
+                      "Builders' Camp":"מחנה הבונים","Sawmill":"מנסרה","Charging Station":"תחנת טעינה",
+                      "Forge":"נפחייה","Robot Factory":"מפעל רובוטים","Town Hall":"בניין העירייה"}],
   [".vil-sec,#vilCard,#ccCele .cc-title",
                      {"Builders' Camp":"מחנה הבונים","Sawmill":"מנסרה","Charging Station":"תחנת טעינה",
                       "Forge":"נפחייה","Robot Factory":"מפעל רובוטים","Town Hall":"בניין העירייה",
@@ -1877,7 +1951,7 @@ const HE_RAW={
 /* ---- mentor ---- */
 "Hey there, world-builder! 👋 I'm Byte. Ask me about loops, selling, building… or tap 💡 Give me an idea and I'll suggest a project!":
   "היי, בונה עולמות! 👋 אני Byte. תשאל אותי על לולאות, מכירה, בנייה… או תלחץ על 💡 תן לי רעיון ואציע לך פרויקט!",
-"⚡ Make it faster":"⚡ שיהיה מהר יותר",
+"🚀 Make it faster":"🚀 שיהיה מהר יותר",
 "🐍 Show me Python":"🐍 תראה לי פייתון",
 "💡 Give me an idea":"💡 תן לי רעיון",
 "💰 How do I earn coins?":"💰 איך מרוויחים מטבעות?",
@@ -1909,20 +1983,20 @@ const HE_RAW={
   "🗺️ צייד אוצרות: 🎁 תיבות מסתתרות רחוק מהבית. תתכנת רובוט עם פנה לקרוב + אם חסום ← פנה, וצא לחקור!",
 "😴 Your robot is worn out! Add a Rest 😴 block (put it in the loop so it rests as it works).":
   "😴 הרובוט שלך מותש! תוסיף בלוק מנוחה 😴 (שים אותו בלולאה כדי שינוח תוך כדי עבודה).",
-"🤔 Interesting question! I know a lot about: loops 🔁, if-logic ❓, collecting ✋, building 🔨, selling 💰, robots 🤖, Python 🐍 and speed ⚡. Try asking about one of those — or say \"give me an idea\"!":
-  "🤔 שאלה מעניינת! אני יודע הרבה על: לולאות 🔁, לוגיקת אם ❓, איסוף ✋, בנייה 🔨, מכירה 💰, רובוטים 🤖, פייתון 🐍 ומהירות ⚡. תנסה לשאול על אחד מאלה — או תגיד „תן לי רעיון”!",
+"🤔 Interesting question! I know a lot about: loops 🔁, if-logic ❓, collecting ✋, building 🔨, selling 💰, robots 🤖, Python 🐍 and speed 🚀. Try asking about one of those — or say \"give me an idea\"!":
+  "🤔 שאלה מעניינת! אני יודע הרבה על: לולאות 🔁, לוגיקת אם ❓, איסוף ✋, בנייה 🔨, מכירה 💰, רובוטים 🤖, פייתון 🐍 ומהירות 🚀. תנסה לשאול על אחד מאלה — או תגיד „תן לי רעיון”!",
 "Loops repeat actions so YOU don't have to! 🔁\n\n• Repeat 5 → runs its inside blocks 5 times\n• Forever ♾️ → runs them until you press Stop — perfect for automation!\n\nIn Python it looks like:\nfor i in range(5):\n    robot.move()\n\nTap a loop block, then tap other blocks — they go INSIDE it.":
   "לולאות חוזרות על פעולות כדי שאתה לא תצטרך! 🔁\n\n• חזור 5 ← מריץ את הבלוקים שבפנים 5 פעמים\n• לתמיד ♾️ ← מריץ אותם עד שתלחץ עצור — מושלם לאוטומציה!\n\nבפייתון זה נראה כך:\nfor i in range(5):\n    robot.move()\n\nלחץ על בלוק לולאה, ואז על בלוקים אחרים — הם נכנסים לתוכו.",
-"⚡ Skills level up slowly as your robots WORK (check 📜 → Skills):\n• 🪓 Woodcutting — chance of bonus wood per chop\n• ⛏️ Mining — chance of bonus ore\n• 🏃 Agility — all robots run a bit faster\n• 🔨 Building — chance the materials are free\n• 💰 Trading — better prices at the market\n\nEvery level is earned with real practice — just like real skills!":
-  "⚡ מיומנויות עולות ברמה לאט תוך כדי שהרובוטים שלך עובדים (תבדוק 📜 ← מיומנויות):\n• 🪓 חטיבת עצים — סיכוי לעץ בונוס בכל כריתה\n• ⛏️ כרייה — סיכוי לעפרה בונוס\n• 🏃 זריזות — כל הרובוטים רצים קצת מהר יותר\n• 🔨 בנייה — סיכוי שהחומרים בחינם\n• 💰 מסחר — מחירים טובים יותר בשוק\n\nכל רמה מושגת בתרגול אמיתי — בדיוק כמו מיומנויות אמיתיות!",
-"⚡ Ways to go faster:\n1️⃣ Buy Speed Boost in the shop\n2️⃣ Write smarter code — 🧭 Face Nearest beats wandering randomly\n3️⃣ Bigger bag = fewer trips\n4️⃣ MORE ROBOTS working in parallel — that's real optimization thinking!":
-  "⚡ דרכים להיות מהיר יותר:\n1️⃣ תקנה האצה בחנות\n2️⃣ תכתוב קוד חכם יותר — 🧭 פנה לקרוב עדיף על שיטוט אקראי\n3️⃣ תיק גדול יותר = פחות נסיעות\n4️⃣ יותר רובוטים עובדים במקביל — זו חשיבת אופטימיזציה אמיתית!",
+"🏅 Skills level up slowly as your robots WORK (tap ⚡ at the top → Skills):\n• 🪓 Woodcutting — chance of bonus wood per chop\n• ⛏️ Mining — chance of bonus ore\n• 🏃 Agility — all robots run a bit faster\n• 🔨 Building — chance the materials are free\n• 💰 Trading — better prices at the market\n\nEvery level is earned with real practice — just like real skills!":
+  "🏅 מיומנויות עולות ברמה לאט תוך כדי שהרובוטים שלך עובדים (לחץ על ⚡ למעלה ← מיומנויות):\n• 🪓 חטיבת עצים — סיכוי לעץ בונוס בכל כריתה\n• ⛏️ כרייה — סיכוי לעפרה בונוס\n• 🏃 זריזות — כל הרובוטים רצים קצת מהר יותר\n• 🔨 בנייה — סיכוי שהחומרים בחינם\n• 💰 מסחר — מחירים טובים יותר בשוק\n\nכל רמה מושגת בתרגול אמיתי — בדיוק כמו מיומנויות אמיתיות!",
+"🚀 Ways to go faster:\n1️⃣ Buy Speed Boost in the shop\n2️⃣ Write smarter code — 🧭 Face Nearest beats wandering randomly\n3️⃣ Bigger bag = fewer trips\n4️⃣ MORE ROBOTS working in parallel — that's real optimization thinking!":
+  "🚀 דרכים להיות מהיר יותר:\n1️⃣ תקנה האצה בחנות\n2️⃣ תכתוב קוד חכם יותר — 🧭 פנה לקרוב עדיף על שיטוט אקראי\n3️⃣ תיק גדול יותר = פחות נסיעות\n4️⃣ יותר רובוטים עובדים במקביל — זו חשיבת אופטימיזציה אמיתית!",
 "✋ Collect grabs whatever is directly in FRONT of your robot: full-grown trees 🌳 → wood, rocks 🪨 → stone, ⛓️ iron, 💎 crystal.\n\nFace the thing first (turn blocks), and make sure your bag isn't full — check 🎒 at the top!":
   "✋ אסוף לוקח כל מה שנמצא ממש לפני הרובוט שלך: עצים בוגרים 🌳 ← עץ, סלעים 🪨 ← אבן, ⛓️ ברזל, 💎 גביש.\n\nקודם תפנה אל הדבר (בלוקי פנייה), ותוודא שהתיק לא מלא — תבדוק 🎒 למעלה!",
 "❓ If blocks let robots make decisions!\n\nExample: If tree ahead → Collect. Otherwise the robot skips it.\n\nCombine with Forever for smart bots:\n♾️ Forever\n  ❓ If tree ahead → ✋ Collect\n  ⬆️ Move\n\nThat robot harvests every tree it walks past!":
   "❓ בלוקי אם נותנים לרובוטים להחליט!\n\nדוגמה: אם עץ לפנים ← אסוף. אחרת הרובוט מדלג עליו.\n\nתשלב עם לתמיד לרובוטים חכמים:\n♾️ לתמיד\n  ❓ אם עץ לפנים ← ✋ אסוף\n  ⬆️ זוז\n\nהרובוט הזה קוצר כל עץ שהוא עובר לידו!",
-"⭐ Ways to grow:\n• 📜 Quests — finish goals, claim coins & XP\n• ⭐ Level up — every action gives XP; levels give coins and 🎩 hats for your robots (🛒 → Style)\n• ⚡ Skills — the more you chop/mine/build/sell, the better you get at it!\n• 🎁 Daily gift — a present every day you play\n• 🎁 Treasure chests are hidden FAR from home… send an explorer robot!":
-  "⭐ דרכים להתקדם:\n• 📜 משימות — תסיים יעדים, תקבל מטבעות ונקודות ניסיון\n• ⭐ עלייה ברמה — כל פעולה נותנת נקודות ניסיון; רמות נותנות מטבעות ו-🎩 כובעים לרובוטים שלך (🛒 ← סטייל)\n• ⚡ מיומנויות — ככל שתכרות/תכרה/תבנה/תמכור יותר, ככה תשתפר!\n• 🎁 מתנה יומית — מתנה בכל יום שאתה משחק\n• 🎁 תיבות אוצר מוסתרות רחוק מהבית… תשלח רובוט חוקר!",
+"⭐ Ways to grow:\n• 📜 Today — three small tasks a day, each pays ⚡ energy and coins\n• ⭐ Level up — every action gives XP; levels give coins, a full ⚡ and 🎩 hats for your robots (🛒 → Style)\n• 🏅 Skills — the more you chop/mine/build/sell, the better you get at it!\n• 🎁 Daily gift — a present every day you play\n• 🎁 Treasure chests are hidden FAR from home… send an explorer robot!":
+  "⭐ דרכים להתקדם:\n• 📜 היום — שלוש משימות קטנות ביום, כל אחת נותנת ⚡ אנרגיה ומטבעות\n• ⭐ עלייה ברמה — כל פעולה נותנת נקודות ניסיון; רמות נותנות מטבעות, ⚡ מלאה ו-🎩 כובעים לרובוטים שלך (🛒 ← סטייל)\n• 🏅 מיומנויות — ככל שתכרות/תכרה/תבנה/תמכור יותר, ככה תשתפר!\n• 🎁 מתנה יומית — מתנה בכל יום שאתה משחק\n• 🎁 תיבות אוצר מוסתרות רחוק מהבית… תשלח רובוט חוקר!",
 "🌊 At a river you can 🪣 Scoop water 💧 (face the water first!). To cross, collect 2 stone and 🔨 Build → bridge. Chain bridges to reach islands full of treasure.":
   "🌊 בנהר אפשר 🪣 לדלות מים 💧 (קודם תפנה אל המים!). כדי לעבור, תאסוף 2 אבן ו-🔨 בנה ← גשר. תשרשר גשרים כדי להגיע לאיים מלאי אוצרות.",
 "🏦 The Bank is your shared storage — it never gets sold unless YOU sell it (🛒 shop).\n\n• 🏦 Bank All block stores a robot's whole bag\n• Dropping into a chest 📦 also banks it\n• Any robot can 🔨 Build using bank materials when its own bag runs short — so stockpile wood, then send a builder to raise saplings, bridges and chests from the reserve!":
@@ -1931,12 +2005,14 @@ const HE_RAW={
   "💰 להרוויח מטבעות:\n1️⃣ תאסוף חומרים (עץ 2🪙, אבן 3🪙, ברזל 6🪙, גביש 15🪙)\n2️⃣ תוביל את הרובוט שלך ליד השוק 🏪 (קרוב לבית שלך)\n3️⃣ תפנה אליו ותשתמש ב-⤵️ הנח — או בבלוק החכם 💰 מכור הכול\n\nתוציא מטבעות ב-🛒 חנות על רובוטים ושדרוגים!",
 "🏘️ The Robot Village is the big goal after your journey: six buildings — a Builders' Camp, a Sawmill, a Charging Station, a Forge, a Robot Factory and a Town Hall.\n\nOne 🏗️ build site stands in your world at a time. Send robots there with 🚶 Walk To 🏗️ and ⤵️ Drop — the site takes what it still needs. Every building gives your fleet a new power. Tap 🏘️ Robot Village in the Me tab to see the plan!":
   "🏘️ כפר הרובוטים הוא המטרה הגדולה אחרי המסע: שישה מבנים — מחנה הבונים, מנסרה, תחנת טעינה, נפחייה, מפעל רובוטים ובניין העירייה.\n\nבכל פעם עומד בעולם שלך אתר בנייה 🏗️ אחד. תשלח לשם רובוטים עם 🚶 לך אל 🏗️ ו-⤵️ הנח — האתר לוקח את מה שעוד חסר לו. כל מבנה נותן לצי שלך כוח חדש. תלחץ על 🏘️ כפר הרובוטים בלשונית אני כדי לראות את התוכנית!",
-"🔓 You unlock powers by PLAYING:\n• 🔁 Loops — collect 5 resources\n• ❓ Logic — sell anything at the market\n• 🧭 Smart blocks — earn 150 🪙 total or own 2 robots\n\nNo lessons, no levels — just build stuff!":
-  "🔓 אתה פותח כוחות על ידי משחק:\n• 🔁 לולאות — תאסוף 5 חומרים\n• ❓ לוגיקה — תמכור משהו בשוק\n• 🧭 בלוקים חכמים — תרוויח 150 🪙 בסך הכול או שיהיו לך 2 רובוטים\n\nבלי שיעורים, בלי שלבים — פשוט תבנה דברים!",
+"⚡ Energy is yours, not a robot's. It holds 10 to start, and one more comes every half hour, even while the game is closed.\n\nA new level takes 1 ⚡ (the Academy is free) and a new piece of clothing takes 2. A level you opened once is yours forever: replays, retries and hints cost nothing.\n\nWant more? Do today's 3 tasks (tap ⚡ at the top) and build the 🏘️ Robot Village: every building makes energy come faster or hold more, and opens a new part of the game.":
+  "⚡ האנרגיה היא שלך, לא של רובוט. בהתחלה יש מקום ל-10, ועוד אחת מגיעה כל חצי שעה, גם כשהמשחק סגור.\n\nשלב חדש עולה ⚡ אחת (האקדמיה בחינם) ובגד חדש עולה שתיים. שלב שפתחת פעם אחת שלך לתמיד: לשחק שוב, לנסות שוב ולבקש רמז לא עולה כלום.\n\nרוצה עוד? תעשה את 3 המשימות של היום (לחץ על ⚡ למעלה) ותבנה את 🏘️ כפר הרובוטים: כל מבנה גורם לאנרגיה להגיע מהר יותר או להחזיק יותר, ופותח חלק חדש במשחק.",
+"🔓 You unlock powers by PLAYING:\n• 🔁 Loops — collect 5 resources\n• ❓ Logic — sell anything at the market\n• 🧭 Smart blocks — earn 150 🪙 total or own 2 robots\n• 🏘️ New parts of the game — each building in your Robot Village opens one\n\nNo lessons, no levels — just build stuff!":
+  "🔓 אתה פותח כוחות על ידי משחק:\n• 🔁 לולאות — תאסוף 5 חומרים\n• ❓ לוגיקה — תמכור משהו בשוק\n• 🧭 בלוקים חכמים — תרוויח 150 🪙 בסך הכול או שיהיו לך 2 רובוטים\n• 🏘️ חלקים חדשים במשחק — כל מבנה בכפר הרובוטים שלך פותח אחד\n\nבלי שיעורים, בלי שלבים — פשוט תבנה דברים!",
 "🔨 Build creates things on the tile ahead:\n• 🌱 Sapling (1 wood) — grows into a tree. Renewable farming!\n• 🌉 Bridge (2 stone) — cross water into new lands!\n• 📦 Chest (5 wood) — Drop while facing a chest to store items, then sell storage in the shop.":
   "🔨 בנה יוצר דברים על המשבצת שלפנים:\n• 🌱 שתיל (1 עץ) — גדל לעץ. חקלאות מתחדשת!\n• 🌉 גשר (2 אבן) — לעבור מים לארצות חדשות!\n• 📦 תיבה (5 עץ) — הפל כשאתה פונה לתיבה כדי לאחסן פריטים, ואז תמכור את האחסון בחנות.",
-"😴 Working uses energy (see the ⚡ meter up top). When a robot runs out it gets too tired to chop, mine or build!\n\nAdd a 😴 Rest block to recover — the smart trick is to put Rest INSIDE your loop, or use ❓ If tired → Rest, so your robot paces itself and never conks out. ⚡":
-  "😴 עבודה צורכת אנרגיה (תראה את מד ה-⚡ למעלה). כשלרובוט נגמרת האנרגיה הוא עייף מדי לכרות, לכרות או לבנות!\n\nתוסיף בלוק 😴 מנוחה כדי להתאושש — הטריק החכם הוא לשים מנוחה בתוך הלולאה, או להשתמש ב-❓ אם עייף ← נוח, כך שהרובוט שלך מווסת את עצמו ולא נופל. ⚡",
+"😴 Working drains a robot\'s 🔋 battery, and 🔋 shows up top when it runs low. When a robot runs out it gets too tired to chop, mine or build!\n\nAdd a 😴 Rest block to recover — the smart trick is to put Rest INSIDE your loop, or use ❓ If tired → Rest, so your robot paces itself and never conks out. 🔋":
+  "😴 עבודה מרוקנת את ה-🔋 סוללה של הרובוט, ו-🔋 מופיעה למעלה כשהיא נחלשת. כשלרובוט נגמרת הסוללה הוא עייף מדי לכרות, לחצוב או לבנות!\n\nתוסיף בלוק 😴 מנוחה כדי להתאושש — הטריק החכם הוא לשים מנוחה בתוך הלולאה, או להשתמש ב-❓ אם עייף ← נוח, כך שהרובוט שלך מווסת את עצמו ולא נופל. 🔋",
 "🤖 Buy extra robots in the 🛒 shop (100 🪙). Each robot has its OWN program and runs at the same time.\n\nPro move: give each robot one job — one harvests, one hauls, one sells. That's called division of labor, and it's how real factories (and real software!) work.":
   "🤖 תקנה רובוטים נוספים ב-🛒 חנות (100 🪙). לכל רובוט יש תוכנית משלו והם רצים בו זמנית.\n\nמהלך של מקצוענים: תן לכל רובוט עבודה אחת — אחד קוצר, אחד מוביל, אחד מוכר. זה נקרא חלוקת עבודה, וככה מפעלים אמיתיים (ותוכנה אמיתית!) עובדים.",
 /* ---- Byte's answers that had no Hebrew: once Byte could understand a
@@ -1947,8 +2023,8 @@ const HE_RAW={
   "🐍 תלחץ על הלשונית פייתון בעורך! כל בלוק שאתה מניח מופיע כקוד פייתון אמיתי — אותה שפה שמשתמשים בה בנאס״א, בגוגל ובבינה מלאכותית.\n\nואפשר גם להקליד: תכתוב שם robot.move() והבלוק שלו יופיע. אם תטעה, השורה תגיד לך איך לתקן.",
 "Great question! In this world:\n• A robot's program is like a function — a reusable recipe\n• 📦 Memory blocks ARE variables — real ones\n• Your robot team is like an array of workers\n\nSwitch to the 🐍 Python tab to see the real syntax. When you're ready, try Python on a computer — you already know the ideas!":
   "שאלה מצוינת! בעולם הזה:\n• התוכנית של רובוט היא כמו פונקציה — מתכון שאפשר להשתמש בו שוב ושוב\n• 📦 בלוקי זיכרון הם משתנים — אמיתיים\n• צוות הרובוטים שלך הוא כמו מערך של עובדים\n\nתעבור ללשונית 🐍 פייתון כדי לראות איך זה נכתב באמת. כשתרגיש מוכן, תנסה פייתון במחשב — את הרעיונות אתה כבר מכיר!",
-"🏗️ Build Projects (📜 → Build Projects) are coding challenges a few levels above normal play!\n\nYou get a blueprint and a tiny block budget — the only way to fit is smart loops (even loops inside loops!). Finished builds appear near home (tap one to 🚚 Move or 🗑 Delete it).\n\n✏️ Make your OWN: paint a blueprint, set the map size 📐 and budget, use ANY blocks (loops, variables, conditions!), solve it, and 🌍 Publish it for other players to try!":
-  "🏗️ פרויקטי בנייה (📜 ← פרויקטי בנייה) הם אתגרי קוד כמה רמות מעל המשחק הרגיל!\n\nמקבלים תוכנית בנייה ותקציב בלוקים קטנטן — הדרך היחידה להיכנס בו היא לולאות חכמות (אפילו לולאות בתוך לולאות!). מבנים שגמרת מופיעים ליד הבית (לחץ על אחד כדי 🚚 להזיז או 🗑 למחוק אותו).\n\n✏️ תכין משלך: תצייר תוכנית בנייה, תקבע את גודל המפה 📐 ואת התקציב, תשתמש בכל בלוק (לולאות, משתנים, תנאים!), תפתור, ו-🌍 תפרסם לשחקנים אחרים!",
+"🏗️ Build Projects (on the Play tab, once your robots build the ⛺ Builders\' Camp) are coding challenges a few levels above normal play!\n\nYou get a blueprint and a tiny block budget — the only way to fit is smart loops (even loops inside loops!). Finished builds appear near home (tap one to 🚚 Move or 🗑 Delete it).\n\n✏️ Make your OWN: paint a blueprint, set the map size 📐 and budget, use ANY blocks (loops, variables, conditions!), solve it, and 🌍 Publish it for other players to try!":
+  "🏗️ פרויקטי בנייה (בלשונית לשחק, אחרי שהרובוטים בונים את ⛺ מחנה הבונים) הם אתגרי קוד כמה רמות מעל המשחק הרגיל!\n\nמקבלים תוכנית בנייה ותקציב בלוקים קטנטן — הדרך היחידה להיכנס בו היא לולאות חכמות (אפילו לולאות בתוך לולאות!). מבנים שגמרת מופיעים ליד הבית (לחץ על אחד כדי 🚚 להזיז או 🗑 למחוק אותו).\n\n✏️ תכין משלך: תצייר תוכנית בנייה, תקבע את גודל המפה 📐 ואת התקציב, תשתמש בכל בלוק (לולאות, משתנים, תנאים!), תפתור, ו-🌍 תפרסם לשחקנים אחרים!",
 "🧭 Smart blocks (unlock by earning 150 🪙 or owning 2 robots):\n• Face Nearest — auto-aims at the closest tree/rock/iron/crystal\n• Go Home — pathfinds back to base, walking around obstacles\n• Sell All — sells your bag when near the market\n• 🏦 Bank All — stores your whole bag in the Bank\n\nThe ultimate combo: Forever → Face Nearest tree → If tree ahead: Collect, else Move → If bag full: Go Home + Sell All.":
   "🧭 בלוקים חכמים (נפתחים כשמרוויחים 150 🪙 או כשיש 2 רובוטים):\n• פנה לקרוב — מכוון לבד אל העץ, הסלע, הברזל או הגביש הכי קרוב\n• חזור הביתה — מוצא את הדרך חזרה לבסיס ועוקף מכשולים\n• מכור הכול — מוכר את התיק כשאתה ליד השוק\n• 🏦 הפקד הכול — שומר את כל התיק בבנק\n\nהשילוב המנצח: לתמיד ← פנה לעץ הקרוב ← אם עץ לפנים: אסוף, אחרת זוז ← אם התיק מלא: חזור הביתה + מכור הכול.",
 "🧠 Memory blocks (unlock by earning 250 🪙):\n• 📦 Set x = 5 — store a number or text\n• ➕ Change x by 1 — count things!\n• 🔢 Count i from 1 to N — a loop where i goes UP each time\n• 💬 Say — your robot shows the value in a speech bubble\n\nTry: Set c = 0 → Forever → Collect → Change c by 1 → Say c. A robot that counts its harvest!\n\nIn Python: for i in range(1, 6): — you're writing real code!":
@@ -2272,6 +2348,7 @@ const HE_RAW={
    the ENTIRE node matches it; {1} {2} in the Hebrew pick captures by
    position, for the places where Hebrew wants them in a different order. */
 const HE_T={
+"📜 Task done: {s} — tap ⚡ to claim!":"📜 משימה הושלמה: {1} — לחץ על ⚡ כדי לקבל!",
 "Tap blocks below to program {s}!":"לחץ על בלוקים למטה כדי לתכנת את {1}!",
 /* ---- academy ---- */
 "{s} — Lesson {n}":"{1} — שיעור {2}",
@@ -2467,7 +2544,7 @@ const HE_T={
    neutrals in a row, and the bracket landed on the wrong side of the number */
 "{s} runs code 25% faster. (x{n} now, max x2)":
   "{1} מריץ קוד מהר ב-25%. עכשיו פי {2}, מקסימום פי 2.",
-"⚡ {s} is faster!":"⚡ {1} מהיר יותר!",
+"🚀 {s} is faster!":"🚀 {1} מהיר יותר!",
 "🎒 {s} bag upgraded to {s}!":"🎒 התיק של {1} שודרג ל-{2}!",
 "💰 Bank sold for {s} 🪙":"💰 הבנק נמכר ב-{1} 🪙",
 "🤖 {s} joined your team!":"🤖 {1} הצטרף לצוות שלך!",

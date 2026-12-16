@@ -209,23 +209,24 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 
   /* Quests rebuilt its list on every robot step while a walk quest was on
      it: with three robots walking, a 600ms press on Claim paid 0 times in
-     5. A step moves the numbers; the list only changes shape when a quest
-     becomes claimable. */
+     5. Today's three (today.js, v253) keep that rule: a step moves the
+     numbers; the list only changes shape when a task becomes claimable. */
   const Q = await pg.evaluate(() => {
-    player.quests = [{ id: 'say1', prog: 1, noted: true }, { id: 'walk150', prog: 3, noted: false }, { id: 'wood10', prog: 0, noted: false }];
+    player.fresh = false;
+    player.today = { d: todayKey(), t: [{ id: 'order', p: 1, c: 0 }, { id: 'stone', p: 3, c: 0 }, { id: 'dress', p: 0, c: 0 }], chest: 0 };
     renderQuests(); $('quests').classList.add('open');
-    const btn = document.querySelector('#questList .quest button');
-    for (let i = 0; i < 5; i++) qProg('walk');
-    const out = { sameButton: document.querySelector('#questList .quest button') === btn,
-      shown: [...document.querySelectorAll('#questList .qn')].map(n => n.textContent) };
-    qProg('walk', null, 200);
-    out.claimable = document.querySelectorAll('#questList .quest button').length;
+    const btn = document.querySelector('#questList .td-claim');
+    for (let i = 0; i < 5; i++) todayEv('collect', 'stone');
+    const out = { sameButton: !!btn && document.querySelector('#questList .td-claim') === btn,
+      shown: [...document.querySelectorAll('#questList .td-n')].map(n => n.textContent) };
+    todayEv('collect', 'stone', 20);
+    out.claimable = document.querySelectorAll('#questList .td-row .td-claim').length;
     $('quests').classList.remove('open');
     return out;
   });
-  ck('a robot step moves the quest numbers, not the Claim button under the finger',
-     Q.sameButton === true && Q.shown[1] === '8/150', Q);
-  ck('and a quest that becomes claimable still gets its button', Q.claimable === 2, Q);
+  ck('a robot step moves the task numbers, not the Claim button under the finger',
+     Q.sameButton === true && Q.shown[1] === '8/12', Q);
+  ck('and a task that becomes claimable still gets its button', Q.claimable === 2, Q);
 
   /* Build mode: picking a piece rebuilt the bar and threw the row back to
      its start; and a placed piece's menu opened on top of the bar. */

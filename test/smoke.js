@@ -164,6 +164,8 @@ async function ev(expr) {
   // answer. Give the harness a signed-in identity up front; the moderation block
   // below clears it again to test the asking itself.
   await ev(`localStorage.removeItem(SAVE_KEY); localStorage.setItem(AGE_KEY,"y"); ageLoad(); player.academy={}; TUTS.forEach(t=>player.academy[t.id]=1); player.nick="Tester"; document.getElementById('playBtn').click(); 'ok'`);
+  // v253: every mode a village building opens (power.js) is open here, and the bar full
+  await ev(`window.powerModeOpen=()=>true; powerGive(89); 'ok'`);
   await sleep(600);
 
   console.log("▶ VM: repeat loop");
@@ -243,6 +245,7 @@ async function ev(expr) {
   check("away summary prepared", typeof await ev("pendingAway") === "string", await ev("pendingAway"));
 
   await ev(`document.getElementById('playBtn').click(); 'ok'`); // start the sim on the reloaded page
+  await ev(`window.powerModeOpen=()=>true; powerGive(89); 'ok'`);
   await sleep(400);
 
   console.log("▶ VM: variables & count loop");
@@ -286,7 +289,7 @@ async function ev(expr) {
 
   console.log("▶ engagement");
   check("collecting granted XP", (await ev("player.xp")) > 0 || (await ev("player.level")) > 1, await ev("JSON.stringify({xp:player.xp,lvl:player.level})"));
-  check("3 quests are active", await ev("player.quests.length") === 3, await ev("player.quests.length"));
+  check("today's three tasks are drawn (today.js; they took the random quests' place)", await ev("todayTasks().length") === 3, await ev("JSON.stringify(todayState())"));
   check("treasure chests exist in the world", await ev(`[...objects.values()].filter(o=>o.type==='gift').length`) >= 5, await ev(`[...objects.values()].filter(o=>o.type==='gift').length`));
   check("say quest progressed", await ev(`(player.quests.find(q=>q.id==='say1')||{prog:1}).prog`) >= 1);
 
@@ -1916,10 +1919,9 @@ async function ev(expr) {
       ["sell",   ()=>{totals.earned=40;}],
       ["loop",   ()=>{robots[0].program=[{t:"repeat",uid:"r",n:2,body:[{t:"collect",uid:"c"}]}];}],
       ["robot2", ()=>{robots.push(makeRobot(homePos.x,homePos.y+1));}],
-      ["order",  ()=>{player.orders=1;}],
-      ["project",()=>{player.projects["house"]=1;}],
-      ["tower",  ()=>{player.projects[TOWER_LEVELS[0].id]=1;}],
-      ["create", ()=>{player.myChallenges=[{id:"x",name:"mine"}];}]
+      ["order",  ()=>{player.orders=1;}]
+      /* v253: Build Projects, Tower Mode and designing a level left the
+         journey — a village building opens each (power.js) */
     ];
     out.order=[];
     for(const [id,mut] of walk){
@@ -1933,9 +1935,9 @@ async function ev(expr) {
 
     // a step that is NOT yet reachable never claims, even if its own state is true
     player.academy={};player.journey={claimed:{}};
-    player.projects={house:1};             // step 7's condition is already true...
+    player.orders=1;                       // the last step's condition is already true...
     journeyCheck();journeyCheck();
-    out.noSkipping=(journeyStep().id==="academy"&&!player.journey.claimed.project);
+    out.noSkipping=(journeyStep().id==="academy"&&!player.journey.claimed.order);
 
     // a save that arrives with progress already in it must not fire a wall of banners
     player.journey={claimed:{}};
@@ -1963,10 +1965,10 @@ async function ev(expr) {
   }catch(e){return JSON.stringify({ERR:e.message+" @ "+(e.stack||"").split("\\n")[1]});} })()`);
   const JR = JSON.parse(jrn);
   if(JR.ERR) throw new Error("journey block threw: "+JR.ERR);
-  check("a brand-new player is pointed at the Academy, step 1 of 9",
-    JR.first === "academy" && JR.total === 9 && JR.startsAtZero === true, jrn);
+  check("a brand-new player is pointed at the Academy, step 1 of 6",
+    JR.first === "academy" && JR.total === 6 && JR.startsAtZero === true, jrn);
   check("the spine advances one step at a time, in order, to the end",
-    JR.order === JR.expected && JR.finished === true && JR.progress === 9, jrn);
+    JR.order === JR.expected && JR.finished === true && JR.progress === 6, jrn);
   check("a later step cannot claim before the ones in front of it",
     JR.noSkipping === true, jrn);
   check("a save that loads with progress records it silently, no wall of banners",

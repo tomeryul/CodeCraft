@@ -120,6 +120,8 @@ function readQR(rows, T) {
   await pg.selectOption('#ageYear', String(new Date().getFullYear() - 9));
   await pg.click('#ageGo'); await wait(400);
   await pg.evaluate(() => $('playBtn').click()); await wait(1500);
+  /* v253: every mode a village building opens (power.js) is open here, and the bar full — this suite is about those modes, not the gate */
+  await pg.evaluate(() => { window.powerModeOpen = () => true; powerGive(89); });
   await pg.evaluate(() => { document.querySelectorAll('#ccCele').forEach(e => e.remove());
     if (mgState) mgExit(false); navHome(); player.fresh = false; player.nick = 'SecretNick';
     for (let i = 0; i < 6; i++) player.academy[TUTS[i].id] = 1; });
@@ -432,6 +434,7 @@ function readQR(rows, T) {
   const A = await open(APP + link.slice(link.indexOf('#')));
   const before = await A.p2.evaluate(() => ({ card: !!document.getElementById('shareCard'), hash: location.hash.slice(0, 4) }));
   await A.p2.evaluate(() => $('playBtn').click()); await wait(1500);
+  await A.p2.evaluate(() => { window.powerModeOpen = () => true; powerGive(89); });
   const arrived = await A.p2.evaluate(() => {
     const c = document.querySelector('#shareCard.on .sh-card');
     return { card: !!c, label: c && c.getAttribute('aria-label'), title: c && c.querySelector('.sh-title').textContent,
@@ -498,6 +501,7 @@ function readQR(rows, T) {
   /* a pack, opened by a returning player (no age question this time) */
   const Bq = await open(APP + packLink.slice(packLink.indexOf('#')), { returning: true });
   await Bq.p2.evaluate(() => $('playBtn').click()); await wait(1500);
+  await Bq.p2.evaluate(() => { window.powerModeOpen = () => true; powerGive(89); });
   const pk = await Bq.p2.evaluate(async () => {
     const wait = ms => new Promise(r => setTimeout(r, ms));
     const meta = (document.querySelector('#shareCard .sh-meta') || {}).textContent;

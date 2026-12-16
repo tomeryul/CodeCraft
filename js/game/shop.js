@@ -53,8 +53,8 @@ function renderShop(){
      can:coins>=K.price,fn(){coins-=K.price;const p=robotSpot(),nr=makeRobot(p.x,p.y,null,k);if(typeof villageBag==="function")nr.cap+=villageBag();robots.push(nr);selRobot=robots.length-1;toast("🤖 "+nr.name+" joined your team!");checkUnlocks();}};}).concat([
     {em:"🎒",b:"Bigger Bag +4 — 60 🪙",s:esc(r.name)+" carries "+r.cap+" now. Fewer trips home!",
      can:coins>=60,fn(){coins-=60;r.cap+=4;toast("🎒 "+r.name+" bag upgraded to "+r.cap+"!");}},
-    {em:"⚡",b:"Speed Boost — 80 🪙",s:esc(r.name)+" runs code 25% faster. (x"+r.speed.toFixed(2)+" now, max x2)",
-     can:coins>=80&&r.speed<2,fn(){coins-=80;r.speed=Math.min(2,r.speed*1.25);toast("⚡ "+r.name+" is faster!");}},
+    {em:"🚀",b:"Speed Boost — 80 🪙",s:esc(r.name)+" runs code 25% faster. (x"+r.speed.toFixed(2)+" now, max x2)",
+     can:coins>=80&&r.speed<2,fn(){coins-=80;r.speed=Math.min(2,r.speed*1.25);toast("🚀 "+r.name+" is faster!");}},
     {em:"🏦",b:"Sell the Bank — +"+stashSum+" 🪙",go:"Sell",s:"Bank: "+RES.wood.em+stash.wood+" "+RES.stone.em+stash.stone+" "+RES.iron.em+stash.iron+" "+RES.crystal.em+stash.crystal+(stash.water?" "+RES.water.em+stash.water:"")+" — or keep it and let robots 🔨 Build from it!",
      can:stashSum>0,fn(){coins+=stashSum;totals.earned+=stashSum;stash={wood:0,stone:0,iron:0,crystal:0,water:0};toast("💰 Bank sold for "+stashSum+" 🪙");sfx(880,.1);checkUnlocks();}},
   ]);
@@ -284,6 +284,7 @@ function renderStyle(){
            the piece is the button, so it does not need a second one beside
            it on a row that is already scrolling */
         if(mine&&cur===val){makerOpen(kind,val);return;}
+        if(r[kind]!==val&&val!==null&&typeof todayEv==="function")todayEv("dress");   // 📜 today.js
         r[kind]=val;saveSoon();renderStyle();
         if(typeof sfx==="function")sfx(700,.05);
       });
@@ -302,7 +303,9 @@ function renderStyle(){
     });
     const add=document.createElement("button");add.type="button";add.className="st-sw add";
     add.setAttribute("aria-label","Make your own "+label4);
-    add.innerHTML='<span class="pl">＋</span>';
+    /* ⚡ a new piece takes two energy (power.js): the ＋ says so, the way a
+       locked piece says its level */
+    add.innerHTML='<span class="pl">＋</span>'+(typeof PW_WEAR!=="undefined"?'<span class="lk">⚡'+PW_WEAR+'</span>':'');
     add.addEventListener("click",()=>makerOpen(kind,null));
     row.appendChild(add);
     wrap.appendChild(row);body.appendChild(wrap);

@@ -43,7 +43,7 @@ const VILLAGE=[
    hint:"It needs wood and stone. Give each to a different robot.",
    tip:"Two things at once: one robot gathers wood and another gathers stone, each running its own loop. That is a fleet working in parallel."},
   {id:"charger", em:"🔋", name:"Charging Station", need:{stone:40,iron:15,water:10}, coins:140, xp:80,
-   perk:"Robots recharge their ⚡ battery twice as fast.",
+   perk:"Robots recharge their 🔋 battery twice as fast.",
    title:"Build the Charging Station",
    hint:"Stone, iron and water. 🪣 Scoop water at the shore.",
    tip:"Water is gathered with 🚶 Walk To 💧 and then 🪣 Scoop. Tipi floats on water, so its trips are the shortest."},
@@ -187,6 +187,7 @@ function villageDrop(r,ax,ay){
   }
   if(!n){r.blocked=true;if(typeof sfxIf==="function")sfxIf(r,180,.05);return 0;}
   r.pop=1;
+  if(typeof todayEv==="function")todayEv("site",null,n);   // 📜 today's tasks (today.js)
   if(typeof addPop==="function")addPop(ax,ay,"🏗️ +"+n);
   if(typeof burst==="function")burst(ax,ay,"stone");
   if(typeof sfxIf==="function")sfxIf(r,620,.06);
@@ -209,6 +210,7 @@ function villageFromBank(){
     if(give>0){stash[k]-=give;v.got[k]=(v.got[k]||0)+give;n+=give;}
   }
   if(n){
+    if(typeof todayEv==="function")todayEv("site",null,n);
     if(typeof ccFeel==="function")ccFeel("commit");
     if(typeof sfx==="function")sfx(620,.06);
     const k=villageSiteKey(); if(k>=0&&typeof burst==="function")burst(k%W,(k/W)|0,"stone");
@@ -235,6 +237,9 @@ function villageCheck(){
   if(typeof burst==="function"){burst(bx,by,"sparkle");burst(bx,by,"coin");burst(bx,by,"leaf");}
   if(typeof robotsCheer==="function")robotsCheer();
   if(typeof addXP==="function")addXP(st.xp|0);
+  /* ⚡ a new building fills the energy, and may make it faster or bigger
+     and open a mode (power.js) */
+  if(typeof powerFill==="function")powerFill();
   if(typeof coinFlash==="function")coinFlash();
   if(typeof updateHud==="function")updateHud();
   if(typeof saveSoon==="function")saveSoon();
@@ -246,7 +251,8 @@ function villageCheck(){
     if(typeof confetti==="function")confetti();
     if(typeof sfx==="function"){sfx(660,.1);sfx(880,.1,.12);sfx(1320,.14,.24);}
     if(typeof ccFeel==="function")ccFeel("success");
-    if(window.CC_EXTRAS)CC_EXTRAS.celebrate(st.em,done?"VILLAGE COMPLETE!":"BUILT!",st.name,st.perk,
+    if(window.CC_EXTRAS)CC_EXTRAS.celebrate(st.em,done?"VILLAGE COMPLETE!":"BUILT!",st.name,
+      '<span>'+st.perk+'</span>'+(typeof powerGiftHTML==="function"?powerGiftHTML(st.id):""),
       done?"Hooray! 🎉":"Nice! 🎉",{onClose:why=>{if(why==="cta"&&!done)villageCardOpen();}});
     else bigToast("🎉 "+st.name+" — "+st.perk);
   },Infinity,true);
@@ -342,7 +348,9 @@ function vnRow(r){
 }
 function vnGift(st){
   return '<div class="vn-gift"><span class="vn-gem" aria-hidden="true">🎁</span>'+
-    '<div class="vil-hd"><b>What it gives</b><small>'+st.perk+'</small></div>'+
+    '<div class="vil-hd"><b>What it gives</b><small>'+st.perk+'</small>'+
+    /* ⚡ the mode it opens and what it does for energy (power.js) */
+    (typeof powerGiftHTML==="function"?powerGiftHTML(st.id):"")+'</div>'+
     '<span class="vil-pay">+'+st.coins+' 🪙</span></div>';
 }
 /* the rows and what the building gives: the same block on the page and on the card */
@@ -436,7 +444,8 @@ function villageSec(){
     for(let i=0;i<v.n;i++){
       const s=VILLAGE[i];
       h+='<div class="vil-built"><span class="vil-em">'+s.em+'</span>'+
-         '<div class="vil-hd"><b>'+s.name+'</b><small>'+s.perk+'</small></div></div>';
+         '<div class="vil-hd"><b>'+s.name+'</b><small>'+s.perk+'</small>'+
+         (typeof powerGiftHTML==="function"?powerGiftHTML(s.id):"")+'</div></div>';
     }
     h+='</div>';
   }
