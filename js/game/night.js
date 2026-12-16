@@ -389,7 +389,7 @@ function nightReport(el){
     const t=nightEl("div","nt-nm");
     t.appendChild(nightEl("span",null,rs.name)); t.appendChild(nightEl("span",null,"has everything"));
     m.appendChild(t);
-    m.appendChild(nightEl("div","nt-job","🌙 The builders build it tonight."));
+    m.appendChild(nightEl("div","nt-job","🌙 The builders put it up at 4 a.m."));
     c.appendChild(m);
     w.appendChild(c);
   }

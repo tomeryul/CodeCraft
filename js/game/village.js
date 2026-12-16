@@ -230,21 +230,36 @@ function villageFromBank(){
    this device after it was ready (an Animal Crossing house takes a day
    the same way). So the village is one building a day however fast the
    robots are, and the morning has something new in it. The night shift
-   (night.js) says which ones went up while you were away. */
+   (night.js) says which ones went up while you were away.
+   The FIRST one, the Builders' Camp, goes up the moment it has everything
+   (v257): the owner paid for his in the evening, it still said "Built
+   tonight" after midnight and was still a site, and he took the game for
+   broken. The night is a rhythm for a player who has seen a
+   building go up, not a wall in front of the first one. And a site that
+   waits says WHEN: "Goes up at 4 a.m." (those words assume VIL_DAWN is 4;
+   change them in i18n.js with it). No countdown: the clock is a fact. */
 const VIL_DAWN=4;                          // the hour a new day starts for the builders
 function villageDay(t){
   const d=new Date(t-VIL_DAWN*3600000);
   return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
 }
+/* the first building does not wait for a night (see above) */
+const villageNow=()=>!!window.ccBuildNow||villageState().n===0;
+/* a site that has everything and waits to go up */
 function villageReady(){ const v=villageState(); return !!(v.open&&villageCur()&&v.ready); }
 function villageDue(){
   const v=villageState();
   if(!v.open||!villageCur()||!v.ready)return false;
-  return !!window.ccBuildNow||villageDay(Date.now())>villageDay(v.ready);
+  if(window.ccBuildNow)return true;
+  /* the Camp: at once — but never inside a night's sample, where a
+     building's coins and XP would be extrapolated as if a robot earned
+     them every hour (night.js). villageWake puts it up after. */
+  if(v.n===0)return !(typeof nightBusy!=="undefined"&&nightBusy);
+  return villageDay(Date.now())>villageDay(v.ready);
 }
 /* the buildings that went up because a night passed, for the report */
-let villageNightBuilt=[];
-function villageWake(){ return villageCheck(); }
+let villageNightBuilt=[], villageMorning=false;
+function villageWake(){ villageMorning=true; try{ return villageCheck(); }finally{ villageMorning=false; } }
 function villageCheck(){
   const v=villageState(), st=villageCur();
   if(!v.open||!st)return false;
@@ -252,15 +267,17 @@ function villageCheck(){
   if(!v.ready){
     v.ready=(typeof nightWallT!=="undefined"&&nightWallT)||Date.now();
     if(typeof saveSoon==="function")saveSoon();
-    if(!window.ccBuildNow){
-      if(typeof nightBusy==="undefined"||!nightBusy)
-        worldNews("🌙 Everything is here! The builders build it tonight. Come back tomorrow to see it standing.",true,Infinity);
+    if(!villageDue()){
+      if(!villageNow()&&(typeof nightBusy==="undefined"||!nightBusy))
+        worldNews("🌙 Everything is here! The builders put it up at 4 a.m. Come back in the morning to see it standing.",true,Infinity);
       villageLive(true); villageCardLive();
       return false;
     }
   }
   if(!villageDue())return false;
-  const overnight=!window.ccBuildNow;
+  /* went up because a night passed: the report says so first. The Camp
+     only when the night itself filled it (it is put up by villageWake) */
+  const overnight=!window.ccBuildNow&&(v.n>0||villageMorning);
   let at=villageSiteKey();
   if(at<0){ const p=villageSpot(v.n); if(!p)return false; at=key(p.x,p.y); }
   objects.set(at,{type:"vill",id:st.id});
@@ -324,8 +341,8 @@ function villageStep(){
   if(!villageIsOpen()||!st)return null;
   const short=!Object.keys(villageLeft(st)).length&&!villageFleetOk(st);
   const ready=villageReady();
-  return {id:"village",em:ready?"🌙":st.em,title:ready?"Built tonight: "+st.name:st.title,
-    hint:ready?"Everything is here. The builders work tonight: come back tomorrow to see it standing.":
+  return {id:"village",em:ready?"🌙":st.em,title:ready?"Goes up at 4 a.m.: "+st.name:st.title,
+    hint:ready?"Everything is here. The builders put it up at 4 a.m.: come back in the morning to see it standing.":
       short?"Everything is here — it just needs "+st.robots+" robots.":st.hint,
     /* no "where" toast: the tap answers it by opening the card at the site */
     where:"",
@@ -523,12 +540,12 @@ function villagePlan(i){
      '<span class="spacer"></span></div>'+
      '<div class="vil-head"><span class="vil-em">'+s.em+'</span>'+
      '<div class="vil-hd"><b>'+s.name+'</b>'+
-     (built?'<small class="vil-state ok">Already built</small>':now&&villageReady()?'<small class="vil-state now">Built tonight</small>':
+     (built?'<small class="vil-state ok">Already built</small>':now&&villageReady()?'<small class="vil-state now">Goes up at 4 a.m.</small>':
        now?'<small class="vil-state now">Being built now</small>':
        '<small class="vil-state">Comes later</small>')+'</div></div>';
   h+=built?vnGift(s):villageNeedsHTML(i);
   if(now&&villageReady()){
-    h+='<div class="ord-how">🌙 Everything is here. The builders work at night: come back tomorrow and it will be standing.</div>';
+    h+='<div class="ord-how">🌙 Everything is here. The builders put it up at 4 a.m.: come back in the morning and it will be standing.</div>';
   }else if(now){
     h+='<div class="vil-btns">';
     if(villageBankHas())h+='<button type="button" class="ord-go" id="vilBank"><span aria-hidden="true">🏦</span> <span class="t"></span></button>';
@@ -592,7 +609,7 @@ function vcHTML(i){
   }
   if(i===v.n&&villageReady()){
     h+='<div class="vc-night"><span class="vc-moon" aria-hidden="true">🌙</span>'+
-      '<div class="vil-hd"><b>Ready for tonight</b><small>The builders work at night. Come back tomorrow: it will be standing.</small></div></div>'+
+      '<div class="vil-hd"><b>Goes up at 4 a.m.</b><small>The builders work at night. Come back in the morning: it will be standing.</small></div></div>'+
       vnGift(st)+'<div class="vil-btns"><button type="button" class="vc-btn" data-act="page">🏘️ All buildings</button></div>';
     return h;
   }

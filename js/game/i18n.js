@@ -1242,7 +1242,7 @@ const HE={
 "Today's stops and the night shift.":"התחנות של היום ומשמרת הלילה.",
 "The night shift":"משמרת הלילה","Night shift":"משמרת לילה",
 "Built overnight:":"נבנה בלילה:","has everything":"קיבל את הכול",
-"🌙 The builders build it tonight.":"🌙 הבונים יבנו אותו הלילה.",
+"🌙 The builders put it up at 4 a.m.":"🌙 הבונים מקימים אותו ב-4 לפנות בוקר.",
 "Stopped at":"עצר בשעה","Done at":"סיים בשעה","Coins":"מטבעות","✅ All night":"✅ כל הלילה",
 "Fix the program":"לתקן את התוכנית","Give it a new job":"לתת לו עבודה חדשה",
 "Collect it all":"לאסוף הכול","Last night's report":"הדוח של אתמול בלילה",
@@ -1264,19 +1264,20 @@ const HE={
 "1 robot will work tonight":"רובוט אחד יעבוד הלילה",
 "No robot is running. Press ▶ before you go.":"אף רובוט לא רץ. תלחץ ▶ לפני שאתה הולך.",
 "Island Path":"שביל האי",
-/* a site with everything waits for the night (village.js) */
-"🌙 Everything is here! The builders build it tonight. Come back tomorrow to see it standing.":
-  "🌙 הכול כאן! הבונים בונים אותו הלילה. תחזור מחר לראות אותו עומד.",
-"Everything is here. The builders work tonight: come back tomorrow to see it standing.":
-  "הכול כאן. הבונים עובדים הלילה: תחזור מחר לראות אותו עומד.",
-"🌙 Everything is here. The builders work at night: come back tomorrow and it will be standing.":
-  "🌙 הכול כאן. הבונים עובדים בלילה: תחזור מחר והוא יעמוד.",
-"Ready for tonight":"מוכן להלילה",
-"The builders work at night. Come back tomorrow: it will be standing.":"הבונים עובדים בלילה. תחזור מחר: הוא יעמוד.",
-"Built tonight":"נבנה הלילה",
-"Built tonight: Builders' Camp":"נבנה הלילה: מחנה הבונים","Built tonight: Sawmill":"נבנה הלילה: מנסרה",
-"Built tonight: Charging Station":"נבנה הלילה: תחנת טעינה","Built tonight: Forge":"נבנה הלילה: נפחייה",
-"Built tonight: Robot Factory":"נבנה הלילה: מפעל רובוטים","Built tonight: Town Hall":"נבנה הלילה: בניין העירייה",
+/* a site with everything goes up at the next 4 a.m. (village.js VIL_DAWN;
+   these words name the hour, so they change with it). The first one does
+   not wait. */
+"🌙 Everything is here! The builders put it up at 4 a.m. Come back in the morning to see it standing.":
+  "🌙 הכול כאן! הבונים מקימים אותו ב-4 לפנות בוקר. תחזור בבוקר לראות אותו עומד.",
+"Everything is here. The builders put it up at 4 a.m.: come back in the morning to see it standing.":
+  "הכול כאן. הבונים מקימים אותו ב-4 לפנות בוקר: תחזור בבוקר לראות אותו עומד.",
+"🌙 Everything is here. The builders put it up at 4 a.m.: come back in the morning and it will be standing.":
+  "🌙 הכול כאן. הבונים מקימים אותו ב-4 לפנות בוקר: תחזור בבוקר והוא יעמוד.",
+"The builders work at night. Come back in the morning: it will be standing.":"הבונים עובדים בלילה. תחזור בבוקר: הוא יעמוד.",
+"Goes up at 4 a.m.":"ייבנה ב-4 לפנות בוקר",
+"Goes up at 4 a.m.: Builders' Camp":"ייבנה ב-4 לפנות בוקר: מחנה הבונים","Goes up at 4 a.m.: Sawmill":"ייבנה ב-4 לפנות בוקר: מנסרה",
+"Goes up at 4 a.m.: Charging Station":"ייבנה ב-4 לפנות בוקר: תחנת טעינה","Goes up at 4 a.m.: Forge":"ייבנה ב-4 לפנות בוקר: נפחייה",
+"Goes up at 4 a.m.: Robot Factory":"ייבנה ב-4 לפנות בוקר: מפעל רובוטים","Goes up at 4 a.m.: Town Hall":"ייבנה ב-4 לפנות בוקר: בניין העירייה",
 /* ---- today's three stops and the week (today.js) ---- */
 "A new level, or a new star on an old one.":"שלב חדש, או כוכב חדש בשלב ישן.",
 "Done for today. More stops still count.":"סיימת להיום. עוד תחנות עדיין נחשבות.",
