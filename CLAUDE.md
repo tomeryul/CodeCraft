@@ -64,6 +64,11 @@ value, inherit the release velocity, and be grabbable again mid-flight.
 Sheets crossed that line — `js/game/sheet-drag.js` holds the spring
 (`ccSpring`) and the momentum projection (`ccProject`), and both are
 exported for the next thing that needs them. Do not add a second spring.
+The shop is the one page that is not a `.sheet` (`#shop` stands in
+`#shopWrap`, which carries `.open` and dims the world with its own
+`::before`, faded by `--dim`), so until v255 it was the one page a finger
+could not pull down. `PANELS` and `OPEN` in `sheet-drag.js` name it; a
+page built that way again needs the same.
 
 Three traps that file already paid for. Read the release velocity over
 a WINDOW of the last ~80ms, never from the last two points (a burst of

@@ -417,6 +417,79 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ck('in a Safari tab the edge is left to the browser',
      tab.every(t => t === '') && tabState.projects, { tab, tabState });
 
+  console.log('▶ the shop is a page like the others');
+  /* #shop is the one destination that is not a .sheet — its panel stands
+     in #shopWrap, which carries .open and its own dim — and so it was the
+     one page a finger could not pull down. Everything above, for it. */
+  const shopOpen = () => pg.evaluate(() => $('shopWrap').classList.contains('open'));
+  const toShop = async () => {
+    await pg.evaluate(() => { const c = document.querySelector('#ccCele .cc-cta'); if (c) c.click();
+      navHome(); }); await wait(400);
+    await pg.evaluate(() => openShop()); await wait(600);
+  };
+  const dimOf = () => pg.evaluate(() => +getComputedStyle($('shopWrap'), '::before').opacity);
+  await full();
+  await toShop();
+  ck('the shop is grabbable and draws the grip',
+    await pg.evaluate(() => $('shop').classList.contains('grabbable') &&
+      getComputedStyle($('shop').querySelector(':scope > .m-head'), '::before').width === '36px'));
+
+  const SH = await pg.evaluate(() => $('shop').offsetHeight);
+  await down('shop');
+  for (const d of [12, 60, 120]) { await moveTo('shop', d); await wait(40); }
+  const shopY = await ty('shop'), dimMid = await dimOf();
+  ck('it follows the finger 1:1', Math.abs(shopY - 120) <= 1, shopY);
+  ck('and the dim behind it fades with the finger',
+    Math.abs(dimMid - (1 - 120 / SH)) < 0.03, { dimMid, want: 1 - 120 / SH });
+  for (const d of [80, 40, 0]) { await moveTo('shop', d); await wait(60); }
+  await up('shop', 0); await wait(700);
+  ck('let go where it started, it is at rest with its dim back',
+    await shopOpen() && await ty('shop') === 0 && await dimOf() === 1,
+    { open: await shopOpen(), y: await ty('shop'), dim: await dimOf() });
+
+  const sLook = await pullAndLook('shop', Math.round(SH * 0.42));
+  await wait(1000);
+  const sHalf = await pg.evaluate(() => ({ max: $('editor').classList.contains('max'),
+    open: $('shopWrap').classList.contains('open'), y: $('shop').style.transform }));
+  ck('shop: a slow pull to the middle stops at half size',
+    sHalf.max === false && sHalf.open === true && sLook.hAfter < sLook.hBefore - 100, { sLook, sHalf });
+  ck('shop: and the top edge stays under the finger as the size changes',
+    Math.abs(sLook.jump) <= 2, sLook);
+
+  await drag('shop', 8, -15, 16);                 // up again: one rung
+  await wait(1000);
+  ck('shop: pulling it up makes it big again',
+    await pg.evaluate(() => $('editor').classList.contains('max')) && await shopOpen());
+
+  /* Thrown away, the wrapper must not fade on its own curve after the
+     panel has gone: the dim the finger took away would come back for it.
+     Watched from inside the page, the frame after "open" comes off. */
+  await pg.evaluate(() => { window.__shopX = 0; window.__after = null;
+    $('shop').querySelector('.m-head .iconbtn.x').addEventListener('click', () => window.__shopX++, { once: true });
+    const w = $('shopWrap');
+    const mo = new MutationObserver(() => { if (w.classList.contains('open')) return; mo.disconnect();
+      requestAnimationFrame(() => { window.__after = { wrap: +getComputedStyle(w).opacity }; }); });
+    mo.observe(w, { attributes: true, attributeFilter: ['class'] }); });
+  await drag('shop', 12, 20, 16);                 // from full: a hard flick
+  await wait(1200);
+  const thrown = await pg.evaluate(() => ({ open: $('shopWrap').classList.contains('open'),
+    x: window.__shopX, after: window.__after, tr: $('shop').style.transform,
+    dim: $('shopWrap').style.getPropertyValue('--dim'), drag: $('shop').className }));
+  ck('shop: from full, a hard flick closes it, by its own ✕',
+    thrown.open === false && thrown.x === 1, thrown);
+  ck('shop: and the dim does not come back on the way out',
+    thrown.after && thrown.after.wrap === 0, thrown.after);
+  ck('shop: nothing is left behind on it',
+    thrown.tr === '' && thrown.dim === '' && !/sheet-(drag|anim)/.test(thrown.drag), thrown);
+  await toShop();
+  ck('shop: opened again, it is whole', await ty('shop') === 0 && await dimOf() === 1,
+    { y: await ty('shop'), dim: await dimOf() });
+
+  await edge('shop', 8, 18, 16);                  // in from the left edge
+  await wait(900);
+  ck('shop: a swipe in from the left edge takes the step back',
+    await shopOpen() === false && await pg.evaluate(() => $('shop').style.transform) === '');
+
   console.log('▶ reduced motion');
   await pg.emulateMedia({ reducedMotion: 'reduce' });
   await openHub();

@@ -181,7 +181,8 @@ function swap(A,B){
   // the old page stays exactly where it is, above the new one, and lets taps through
   put(fa,"transform",hold);
   put(A,"pointer-events","none",true);
-  if(A===wrap){put(wrap,"opacity","1");put(wrap,"background","transparent");}
+  // the shop brings its own dim (::before, --dim); the new page has the scrim
+  if(A===wrap){put(wrap,"opacity","1");put(wrap,"background","transparent");put(wrap,"--dim","0");}
   const z=el=>parseInt(getComputedStyle(el).zIndex,10)||0;
   put(A,"z-index",String(Math.max(z(A),z(B))+1),true);
   const go=(el,kf,o)=>{const a=el.animate(kf,o);L.anims.push(a);return a;};

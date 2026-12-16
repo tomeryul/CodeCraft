@@ -277,10 +277,14 @@ b,strong{font-weight:var(--fw-bold);}
    outranks any class selector — which is exactly why the earlier
    padding never reached it. */
 :root{ --grip-zone:20px; }
+/* #shop is the one page that is not a .sheet (it stands in #shopWrap), so
+   it is named beside the class in every rule of this section. */
 .sheet.grabbable > .m-head,
+#shop.grabbable > .m-head,
 .sheet.grabbable > .v5-head,
 .sheet.grabbable > .ed-head{ position:relative; touch-action:none; }
 .sheet.grabbable > .m-head,
+#shop.grabbable > .m-head,
 #editor.sheet.grabbable > .v5-head,
 #editor.sheet.grabbable > .ed-head{ padding-top:var(--grip-zone); }
 /* One header height for every page. A one-line subtitle made it 71px and
@@ -309,6 +313,7 @@ b,strong{font-weight:var(--fw-bold);}
    header a different shape on every page */
 .m-head h3 .ui-emoji,#editor .v5-head b .ui-emoji{ display:none; }
 .sheet.grabbable > .m-head::before,
+#shop.grabbable > .m-head::before,
 .sheet.grabbable > .v5-head::before,
 .sheet.grabbable > .ed-head::before{
   content:"";position:absolute;top:6px;left:50%;
@@ -319,6 +324,7 @@ b,strong{font-weight:var(--fw-bold);}
 /* Pressed, the grip answers on the press — not on the release, and not
    only once the sheet has started to move. */
 .sheet.grabbable.sheet-drag > .m-head::before,
+#shop.grabbable.sheet-drag > .m-head::before,
 .sheet.grabbable.sheet-drag > .v5-head::before,
 .sheet.grabbable.sheet-drag > .ed-head::before{ opacity:.62; }
 
@@ -326,7 +332,8 @@ b,strong{font-weight:var(--fw-bold);}
    not also be trying to own it — two animations on one property is a
    fight the finger loses. Height has no curve anywhere: a size change is
    one frame of layout and a spring on the transform (ccSizeFlip). */
-.sheet.sheet-drag,.sheet.sheet-anim{ transition:none; will-change:transform; }
+.sheet.sheet-drag,.sheet.sheet-anim,
+#shop.sheet-drag,#shop.sheet-anim{ transition:none; will-change:transform; }
 /* #editor declares its own transition, and an id outranks the two classes
    above — without this the spring and a CSS curve fight over the same
    transform and the sheet lurches */
@@ -335,7 +342,7 @@ b,strong{font-weight:var(--fw-bold);}
    curve at all and the transform absorbs the difference, so the top edge
    stays under the finger (resize() in sheet-drag.js). Last, so it beats
    the editor's own height curve just above. */
-.sheet.sheet-resize,#editor.sheet-resize{ transition:none; }
+.sheet.sheet-resize,#editor.sheet-resize,#shop.sheet-resize{ transition:none; }
 /* A sheet that SHRINKS keeps its top edge and glides down from there, so
    for the length of that glide its bottom edge stands above the screen's —
    and the world, its bar and its Run button showed through the gap under
@@ -344,14 +351,19 @@ b,strong{font-weight:var(--fw-bold);}
    Only while the spring or a finger has it (the two classes below): at
    rest a sheet's bottom IS the screen's, and a skirt standing below it
    would count as content the sheet cannot show (test/layout.js). */
-.sheet.sheet-anim::after,.sheet.sheet-drag::after{ content:""; position:absolute; left:0; right:0;
+.sheet.sheet-anim::after,.sheet.sheet-drag::after,
+#shop.sheet-anim::after,#shop.sheet-drag::after{ content:""; position:absolute; left:0; right:0;
   top:calc(100% - 1px); height:100vh; background:inherit; pointer-events:none; }
+/* the shop clips to its corners, which would clip that skirt too; its
+   header has no fill, so for the length of the glide nothing needs it */
+#shop.sheet-anim,#shop.sheet-drag{ overflow:visible; }
 
 /* Nothing is thrown when the setting says nothing should be: the drag
    still tracks, but the release lands instantly (handled in JS) and the
    grip stops inviting a gesture that no longer has motion to show. */
 @media (prefers-reduced-motion:reduce){
   .sheet.grabbable > .m-head::before,
+  #shop.grabbable > .m-head::before,
   .sheet.grabbable > .v5-head::before,
   .sheet.grabbable > .ed-head::before{ opacity:.22; }
 }

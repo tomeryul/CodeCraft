@@ -127,25 +127,38 @@ function grabbable(t){
   return !(t.closest("button,a,input,select,textarea,label,[contenteditable]"));
 }
 
+/* The shop is the one destination that is not a .sheet: its panel, #shop,
+   stands in a wrapper of its own (#shopWrap) that carries .open and its
+   own dim. Not being a .sheet was the whole reason it was the one page a
+   finger could not pull down, so everything here asks these instead of
+   the class — what can be grabbed, which are open, and where "open" is. */
+const PANELS=".sheet, #shop";
+const OPEN=".sheet.open, #shopWrap.open > #shop";
+function hostOf(el){ return el.id==="shop"&&el.parentElement||el; }
+function isOpen(el){ return hostOf(el).classList.contains("open"); }
+
 const st=new Map();            // sheet -> {anim, y}
 function stateOf(el){ let s=st.get(el); if(!s){s={anim:null,y:0};st.set(el,s);} return s; }
 
 function setY(el,y){
   const s=stateOf(el); s.y=y;
   el.style.transform=y?("translateY("+y+"px)"):"";
+  if(y<0)return;
+  /* The scrim is the room behind the sheet coming back. It has to fade
+     WITH the finger, not at the end, or the sheet looks like it is
+     sliding over a photograph. */
+  const k=Math.max(0,1-y/(el.offsetHeight||1));
+  /* the shop dims the world itself, under it (--dim, codecraft-v5.css) */
+  const host=hostOf(el);
+  if(host!==el){ host.style.setProperty("--dim",String(k)); return; }
   const sc=$("scrim");
-  if(sc&&y>=0){
-    const h=el.offsetHeight||1;
-    /* The scrim is the room behind the sheet coming back. It has to fade
-       WITH the finger, not at the end, or the sheet looks like it is
-       sliding over a photograph. */
-    const k=Math.max(0,1-y/h);
-    sc.style.opacity=openSheets()>1?"1":String(k);
-  }
+  if(sc)sc.style.opacity=openSheets()>1?"1":String(k);
 }
 function clearY(el){
   const s=stateOf(el); s.y=0;
   el.style.transform="";
+  const host=hostOf(el);
+  if(host!==el){ host.style.removeProperty("--dim"); return; }
   const sc=$("scrim"); if(sc)sc.style.opacity="";
 }
 function openSheets(){ return document.querySelectorAll(".sheet.open").length; }
@@ -220,7 +233,7 @@ function resize(el,vel){
    it is, on the transform, by the same spring. Exported as ccSizeFlip so
    every place that changes a size goes through it. */
 function sizeFlip(change){
-  const open=[...document.querySelectorAll(".sheet.open")]
+  const open=[...document.querySelectorAll(OPEN)]
     .filter(el=>!el.classList.contains("sheet-drag"));
   // where each top edge IS on screen, mid-glide or not
   const before=new Map(open.map(el=>[el,el.getBoundingClientRect().top]));
@@ -242,9 +255,15 @@ window.ccSizeFlip=sizeFlip;
 /* What dismissal means is the sheet's own ✕ — never a rule invented here,
    so a sheet added next year behaves correctly without being listed. */
 function dismiss(el){
+  const host=hostOf(el);
+  /* The shop's wrapper fades out on a curve of its own, and by now there
+     is nothing left on screen for it to fade: the panel is below the
+     edge and the finger already took the dim away. Let it fade and the
+     dim comes back for the length of that curve, so it goes at once. */
+  if(host!==el)host.style.transition="none";
   const x=el.querySelector(".m-head .iconbtn.x, .m-head .x, .v5-head .x, #edClose");
-  if(x){x.click();return;}
-  el.classList.remove("open");
+  if(x)x.click(); else host.classList.remove("open");
+  if(host!==el){ void host.offsetHeight; host.style.transition=""; }
 }
 
 function begin(e,sheet){
@@ -368,7 +387,7 @@ function settle(sheet,to,vel,done){
 /* Sheets are static markup, so one pass at load is enough; the guard
    makes a second call harmless if one is ever added dynamically. */
 function wire(){
-  document.querySelectorAll(".sheet").forEach(sheet=>{
+  document.querySelectorAll(PANELS).forEach(sheet=>{
     const head=headOf(sheet);
     if(!head||head.dataset.drag)return;
     head.dataset.drag="1";
@@ -376,7 +395,7 @@ function wire(){
     head.addEventListener("pointerdown",e=>{
       if(e.button)return;
       if(!grabbable(e.target))return;
-      if(!sheet.classList.contains("open"))return;
+      if(!isOpen(sheet))return;
       begin(e,sheet);
     });
   });
@@ -408,14 +427,14 @@ const EDGE=16;                 // px from the edge where a back-swipe can start
 function edgeOn(){
   if(navigator.standalone===false)return false;
   const g=$("agegate"); if(g&&g.classList.contains("open"))return false;
-  return !!document.querySelector(".sheet.open");
+  return !!document.querySelector(OPEN);
 }
 /* The sheet a step back would act on: the highest in the stack, then the
-   latest in the page. */
+   latest in the page. The shop's height in the stack is its wrapper's. */
 function topSheet(){
-  const open=[...document.querySelectorAll(".sheet.open")];
+  const open=[...document.querySelectorAll(OPEN)];
   let best=null,bz=-Infinity;
-  open.forEach(el=>{ const z=+getComputedStyle(el).zIndex||0; if(z>=bz){bz=z;best=el;} });
+  open.forEach(el=>{ const z=+getComputedStyle(hostOf(el)).zIndex||0; if(z>=bz){bz=z;best=el;} });
   return best;
 }
 function setX(el,x){ el.style.transform=x?("translateX("+x+"px)"):""; }
@@ -474,7 +493,7 @@ document.addEventListener("pointerdown",e=>{
            so the sheet does not travel from "off to the right" to "off
            the bottom" on screen. It is invisible either way. */
         ccHaptic("commit");
-        if(typeof nativeBack==="function")nativeBack(); else sheet.classList.remove("open");
+        if(typeof nativeBack==="function")nativeBack(); else hostOf(sheet).classList.remove("open");
         setX(sheet,0);
         requestAnimationFrame(()=>requestAnimationFrame(()=>sheet.classList.remove("sheet-drag")));
       }else{ setX(sheet,0); sheet.classList.remove("sheet-drag"); }
