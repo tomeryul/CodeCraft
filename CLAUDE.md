@@ -459,6 +459,14 @@ and is built at the first local `VIL_DAWN` (4:00) after that
 waits for the report (`villageCele` queues it while `nightPending()`;
 `nightCheck` flushes it behind the report). Tests that are about the
 building itself set `window.ccBuildNow = 1` (test/village.js does).
+**Except the first** (v257, `villageNow`): the Builders' Camp goes up the
+moment it has everything. The owner paid for his in the evening, read
+"Built tonight" after midnight over a site that was still a site, and took
+the game for broken. It is never built INSIDE a night's sample (its coins
+and XP would be extrapolated like a robot's); `villageWake` puts it up after
+and the report names it. A site that waits says the hour — "Goes up at
+4 a.m." — never "tomorrow", and never "Built tonight", which reads as done.
+Those strings name `VIL_DAWN`; change them with it. No countdown.
 
 **The Island Path** (`js/game/island.js`) is the 34 Puzzle Chapter levels
 as one road, one REGION per chapter, on the "puzzles" page
