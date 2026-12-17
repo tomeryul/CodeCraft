@@ -36,7 +36,8 @@ function bridge(seed){
         },
         App: {
           addListener: (ev, fn) => { (window.__handlers = window.__handlers || {})[ev] = fn; return {remove(){}}; },
-          exitApp: () => { rec('app.exitApp'); window.__exited = true; }
+          exitApp: () => { rec('app.exitApp'); window.__exited = true; },
+          getInfo: async () => ({ version: '1.0', build: '8' })
         },
         Browser: { open: async ({url}) => { rec('browser.open',{url}); window.__opened = url; } },
         StatusBar: { setStyle: async (o) => { rec('statusbar.setStyle',o); } },
@@ -66,6 +67,20 @@ function bridge(seed){
   ck('the app knows it is running natively',
      await pg.evaluate(()=>isNative()===true && document.documentElement.classList.contains('native')));
   ck('the service worker is not registered in the packaged app', swReqs.length===0, swReqs);
+  /* In the app the files are inside it, so "Update" reloaded the same build:
+     the version row sends the player to the store, and shows the store's
+     build number (the one TestFlight lists) beside the game's own. */
+  const ver = await pg.evaluate(async ()=>{
+    openSettings(); await new Promise(r=>setTimeout(r,300));
+    const row=[...document.querySelectorAll('#settingsList .shopitem')]
+      .find(d=>/^Version /.test(d.querySelector('.tx b').textContent));
+    const out={ title:row&&row.querySelector('.tx b').textContent.replace(/\u200e/g,''), sub:row&&row.querySelector('.tx small').textContent,
+      button:!!(row&&row.querySelector('button')) };
+    $('settings').classList.remove('open');
+    return out;
+  });
+  ck('in the app the version row has no Update button, and says the store brings a new one',
+     ver.title===('Version '+await pg.evaluate(()=>CC_BUILD)+' (8)') && /App Store/.test(ver.sub||'') && !ver.button, ver);
   ck('the status bar is styled for the dark theme',
      await pg.evaluate(()=>window.__calls.some(c=>c.startsWith('statusbar.setStyle'))));
   ck('a back-button handler is installed',
@@ -278,6 +293,11 @@ function bridge(seed){
      await pg.evaluate(()=>isNative()===false && !document.documentElement.classList.contains('native')));
   ck('in a plain browser mirroring is a silent no-op',
      await pg.evaluate(()=>{ try{ nativeMirror('x','y'); return true; }catch(e){ return 'threw '+e.message; } })===true);
+  ck('on the web the version row keeps its Update button',
+     await pg.evaluate(()=>{ renderSettings();
+       const row=[...document.querySelectorAll('#settingsList .shopitem')]
+         .find(d=>/^Version /.test(d.querySelector('.tx b').textContent));
+       return !!(row&&row.querySelector('button')&&/Update/.test(row.textContent)); }));
   const web = await pg.evaluate(()=>{
     const got=[]; const had=navigator.vibrate;
     navigator.vibrate = p => { got.push(p); return true; };
