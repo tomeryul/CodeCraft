@@ -99,6 +99,25 @@ function renderSettings(){
      settles in one look whether their phone ever loaded it — an app resumed
      from the home screen can sit on a build from days ago. */
   const build=(typeof CC_BUILD!=="undefined")?CC_BUILD:"?";
+  /* In the app the game's files are inside the app: a reload loads the
+     same ones, so an Update button there did nothing (v258: the owner
+     pressed it and v257 "did not arrive" — it was waiting in TestFlight).
+     A new version is a new build from the store; the row says so, with no
+     button, and shows the store's build number beside ours, the one
+     TestFlight lists. */
+  if(typeof isNative==="function"&&isNative()){
+    const and=window.Capacitor&&typeof Capacitor.getPlatform==="function"&&Capacitor.getPlatform()==="android";
+    const row=settingsRow(el,"\u{1F4E6}","Version "+build,
+      and?"New versions of the app come from Google Play.":"New versions of the app come from the App Store.",null);
+    const app=typeof nativePlugin==="function"&&nativePlugin("App");
+    if(app&&typeof app.getInfo==="function")
+      Promise.resolve(app.getInfo()).then(i=>{
+        const n=i&&String(i.build||"").replace(/[^0-9.]/g,"").slice(0,12);
+        /* the mark after ")" keeps it with "(9)" in a right-to-left line */
+        const b=row.querySelector(".tx b"); if(n&&b)b.textContent="Version "+build+" ("+n+")\u200e";
+      }).catch(()=>{});
+    return;
+  }
   settingsRow(el,"\u{1F4E6}","Version "+build,
     "Tap Update to fetch the newest version of the game.","Update",()=>{
       const done=()=>location.reload();

@@ -1135,6 +1135,9 @@ const HE={
 /* ---- version row ---- */
 "Tap Update to fetch the newest version of the game.":
   "לחץ על עדכן כדי להוריד את הגרסה החדשה ביותר של המשחק.",
+/* in the app (settings.js): no Update button, the store brings it */
+"New versions of the app come from the App Store.":"גרסאות חדשות של האפליקציה מגיעות מחנות האפליקציות.",
+"New versions of the app come from Google Play.":"גרסאות חדשות של האפליקציה מגיעות מחנות האפליקציות.",
 /* ---- resource nouns ---- */
 "wood":"עץ",
 "stone":"אבן",
