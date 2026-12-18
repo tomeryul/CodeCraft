@@ -157,10 +157,28 @@ function draw(t){
   }
   // objects
   const es=TILE*.88;
+  const tNow=performance.now();
   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
-    const o=objects.get(key(x,y));if(!o)continue;
+    const k2=key(x,y);
+    let o=objects.get(k2), fade=1;
+    /* taken this moment, still there until the tool reaches it, then
+       fading; put down this moment, not there until the hands let go
+       (robot.js, atContact) */
+    if(!o&&nodeGhosts.size){
+      const g=nodeGhosts.get(k2);
+      if(g){o=g.o;fade=tNow<g.until?1:1-(tNow-g.until)/GHOST_FADE;}
+    }
+    if(!o||fade<=0)continue;
+    if(nodeHidden.size&&nodeHidden.has(k2)&&tNow<nodeHidden.get(k2))continue;
+    /* what lies on the grass fades out over its last seconds (loop.js) */
+    if(o.type==="item"&&o.until!==undefined)fade=Math.min(fade,Math.max(0,Math.min(1,(o.until-now)/ITEM_FADE_MS)));
+    if(fade<1)ctx.globalAlpha=fade;
+    drawObj(o,x,y);
+    if(fade<1)ctx.globalAlpha=1;
+  }
+  function drawObj(o,x,y){
     // the Robot Village: its build site and its buildings (village.js)
-    if(o.type==="site"||o.type==="vill"){if(typeof villageDraw==="function")villageDraw(o,x,y,t,es);continue;}
+    if(o.type==="site"||o.type==="vill"){if(typeof villageDraw==="function")villageDraw(o,x,y,t,es);return;}
     let ch=null,sz=es;
     if(o.type==="tree")ch=o.stage===0?"🌱":o.stage===1?"🌿":"🌳";
     else if(o.type==="item"){ch=RES[o.item].em;sz=es*.6;}
@@ -168,8 +186,8 @@ function draw(t){
     else if(o.type==="decor"){ // player-placed build-mode piece
       if(window.CC_DECOR){
         const ly=CC_DECOR.layer(o.deco);
-        if(ly==="ground"||ly==="roof")continue;       // handled in their own passes
-        if(ly==="mid"&&CC_DECOR.draw(ctx,o.deco,x,y,t))continue; // autotiled / procedural
+        if(ly==="ground"||ly==="roof")return;       // handled in their own passes
+        if(ly==="mid"&&CC_DECOR.draw(ctx,o.deco,x,y,t))return; // autotiled / procedural
       }
       ch=o.em;
     }
@@ -239,11 +257,16 @@ function draw(t){
     }
     const moving=Math.abs(r.rx-r.x)+Math.abs(r.ry-r.y)>.001;
     // per-action tell (r.anim set by the interpreter)
-    const A=r.anim; let ap=1, atype=null;
+    let A=r.anim, ap=1, atype=null;
+    /* a robot that is walking is walking: a clip of standing work that
+       is still playing when it sets off ends there, or it would slide
+       across the grass mid-swing or asleep. Only a moment that is kept
+       (a cheer) rides on top of the walk */
+    if(A&&!A.keep&&STAND_CLIPS[A.type]&&Math.abs(r.rx-r.x)+Math.abs(r.ry-r.y)>.05){r.anim=A=null;}
     if(A){
       /* a tool swing stretches to fill the gap until the next sim step, so
          a faster robot swings faster; a turn is quick, a rest is long */
-      const dur=animMs(A.type,stepMs,r);
+      const dur=animMs(A.type,stepMs,r,A);
       /* an action is stamped with performance.now() during the frame, and the
          frame is drawn with the time it STARTED, a moment earlier — so the
          first frame of a clip reads a little below zero. That is the clip
@@ -420,9 +443,12 @@ const RIG_OF={turnL:"turn",turnR:"turn",collect:"collect",chop:"chop",mine:"mine
 /* how long each tell plays. A swing, and what an action turns into, fills
    the ticks it takes (WORK_ACTS); a moment that is not an action has its own */
 const MOMENT_MS={done:900,hello:1600,celebrate:2000,cheer:1600,yawn:1800,startle:600,oops:1600,say:1500};
-function animMs(type,stepMs,r){
+/* A, when given, is the clip itself: one that knows its own length (a
+   nap of n, interpreter.js) says so in A.ms */
+function animMs(type,stepMs,r,A){
+  if(A&&A.ms>0)return A.ms;
   if(MOMENT_MS[type])return MOMENT_MS[type];
-  if(type==="rest")return 1400;
+  if(type==="rest")return stepMs*REST_TICKS*.97;
   if(type==="wait")return stepMs;
   if(type==="move")return 220;
   if(type==="turnL"||type==="turnR")return Math.max(220,Math.min(560,stepMs*.9));
@@ -430,6 +456,8 @@ function animMs(type,stepMs,r){
 }
 const LEGS=["fLz","fLy","fLp","fRz","fRy","fRp","bob","gp"];
 const MOMENT_SAYS={bump:1,edge:1,teeter:1,stuff:1,slump:1};
+/* the clips done standing in one place (see the robots in draw) */
+const STAND_CLIPS={rest:1,wait:1,chop:1,mine:1,scoop:1,collect:1,drop:1,build:1,say:1,stuff:1,slump:1,sell:1,done:1,yawn:1};
 /* left alone this long, it yawns; this long, it dozes off */
 const YAWN_MS=25000, DOZE_MS=45000;
 const wrapAng=a=>Math.atan2(Math.sin(a),Math.cos(a));

@@ -13,6 +13,7 @@ function buildSave(){
     objects:[...objects.entries()].map(([k2,o])=>{
       const c={...o};
       if(c.growAt!==undefined){c.growIn=Math.max(0,c.growAt-now);delete c.growAt;} // timers as ms-remaining
+      if(c.type==="item"&&c.until!==undefined){c.goneIn=Math.max(0,c.until-now);delete c.until;}
       return [k2,c];
     }),
     respawns:respawnQ.map(e=>({rin:Math.max(0,e.at-now),x:e.x,y:e.y,type:e.type})),
@@ -154,6 +155,14 @@ function applySave(d){
       if(typeof started!=="undefined"&&started&&typeof nightBoot==="function")setTimeout(nightBoot,600);
     }
     let grew=0,back=0;
+    /* what lies on the grass keeps its clock while the game is closed; one
+       from a save older than the clock has its whole time from now */
+    for(const [k2,o] of [...objects]){
+      if(o.type!=="item")continue;
+      const rem=o.goneIn!==undefined?o.goneIn-elapsed:ITEM_LIFE_MS;
+      delete o.goneIn;
+      if(rem<=0)objects.delete(k2);else o.until=now+rem;
+    }
     for(const [,o] of objects){
       if(o.type==="tree"&&o.stage<2){
         let rem=(o.growIn!==undefined?o.growIn:GROW_MS)-elapsed;

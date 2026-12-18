@@ -35,13 +35,21 @@ function worldStep(dt,quiet){
       if(o.type==="tree"&&o.stage<2&&o.growAt!==undefined&&now>=o.growAt){
         o.stage++;o.growAt=now+grow;if(o.stage>=2)delete o.growAt;
       }
+      // what was put down on the grass is gone after a while (ITEM_LIFE_MS)
+      else if(o.type==="item"){
+        if(o.until===undefined)o.until=now+ITEM_LIFE_MS;
+        else if(now>=o.until)objects.delete(k2);
+      }
     }
     for(let i=respawnQ.length-1;i>=0;i--){
       const e=respawnQ[i];
       if(now>=e.at){
+        const k2=key(e.x,e.y), here=objects.get(k2);
+        /* something dropped on its tile is only lying there: wait for it
+           to go, rather than give the tree up for good */
+        if(here&&here.type==="item"){e.at=now+3000;continue;}
         respawnQ.splice(i,1);
-        const k2=key(e.x,e.y);
-        if(!objects.has(k2)){
+        if(!here){
           if(e.type==="tree")objects.set(k2,{type:"tree",stage:0,growAt:now+grow});
           else objects.set(k2,{type:e.type});
         }
@@ -59,6 +67,7 @@ function loop(t){
   const dt=Math.min(100,t-last);last=t;
   /* 🌙 while the night shift is being counted (night.js), the world is its */
   if(!(typeof nightBusy!=="undefined"&&nightBusy))worldStep(dt,false);
+  fxFlush();   // what an action looks like, when its tool lands (robot.js)
   // animals hop
   for(const a of animals){
     if(now>=a.next){
