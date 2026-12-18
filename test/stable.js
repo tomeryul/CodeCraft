@@ -93,26 +93,31 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ck('the text under the board changes during a run, the board does not',
     B.after === B.before, B);
 
-  console.log('▶ a Tower level at half height');
+  console.log('▶ a Tower level is one screen (v260)');
+  /* At half height the rotate buttons used to sit beside a thumbnail of a
+     board. A Tower level is one screen now, like every level (lvOne): the
+     board, its whole camera row under it, legend and all, then the desk. */
   const T = await pg.evaluate(async () => {
     const wait = ms => new Promise(r => setTimeout(r, ms));
     t3Enter(TOWER_LEVELS[0]); await wait(900);
-    const c = $('mgCanvas').getBoundingClientRect(), l = $('t3RotL').getBoundingClientRect(), r = $('t3RotR').getBoundingClientRect();
+    const ed = $('editor');
+    const c = $('mgCanvas').getBoundingClientRect(), l = $('t3RotL').getBoundingClientRect(),
+      r = $('t3RotR').getBoundingClientRect(), k = document.querySelector('#t3Bar .t3key'),
+      bk = $('blocksTab').getBoundingClientRect(), bar = $('t3Bar').getBoundingClientRect();
     const out = { h: Math.round(c.height), w: Math.round(c.width),
-      leftOf: l.right <= c.left + 1, rightOf: r.left >= c.right - 1,
-      besideV: l.top < c.bottom && l.bottom > c.top,
-      legendHidden: getComputedStyle(document.querySelector('#t3Bar .t3key')).display === 'none' };
-    $('edMax').click(); await wait(700);
-    out.fullBar = getComputedStyle($('t3Bar')).display !== 'contents' &&
-      getComputedStyle(document.querySelector('#t3Bar .t3key')).display !== 'none';
-    $('edMax').click(); await wait(600);
+      one: ed.classList.contains('acad') && ed.classList.contains('desk'),
+      tabs: getComputedStyle($('tabs')).display,
+      under: l.top >= c.bottom - 1 && r.top >= c.bottom - 1,
+      legend: getComputedStyle(k).display !== 'none' && k.getBoundingClientRect().width > 0,
+      row: getComputedStyle($('t3Bar')).display !== 'contents',
+      deskBelow: bk.top >= bar.bottom - 1 };
     mgExit(false); await wait(300);
     return out;
   });
-  ck('the rotate buttons sit beside the board, not in a row under it',
-    T.leftOf && T.rightOf && T.besideV, T);
-  ck('which leaves the board the height the row used to take', T.h >= 125, T);
-  ck('at full height the whole camera row, legend and all, is back', T.fullBar === true, T);
+  ck('a Tower level is one screen with the desk, no tabs', T.one && T.tabs === 'none', T);
+  ck('its camera row, legend and all, is whole under the board', T.under && T.legend && T.row, T);
+  ck('and the board is no thumbnail', T.h >= 125, T);
+  ck('the desk starts under the camera row', T.deskBelow, T);
 
   console.log('▶ designing, the board you design is the big thing');
   /* The box of tools used to get up to 70% of the tab: at half height a

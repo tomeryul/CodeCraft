@@ -80,7 +80,9 @@ function nudgeTarget(){
   /* a 🐍 Python lesson is typed: the way in is the 🐍 tab, and once there
      the editor itself says what the first line is (#pyHint) */
   if(mgState.proj.pyl){
-    if(empty&&tab!=="python")
+    /* one screen since v260 (academy.js lvOne): the listing is on the desk
+       already, with no tab to point at */
+    if(empty&&tab!=="python"&&!ed.classList.contains("acad"))
       return {el:document.querySelector('#tabs button[data-tab="python"]'),txt:"Tap 🐍 Python",start:true};
     if(empty)return null;
     return {el:$("runBtn"),txt:"Ready? Press ▶ Run",start:false};

@@ -164,8 +164,9 @@ function academyEnter(i){
    tab ▶ had jumped to, and at half height the Blocks tab showed two blocks
    of five with its palette cut. The bubble says the level's own words, the
    💡 sits in it instead of the ?, ↺ ↻ go up to the header beside a 🐍 that
-   swaps the program for its Python (.lv-py). A 🐍 Python lesson
-   (pytrack.js), the Tower, the Cyber Lab and the designer keep their tabs. */
+   swaps the program for its Python (.lv-py). Since v260 the Tower, the
+   Cyber Lab and a 🐍 Python lesson (pytrack.js) are one screen too; only
+   the designer keeps its tabs. */
 const ACAD_SAY={
   t_move:   ["Hi! I'm Robo. Get me to the 🚩!","I only do what my blocks say. Tap ⬆️ Move once for every step."],
   t_turn:   ["The 🚩 is round the corner!","⬆️ Move me along, ↪️ turn me, then ⬆️ Move again."],
@@ -185,9 +186,10 @@ function acadOn(){
 }
 function acadLayout(i){
   const ed=$("editor"), p=mgState&&mgState.proj; if(!ed||!p)return;
-  ed.classList.add("acad");
+  ed.classList.add("acad","desk");
   ed.classList.toggle("acad-core",i<ACADEMY_CORE);
-  ed.classList.remove("ls-pop");
+  ed.classList.remove("ls-pop","lv-mini");
+  lvDesk();
   /* full height, the way the creator borrows it: mgExit hands the
      player's own size back */
   (window.ccSizeFlip||(f=>f()))(()=>ed.classList.add("max"));
@@ -198,14 +200,18 @@ function acadLayout(i){
   acadBoardRoom();
   /* again once the bubble has its words (and its Hebrew) and its height */
   requestAnimationFrame(()=>{ if(acadOn()){ acadBoardRoom(); mgDraw(); acadTail(); } });
-  /* the card is the bubble's ?; its ✕ puts the lesson back */
+  acadCardHook();
+}
+/* the card is the bubble's ?; its ✕ puts the lesson back (the card is
+   drawn afresh for every lesson, so its ✕ is too) */
+function acadCardHook(){
   const x=$("lsClose");
-  if(x)x.addEventListener("click",e=>{
+  if(x&&!x._acad){ x._acad=1; x.addEventListener("click",e=>{
     if(!acadOn())return;
     e.stopImmediatePropagation();
     $("mgLesson").classList.remove("hid"); if(typeof lessonBtn==="function")lessonBtn(false);
     acadCard(false);
-  },true);
+  },true); }
 }
 /* The board's share of the screen is set from the board itself: a 5×3
    lesson and a 13×3 one are not the same height, and the program under
@@ -237,7 +243,10 @@ function acadBoardRoom(){
   /* + the strip mgFitBoard keeps under every board for the time machine */
   /* a level's stars line is on the desk now (lvDesk), not over the board */
   const stars=$("mgStars"), starsH=stars&&bt.contains(stars)?box(stars):0;
-  const h=Math.ceil((parseFloat(cs.paddingTop)||0)+box($("mgSay"),true)+box($("mgCases"))+starsH+board+cvM+64+2);
+  /* the Tower's camera bar and the Cyber Lab's line of codes tried stand
+     under the board: they are room the board does not get (v260) */
+  const bars=box($("t3Bar"))+box($("cyBar"));
+  const h=Math.ceil((parseFloat(cs.paddingTop)||0)+box($("mgSay"),true)+box($("mgCases"))+starsH+bars+board+cvM+64+2);
   /* and never so tall that a block of the lesson is pushed off the screen:
      the blocks tab keeps its row over the program, a program box a couple
      of blocks tall, and the whole palette */
@@ -250,7 +259,7 @@ function acadBoardRoom(){
     +box(row,true)+box($("lvHead"))+60+palH+4;
   /* a small phone gives the board at least this much, and the blocks tab
      scrolls for the rest (css/academy.css) */
-  const floor=Math.ceil((parseFloat(cs.paddingTop)||0)+box($("mgSay"),true)+84+cvM+64);
+  const floor=Math.ceil((parseFloat(cs.paddingTop)||0)+box($("mgSay"),true)+bars+84+cvM+64);
   const v=Math.max(floor,Math.min(h,Math.round(avail*.62),avail-need))+"px";
   if(bt.style.getPropertyValue("--acad-h")!==v){ bt.style.setProperty("--acad-h",v); if(window.mgFitReset)mgFitReset(); }
 }
@@ -260,7 +269,28 @@ function acadSay(main,sub,miss){
   if(s.textContent!==(sub||""))s.textContent=sub||"";
   box.classList.toggle("miss",!!miss);
   if(miss){ box.classList.remove("pop"); void box.offsetWidth; box.classList.add("pop"); }
+  lvSayFold();
   acadTail();
+}
+/* A level's words can run to eight lines (the Cyber Lab's do), and the
+   bubble took the board's room for them: at 390 a Cyber board was 72px.
+   In a level the words fold at three lines, a "More" says so, and a tap on
+   the bubble unfolds them — the board gives room only for what the player
+   asked to read (acadBoardRoom measures the bubble as it is). */
+function lvSayFold(){
+  const box=$("mgSay"), m=$("mgSayMain"), b=$("mgSayMore"); if(!box||!m||!b)return;
+  const open=box.classList.contains("open");
+  box.classList.toggle("fold",open||m.scrollHeight>m.clientHeight+2);
+  b.setAttribute("aria-expanded",open?"true":"false");
+  const t=$("mgSayMoreT"), w=open?"Less":"More";
+  if(t&&t.dataset.w!==w){ t.dataset.w=w; t.textContent=w; }
+}
+function lvSayFlip(){
+  const box=$("mgSay"); if(!box||!box.classList.contains("fold")||!acadOn())return;
+  box.classList.toggle("open");
+  lvSayFold();
+  acadBoardRoom(); if(window.mgFitReset)mgFitReset(); mgDraw(); acadTail();
+  if($("editor").classList.contains("lv-mini"))lvMiniSize();
 }
 function acadIntro(){
   const p=mgState&&mgState.proj; if(!p)return;
@@ -318,21 +348,24 @@ function acadMiss(st){
 function acadRun(){ if(acadOn())acadIntro(); }
 function acadOff(){
   const ed=$("editor"); if(!ed)return;
-  ed.classList.remove("acad","acad-core","ls-pop","acad-lv","lv-py","hn-pop","lv-mini");
+  ed.classList.remove("acad","acad-core","ls-pop","acad-lv","lv-py","hn-pop","lv-mini","desk");
   const bt=$("boardTab"); if(bt){bt.style.removeProperty("--acad-h");bt.style.removeProperty("--lv-mini");bt.style.removeProperty("--lv-k");}
   const bk=$("blocksTab"); if(bk){bk.style.transform="";bk.style.transition="";}
-  const say=$("mgSay"); if(say)say.style.minHeight="";
+  const say=$("mgSay"); if(say){say.style.minHeight="";say.classList.remove("open","fold");}
   lvHome();
 }
 
 /* ---------------- a level is one screen too (v256) ----------------
    mgEnter ends here. Everything but a lesson (academyEnter puts its own
-   layout on after), the Tower's 3D board, the Cyber Lab's keypad, a 🐍
-   lesson that is typed, and the designer (mgEnterCreator takes it off). */
+   layout on after) and the designer (mgEnterCreator takes it off). Since
+   v260 that includes the Tower's 3D board, the Cyber Lab and a 🐍 lesson
+   that is typed: the owner asked for the desk in every minigame. A 🐍
+   lesson has no blocks, so its desk holds the listing (.lv-py, and no 🐍
+   button to leave it), and its bubble keeps the ? for its lesson card. */
 function lvOne(){
   const ed=$("editor"), st=typeof mgState!=="undefined"?mgState:null, p=st&&st.proj;
-  if(!ed||!p||p.tut||p.mode3d||p.cyber||p.pyl||st.creator||p.id==="custom")return;
-  ed.classList.add("acad","acad-lv");
+  if(!ed||!p||p.tut||st.creator||p.id==="custom")return;
+  ed.classList.add("acad","acad-lv","desk");
   ed.classList.remove("acad-core","ls-pop","lv-py","hn-pop","lv-mini");
   lvDesk();
   (window.ccSizeFlip||(f=>f()))(()=>ed.classList.add("max"));
@@ -340,11 +373,15 @@ function lvOne(){
   const hd=ed.querySelector(".v5-head"), x=$("edClose"), btns=lvBtns();
   if(hd&&btns&&x&&btns.parentNode!==hd)hd.insertBefore(btns,x);
   const say=$("mgSay"), hb=$("mgHintBtn");
+  if(say)say.classList.remove("open");
   if(say&&hb&&hb.parentNode!==say)say.appendChild(hb);
-  setTab("board");
+  setTab(p.pyl?"python":"board");
   acadIntro();
   acadBoardRoom();
-  requestAnimationFrame(()=>{ if(acadOn()){ acadBoardRoom(); mgDraw(); acadTail(); } });
+  /* again once the Hebrew layer has rewritten the words: they fold
+     somewhere else */
+  requestAnimationFrame(()=>{ if(acadOn()){ lvSayFold(); acadBoardRoom(); mgDraw(); acadTail(); } });
+  if(p.pyl)acadCardHook();
 }
 /* the header's group: ↺ ↻ and the 🐍, made once */
 function lvBtns(){
@@ -410,9 +447,13 @@ function lvCountSync(n,max){
    program well uncover under themselves is their own colour (--lv-fill),
    never the board. */
 let lvAnims=[];
+/* the desk on screen: the blocks, or the 🐍 listing in their place */
+function lvDeskEl(){ const ed=$("editor"); return ed&&ed.classList.contains("lv-py")?$("pyTab"):$("blocksTab"); }
 function lvMove(d){
   lvAnims.forEach(a=>a.cancel()); lvAnims=[];
-  const bk=$("blocksTab"), pal=$("palette");
+  const bk=lvDeskEl(), py=bk&&bk.id==="pyTab";
+  /* what stays put at the desk's foot: the palette, or the 🐍 keys */
+  const foot=py?[$("pyKeys"),$("pySnips")]:[$("palette")];
   const done=()=>{ if(bk){ bk.classList.remove("lv-moving"); bk.style.removeProperty("--lv-fill"); } lvSelPlace(); };
   if(!bk||Math.abs(d)<1||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)){done();return;}
   const css=getComputedStyle(document.documentElement);
@@ -422,7 +463,7 @@ function lvMove(d){
   bk.classList.add("lv-moving");
   if(d<0)bk.style.setProperty("--lv-fill",Math.ceil(-d)+"px");
   const a=bk.animate([{transform:T(d)},{transform:"none"}],o); lvAnims.push(a);
-  if(pal)lvAnims.push(pal.animate([{transform:T(-d)},{transform:"none"}],o));
+  for(const f of foot)if(f&&f.offsetParent)lvAnims.push(f.animate([{transform:T(-d)},{transform:"none"}],o));
   a.finished.then(()=>{ if(lvAnims[0]===a){ lvAnims=[]; done(); } },()=>{});
 }
 /* how small the board gets, and the room that leaves it: read off the
@@ -439,13 +480,13 @@ function lvMiniSize(){
   return true;
 }
 function lvMini(on){
-  const ed=$("editor"), bt=$("boardTab"), bk=$("blocksTab"), cv=$("mgCanvas");
-  if(!ed||!bt||!bk||!cv||!ed.classList.contains("acad-lv"))return;
+  const ed=$("editor"), bt=$("boardTab"), bk=lvDeskEl(), cv=$("mgCanvas");
+  if(!ed||!bt||!bk||!cv||!ed.classList.contains("desk"))return;
   on=!!on;
   const st=typeof mgState!=="undefined"?mgState:null;
-  /* never while it runs, never under a card or the 🐍 listing: those are
-     about the board, or have the program's room already */
-  if(on&&(!st||st.running||st.sim||ed.classList.contains("hn-pop")||ed.classList.contains("ls-pop")||ed.classList.contains("lv-py")))return;
+  /* never while it runs, never under a card: that is about the board, or
+     has the program's room already */
+  if(on&&(!st||st.running||st.sim||ed.classList.contains("hn-pop")||ed.classList.contains("ls-pop")))return;
   if(ed.classList.contains("lv-mini")===on)return;
   /* where the desk is on screen, mid-slide included: a second tap turns
      it round from there */
@@ -465,7 +506,7 @@ function lvMini(on){
 function lvSelPlace(){
   const ed=$("editor"), bar=$("selActions"), bk=$("blocksTab"), w=$("programWrap");
   if(!ed||!bar||!bk||!w)return;
-  if(!ed.classList.contains("acad-lv")||!bar.classList.contains("show")){
+  if(!ed.classList.contains("desk")||!bar.classList.contains("show")){
     if(bar.style.top){bar.style.top="";bar.style.left="";bar.classList.remove("below");}
     return;
   }
@@ -491,11 +532,18 @@ if($("programWrap")){
   $("programWrap").addEventListener("click",()=>{ if(acadOn())lvMini(true); },true);
   $("programWrap").addEventListener("scroll",()=>{ if($("selActions").classList.contains("show"))lvSelPlace(); },{passive:true});
 }
+/* the 🐍 listing is writing too: its field, its keys, its chips */
+if($("pyTab"))$("pyTab").addEventListener("click",()=>{ if(acadOn())lvMini(true); },true);
 /* a tap on the small board makes it whole, to look */
 if($("mgCanvas"))$("mgCanvas").addEventListener("click",()=>{
   const ed=$("editor"); if(ed&&ed.classList.contains("lv-mini"))lvMini(false);
 });
 if($("mgSayHelp"))$("mgSayHelp").addEventListener("click",()=>acadCard(!$("editor").classList.contains("ls-pop")));
+/* a level's folded words open where they are: a tap on them or on More */
+if($("mgSay"))$("mgSay").addEventListener("click",e=>{
+  if(e.target.closest&&e.target.closest("#mgSayHelp,#mgHintBtn"))return;
+  lvSayFlip();
+});
 window.addEventListener("resize",()=>{ if(acadOn()){ acadBoardRoom(); if(window.mgFitReset)mgFitReset(); mgDraw();
   if($("editor").classList.contains("lv-mini"))lvMiniSize();
   acadTail(); lvSelPlace(); } });
