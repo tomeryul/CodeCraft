@@ -357,7 +357,7 @@ function wedRunAll(){
 /* ---------------- where a 🚶 Walk To goes ----------------
    render.js calls this under the robots, every frame the editor is open
    on the world. The nearest one is looked up at most four times a second
-   (the same search the robot itself will make, findNearestList). */
+   (the same search the robot itself will make, walkNearest). */
 const WED_NEAR={tree:["the nearest tree","העץ הקרוב"],rock:["the nearest rock","הסלע הקרוב"],
   iron:["the nearest iron","הברזל הקרוב"],crystal:["the nearest crystal","הקריסטל הקרוב"],
   water:["the nearest water","המים הקרובים"],market:["the market","השוק"],home:["home","הבית"],
@@ -385,7 +385,7 @@ function wedAimDraw(t){
   const r=R(), k=r.x+","+r.y+","+b.opt;
   if(k!==wedAimCache.k||t-wedAimCache.at>250){
     let p=null;
-    try{ const L=findNearestList(r,b.opt,1); p=L&&L[0]?{x:L[0].x,y:L[0].y}:null; }catch(_){}
+    try{ const L=b.t==='goNear'?walkNearest(r,b.opt):findNearestList(r,b.opt,1)[0]; p=L?{x:L.x,y:L.y}:null; }catch(_){}
     wedAimCache={k,at:t,p};
   }
   const p=wedAimCache.p; if(!p)return;

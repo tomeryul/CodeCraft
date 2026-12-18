@@ -76,32 +76,86 @@ function useEnergy(r,cost){
   if((r.energy||0)<c){r.blocked=true;r.tired=true;mentorFlag("tired");robotMoment(r,"slump");return false;}
   r.energy-=c;r.tired=false;return true;
 }
+/* ---------------- the moment the tool lands ----------------
+   What an action DOES is settled on its tick: the bag, the node's hits,
+   the coins. The rules never wait for a picture. What it LOOKS like waits
+   for the tool: the chips, the "+1", the sound and the node going happen
+   at the clip's contact (its hit, grab, splash or place in robot-rig.js),
+   not as the swing begins. They used to come first, and the axe landed
+   on a tree that was already gone. */
+const CONTACT={hit:1,grab:1,splash:1,place:1,coins:1};
+const fxDue=[];
+// ms from now until r's clip makes contact, 0 if it has none (or no clip)
+function contactIn(r){
+  const A=r.anim;
+  if(!A||A.keep||typeof RIG_OF==="undefined"||!window.CC_RIG)return 0;
+  const c=CC_RIG.anim[RIG_OF[A.type]], ev=c&&c.ev&&c.ev.find(e=>CONTACT[e[1]]);
+  if(!ev||typeof animMs!=="function")return 0;
+  const ms=animMs(A.type,robotStepMs(r),r,A)*ev[0]-(performance.now()-A.t0);
+  return ms>8?ms:0;
+}
+/* run fn when r's tool lands: at once inside a night (nothing is drawn,
+   and every sound and pop is muted there) or when no clip is playing */
+function atContact(r,fn){
+  const ms=(typeof nightBusy!=="undefined"&&nightBusy)?0:contactIn(r);
+  if(!ms){fn();return 0;}
+  fxDue.push({at:performance.now()+ms,fn});
+  return ms;
+}
+/* loop.js, every frame. One that is a second late (a hidden tab) is
+   dropped: a pop from a minute ago is not news */
+function fxFlush(){
+  if(!fxDue.length&&!nodeGhosts.size&&!nodeHidden.size)return;
+  const t=performance.now();
+  for(let i=0;i<fxDue.length;){
+    const f=fxDue[i];
+    if(t<f.at){i++;continue;}
+    fxDue.splice(i,1);
+    if(t-f.at<1000)try{f.fn();}catch(_){}
+  }
+  for(const [k,g] of nodeGhosts)if(t>g.until+GHOST_FADE)nodeGhosts.delete(k);
+  for(const [k,v] of nodeHidden)if(t>=v)nodeHidden.delete(k);
+}
+/* A node, gift or item taken by this action is off the map at once, but
+   it is still DRAWN until the tool reaches it, and then fades (render.js).
+   Something put down is the other way round: on the map at once, drawn
+   from the moment the hands let go. */
+const nodeGhosts=new Map(), nodeHidden=new Map(), GHOST_FADE=180;
+function nodeGhost(k,o,ms){ if(ms>0)nodeGhosts.set(k,{o,until:performance.now()+ms}); }
+function nodeShowAt(k,ms){ if(ms>0)nodeHidden.set(k,performance.now()+ms); }
 // hit a resource node ahead; harvest only when its HP reaches 0 (so gathering needs repetition/loops)
 function hitNode(r,a,k,o){
   if(bagCount(r)>=r.cap){r.blocked=true;sfxIf(r,150,.05);mentorFlag("bagFull");robotMoment(r,"stuff");return;}
   if(!useEnergy(r,5))return;
   if(o.hp===undefined)o.hp=NODE_HP[o.type]||1;
-  o.hp--;r.pop=1;
-  burst(a.x,a.y,o.type==="tree"?"leaf":o.type==="crystal"?"sparkle":"stone");
-  sfxIf(r,o.type==="tree"?300:210,.04);
-  if(o.hp>0){addPop(a.x,a.y,o.type==="tree"?"🪓":"⛏️");return;}
+  o.hp--;
+  const tree=o.type==="tree";
+  const hit=()=>{r.pop=1;burst(a.x,a.y,tree?"leaf":o.type==="crystal"?"sparkle":"stone");sfxIf(r,tree?300:210,.04);};
+  if(o.hp>0){atContact(r,()=>{hit();addPop(a.x,a.y,tree?"🪓":"⛏️");});return;}
   const got=NODE_YIELD[o.type];
   objects.delete(k);
   // a seam's node is gone when it is mined — only the world's own nodes regrow
-  if(!o.lode)respawnQ.push({at:now+NODE_RESPAWN[o.type]*(o.type==="tree"&&typeof villageTreeMul==="function"?villageTreeMul():1),x:a.x,y:a.y,type:o.type});
-  r.inv[got]++;totals.collected++;addPop(a.x,a.y,"+1 "+RES[got].em);
+  if(!o.lode)respawnQ.push({at:now+NODE_RESPAWN[o.type]*(tree&&typeof villageTreeMul==="function"?villageTreeMul():1),x:a.x,y:a.y,type:o.type});
+  r.inv[got]++;totals.collected++;
   addXP(o.type==="crystal"?4:2);qProg("collect",got);
-  const sk=o.type==="tree"?"wood":"mine";
+  const sk=tree?"wood":"mine";
   skillXP(sk,o.type==="crystal"?6:o.type==="iron"?4:3);
-  if(bagCount(r)<r.cap&&Math.random()<skills[sk].lvl*.06){r.inv[got]++;totals.collected++;addPop(a.x,a.y,"✨ +1 "+RES[got].em);}
-  sfxIf(r,660,.06);checkUnlocks();
+  const lucky=bagCount(r)<r.cap&&Math.random()<skills[sk].lvl*.06;
+  if(lucky){r.inv[got]++;totals.collected++;}
+  nodeGhost(k,o,atContact(r,()=>{
+    hit();addPop(a.x,a.y,"+1 "+RES[got].em);
+    if(lucky)addPop(a.x,a.y,"✨ +1 "+RES[got].em);
+    sfxIf(r,660,.06);
+  }));
+  checkUnlocks();
 }
 function scoopWater(r,a,k){
   if(bagCount(r)>=r.cap){r.blocked=true;sfxIf(r,150,.05);mentorFlag("bagFull");robotMoment(r,"stuff");return;}
   if(!inB(a.x,a.y)||terrain[k]!==T_WATER||(objects.get(k)&&objects.get(k).type==="bridge")){r.blocked=true;return;}
   if(!useEnergy(r,4))return;
-  r.inv.water=(r.inv.water||0)+1;totals.collected++;r.pop=1;addPop(a.x,a.y,"+1 💧");burst(a.x,a.y,"sparkle");
-  addXP(1);qProg("collect","water");skillXP("agility",1);sfxIf(r,720,.05);checkUnlocks();
+  r.inv.water=(r.inv.water||0)+1;totals.collected++;
+  atContact(r,()=>{r.pop=1;addPop(a.x,a.y,"+1 💧");burst(a.x,a.y,"sparkle");sfxIf(r,720,.05);});
+  addXP(1);qProg("collect","water");skillXP("agility",1);checkUnlocks();
 }
 let mgRobot=null, mgState=null; // active build-project challenge; editor targets mgRobot while set
 const R=()=>mgRobot||robots[selRobot];

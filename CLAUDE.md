@@ -814,6 +814,32 @@ only through `mgRunTick`, the timer, so ⏭ Step and every test that
 calls `mgTick` itself still get one action per call. A clip is timed to
 the tick it plays in; squeeze the tick and the clip turns into a blink.
 
+**What an action looks like waits for the tool** (v261, the owner: "the
+animation doesn't line up"). The rules settle on the tick — the bag, the
+node's hits, the coins — but the chips, the "+1", the sound and the node
+going wait for the clip's contact (its first `hit`/`grab`/`splash`/
+`place`/`coins` in `CC_RIG.anim`): `atContact(r,fn)` in `robot.js`,
+flushed by `fxFlush` every frame. A node taken by the action is off the
+map at once and still DRAWN until then (`nodeGhost`); something put down
+is on the map at once and drawn from then (`nodeShowAt`). Inside a night
+nothing waits. A new world effect of an action goes through `atContact`.
+A Rest of n is `n*REST_TICKS` ticks and its clip is exactly that long
+(`r.anim.ms`; it was one tick under a 1.4s clip, so the robot walked off
+asleep), and a clip of standing work (`STAND_CLIPS`, `render.js`) ends
+the moment the robot sets off walking; only a kept moment rides a walk.
+
+**🚶 Walk To searches the whole map, on foot** (`walkNearest`,
+`interpreter.js`): one breadth-first walk out from the robot over what IT
+can stand on, so the first one met is the nearest reachable. It looked 14
+tiles each way: the owner's Rocky stood still with the iron across the
+map, and a Walk To the chest that missed made the Drop after it put the
+load on the grass, a log where each tree had stood. What a Drop puts on
+bare ground lies there `ITEM_LIFE_MS` (a minute, fading over the last
+`ITEM_FADE_MS`; saved as `goneIn`), a respawn due on a tile with an item
+waits for it, and `worldTidy` queues back any node of the seed that is
+neither on the map nor on its way (a chest or a building on the spot keeps
+it). `test/robot-life.js`.
+
 An action can turn into a MOMENT, and the moment is what plays:
 `robotMoment(r,type)` (`robot.js`) replaces `r.anim`, and `RIG_OF` in
 `render.js` maps it to a clip. A step off the map is `edge` (a bump, and

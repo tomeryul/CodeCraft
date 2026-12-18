@@ -134,6 +134,18 @@ function worldTidy(){
     if(o.lode||stray(k,o.type)){objects.delete(k);gone++;}
   }
   respawnQ=respawnQ.filter(e=>!stray(key(e.x,e.y),e.type));
+  /* A node of the world that is neither on the map nor on its way back
+     comes back. Until v261 a respawn that found a dropped item on its tile
+     was thrown away, so every log a robot put down where a tree had stood
+     took that tree off the map for good. Anything else standing there now
+     (a chest, a floor, a building) keeps its place. */
+  const coming=new Set(respawnQ.map(e=>key(e.x,e.y)));
+  for(const [k,o] of base){
+    if(!NODE_YIELD[o.type]||coming.has(k))continue;
+    const here=objects.get(k);
+    if(here&&here.type!=="item")continue;
+    respawnQ.push({at:now+2000+Math.random()*NODE_RESPAWN[o.type],x:k%W,y:(k/W)|0,type:o.type});
+  }
   /* one building per finished build project: replaying one used to add
      another copy beside home each time (challenges.js mgSuccess) */
   const seenBuild=new Set();

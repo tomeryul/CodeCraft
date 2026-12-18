@@ -3,7 +3,7 @@
 /* Bumped with sw.js on every deploy, and shown at the bottom of Settings.
    A player reporting "this change is not there" and a build number in the
    same screenshot answers, in one look, whether they are even running it. */
-const CC_BUILD="v260";
+const CC_BUILD="v261";
 const W=80, H=80, TILE=48;
 const DX=[0,1,0,-1], DY=[-1,0,1,0];
 const T_WATER=0,T_SAND=1,T_GRASS=2,T_ROCKY=3;
@@ -20,6 +20,15 @@ const ROBOT_STEP_MS=420, WORK_TICKS=1.5;
 const WORK_ACTS={collect:WORK_TICKS,chop:WORK_TICKS,mine:WORK_TICKS,scoop:WORK_TICKS,
   drop:WORK_TICKS,build:WORK_TICKS,bump:WORK_TICKS,edge:WORK_TICKS,
   teeter:2.2,stuff:2.4,slump:2,sell:2.2};
+/* A Rest of n is a nap of n*REST_TICKS ticks, and its clip lasts exactly
+   that long (interpreter.js, render.js animMs). It was one tick under a
+   clip of 1.4s, so a robot fell asleep and walked off asleep. */
+const REST_TICKS=2;
+/* What a Drop puts down on bare ground lies there this long (world ms),
+   fading over the last ITEM_FADE_MS, and is gone (loop.js). It used to
+   stay for ever, and a respawn that found it on its tile was thrown away,
+   so a robot dropping one log at a time took the map's trees with it. */
+const ITEM_LIFE_MS=60000, ITEM_FADE_MS=6000;
 /* A full bag is heavy: the robot slogs home this much slower. The walk it
    plays says so (the rig's "heavy"), and so does the clock. */
 const HEAVY_SLOW=1.25;

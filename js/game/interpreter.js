@@ -197,25 +197,33 @@ function doAction(r,b){
     case "turnL": r.dir=(r.dir+3)%4; break;
     case "turnR": r.dir=(r.dir+1)%4; break;
     case "wait": r.wait=Math.max(0,(b.n|0)-1); break;
-    case "rest":
-      r.energy=Math.min(MAX_ENERGY,(r.energy||0)+30*Math.max(1,b.n|0));
-      r.wait=Math.max(0,(b.n|0)-1);r.tired=false;r.pop=1;
+    case "rest":{
+      /* a nap is REST_TICKS ticks for every 1 of its number, and the clip is
+         exactly that long: it used to be one tick under a clip three times
+         longer, so the robot was still asleep while it walked away */
+      const n=Math.max(1,b.n|0);
+      r.energy=Math.min(MAX_ENERGY,(r.energy||0)+30*n);
+      r.wait=n*REST_TICKS-1;r.tired=false;
+      if(r.anim&&r.anim.type==="rest"&&!r.anim.keep)r.anim.ms=robotStepMs(r)*n*REST_TICKS*.97;
       if(sfxIf)sfxIf(r,420,.05);
-      break;
+      break;}
     case "collect":{
       // generic gather: dropped items, treasure, chop trees, mine rocks/ore, scoop water
       if(o&&o.type==="gift"){
         objects.delete(k);
         const c2=30+Math.floor(Math.random()*40);
-        coins+=c2;addXP(20);addPop(a.x,a.y,"🎁 +"+c2+" 🪙");burst(a.x,a.y,"coin");
-        coinFlash();qProg("gift");r.pop=1;sfxIf(r,880,.1);updateHud();break;
+        coins+=c2;addXP(20);qProg("gift");updateHud();
+        nodeGhost(k,o,atContact(r,()=>{addPop(a.x,a.y,"🎁 +"+c2+" 🪙");burst(a.x,a.y,"coin");coinFlash();r.pop=1;sfxIf(r,880,.1);}));
+        break;
       }
       if(o&&o.type==="item"){
         if(bagCount(r)>=r.cap){r.blocked=true;mentorFlag("bagFull");robotMoment(r,"stuff");break;}
         const space=r.cap-bagCount(r), take=Math.min(space,o.n);
-        r.inv[o.item]+=take;o.n-=take;if(o.n<=0)objects.delete(k);
-        totals.collected+=take;r.pop=1;addPop(a.x,a.y,"+"+take+" "+RES[o.item].em);
-        addXP(take);qProg("collect",o.item);sfxIf(r,660,.06);break;
+        r.inv[o.item]+=take;o.n-=take;
+        totals.collected+=take;addXP(take);qProg("collect",o.item);
+        const ms=atContact(r,()=>{r.pop=1;addPop(a.x,a.y,"+"+take+" "+RES[o.item].em);sfxIf(r,660,.06);});
+        if(o.n<=0){objects.delete(k);nodeGhost(k,o,ms);}
+        break;
       }
       if(o&&NODE_YIELD[o.type]&&!(o.type==="tree"&&o.stage<2)){hitNode(r,a,k,o);break;}
       if(inB(a.x,a.y)&&terrain[k]===T_WATER&&!(o&&o.type==="bridge")){scoopWater(r,a,k);break;}
@@ -230,7 +238,8 @@ function doAction(r,b){
       break;}
     case "scoop": scoopWater(r,a,k); break;
     case "drop":{
-      if(o&&o.type==="chest"){ for(const res in r.inv){stash[res]=(stash[res]||0)+r.inv[res];r.inv[res]=0;} r.pop=1;addPop(r.x,r.y,"🏦");sfxIf(r,500,.06);updateHud(); break;}
+      if(o&&o.type==="chest"){ for(const res in r.inv){stash[res]=(stash[res]||0)+r.inv[res];r.inv[res]=0;} updateHud();
+        atContact(r,()=>{r.pop=1;addPop(r.x,r.y,"🏦");sfxIf(r,500,.06);}); break;}
       if(o&&o.type==="market"){ sellInv(r); break;}
       /* the village's build site takes what the next building still needs */
       if(o&&o.type==="site"){ if(typeof villageDrop==="function")villageDrop(r,a.x,a.y); else r.blocked=true; break;}
@@ -238,8 +247,11 @@ function doAction(r,b){
       const it=order.find(x=>r.inv[x]>0);
       if(!it){r.blocked=true;break;}
       if(!inB(a.x,a.y)||terrain[k]===T_WATER){r.blocked=true;break;}
-      if(!o){objects.set(k,{type:"item",item:it,n:1});r.inv[it]--;}
-      else if(o.type==="item"&&o.item===it){o.n++;r.inv[it]--;}
+      /* put down on the grass it lies there ITEM_LIFE_MS, then is gone
+         (loop.js): a program whose Walk To missed the chest used to cover
+         the map, a log at a time, and every log took a tree's place */
+      if(!o){objects.set(k,{type:"item",item:it,n:1,until:now+ITEM_LIFE_MS});r.inv[it]--;nodeShowAt(k,atContact(r,()=>{}));}
+      else if(o.type==="item"&&o.item===it){o.n++;o.until=now+ITEM_LIFE_MS;r.inv[it]--;}
       else r.blocked=true;
       break;}
     case "build":{
@@ -338,16 +350,11 @@ function doAction(r,b){
       // deliberate case: holding a spot you are not walking to yet.
       const aim=aimOf(r,b);
       if(!aim){r.blocked=true;break;}
-      const cands=findNearestList(r,aim,6);
-      let done=false;
-      for(const c of cands){
-        const ck=key(c.x,c.y);
-        if(Math.abs(r.x-c.x)+Math.abs(r.y-c.y)===1){faceTo(r,c.x,c.y);r.path=null;r.faceAfter=null;setClaim(r,ck);done=true;break;}
-        const p=pathTo(r,c.x,c.y);
-        if(p&&p.length){r.path=p;r.faceAfter={x:c.x,y:c.y};setClaim(r,ck);done=true;break;}
-        if(p){faceTo(r,c.x,c.y);setClaim(r,ck);done=true;break;} // already adjacent by another route
-      }
-      if(!done)r.blocked=true;   // nothing of that kind, or every one walled off
+      const c=walkNearest(r,aim);
+      if(!c){r.blocked=true;break;}   // nothing of that kind it can reach, anywhere
+      setClaim(r,key(c.x,c.y));
+      if(c.path.length){r.path=c.path;r.faceAfter={x:c.x,y:c.y};}
+      else{faceTo(r,c.x,c.y);r.path=null;r.faceAfter=null;}
       break;}
     case "sellAll":{
       if(Math.abs(r.x-marketPos.x)<=2&&Math.abs(r.y-marketPos.y)<=2)sellInv(r);
@@ -392,10 +399,11 @@ function sellInv(r){
   sum=Math.round(sum*(1+skills.trade.lvl*.02)); // trading skill perk
   if(sum>0){
     skillXP("trade",Math.ceil(sum/4));
-    coins+=sum;totals.earned+=sum;addPop(r.x,r.y,"+"+sum+" 🪙");burst(r.x,r.y,"coin");r.pop=1;robotMoment(r,"sell");
+    coins+=sum;totals.earned+=sum;robotMoment(r,"sell");
     if(typeof noteEarning==="function")noteEarning(sum);
-    queueSaleToast(sum);coinFlash();addXP(Math.ceil(sum/2));qProg("earn",null,sum);
-    sfx(880,.09);sfx(1100,.09,.1);checkUnlocks();updateHud();
+    queueSaleToast(sum);addXP(Math.ceil(sum/2));qProg("earn",null,sum);
+    atContact(r,()=>{addPop(r.x,r.y,"+"+sum+" 🪙");burst(r.x,r.y,"coin");r.pop=1;coinFlash();sfx(880,.09);sfx(1100,.09,.1);});
+    checkUnlocks();updateHud();
   }
 }
 /* A sale is already said where it happens: "+16 🪙" over the robot, the
@@ -446,9 +454,10 @@ function confetti(){
 // rather than standing still, so a naive program never deadlocks on a busy map.
 function findNearest(r,what){
   let best=null,bd=1e9,anyBest=null,anyBd=1e9;
-  const R2=14;
-  for(let dy=-R2;dy<=R2;dy++)for(let dx=-R2;dx<=R2;dx++){
-    const x=r.x+dx,y=r.y+dy;if(!inB(x,y))continue;
+  /* the whole map: it looked 14 tiles each way, and anything past that
+     did not exist */
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const dx=x-r.x,dy=y-r.y;
     const k=key(x,y);
     const o=objects.get(k);if(!o)continue;
     let ok=false;
@@ -463,32 +472,21 @@ function findNearest(r,what){
   }
   return best||anyBest;
 }
-// Every candidate in range, nearest first, with the ones nobody has called ranked
-// ahead of the ones somebody has. 🧭 Go To Nearest walks this list until one of
-// them is actually REACHABLE, so a tree behind a wall you built (or on the far
-// side of the lake) makes the robot pick the next one instead of giving up.
+// Every candidate on the map, nearest as the crow flies first, with the ones
+// nobody has called ranked ahead of the ones somebody has. Walk To itself
+// asks walkNearest, which walks; this is the plain list.
 function findNearestList(r,what,max){
   const out=[];
-  const R2=14;
   // 💧 water is terrain, not an object; 🏪 market and 🏠 home are fixed places.
-  // Everything else is an object on a tile.
-  for(let dy=-R2;dy<=R2;dy++)for(let dx=-R2;dx<=R2;dx++){
-    const x=r.x+dx,y=r.y+dy;if(!inB(x,y))continue;
-    const k=key(x,y);
-    let ok;
-    if(what==="water")ok=terrain[k]===T_WATER&&!(objects.get(k)||{type:0}).type;
-    else{
-      const o=objects.get(k);
-      if(!o)continue;
-      ok=(what==="tree")?(o.type==="tree"&&o.stage===2):(o.type===what);
-    }
-    if(!ok)continue;
+  // Everything else is an object on a tile. The whole map, as findNearest.
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const dx=x-r.x,dy=y-r.y, k=key(x,y);
+    if(!isAim(what,k))continue;
     const d=Math.abs(dx)+Math.abs(dy);
     if(d<=0)continue;
     out.push({x,y,d,taken:claimedByOther(r,k)?1:0});
   }
-  // the market and home are single known spots — reachable from anywhere, not
-  // just inside the 14-tile scan window
+  // the market and home are single known spots
   if(what==="market"&&!out.length&&marketPos)out.push({x:marketPos.x,y:marketPos.y,d:0,taken:0});
   if(what==="home"&&!out.length&&homePos)out.push({x:homePos.x,y:homePos.y,d:0,taken:0});
   // …and so is the village's build site, however far the robot has wandered
@@ -498,20 +496,62 @@ function findNearestList(r,what,max){
   out.sort((a,b)=>a.taken-b.taken||a.d-b.d);
   return out.slice(0,max||6);
 }
+/* is the tile k what a Walk To of `what` is looking for? */
+function isAim(what,k){
+  if(what==="water")return terrain[k]===T_WATER&&!(objects.get(k)||{type:0}).type;
+  const o=objects.get(k);
+  if(!o)return false;
+  return what==="tree"?(o.type==="tree"&&o.stage===2):o.type===what;
+}
+/* Where a Walk To goes: one breadth-first walk out from the robot over the
+   ground IT can stand on (canWalk with the robot: Tipi's water, Zoom's
+   air), so the first one met is the nearest on foot, anywhere on the map,
+   and always one it can reach. Nobody else's call first; if every one is
+   called, the nearest anyway, so a fleet never stands still.
+   It used to look 14 tiles each way and then try the six nearest as the
+   crow flies. The iron at the far end of the map, or the chest back home,
+   did not exist: Walk To was blocked, the robot stood still, and the Drop
+   after it put the load down on the grass. {x,y,path} or null. */
+function walkNearest(r,what){
+  const N=W*H, start=key(r.x,r.y);
+  const prev=new Int32Array(N).fill(-2), q=new Int32Array(N);
+  let h=0,t=0,called=null;
+  q[t++]=start;prev[start]=-1;
+  const out=(x,y,c)=>{const path=[];while(c!==start&&c>=0){path.unshift({x:c%W,y:(c/W)|0});c=prev[c];}return {x,y,path};};
+  while(h<t){
+    const c=q[h++], cx=c%W, cy=(c/W)|0;
+    for(let d=0;d<4;d++){
+      const nx=cx+DX[d], ny=cy+DY[d];
+      if(!inB(nx,ny))continue;
+      const nk=key(nx,ny);
+      if(nk===start||!isAim(what,nk))continue;
+      if(!claimedByOther(r,nk))return out(nx,ny,c);
+      if(!called)called={x:nx,y:ny,c};
+    }
+    for(let d=0;d<4;d++){
+      const nx=cx+DX[d], ny=cy+DY[d];
+      if(!inB(nx,ny))continue;
+      const nk=key(nx,ny);
+      if(prev[nk]!==-2||!canWalk(nx,ny,r))continue;
+      prev[nk]=c;q[t++]=nk;
+    }
+  }
+  return called?out(called.x,called.y,called.c):null;
+}
 function pathTo(r,tx,ty){
-  // BFS to any tile adjacent to (tx,ty)
-  const seen=new Uint8Array(W*H), prev=new Int32Array(W*H).fill(-1);
-  const q=[key(r.x,r.y)];seen[q[0]]=1;
-  let found=-1,n=0;
-  while(q.length&&n++<6000){
-    const c=q.shift(), cx=c%W, cy=(c/W)|0;
+  // BFS to any tile adjacent to (tx,ty), over the whole map
+  const seen=new Uint8Array(W*H), prev=new Int32Array(W*H).fill(-1), q=new Int32Array(W*H);
+  let qh=0,qt=0;q[qt++]=key(r.x,r.y);seen[q[0]]=1;
+  let found=-1;
+  while(qh<qt){
+    const c=q[qh++], cx=c%W, cy=(c/W)|0;
     if(Math.abs(cx-tx)+Math.abs(cy-ty)===1){found=c;break;}
     for(let d=0;d<4;d++){
       const nx=cx+DX[d],ny=cy+DY[d];
       if(!inB(nx,ny))continue;
       const nk=key(nx,ny);
       if(seen[nk]||!canWalk(nx,ny,r))continue;
-      seen[nk]=1;prev[nk]=c;q.push(nk);
+      seen[nk]=1;prev[nk]=c;q[qt++]=nk;
     }
   }
   if(found<0)return null;
