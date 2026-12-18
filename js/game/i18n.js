@@ -1643,6 +1643,8 @@ const SCOPED=[
   ["#orders",        {"pipeline":"פס ייצור","parallel":"במקביל"}],
   /* 🏷️ a function's inputs, in the row over the program */
   ["#routineTabs",   {"inputs":"קלטים"}],
+  /* the head of a level's desk: "4 / 11 blocks", the number its own node */
+  ["#lvCount",       {"blocks":"בלוקים"}],
   /* 🚚 Move here relocates a piece; the global "Move" is the block, קדימה */
   ["#objMenu",       {"Move":"הזז"}],
   [".sk-nm",         {"Woodcutting":"כריתת עצים","Mining":"כרייה","Agility":"זריזות","Building":"בנייה","Trading":"מסחר"}],

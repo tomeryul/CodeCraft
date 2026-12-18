@@ -175,7 +175,9 @@ const tap = async (pg, sel) => {
   });
   ck('a block\'s − n + are at least 40x34', S5.steppers.length >= 2 && S5.steppers.every(([w, h]) => w >= 40 && h >= 34), S5.steppers);
   ck('and the 🔁 row stays a short row (under 48)', S5.loopRow[1] < 48, S5.loopRow);
-  ck('a picked block\'s actions are at least 44x46', S5.sel.length === 6 && S5.sel.every(([w, h]) => w >= 44 && h >= 46), S5.sel);
+  /* five: since v259 a level's menu floats over the block and leaves out
+     📌 until something has been copied (test/level-desk.js) */
+  ck('a picked block\'s actions are at least 44x46', S5.sel.length >= 5 && S5.sel.every(([w, h]) => w >= 44 && h >= 46), S5.sel);
   ck('the header\'s buttons are 44', S5.head.length >= 4 && S5.head.every(([w, h]) => w >= 44 && h >= 44), S5.head);
   ck('every block in the palette is 44 tall', S5.pal.length > 0 && S5.pal.every(([, h]) => h >= 44), S5.pal);
 

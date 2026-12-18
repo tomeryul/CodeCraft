@@ -131,7 +131,8 @@ silent on an iPhone.
 can be (`css/apple.css`, "targets a finger can hit", v256): a block's
 − n + 40×34 with its row's padding giving way, so a 🔁 row is 44 tall; the
 bar of a picked block's actions six equal 46-tall buttons with its line on
-a row of its own; a level's header squares 44; the palette's blocks 44 tall.
+a row of its own (in a level, a floating menu of 46×46 squares, 📌 only once
+something is copied); a level's header squares 44; the palette's blocks 44 tall.
 The time machine's ‹ › stay 40 — the strip under the board is one 64px row.
 
 **Answer the three accessibility settings.** `prefers-reduced-motion`,
@@ -248,6 +249,30 @@ in editor.js; the world has its ＋ seams): it is picked as it lands
 (`selAuto`), its bar shows only "Tap Repeat again when it has all its
 blocks." (`#selActions.auto`), and a tap on it or on the program's empty
 space lets go.
+
+**A level's program is written on a desk, and the board steps back while
+it is** (v259, chosen by the owner from mock-ups, "C";
+`/mnt/project-files/level-desk-sketch`). His phone (440x956) showed 3 of a
+nine-block program once a block was picked, a 390 phone none. The desk is
+`#blocksTab` as a surface of its own (`css/academy.css`) running down to ▶:
+`lvDesk` puts `#lvHead` at its top with the count ("9 / 11 blocks", the
+number its own node for the Hebrew) and moves `#mgStars` there from over the
+board (`lvHome` puts it back). A tap on the palette or the program is
+writing: `lvMini(true)` puts `.lv-mini` on, and the board is the SAME canvas
+drawn smaller by `transform:scale(--lv-k)` from its top — `mgFitBoard` keeps
+fitting it to `--acad-h`, so it never refits, blurs or jumps back a different
+size. ▶, ⏭ (`mgRun`/`mgStep`) and a tap on the small board make it whole; a
+hint card, the lesson card or the 🐍 listing has it whole while up (the CSS
+asks `:not(.hn-pop)…` and `lvMini` refuses). Only the desk's TOP moves —
+the palette and ▶ stay put, on the way too: `lvMove` slides the desk from
+where it was and its palette the other way, and the palette (above the
+program well) and the action bar (above the desk) cover what overhangs;
+going down, `--lv-fill` paints what the desk and the well uncover in their
+own colour. A picked block's actions float over it (`lvSelPlace`, called
+from `updateSelUI`): above the block, or under it where there is no room,
+with a tail; hidden while it runs, slides or a block is carried; the line
+under them only for `.auto`. The program's click listener is a CAPTURE one —
+a block's own tap handler stops the click. `test/level-desk.js`.
 
 **The language is the device's** until the player picks one: `langDevice`
 (`save.js`) reads `navigator.languages`, and nothing is stored until the
