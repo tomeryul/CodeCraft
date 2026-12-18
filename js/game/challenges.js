@@ -1127,6 +1127,14 @@ function mgFitBoard(aspect,cols,rows){
     const v=parseFloat(panel.parentNode.style.getPropertyValue("--acad-h"));
     if(v)ph=Math.min(ph,v-(panel.parentNode.offsetHeight-panel.parentNode.clientHeight));
   }
+  /* a level's board that stepped back while the program is written
+     (academy.js lvMini) is the same board, drawn smaller by a transform:
+     it is fitted to the room it has when it is whole, never to the strip
+     it shrank into, or it would shrink twice */
+  else if(one&&one.classList.contains("lv-mini")&&panel.parentNode){
+    const v=parseFloat(panel.parentNode.style.getPropertyValue("--acad-h"));
+    if(v)ph=v-(panel.parentNode.offsetHeight-panel.parentNode.clientHeight);
+  }
   if(ph<40)return;
   /* every row's margins too, and the board's own, and the tab's padding:
      a flat "-8" stood in for 16px of them, and the strip under the board
@@ -2269,6 +2277,7 @@ function mgUpdateCount(){
   const el=$("mgCount");
   el.textContent="🧩 "+n+"/"+mgState.proj.maxBlocks;
   el.style.color=over?"#ff5d73":"";
+  if(typeof lvCountSync==="function")lvCountSync(n,mgState.proj.maxBlocks);   // the desk's own count (academy.js)
   if(window.tmProg)tmProg();     // a recording of the old program is not this program's
   if(typeof bugHuntSync==="function")bugHuntSync();   // 🐞 a bug level's line under the board
   if(window.hintSync)hintSync();     // 💡 what a hint said was about the old program
@@ -2347,6 +2356,7 @@ function mgStep(){
     const prog=mgRobot.program;
     if(!progSize(mgRobot)){toast(st.proj.pyl?"🐍 Type your program first!":"🧩 Add some blocks first!");return;}
     setTab("board");
+    if(typeof lvMini==="function")lvMini(false);   // the board is whole again to watch the run (academy.js)
     if(window.hintRunStart)hintRunStart();
     st.cases=mgCases(st.proj);st.ci=0;st.results=[];st.failMsg=null;st.failAt=-1;st.costs=[];
     st.stepping=true;
@@ -2430,6 +2440,7 @@ function mgRun(){
   if(typeof acadRun==="function")acadRun();   // a lesson's bubble goes back to the lesson's words
   mgState.runSize=n;                    // what this run is worth in ⭐ (stars.js)
   setTab("board"); // watch the robot build
+  if(typeof lvMini==="function")lvMini(false);   // the board is whole again to watch the run (academy.js)
   if(window.hintRunStart)hintRunStart();
   mgState.cases=mgCases(mgState.proj);
   mgState.ci=0;mgState.results=[];mgState.failMsg=null;mgState.failAt=-1;mgState.costs=[];

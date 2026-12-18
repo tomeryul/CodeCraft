@@ -154,6 +154,7 @@ function updateSelUI(){
   }else{bar.classList.remove("show");bar.classList.remove("auto");}
   if(!selBlock||selAuto!==selBlock.uid)selAuto=null;
   updatePasteBtn();
+  if(typeof lvSelPlace==="function")lvSelPlace();   // in a level the bar floats over its block (academy.js)
 }
 
 /* ---- copy / paste blocks ---- */
