@@ -221,7 +221,10 @@ const tap = async (pg, sel) => {
       && $('mgHintBtn').parentNode.id === 'mgPanel';
     mgNewChallenge(); await wait(300); out.creator = !lv() && tabs(); mgExit(false); await wait(200);
     academyEnter(0); await wait(300); out.lesson = $('editor').classList.contains('acad') && !lv(); mgExit(false); await wait(200);
-    if (typeof pyTrackEnter === 'function') { pyTrackEnter(0); await wait(300); out.pyl = !lv(); mgExit(false); await wait(200); } else out.pyl = true;
+    /* since v260 a 🐍 lesson is one screen too, its listing on the desk */
+    if (typeof pyTrackEnter === 'function') { pyTrackEnter(0); await wait(300);
+      out.pyl = lv() && !tabs() && $('editor').classList.contains('lv-py') && $('pyTab').offsetParent !== null;
+      mgExit(false); await wait(200); } else out.pyl = true;
     if (typeof PROJECTS !== 'undefined' && PROJECTS.length) {
       const p = PROJECTS.find(x => !x.mode3d && !x.cyber && !x.t3);
       if (p) { mgEnter(p); await wait(300); out.build = lv() && !tabs(); mgExit(false); await wait(200); } else out.build = true;
@@ -235,7 +238,7 @@ const tap = async (pg, sel) => {
   ck('leaving a level puts the world\'s editor back as it was', K.worldClean, K);
   ck('the designer keeps its tabs', K.creator, K);
   ck('an Academy lesson keeps its own one screen', K.lesson, K);
-  ck('a 🐍 Python lesson keeps its own layout', K.pyl, K);
+  ck('a 🐍 Python lesson is one screen, its listing where the blocks would be', K.pyl, K);
   ck('a build project is one screen too', K.build, K);
   ck('in the world a new Repeat waits for a ＋ as before', K.worldNoAuto, K);
 

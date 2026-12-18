@@ -227,11 +227,16 @@ what is left to chop or collect), never by a toast as well.
 
 **A level is one screen too** (v256, chosen by the owner from mock-ups):
 `lvOne()` (academy.js), called at the end of `mgEnter`, puts `.acad` and
-`.acad-lv` on every level PLAYED on a flat board — chapter levels, build
-projects, community, friends' and your own. Not a lesson (academyEnter
-does its own), the Tower (`mode3d`), the Cyber Lab (`cyber`), a 🐍 lesson
-(`pyl`) or the designer (`mgEnterCreator` calls `acadOff`). The bubble
-says the level's `desc` and "❓ question"; the 💡 (`#mgHintBtn`) moves into
+`.acad-lv` on every level PLAYED — chapter levels, build projects,
+community, friends' and your own, and since v260 the Tower (`mode3d`), the
+Cyber Lab (`cyber`) and a 🐍 lesson (`pyl`) too. Not a lesson (academyEnter
+does its own) or the designer (`mgEnterCreator` calls `acadOff`), which is
+the one screen that keeps its tabs. The bubble says the level's `desc` and
+"❓ question", folded at three lines with a "More" (`lvSayFold`; a Cyber
+level's words run to eight, and took the board's room) that a tap on the
+bubble opens (`lvSayFlip`, the board refits to what is left); the Tower's
+camera row and the Cyber Lab's codes-tried line are counted in the board's
+room (`acadBoardRoom`). The 💡 (`#mgHintBtn`) moves into
 the bubble and its card takes the program's place (`.hn-pop`, the board
 keeps its size: `mgFitBoard` reads `--acad-h` while a card is up); ↺ ↻
 (`.ed-btns`) move up into the header beside a 🐍 (`#edPy`) that swaps the
@@ -273,6 +278,20 @@ from `updateSelUI`): above the block, or under it where there is no room,
 with a tail; hidden while it runs, slides or a block is carried; the line
 under them only for `.auto`. The program's click listener is a CAPTURE one —
 a block's own tap handler stops the click. `test/level-desk.js`.
+
+**Every minigame has the desk** (v260: "not in all the parts of the
+minigames' code", with a lesson on screen). The desk is the class `.desk`,
+not `.acad-lv`: `acadLayout` puts it on an Academy lesson and `lvOne` on
+everything it takes, so a lesson, the Tower, the Cyber Lab and a 🐍 lesson
+all write on the desk and the board steps back the same way. A 🐍 lesson has
+no blocks: `lvOne` opens it on the listing (`.lv-py`), and `lvDeskEl()` says
+which tab is the desk, so `lvMove` slides `#pyTab` with `#pyKeys`/`#pySnips`
+the other way and a tap in the listing is writing. It has no 🐍 to leave it
+(`#editor.pyl #edPy`), the tab handler in `hud.js` will not take `.lv-py`
+off a `.pyl` lesson whatever tab is asked for, its bubble keeps the ? for its
+card (`acadCardHook` makes the card's ✕ close the pop, not the lesson), and
+there is no tab for the nudge to point at — the empty editor says the first
+line itself.
 
 **The language is the device's** until the player picks one: `langDevice`
 (`save.js`) reads `navigator.languages`, and nothing is stored until the

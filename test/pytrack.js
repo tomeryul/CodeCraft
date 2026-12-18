@@ -112,8 +112,10 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     const blocksTab = () => document.querySelector('#tabs button[data-tab="blocks"]');
     const o = {};
     pyTrackEnter(0); await wait(400);
-    o.blocksTab = shown(blocksTab()); o.pyTab = shown(document.querySelector('#tabs button[data-tab="python"]'));
-    o.focus = shown($('edFocus'));
+    /* one screen since v260: no tabs at all, the listing is the desk, and
+       no 🐍 button to swap it for blocks */
+    o.blocksTab = shown(blocksTab()) || shown($('blocksTab')); o.pyTab = shown($('pyTab'));
+    o.focus = shown($('edFocus')); o.edPy = shown($('edPy'));
     setTab('python'); await wait(300);
     o.chips = [...document.querySelectorAll('#pySnips .pblk')].filter(shown).length;
     o.indent = [...document.querySelectorAll('#pySnips .pysk')].filter(shown).length;
@@ -142,8 +144,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     o.afterExit = $('editor').classList.contains('pyl');
     return o;
   });
-  ck('no 🧩 Blocks tab and no "blocks only" in a lesson, and the 🐍 tab is there',
-    !ONLY.blocksTab && !ONLY.focus && ONLY.pyTab, ONLY);
+  ck('no 🧩 Blocks and no "blocks only" in a lesson, and the listing is on screen',
+    !ONLY.blocksTab && !ONLY.focus && !ONLY.edPy && ONLY.pyTab, ONLY);
   ck('no block chips, but the two indent keys stay', ONLY.chips === 0 && ONLY.indent === 2, ONLY);
   ck('the empty editor says what the first line is, as code', /Type/.test(ONLY.hint) && !/tap a block/.test(ONLY.hint) &&
     ONLY.hintCode.join() === 'robot.move()', ONLY);
@@ -156,11 +158,14 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     const wait = ms => new Promise(r => setTimeout(r, ms));
     pyTrackEnter(0); setTab('board'); nudgeSoon(); await wait(900);
     const b = $('nudge'), o = { txt: b.textContent, on: b.classList.contains('show'),
-      at: (document.querySelector('.nudge-on') || {}).dataset ? document.querySelector('.nudge-on').dataset.tab : null };
+      listing: $('pyTab').offsetParent !== null, hint: $('pyHint').innerText.replace(/\s+/g, ' ') };
     mgExit(false); nudgeHide();
     return o;
   });
-  ck('lesson 1 points at the 🐍 tab straight away', NUDGE.on && NUDGE.at === 'python' && /Python/.test(NUDGE.txt), NUDGE);
+  /* there is no 🐍 tab to point at since v260: the listing is the desk,
+     and the empty editor itself says what the first line is */
+  ck('lesson 1 opens on its listing, which says the first line, with no pointer over it',
+    !NUDGE.on && NUDGE.listing && /robot\.move\(\)/.test(NUDGE.hint), NUDGE);
 
   // -------------------------------------------------------- 3. a track
   console.log('▶ the track: progress, the next lesson, the reward, the page');

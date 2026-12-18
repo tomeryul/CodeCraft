@@ -255,7 +255,9 @@ document.querySelectorAll("#tabs button").forEach(b=>b.addEventListener("click",
      and the 🐍 swaps the program under it for its Python (.lv-py) */
   const ed=$("editor"), one=ed.classList.contains("acad");
   $("boardTab").style.display=(tab==="board"||one)?"flex":"none";
-  if(one&&tab!=="board"&&ed.classList.contains("lv-py")!==(tab==="python")){
+  /* a 🐍 lesson (.pyl) has no blocks: its desk is the listing, whatever
+     a hint or the time machine asks for */
+  if(one&&tab!=="board"&&!ed.classList.contains("pyl")&&ed.classList.contains("lv-py")!==(tab==="python")){
     ed.classList.toggle("lv-py",tab==="python");
     const py=$("edPy"); if(py)py.setAttribute("aria-pressed",String(tab==="python"));
   }

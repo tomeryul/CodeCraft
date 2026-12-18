@@ -1873,7 +1873,9 @@ async function ev(expr) {
     t3Enter(L("t3_descend"));
     mgRobot.program=[b("climb"),b("descend"),b("jump"),b("build")];
     renderPalette();renderPy();
-    out.palette=[...document.querySelectorAll("#palette .pblk")].map(x=>x.dataset.t).join(",");
+    /* the real palette: a level that leaves stays on screen a frame as a
+       still copy of itself (edGhost), ids and all */
+    out.palette=[...document.getElementById("palette").querySelectorAll(".pblk")].map(x=>x.dataset.t).join(",");
     out.py=document.getElementById("pyCode").textContent.replace(/\\s+/g," ");
     mgExit(false);
     window.setInterval=origSI;
@@ -2932,19 +2934,17 @@ async function ev(expr) {
     const box=s=>{const e=document.querySelector(s); if(!e||!e.offsetParent)return null;
       const r=e.getBoundingClientRect(); return {top:Math.round(r.top),bot:Math.round(r.bottom)};};
     const fold=()=>Math.round($('boardTab').getBoundingClientRect().bottom);
-    /* a Python track lesson: its card still reads under the board. An
-       Academy lesson is one screen of its own (academy.js) whose words are
-       the robot's bubble over the board (test/onboarding.js). */
-    pyTrackEnter(0); setTab('board');
+    /* a Python track lesson is one screen since v260, like an Academy
+       lesson: its words are the robot's bubble and its card opens from the
+       bubble's ?, in the listing's place, and scrolls there. */
+    pyTrackEnter(0);
     await wait(700);
     out.flatFits=box('#mgCanvas').bot<=fold();
-    /* the reading area is a scroller that shows a line of itself, not an
-       edge: the lesson has to start above the fold. At half height it is one
-       row, "How do I do this?" (v192), and being wholly in view is better
-       still — what matters is that it is not below the fold. */
-    const ls=box('#mgLesson');
-    out.lessonStarts=!!ls&&ls.top<fold();
-    out.readScrolls=$('boardTab').scrollHeight>$('boardTab').clientHeight;
+    $('mgSayHelp').click(); await wait(300);
+    const ls=box('#mgLesson'), cv=box('#mgCanvas');
+    out.lessonStarts=!!ls&&!!cv&&ls.top>=cv.bot&&ls.top<innerHeight;
+    out.readScrolls=['auto','scroll'].indexOf(getComputedStyle($('boardTab')).overflowY)>=0;
+    $('lsClose').click(); await wait(200);
     mgExit(false); await wait(300);
     /* the 3D level: its board AND its rotate bar are what you look at */
     t3Enter(TOWER_LEVELS[0]);
@@ -2959,21 +2959,27 @@ async function ev(expr) {
     /* the board and its own status bar come before anything that is only
        reading, so what scrolls away is never the thing being looked at */
     out.order=[...$('mgPanel').children].filter(e=>e.offsetParent||e.id==='t3Bar').map(e=>e.id)
-      .filter(id=>['mgGoal','mgCanvas','t3Bar','mgRead'].indexOf(id)>=0);
-    /* a folded goal says so, and saying so unfolds it. The prose is set
-       here rather than taken from a level, so the check is of the fold and
-       not of how long somebody's sentence happens to be today. */
-    const g=$('mgGoal');
-    g.textContent=("Height is new. Build drops a brick on the tile in front of you, "+
+      .filter(id=>['mgSay','mgGoal','mgCanvas','t3Bar','mgRead'].indexOf(id)>=0);
+    /* a folded goal says so, and saying so unfolds it. A level's goal is
+       the robot's bubble now (lvOne); the prose is set here rather than
+       taken from a level, so the check is of the fold and not of how long
+       somebody's sentence happens to be today. */
+    const g=$('mgSayMain');
+    acadSay("Height is new. Build drops a brick on the tile in front of you, "+
       "but never higher than your own shoulder. Climb steps up onto a brick "+
-      "exactly one level high. Build the three-step staircase and stand on top.");
+      "exactly one level high. Build the three-step staircase and stand on top. "+
+      "A Count loop can build a step whose height is the loop's own number.","",false);
+    acadBoardRoom(); mgFitReset(); mgDraw();   /* as a level that says it opens */
     await wait(250);
     out.clamped=g.scrollHeight>g.clientHeight+2;
-    out.moreShown=$('mgMore').classList.contains('on');
-    $('mgMore').click(); await wait(250);
-    out.unfolded=g.scrollHeight<=g.clientHeight+2&&g.classList.contains('open');
-    out.lessLabel=$('mgMoreT').textContent;
-    $('mgMore').click(); await wait(200);
+    out.moreShown=getComputedStyle($('mgSayMore')).display!=='none';
+    const h0=box('#mgCanvas');
+    $('mgSayMore').click(); await wait(250);
+    out.unfolded=g.scrollHeight<=g.clientHeight+2&&$('mgSay').classList.contains('open');
+    out.lessLabel=$('mgSayMoreT').textContent;
+    out.stillFits=box('#mgCanvas').bot<=fold();
+    $('mgSay').click(); await wait(200);
+    out.folded=!$('mgSay').classList.contains('open')&&box('#mgCanvas').bot===h0.bot;
     /* the empty program offered the WORLD's blocks — Walk To, Chop, Drop —
        on a Tower level whose palette is Move, Turn, Build and Climb. The
        program belongs to the robot and outlives a level, so it is cleared. */
@@ -2989,14 +2995,15 @@ async function ev(expr) {
     JSON.stringify(BOARD));
   check("the 3D rotate bar is on screen, where the thing it turns is",
     BOARD.t3BarSeen === true && BOARD.t3Rot === true, JSON.stringify(BOARD));
-  check("what is left to read scrolls, and shows a line of itself",
+  check("a 🐍 lesson's card opens from its ?, under the board, and the screen scrolls for it",
     BOARD.lessonStarts === true && BOARD.readScrolls === true, JSON.stringify(BOARD));
   check("the board and its status bar come before anything that is only reading",
-    JSON.stringify(BOARD.order) === JSON.stringify(['mgGoal','mgCanvas','t3Bar','mgRead']),
+    JSON.stringify(BOARD.order) === JSON.stringify(['mgSay','mgCanvas','t3Bar','mgRead']),
     JSON.stringify(BOARD.order));
   check("a folded goal says so, and saying so unfolds it",
     BOARD.clamped === true && BOARD.moreShown === true &&
-    BOARD.unfolded === true && BOARD.lessLabel === 'Less', JSON.stringify(BOARD));
+    BOARD.unfolded === true && BOARD.lessLabel === 'Less' && BOARD.stillFits === true &&
+    BOARD.folded === true, JSON.stringify(BOARD));
   /* the recipe it used to offer names three blocks a challenge does not have */
   check("an empty challenge program is told its budget, not the world's blocks",
     typeof BOARD.empty === 'string' && BOARD.empty.indexOf('Walk To') < 0 &&

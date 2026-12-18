@@ -11,7 +11,7 @@
       room, and the palette and ▶ do not move — not at the end, not on the
       way.
    3. ▶, ⏭ and a tap on the small board make it whole again; a hint card
-      or the 🐍 listing has it whole while it is up.
+      has it whole while it is up; the 🐍 listing is writing too.
    4. A picked block's actions float over it instead of a bar that took
       the program's room; a Repeat that took the next blocks says only its
       one line there.
@@ -179,7 +179,7 @@ const tapPal = (pg, t) => pg.evaluate(t => document.querySelector('#palette .pbl
     const o = { mini: $('editor').classList.contains('lv-mini') }; mgStop && mgStop(); return o; });
   ck('⏭ Step makes it whole too', !St.mini, St);
 
-  console.log('▶ 5. a card or the 🐍 has the board whole while it is up');
+  console.log('▶ 5. a card has the board whole while it is up; the 🐍 is writing');
   await pg.evaluate(() => $('programWrap').click()); await wait(450);
   const H = await pg.evaluate(async () => {
     const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -190,15 +190,19 @@ const tapPal = (pg, t) => pg.evaluate(t => document.querySelector('#palette .pbl
     o.after = { pop: $('editor').classList.contains('hn-pop'), mini: $('editor').classList.contains('lv-mini') };
     $('edPy').click(); await wait(450);
     o.py = { on: $('editor').classList.contains('lv-py'), tr: getComputedStyle(cv).transform };
-    $('programWrap').click();
+    cv.click(); await wait(450);
+    o.pyWhole = getComputedStyle(cv).transform;
+    $('pyTab').click(); await wait(450);
     o.pyTap = getComputedStyle(cv).transform;
+    o.pyDesk = getComputedStyle($('pyTab')).backgroundColor === getComputedStyle($('actionBar')).backgroundColor;
     $('edPy').click(); await wait(450);
     o.back = { on: $('editor').classList.contains('lv-py'), blocks: getComputedStyle($('blocksTab')).display !== 'none' };
     return o;
   });
   ck('the 💡 card shows the board whole', H.hint.pop && H.hint.tr === 'none' && Math.abs(H.hint.h - H.hint.lh) <= 1, H.hint);
   ck('closing the card gives the program back', !H.after.pop, H.after);
-  ck('the 🐍 listing shows the board whole', H.py.on && H.py.tr === 'none' && H.pyTap === 'none', H.py);
+  ck('the 🐍 listing is on the desk, and the board stays small while you write in it', H.py.on && H.pyDesk && /matrix/.test(H.py.tr), H);
+  ck('a tap on the small board makes it whole, a tap in the listing small again (v260)', H.pyWhole === 'none' && /matrix/.test(H.pyTap), H);
   ck('and the 🐍 again brings the blocks back', !H.back.on && H.back.blocks, H.back);
 
   console.log('▶ 6. a Repeat that takes the next blocks');
@@ -268,13 +272,17 @@ const tapPal = (pg, t) => pg.evaluate(t => document.querySelector('#palette .pbl
       const wait = ms => new Promise(r => setTimeout(r, ms));
       mgExit(false); await wait(500);
       academyEnter(4); await wait(900);
-      document.querySelector('#palette .pblk').click(); await wait(400);
       const o = { lesson: $('editor').classList.contains('acad') && !$('editor').classList.contains('acad-lv'),
-        mini: $('editor').classList.contains('lv-mini'), head: $('lvHead') ? $('lvHead').offsetHeight : 0 };
+        head: $('lvHead') ? $('lvHead').offsetHeight : 0, whole: getComputedStyle($('mgCanvas')).transform === 'none' };
+      document.querySelector('#palette .pblk').click(); await wait(400);
+      o.mini = $('editor').classList.contains('lv-mini');
+      o.count = $('lvCount').textContent.replace(/\s+/g, ' ').trim();
       mgExit(false); await wait(500);
+      o.off = !$('editor').classList.contains('desk') && !$('editor').classList.contains('lv-mini');
       return o;
     });
-    ck('an Academy lesson keeps its screen: no desk head, the board never steps back', LS.lesson && !LS.mini && LS.head === 0, LS);
+    ck('an Academy lesson has the desk too (v260): its head, and the board steps back', LS.lesson && LS.head > 0 && LS.whole && LS.mini && /^1 \/ \d+ blocks$/.test(LS.count), LS);
+    ck('and leaving it takes the desk off', LS.off, LS);
     const W = await pg.evaluate(async () => {
       const wait = ms => new Promise(r => setTimeout(r, ms));
       if (typeof navHome === 'function') navHome(); await wait(300);
@@ -289,6 +297,57 @@ const tapPal = (pg, t) => pg.evaluate(t => document.querySelector('#palette .pbl
       return o;
     });
     ck('the world\'s editor is as it was: no desk head, the bar in its place', W.world && W.head === 0 && W.pos !== 'absolute' && W.top === '' && !W.mini, W);
+    ck('no page errors', errs.length === 0, errs);
+    await b.close();
+  }
+
+  console.log('▶ 10. the Tower, the Cyber Lab and a 🐍 lesson are one screen with the desk (v260)');
+  {
+    const { b, pg, errs } = await open();
+    for (const [name, enter] of [['Tower', () => t3Enter(TOWER_LEVELS[0])], ['Cyber Lab', () => CC_CYBER.enter(CC_CYBER.levels[0])]]) {
+      await pg.evaluate(enter); await wait(1300);
+      const O = await pg.evaluate(async () => {
+        const wait = ms => new Promise(r => setTimeout(r, ms));
+        const ed = $('editor'), vis = s => { const e = $(s); return !!e && e.offsetParent !== null && getComputedStyle(e).display !== 'none'; };
+        const o = { one: ed.classList.contains('acad-lv') && ed.classList.contains('desk'), tabs: vis('tabs'),
+          board: vis('boardTab'), blocks: vis('blocksTab'), head: vis('lvHead'), pal: vis('palette') };
+        const pal0 = $('palette').getBoundingClientRect().top, well0 = $('programWrap').getBoundingClientRect().height;
+        document.querySelector('#palette .pblk').click(); await wait(500);
+        o.mini = ed.classList.contains('lv-mini') && /matrix/.test(getComputedStyle($('mgCanvas')).transform);
+        o.palStill = Math.abs($('palette').getBoundingClientRect().top - pal0) <= 1;
+        o.room = Math.round($('programWrap').getBoundingClientRect().height - well0);
+        const origSI = window.setInterval; window.setInterval = () => 0;
+        mgRun(); o.runWhole = !ed.classList.contains('lv-mini');
+        for (let t = 0; t < 2000 && mgState && mgState.running; t++) mgTick();
+        window.setInterval = origSI;
+        mgExit(false); if (typeof navHome === 'function') navHome(); await wait(600);
+        document.querySelectorAll('#ccCele').forEach(e => e.remove());
+        return o;
+      });
+      ck(name + ': one screen, no tabs, the board and the desk', O.one && !O.tabs && O.board && O.blocks && O.head && O.pal, O);
+      ck(name + ': a block tapped in steps the board back, and the program gets the room', O.mini && O.palStill && O.room >= 100, O);
+      ck(name + ': ▶ makes it whole', O.runWhole, O);
+    }
+    await pg.evaluate(() => pyTrackEnter(0)); await wait(1300);
+    const PY = await pg.evaluate(async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      const ed = $('editor'), vis = s => { const e = $(s); return !!e && e.offsetParent !== null && getComputedStyle(e).display !== 'none'; };
+      const o = { one: ed.classList.contains('acad-lv') && ed.classList.contains('lv-py') && ed.classList.contains('pyl'),
+        tabs: vis('tabs'), board: vis('boardTab'), py: vis('pyTab'), blocks: vis('blocksTab'), pyBtn: vis('edPy'), help: vis('mgSayHelp') };
+      $('mgSayHelp').click(); await wait(400);
+      o.card = ed.classList.contains('ls-pop') && vis('mgLesson') && !vis('pyTab');
+      $('lsClose').click(); await wait(400);
+      o.cardShut = !ed.classList.contains('ls-pop') && vis('pyTab');
+      $('pyTab').click(); await wait(500);
+      o.mini = ed.classList.contains('lv-mini');
+      o.nudge = typeof nudgeTarget === 'function' ? (nudgeTarget() || {}).txt || null : 'n/a';
+      mgExit(false); await wait(500);
+      return o;
+    });
+    ck('a 🐍 lesson: one screen, its code on the desk, no blocks and no 🐍 button', PY.one && !PY.tabs && PY.board && PY.py && !PY.blocks && !PY.pyBtn, PY);
+    ck('its ? opens the lesson card in the code\'s place, ✕ gives the code back', PY.help && PY.card && PY.cardShut, PY);
+    ck('a tap in the code steps the board back', PY.mini, PY);
+    ck('and no pointer at a 🐍 tab that is not there', PY.nudge !== 'Tap 🐍 Python', PY);
     ck('no page errors', errs.length === 0, errs);
     await b.close();
   }
