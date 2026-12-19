@@ -58,6 +58,14 @@ html,body{margin:0;padding:0;background:var(--bg);overscroll-behavior:none;
   font-family:"Fredoka",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);
   touch-action:none;user-select:none;-webkit-user-select:none;}
 button{font-family:inherit;border:none;cursor:pointer;color:var(--ink);}
+/* The page never scrolls (JS pins it at 0), so it never shows a scrollbar
+   either. On a desktop browser with classic scrollbars, anything that stood
+   past the edge for a moment brought both bars up; the in-flow #game canvas,
+   the window's own size, then overflowed the 15px they took and kept them
+   up, and every sheet, standing on the bottom edge, rose 15px under the
+   player (smoke's "a folded goal" failure: the editor at 33, then 48). */
+html{scrollbar-width:none;}
+html::-webkit-scrollbar{display:none;}
 /* IN-FLOW canvas (first element of body, at 0,0) — JS sets its px size to the
    real screen height (--vh). Fixed positioning would clip it to the short
    standalone viewport; normal flow paints all the way down. */

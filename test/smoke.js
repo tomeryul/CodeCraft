@@ -2976,7 +2976,12 @@ async function ev(expr) {
     const h0=box('#mgCanvas');
     /* what the fold is compared against, so a failure explains itself */
     const roomOf=()=>({cv:box('#mgCanvas'),acadH:$('boardTab').style.getPropertyValue('--acad-h'),
-      say:$('mgSay').offsetHeight,sayMin:$('mgSay').style.minHeight,cls:$('mgSay').className,ed:$('editor').className});
+      say:$('mgSay').offsetHeight,sayMin:$('mgSay').style.minHeight,cls:$('mgSay').className,ed:$('editor').className,
+      edTop:Math.round($('editor').getBoundingClientRect().top),edTf:getComputedStyle($('editor')).transform,
+      head:box('#editor .v5-head'),bt:box('#boardTab'),btS:$('boardTab').scrollTop,sayTop:box('#mgSay'),
+      sy:scrollY,docH:document.scrollingElement.scrollHeight,ih:innerHeight,
+      /* a page scrollbar takes 15px off the bottom every sheet stands on */
+      ch:document.documentElement.clientHeight,cw:document.documentElement.clientWidth});
     out.room0=roomOf();
     $('mgSayMore').click(); await wait(250);
     out.unfolded=g.scrollHeight<=g.clientHeight+2&&$('mgSay').classList.contains('open');
