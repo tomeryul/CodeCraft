@@ -314,7 +314,7 @@ async function boot(b, lang) {
     document.querySelector('#wedGrid .wtile[data-v="market"]').click(); await w(400);
     out.aim = wedAimNow && { opt: wedAimNow.opt };
     const near = findNearestList(R(), 'market', 1)[0];
-    out.at = wedAimNow && near && Math.abs(wedAimNow.bx - (near.x + .5) * TILE) < 1 && Math.abs(wedAimNow.by - (near.y + .5) * TILE) < 1;
+    out.at = wedAimNow && near && Math.abs(wedAimNow.bx - (near.x + .5) * TILE) < 1 && Math.abs(wedAimNow.by - ((near.y + .5) * TILE - liftOf(near.x, near.y))) < 1;   // on its terrace, lifted
     setTab('rules'); await w(200); out.rulesTab = wedAimNow; setTab('blocks'); await w(200);
     startRobot(R()); await w(200); out.running = wedAimNow; stopRobot(R());
     return out;

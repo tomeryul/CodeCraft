@@ -42,18 +42,65 @@ const T=TILE;
 const R=15;                 // an outward corner is cut back this far
 const RC=11;                // an inward corner is filled in this far
 const CUT=R, FILL=RC;       // the same two, for the functions that take their own
-const LIP=[0,0,7,9];        // how much face shows under each level's southern edge
+/* How high each TIER's top is drawn above its own tiles, in world px. A
+   tier is a level (0 water, 1 sand, 2 grass, 3 rock); the beach runs down
+   into the water, so sand stands at the water's own height. The top of a
+   higher tier is drawn that much further up the screen, whole — every tile
+   still a 48px square — and what shows under its southern edge is the face
+   it stands on. Everything standing on a tile stands that much higher too
+   (CC_LAND.lift, render.js). */
+const TIER_H=[0,0,16,16,40,40];
+/* with hills: a hill stands a step above the meadow, rock a step above
+   that, a peak a step above the rock */
+const TIER_HILLS=[0,0,16,34,52,72];
+/* the shade a tier throws: how far east, how far south and how soft, in
+   tier heights */
+const SHADE=[.5,.95,.45];
 const INK={
   deep:"#3f9fd8", shallow1:"#4eabe0", shallow2:"#66bfe8",
   wet:"#dcc68a", sandSpeck:"rgba(150,120,60,.3)",
   soil:"#b27d48", soilLow:"#9a693a", turf:"#5fa83a",
   stone:"#84849a", stoneLow:"#6f6f86",
-  shade:"rgba(54,38,14,.17)"
+  shade:"rgba(54,38,14,.17)",
+  /* one sun, high in the north-west: a face is lit from above, its foot
+     is in shadow, and a terrace throws its shade south and east */
+  cast:"rgba(40,30,12,.5)", lit:"rgba(255,255,255,.38)",
+  soilLine:"rgba(92,56,24,.45)", soilDark:"#7d5530", soilTop:"#c99560",
+  stoneLine:"rgba(52,52,70,.5)", stoneDark:"#5c5c72", stoneTop:"#9d9db2"
 };
 
 /* how high a tile stands: 0 water, 1 sand, 2 grass, 3 rock. Off the map is sea. */
 function lv(x,y){return (x<0||y<0||x>=W||y>=H)?0:terrain[key(x,y)];}
 const atLeast=[null,(x,y)=>lv(x,y)>=1,(x,y)=>lv(x,y)>=2,(x,y)=>lv(x,y)>=3];
+/* A tile's tier, and how high its top is drawn. A tier is its level, but
+   the picture lifts the highest grass into hills, as high as rock, and the
+   highest rock into peaks: the seed's own height (terrainN, world.js), cut
+   finer. Only where every tile round it is at least the same kind, so the
+   land still comes down one step at a time, and never in the meadow round
+   home. The rules never read a tier. */
+let tiers=null;
+const HILL_N=.585, PEAK_N=.79;
+function makeTiers(){
+  tiers=new Uint8Array(W*H);
+  /* water 0, sand 1, grass 2, hill 3, rock 4, peak 5 */
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const l=lv(x,y);tiers[key(x,y)]=l===3?4:l;}
+  if(!CC_LAND.hills||typeof terrainN==="undefined"||!terrainN)return;
+  const ring=(x,y,min)=>{for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(lv(x+dx,y+dy)<min)return false;return true;};
+  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){
+    const k=key(x,y), l=lv(x,y), n=terrainN[k];
+    if(l===2&&n>=HILL_N&&ring(x,y,2)&&!(Math.abs(x-homePos.x)<=5&&Math.abs(y-homePos.y)<=5))tiers[k]=3;
+    else if(l===3&&n>=PEAK_N&&ring(x,y,3))tiers[k]=5;
+  }
+}
+function tier(x,y){
+  if(x<0||y<0||x>=W||y>=H)return 0;
+  if(!tiers)makeTiers();
+  return tiers[key(x,y)];
+}
+const TIERS=TIER_H.length;
+const above=[];for(let i=0;i<TIERS;i++)above[i]=(x,y)=>tier(x,y)>=i;
+function hgt(t){return (CC_LAND.hills?TIER_HILLS:TIER_H)[t];}
+function lift(x,y){return hgt(tier(x,y));}
 /* open water: a water tile with water on every side of it, corners too */
 function deep(x,y){
   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(lv(x+dx,y+dy)!==0)return false;
@@ -113,9 +160,10 @@ function area(inside,x0,y0,x1,y1,ox,oy,lift,r,rc,edgeOnly){
    with the same rounding — moved `d` pixels outward (inward if negative).
    Each side is its own stroke; round caps join them. */
 const SIDES=[[1,0,0,-1],[0,1,1,0],[-1,0,0,1],[0,-1,-1,0]];   // along x,y · outward x,y — N,E,S,W
-function edge(inside,x0,y0,x1,y1,ox,oy,d,R,RC){
+function edge(inside,x0,y0,x1,y1,ox,oy,d,R,RC,sides){
   if(R==null)R=CUT;
   if(RC==null)RC=FILL;
+  if(sides==null)sides=15;              // N E S W, one bit each from the left
   const p=new Path2D();
   let any=false;
   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
@@ -124,6 +172,7 @@ function edge(inside,x0,y0,x1,y1,ox,oy,d,R,RC){
     for(let k=0;k<4;k++){
       const ax=SIDES[k][0], ay=SIDES[k][1], qx=SIDES[k][2], qy=SIDES[k][3];
       if(inside(x+qx,y+qy))continue;                      // this side faces its own kind
+      if(!(sides&(8>>k)))continue;
       any=true;
       const sx=px+((k===1||k===2)?T:0), sy=py+((k===2||k===3)?T:0);
       const ex=sx+ax*T, ey=sy+ay*T;
@@ -155,38 +204,46 @@ function terrace(g,inside,a,b,c,d,ox,oy,lift,r,rc,base,tile){
   if(!rim)return;
   g.save();g.clip(rim);
   /* one flat fill first: the slivers that round an inward corner lie in a
-     tile OUTSIDE the terrace, which the tile-by-tile painting never reaches */
-  g.fillStyle=base;g.fill(rim);
+     tile OUTSIDE the terrace, which the tile-by-tile painting never reaches.
+     When a terrace is of two kinds (a hill beside rock), each edge tile
+     fills the slivers round it in its own colour instead. */
+  if(typeof base==="function"){
+    for(let y=b;y<=d;y++)for(let x=a;x<=c;x++)
+      if(inside(x,y)&&!(inside(x,y-1)&&inside(x+1,y)&&inside(x,y+1)&&inside(x-1,y))){
+        g.fillStyle=base(x,y);g.fillRect(x*T-ox-rc,y*T-oy-rc,T+2*rc,T+2*rc);
+      }
+  }else{g.fillStyle=base;g.fill(rim);}
   for(let y=b;y<=d;y++)for(let x=a;x<=c;x++)
     if(inside(x,y)&&!(inside(x,y-1)&&inside(x+1,y)&&inside(x,y+1)&&inside(x-1,y)))tile(x,y,x*T-ox,y*T-oy);
   g.restore();
 }
 /* the face a terrace stands on: under every southern edge, and the slivers
    that carry it round an inward corner */
-function faces(inside,a,b,c,d,ox,oy,lip){
+function faces(inside,a,b,c,d,ox,oy,lip,which){
   const p=new Path2D();
   let any=false;
+  const ok=which||(()=>true);
   for(let y=b;y<=d;y++)for(let x=a;x<=c;x++){
     const px=x*T-ox, py=y*T-oy;
     if(inside(x,y)){
-      if(inside(x,y+1))continue;
+      if(inside(x,y+1)||!ok(x,y))continue;
       any=true;
       const e=inside(x+1,y), w=inside(x-1,y);
       /* tall enough to reach up behind the rounded corner of the top */
       rrect(p,px,py+T-lip-R,px+T+(e?.5:0),py+T,0,0,e?0:R,w?0:R);
     }else{
       const n=inside(x,y-1);
-      if(n&&inside(x-1,y)&&inside(x-1,y-1)){any=true;fillet(p,px,py,1,1,RC);}
-      if(n&&inside(x+1,y)&&inside(x+1,y-1)){any=true;fillet(p,px+T,py,-1,1,RC);}
+      if(n&&inside(x-1,y)&&inside(x-1,y-1)&&ok(x-1,y)){any=true;fillet(p,px,py,1,1,RC);}
+      if(n&&inside(x+1,y)&&inside(x+1,y-1)&&ok(x+1,y)){any=true;fillet(p,px+T,py,-1,1,RC);}
     }
   }
   return any?p:null;
 }
 function bake(g,cx,cy){
   const X0=cx*CHUNK, Y0=cy*CHUNK, ox=X0*T, oy=Y0*T, S=CHUNK*T;
-  /* one tile of margin all round: a neighbour's shallows and rounding
-     reach into this chunk, and the widest of them is half a tile */
-  const a=X0-1, b=Y0-1, c=X0+CHUNK, d=Y0+CHUNK;
+  /* a margin all round: a neighbour's shallows and rounding reach into
+     this chunk, and a terrace two rows below it reaches up into it, lifted */
+  const a=X0-1, b=Y0-1, c=X0+CHUNK, d=Y0+CHUNK+1;
   g.lineJoin="round";g.lineCap="round";
   let kinds=0;
   for(let y=b;y<=d;y++)for(let x=a;x<=c;x++)kinds|=1<<lv(x,y);
@@ -226,72 +283,127 @@ function bake(g,cx,cy){
   const wet=edge(atLeast[1],a,b,c,d,ox,oy,-3.75);
   if(wet){g.strokeStyle=INK.wet;g.lineWidth=7.5;g.stroke(wet);}
 
-  /* ---- level 2: the grass plateau ---- */
-  if(kinds&12){
-    step(g,2,a,b,c,d,ox,oy,INK.soil,INK.soilLow,5);
-    terrace(g,atLeast[2],a,b,c,d,ox,oy,LIP[2],R,RC,GRASS[0],(x,y,px,py)=>{
-      /* the same three greens, tile by tile: the grid a child counts on */
-      g.fillStyle=GRASS[(x*31+y*17)%3];
-      g.fillRect(px,py,T+1,T+1);
-      if(lv(x,y)!==2)return;
-      const h1=tileHash(x,y), h2=tileHash(x*3+1,y), h3=tileHash(x,y*5+2);
-      g.fillStyle="rgba(38,96,24,.28)";
-      g.fillRect(px+h1*(T-6)+2,py+h2*(T-8)+2,2,5);
-      g.fillRect(px+h3*(T-6)+2,py+h1*(T-8)+2,2,4);
-      if(h2<.12){g.fillStyle="rgba(255,255,255,.5)";g.fillRect(px+h3*(T-8)+3,py+h2*(T-8)+3,3,3);}
-    });
-    /* the turf's own edge: a darker rim where it ends, so the plateau reads
-       as a thing with an edge and not a colour that stops */
-    rim(g,2,a,b,c,d,ox,oy,INK.turf);
-  }
-
-  /* ---- level 3: rock, one step higher ---- */
-  if(kinds&8){
-    step(g,3,a,b,c,d,ox,oy,INK.stone,INK.stoneLow,6);
-    terrace(g,atLeast[3],a,b,c,d,ox,oy,LIP[3],R,RC,ROCKC[0],(x,y,px,py)=>{
-      const h1=tileHash(x,y), h2=tileHash(x*3+1,y), h3=tileHash(x,y*5+2);
-      g.fillStyle=ROCKC[(x*31+y*17)%3];
-      g.fillRect(px,py,T+1,T+1);
-      g.fillStyle="rgba(60,60,75,.3)";
-      g.beginPath();g.arc(px+h1*T,py+h2*T,2.2,0,7);g.arc(px+h3*T,py+h1*T,1.6,0,7);g.fill();
-      g.fillStyle="rgba(255,255,255,.14)";
-      g.fillRect(px+h2*(T-8),py+h3*(T-8),4,2);
-    });
-    rim(g,3,a,b,c,d,ox,oy,"rgba(255,255,255,.22)");
-  }
+  /* ---- the tiers that stand above the beach: grass, then rock ---- */
+  let most=0;
+  for(let y=b;y<=d;y++)for(let x=a;x<=c;x++){const t=tier(x,y);if(t>most)most=t;}
+  for(let t=2;t<=most;t++)rise(g,t,a,b,c,d,ox,oy);
 }
-/* what a terrace stands on: its shade on the ground to the south, then the
-   face itself, darker at its foot. The top is painted over this afterwards. */
-function step(g,L,a,b,c,d,ox,oy,ink,inkLow,reach){
-  const f=faces(atLeast[L],a,b,c,d,ox,oy,LIP[L]);
-  if(!f)return;
-  g.save();g.translate(0,reach);g.fillStyle=INK.shade;g.fill(f);g.restore();
-  g.fillStyle=ink;g.fill(f);
-  face(g,L,a,b,c,d,ox,oy,inkLow);
+/* what a tile's top is painted with: the grid a child counts on, the same
+   three greens or greys tile by tile */
+function paintTile(g,x,y,px,py){
+  const l=lv(x,y), h1=tileHash(x,y), h2=tileHash(x*3+1,y), h3=tileHash(x,y*5+2);
+  if(l===3){
+    g.fillStyle=ROCKC[(x*31+y*17)%3];
+    g.fillRect(px,py,T+1,T+1);
+    g.fillStyle="rgba(60,60,75,.3)";
+    g.beginPath();g.arc(px+h1*T,py+h2*T,2.2,0,7);g.arc(px+h3*T,py+h1*T,1.6,0,7);g.fill();
+    g.fillStyle="rgba(255,255,255,.14)";
+    g.fillRect(px+h2*(T-8),py+h3*(T-8),4,2);
+    return;
+  }
+  g.fillStyle=GRASS[(x*31+y*17)%3];
+  g.fillRect(px,py,T+1,T+1);
+  g.fillStyle="rgba(38,96,24,.28)";
+  g.fillRect(px+h1*(T-6)+2,py+h2*(T-8)+2,2,5);
+  g.fillRect(px+h3*(T-6)+2,py+h1*(T-8)+2,2,4);
+  if(h2<.12){g.fillStyle="rgba(255,255,255,.5)";g.fillRect(px+h3*(T-8)+3,py+h2*(T-8)+3,3,3);}
 }
-/* the foot of a face is darker than its top: a band along the bottom of
-   every southern edge, inside the face only */
-function face(g,L,a,b,c,d,ox,oy,ink){
-  g.fillStyle=ink;
+/* One tier, standing on the one below it: first the shade it throws on
+   the lower ground, then the face it stands on, then its top, lifted. */
+function rise(g,t,a,b,c,d,ox,oy){
+  const inside=above[t], lo=hgt(t-1), hi=hgt(t), dh=hi-lo;
+  if(dh<=0)return;
+  /* what a tile stands on is its own kind: soil under grass and a hill,
+     stone under rock and a peak — one tier can hold both */
+  const rocky=(x,y)=>lv(x,y)===3;
+  /* 1. the shade, south and east of its foot, soft. Only the tiles that can
+     throw a shade anyone sees: one with lower ground east, south or
+     south-east of it. The path is drawn far off and only its blurred
+     shadow lands here — a blur is the one soft edge a canvas gives for free. */
+  const sh=new Path2D();let anyS=false;
   for(let y=b;y<=d;y++)for(let x=a;x<=c;x++){
-    if(lv(x,y)<L||lv(x,y+1)>=L)continue;
+    if(!inside(x,y))continue;
+    const e=inside(x+1,y), s=inside(x,y+1), n=inside(x,y-1), w=inside(x-1,y);
+    if(e&&s&&inside(x+1,y+1))continue;
+    anyS=true;
     const px=x*T-ox, py=y*T-oy;
-    const w=lv(x-1,y)<L, e=lv(x+1,y)<L;
-    /* stay clear of a rounded corner: the band would square it off */
-    g.fillRect(px+(w?R*.7:0),py+T-3,T+.5-(w?R*.7:0)-(e?R*.7:0),3);
+    rrect(sh,px,py,px+T,py+T,(!n&&!w)?R:0,(!n&&!e)?R:0,(!s&&!e)?R:0,(!s&&!w)?R:0);
   }
-}
-/* a thin line along where a terrace's top ends above its face */
-function rim(g,L,a,b,c,d,ox,oy,ink){
-  g.strokeStyle=ink;g.lineWidth=2;
-  g.beginPath();
-  for(let y=b;y<=d;y++)for(let x=a;x<=c;x++){
-    if(lv(x,y)<L||lv(x,y+1)>=L)continue;
-    const px=x*T-ox, py=y*T-oy, yy=py+T-LIP[L];
-    const w=lv(x-1,y)<L, e=lv(x+1,y)<L;
-    g.moveTo(px+(w?R*.55:0),yy);g.lineTo(px+T-(e?R*.55:0),yy);
+  if(anyS){
+    const k=g.getTransform().a||1, FAR=4000;
+    g.save();
+    g.shadowColor=INK.cast;g.shadowBlur=dh*SHADE[2]*k;
+    g.shadowOffsetX=(FAR+dh*SHADE[0])*k;g.shadowOffsetY=dh*SHADE[1]*k;
+    g.translate(-FAR,-lo);
+    g.fillStyle="#000";g.fill(sh);
+    g.restore();
   }
-  g.stroke();
+  /* 2. the face: soil under grass, stone under rock. Lit along its top,
+     layered, darker at its foot. */
+  for(const stone of [false,true]){
+  const f=faces(inside,a,b,c,d,ox,oy,dh,stone?rocky:(x,y)=>!rocky(x,y));
+  if(f){
+    g.save();g.translate(0,-lo);
+    g.fillStyle=stone?INK.stone:INK.soil;g.fill(f);
+    g.save();g.clip(f);
+    for(let y=b;y<=d;y++)for(let x=a;x<=c;x++){
+      if(!inside(x,y)||inside(x,y+1)||rocky(x,y)!==stone)continue;
+      const px=x*T-ox, y1=y*T-oy+T, y0=y1-dh, h1=tileHash(x,y+7), h2=tileHash(x+5,y);
+      if(stone){
+        /* natural rock, not masonry: lit at the top and darker toward its
+           foot, a ledge that wanders across the whole cliff (drawn from
+           world x, so it runs on from one tile into the next), and a few
+           cracks running down */
+        const gr=g.createLinearGradient(0,y0,0,y1);
+        gr.addColorStop(0,INK.stoneTop);gr.addColorStop(.5,INK.stone);gr.addColorStop(1,INK.stoneLow);
+        g.fillStyle=gr;g.fillRect(px,y0,T+1,dh+1);
+        g.strokeStyle=INK.stoneLine;g.lineWidth=1.5;g.beginPath();
+        for(let i=0;i<=6;i++){
+          const wx=x*T+i*8, ly=y0+dh*(.46+.13*Math.sin(wx/23)+.06*Math.sin(wx/7.3));
+          i?g.lineTo(px+i*8,ly):g.moveTo(px,ly);
+        }
+        for(let i=0;i<2;i++){
+          const h=tileHash(x*7+i,y*3+1), cx0=px+5+h*(T-10), k=(tileHash(x+i,y*11)-.5);
+          g.moveTo(cx0,y0+2);g.lineTo(cx0+k*7,y0+dh*.42);g.lineTo(cx0+k*3+2,y0+dh*.78);
+        }
+        g.stroke();
+        g.fillStyle="rgba(255,255,255,.16)";
+        g.fillRect(px,y0+dh*(.5+.13*Math.sin((x*T+24)/23)),T+1,1.2);
+        g.fillStyle=INK.stoneDark;g.fillRect(px,y1-3,T+1,3);
+      }else{
+        /* soil: dark right under the turf, a seam of earth, a pebble or a
+           root, and a darker foot */
+        g.fillStyle=INK.soilDark;g.globalAlpha=.55;g.fillRect(px,y0,T+1,2.5);g.globalAlpha=1;
+        g.strokeStyle=INK.soilLine;g.lineWidth=1.4;g.beginPath();
+        for(let i=0;i<=6;i++){
+          const wx=x*T+i*8, ly=y0+dh*(.5+.1*Math.sin(wx/19));
+          i?g.lineTo(px+i*8,ly):g.moveTo(px,ly);
+        }
+        g.stroke();
+        g.fillStyle=INK.soilTop;
+        g.beginPath();g.ellipse(px+6+h1*34,y0+dh*.72,2.6,1.6,0,0,7);g.ellipse(px+4+h2*38,y0+dh*.3,1.8,1.2,0,0,7);g.fill();
+        if(h1>.55){
+          g.strokeStyle=INK.soilDark;g.lineWidth=1.2;g.beginPath();
+          const rx=px+8+h2*30;g.moveTo(rx,y0+2);g.quadraticCurveTo(rx+3,y0+dh*.3,rx+1,y0+dh*.45);g.stroke();
+        }
+        g.fillStyle=INK.soilLow;g.fillRect(px,y1-4,T+1,4);
+      }
+    }
+    g.restore();
+    g.restore();
+  }
+  }
+  /* 3. the top, lifted */
+  g.save();g.translate(0,-hi);
+  terrace(g,inside,a,b,c,d,ox,oy,0,R,RC,(x,y)=>rocky(x,y)?ROCKC[0]:GRASS[0],(x,y,px,py)=>paintTile(g,x,y,px,py));
+  /* its edges in the sun: lit where it faces north and west, a darker rim
+     where it ends above its face, so it reads as a thing with an edge and
+     not a colour that stops */
+  const litE=edge(inside,a,b,c,d,ox,oy,-1.4,R,RC,0b1001);
+  if(litE){g.strokeStyle=INK.lit;g.lineWidth=2.4;g.stroke(litE);}
+  const dark=edge(inside,a,b,c,d,ox,oy,-1.2,R,RC,0b0010);
+  if(dark){g.strokeStyle=t===2?INK.turf:"rgba(30,36,40,.3)";g.lineWidth=2.6;g.stroke(dark);}
+  g.restore();
 }
 
 /* ---------------- the foam ----------------
@@ -337,7 +449,7 @@ function calm(){
   return calmIs;
 }
 
-window.CC_LAND={bake,foam,level:lv,reset(){coasts.clear();},
+window.CC_LAND={bake,foam,level:lv,tier,lift,hills:true,reset(){coasts.clear();tiers=null;},
   /* for the suite: the shapes themselves */
-  _area:area,_edge:edge,R,RC,LIP};
+  _area:area,_edge:edge,R,RC,TIER_H,TIER_HILLS};
 })();

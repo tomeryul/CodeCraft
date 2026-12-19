@@ -501,7 +501,8 @@ async function ev(expr) {
     document.querySelectorAll('#ccCele').forEach(e=>e.remove());
     for(let k=0;k<12;k++)await new Promise(f=>requestAnimationFrame(f));   // the world is drawn again
     const g=CC_RIG.botFor(r).anchors.ground;
-    return JSON.stringify({foot:CC_RIG.FOOT,y:g&&(g.y/TILE-30),x:g&&(g.x/TILE-30)});
+    /* measured from the tile as it is drawn: a terrace's top stands lifted (terrain.js) */
+    return JSON.stringify({foot:CC_RIG.FOOT,y:g&&((g.y+liftAt(r.rx,r.ry))/TILE-30),x:g&&(g.x/TILE-30)});
   })()`));
   check("the robot's feet stand inside its own tile, low, like a tree's",
     FEET.y > .6 && FEET.y < .9 && Math.abs(FEET.x - .5) < .05, FEET);

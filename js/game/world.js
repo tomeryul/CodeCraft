@@ -14,8 +14,12 @@ function buildTerrain(){
   const rnd=mulberry32(seed);
   const n1=noiseFn(rnd,11), n2=noiseFn(rnd,5);
   terrain=new Uint8Array(W*H);
+  /* the height itself, kept: the picture lifts the highest grass into hills
+     and the highest rock into peaks (terrain.js). The rules never read it. */
+  terrainN=new Float32Array(W*H);
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
     const n=.62*n1(x,y)+.38*n2(x,y);
+    terrainN[key(x,y)]=n;
     terrain[key(x,y)] = n<.34?T_WATER : n<.40?T_SAND : n<.70?T_GRASS : T_ROCKY;
   }
   homePos={x:W>>1,y:H>>1}; marketPos={x:(W>>1)+2,y:H>>1};

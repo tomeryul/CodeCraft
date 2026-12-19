@@ -23,6 +23,10 @@ function sprite(ch,size){
 const GRASS=["#79c34e","#71ba47","#7fc957"],SANDC="#ecd9a0",ROCKC=["#a9a9b4","#b3b3be","#9f9faa"],WATERC=["#3f9fd8","#48a8e0"];
 const OBJ_EM={rock:"🪨",iron:"⛓️",crystal:"💎",home:"🏠",market:"🏪",chest:"📦",bridge:"🌉",flower:"🌼",gift:"🎁",site:"🏗️"};
 let now=0, lastDtSec=0.016;
+/* the shade under what stands on a tile: [dx, dy, rx, ry, alpha] from the
+   tile's centre, in world px */
+const CAST={tree:[9,19,19,8,.2],sprout:[4,18,9,4,.14],rock:[6,15,17,7,.2],iron:[6,15,17,7,.2],crystal:[6,15,15,6,.18],
+  home:[8,18,24,8,.2],market:[8,18,24,8,.2],chest:[5,16,16,6,.18],proj:[9,20,27,9,.2],flower:[3,17,6,3,.12],gift:[4,17,12,4,.16]};
 /* The ground, kept in pieces. A chunk is 16x16 tiles drawn once into a
    canvas of its own (js/game/terrain.js draws it) and then only copied to
    the screen. Three things keep that from ever being felt:
@@ -37,8 +41,25 @@ let now=0, lastDtSec=0.016;
      them, and nothing used to let go: a long walk ended with all of it in
      memory. The ones not seen for longest are dropped. */
 const CHUNK=16, chunks=new Map();
+/* how much of a robot shows through the cliff in front of it */
+let LIP_GHOST=.38;
 let chunkClock=0, chunkWarming=false;
 function tileHash(x,y){let h=(x*374761393+y*668265263)^(seed|0);h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967296;}
+/* How high the ground stands under a point of the map, in world px: the
+   top of a terrace is drawn lifted (terrain.js), and whatever stands on it
+   stands that much higher. Between two tiles of different heights the step
+   is taken in the middle of the crossing, like a step up. */
+function liftOf(x,y){return window.CC_LAND?CC_LAND.lift(Math.round(x),Math.round(y)):0;}
+function liftAt(rx,ry){
+  if(!window.CC_LAND)return 0;
+  const L=CC_LAND.lift, x0=Math.floor(rx), y0=Math.floor(ry), fx=rx-x0, fy=ry-y0;
+  const a=L(x0,y0);
+  if(fx<.001&&fy<.001)return a;
+  const st=f=>{f=(f-.25)/.5;return f<=0?0:f>=1?1:f*f*(3-2*f);};
+  const ex=st(fx), ey=st(fy);
+  const b=ex?L(x0+1,y0):a, c=ey?L(x0,y0+1):a, d=(ex&&ey)?L(x0+1,y0+1):c;
+  return (a+(b-a)*ex)*(1-ey)+(c+(d-c)*ex)*ey;
+}
 function bakeChunk(cx,cy){
   const c=document.createElement("canvas");c.width=c.height=CHUNK*TILE*2;
   const g=c.getContext("2d");g.scale(2,2);
@@ -116,7 +137,7 @@ function draw(t){
        made at (0,0), so the camera drifted to the corner of the map behind
        every level and flew the whole map back on the way out */
     const r=robots[selRobot]||R();
-    let ty=(r.ry+.5)*TILE;
+    let ty=(r.ry+.5)*TILE-liftAt(r.rx,r.ry);
     // keep the robot visible above the editor sheet on mobile (not when maximized — the world is intentionally hidden then)
     const ed=$("editor");
     if(ed.classList.contains("open")&&!ed.classList.contains("max")&&innerWidth<920)ty+=h*0.24/cam.scale;
@@ -147,18 +168,30 @@ function draw(t){
   // home territory: animated dashed border
   ctx.strokeStyle="rgba(255,214,107,.55)";ctx.lineWidth=3;
   ctx.setLineDash([12,8]);ctx.lineDashOffset=-t/40;
-  ctx.strokeRect((homePos.x-3.5)*TILE,(homePos.y-3.5)*TILE,7*TILE,7*TILE);
+  ctx.strokeRect((homePos.x-3.5)*TILE,(homePos.y-3.5)*TILE-liftOf(homePos.x,homePos.y),7*TILE,7*TILE);
   ctx.setLineDash([]);
-  // player-built ground layer (paths / wooden floors) — under everything
-  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
-    const o=objects.get(key(x,y));
-    if(o&&o.type==="decor"&&window.CC_DECOR&&CC_DECOR.layer(o.deco)==="ground")
-      CC_DECOR.draw(ctx,o.deco,x,y,t);
-  }
-  // objects
+  /* What stands on the map, row by row from the back. A row's paths and
+     floors, then what stands on it, then the lip of any terrace in the row
+     in front that stands higher: its lifted top covers the bottom of this
+     row, so whatever stands at the foot of a cliff is behind it, not
+     painted over it (frontLip). */
   const es=TILE*.88;
   const tNow=performance.now();
-  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+  for(let y=y0;y<=y1;y++){
+    for(let x=x0;x<=x1;x++)groundDecor(x,y);
+    for(let x=x0;x<=x1;x++)standing(x,y);
+    frontLip(y,x0,x1);
+  }
+  // player-built ground layer (paths / wooden floors) — under what stands
+  function groundDecor(x,y){
+    const o=objects.get(key(x,y));
+    if(o&&o.type==="decor"&&window.CC_DECOR&&CC_DECOR.layer(o.deco)==="ground"){
+      const L=liftOf(x,y);if(L)ctx.translate(0,-L);
+      CC_DECOR.draw(ctx,o.deco,x,y,t);
+      if(L)ctx.translate(0,L);
+    }
+  }
+  function standing(x,y){
     const k2=key(x,y);
     let o=objects.get(k2), fade=1;
     /* taken this moment, still there until the tool reaches it, then
@@ -168,13 +201,47 @@ function draw(t){
       const g=nodeGhosts.get(k2);
       if(g){o=g.o;fade=tNow<g.until?1:1-(tNow-g.until)/GHOST_FADE;}
     }
-    if(!o||fade<=0)continue;
-    if(nodeHidden.size&&nodeHidden.has(k2)&&tNow<nodeHidden.get(k2))continue;
+    if(!o||fade<=0)return;
+    if(nodeHidden.size&&nodeHidden.has(k2)&&tNow<nodeHidden.get(k2))return;
     /* what lies on the grass fades out over its last seconds (loop.js) */
     if(o.type==="item"&&o.until!==undefined)fade=Math.min(fade,Math.max(0,Math.min(1,(o.until-now)/ITEM_FADE_MS)));
     if(fade<1)ctx.globalAlpha=fade;
+    const L=liftOf(x,y);if(L)ctx.translate(0,-L);
     drawObj(o,x,y);
+    if(L)ctx.translate(0,L);
     if(fade<1)ctx.globalAlpha=1;
+  }
+  /* The lip of the row in front: where a tile of row y+1 stands higher than
+     the ground behind it (row y, or a robot's own ground, `base`), its top
+     reaches up over the bottom of row y. That band is painted again from
+     the kept ground, and with `again` what stands on those tiles too, so
+     it stays in front. Repainting the kept ground can only ever put back
+     the ground's own pixels, so the band needs no exact shape. */
+  function frontLip(y,xa,xb,base,again){
+    const fy=y+1;if(fy>=H||!window.CC_LAND)return null;
+    let clip=null;const tiles=[];let ya=1e9,yb=-1e9;
+    for(let x=Math.max(0,xa);x<=Math.min(W-1,xb);x++){
+      const Lf=CC_LAND.lift(x,fy), Lb=base==null?CC_LAND.lift(x,y):base;
+      if(Lf<=Lb+.5)continue;
+      if(!clip)clip=new Path2D();
+      clip.rect(x*TILE,fy*TILE-Lf,TILE,Lf-Lb);
+      ya=Math.min(ya,fy*TILE-Lf);yb=Math.max(yb,fy*TILE-Lb);
+      tiles.push(x);
+    }
+    if(!clip)return null;
+    ctx.save();ctx.clip(clip);
+    /* only the band's own box of each kept chunk is copied, not the chunk */
+    const S=CHUNK*TILE, xa2=tiles[0]*TILE, xb2=(tiles[tiles.length-1]+1)*TILE;
+    for(let cy=Math.floor(ya/S);cy<=Math.floor((yb-.01)/S);cy++)for(let cx=Math.floor(xa2/S);cx<=Math.floor((xb2-.01)/S);cx++){
+      const c=chunks.get(cx+"_"+cy);if(!c)continue;
+      const x0=Math.max(xa2,cx*S), x1=Math.min(xb2,cx*S+S), y0=Math.max(ya,cy*S), y1=Math.min(yb,cy*S+S);
+      if(x1<=x0||y1<=y0)continue;
+      const k=c.width/S;
+      ctx.drawImage(c,(x0-cx*S)*k,(y0-cy*S)*k,(x1-x0)*k,(y1-y0)*k,x0,y0,x1-x0,y1-y0);
+    }
+    if(again)for(const x of tiles){groundDecor(x,fy);standing(x,fy);}
+    ctx.restore();
+    return clip;
   }
   function drawObj(o,x,y){
     // the Robot Village: its build site and its buildings (village.js)
@@ -193,6 +260,13 @@ function draw(t){
     }
     else ch=OBJ_EM[o.type];
     if(o.type==="home"||o.type==="market")sz=es*1.12;
+    /* what stands throws a shade south-east, the way the land does: the sun
+       is high in the north-west (terrain.js) */
+    const sh=CAST[o.type==="tree"&&o.stage!==2?"sprout":o.type];
+    if(sh){
+      ctx.fillStyle="rgba(30,36,12,"+sh[4]+")";
+      ctx.beginPath();ctx.ellipse((x+.5)*TILE+sh[0],(y+.5)*TILE+sh[1],sh[2],sh[3],.3,0,7);ctx.fill();
+    }
     if(ch){
       const sp=sprite(ch,sz);
       if(o.type==="tree"||o.type==="flower"){
@@ -223,7 +297,11 @@ function draw(t){
   // roof layer — drawn above walls so buildings read as solid structures
   if(window.CC_DECOR)for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
     const o=objects.get(key(x,y));
-    if(o&&o.type==="decor"&&CC_DECOR.layer(o.deco)==="roof")CC_DECOR.draw(ctx,o.deco,x,y,t);
+    if(o&&o.type==="decor"&&CC_DECOR.layer(o.deco)==="roof"){
+      const L=liftOf(x,y);if(L)ctx.translate(0,-L);
+      CC_DECOR.draw(ctx,o.deco,x,y,t);
+      if(L)ctx.translate(0,L);
+    }
   }
   drawTeamLayer(t,x0,y0,x1,y1);
   /* where the 🚶 Walk To being edited goes (world-editor.js) */
@@ -232,7 +310,9 @@ function draw(t){
   for(const a of animals){
     a.rx=lerp(a.rx,a.x,.08);a.ry=lerp(a.ry,a.y,.08);
     const sp=sprite(a.em,TILE*.62);
-    ctx.drawImage(sp,(a.rx+.5)*TILE-sp.lw/2,(a.ry+.5)*TILE-sp.lw/2-Math.abs(Math.sin(t/300+a.x))*3,sp.lw,sp.lw);
+    const La=liftAt(a.rx,a.ry);
+    ctx.drawImage(sp,(a.rx+.5)*TILE-sp.lw/2,(a.ry+.5)*TILE-La-sp.lw/2-Math.abs(Math.sin(t/300+a.x))*3,sp.lw,sp.lw);
+    frontLip(Math.round(a.ry),Math.floor(a.rx+.1),Math.floor(a.rx+.9),La,true);
   }
   // robots
   /* nearer the camera (further down the map) is drawn later, so in front;
@@ -242,7 +322,7 @@ function draw(t){
        steps is one unbroken walk rather than a dart and a wait */
     const stepMs=robotStepMs(r), v=lastDtSec*1000/(stepMs*.96);
     r.rx=glide(r.rx,r.x,v);r.ry=glide(r.ry,r.y,v);
-    const cx=(r.rx+.5)*TILE, cy=(r.ry+.5)*TILE, s2=TILE*.72;
+    const cx=(r.rx+.5)*TILE, cy=(r.ry+.5)*TILE-liftAt(r.rx,r.ry), s2=TILE*.72;
     /* the robot stands where the trees and rocks stand on their tiles, its
        feet at gy (CC_RIG.FOOT): rs is one rig unit in world px, hy is just
        above the antenna (or the hat) */
@@ -279,7 +359,16 @@ function draw(t){
     B.color=safeColor(r.color);B.face(r.dir);
     const P=robotPose(r,B,atype,ap,moving,t,i);
     B.update(lastDtSec*1000,P);
-    B.draw(ctx,P,cx+B.st.nx,gy+B.st.ny,rs,{t,glow:false,kind:r.kind,wear:{hat:r.hat,outfit:r.outfit,shoes:r.shoes}});
+    const look={t,glow:false,kind:r.kind,wear:{hat:r.hat,outfit:r.outfit,shoes:r.shoes}};
+    B.draw(ctx,P,cx+B.st.nx,gy+B.st.ny,rs,look);
+    /* at the foot of a cliff, the cliff's top is in front of it — and the
+       robot still shows through it, faintly, so it is never lost */
+    const lip=frontLip(Math.round(r.ry),Math.floor(r.rx+.05),Math.floor(r.rx+.95),liftAt(r.rx,r.ry),true);
+    if(lip&&LIP_GHOST){
+      ctx.save();ctx.clip(lip);ctx.globalAlpha=LIP_GHOST;
+      look.noShadow=true;B.draw(ctx,P,cx+B.st.nx,gy+B.st.ny,rs,look);
+      ctx.restore();
+    }
     /* what floats over the head — the name, a speech bubble, a badge — rides
        up with a jump, or the jump hides behind its own name tag */
     const hy=hy0-Math.max(0,P.lift||0)*rs;
@@ -399,7 +488,7 @@ function draw(t){
     ctx.globalAlpha=1-age;
     ctx.font='bold 15px "Fredoka",sans-serif';ctx.textAlign="center";
     ctx.fillStyle="#fff";ctx.strokeStyle="rgba(0,0,0,.55)";ctx.lineWidth=3;
-    const px=(p.x+.5)*TILE, py=(p.y+.2)*TILE-age*26;
+    const px=(p.x+.5)*TILE, py=(p.y+.2)*TILE-liftOf(p.x,p.y)-age*26;
     /* v5: the resource in a pop is drawn art, not an emoji glyph */
     const mm=p.txt.match(/^(\S+?)\s*([+\-−]?\s*\d.*)$/);
     if(mm&&window.CC_SPRITES&&CC_SPRITES.has(mm[1])){
@@ -623,7 +712,7 @@ function drawTeamLayer(t,x0,y0,x1,y1){
     const owner=robots[c.by];
     const col=(owner&&owner.color)||"#ffd66b";
     const left=(c.until-now)/CLAIM_MS;               // ring drains as the claim ages
-    const cx=(x+.5)*TILE, cy=(y+.5)*TILE, rad=TILE*.42;
+    const cx=(x+.5)*TILE, cy=(y+.5)*TILE-liftOf(x,y), rad=TILE*.42;
     ctx.save();
     ctx.strokeStyle=col;ctx.lineWidth=2.5;ctx.globalAlpha=.85;
     ctx.setLineDash([5,4]);ctx.lineDashOffset=-t/70;
@@ -639,7 +728,7 @@ function drawTeamLayer(t,x0,y0,x1,y1){
     const age=now-m.at;
     if(age>RADIO_MS){delete radio[ch];continue;}
     if(m.x<x0||m.x>x1||m.y<y0||m.y>y1)continue;
-    const cx=(m.x+.5)*TILE, cy=(m.y+.5)*TILE;
+    const cx=(m.x+.5)*TILE, cy=(m.y+.5)*TILE-liftOf(m.x,m.y);
     const owner=robots[m.by], col=(owner&&owner.color)||"#5ab8ff";
     // three expanding rings, so a fresh call is loud and an old one is a whisper
     ctx.save();

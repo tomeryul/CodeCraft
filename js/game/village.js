@@ -689,7 +689,7 @@ function vcAim(i,r){
   const want=Math.max(top+40,(top+r.top)/2);
   if(vcKeep===null)vcKeep=follow;
   follow=false;
-  camAim={x:(k%W+.5)*TILE,y:(((k/W)|0)+.5)*TILE-(want-VH/2)/cam.scale};
+  camAim={x:(k%W+.5)*TILE,y:(((k/W)|0)+.5)*TILE-(typeof liftOf==="function"?liftOf(k%W,(k/W)|0):0)-(want-VH/2)/cam.scale};
 }
 function villageCardClose(){
   const el=$("vilCard");

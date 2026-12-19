@@ -1,6 +1,6 @@
 "use strict";
 /* ---------------- state ---------------- */
-let terrain, objects, robots=[], animals=[], respawnQ=[];
+let terrain, terrainN, objects, robots=[], animals=[], respawnQ=[];
 let seed=0, coins=0, stash={wood:0,stone:0,iron:0,crystal:0,water:0};
 let totals={collected:0,earned:0};
 let unlocks={loops:false,logic:false,smart:false,team:false};

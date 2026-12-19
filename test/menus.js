@@ -41,10 +41,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 
   const M = await pg.evaluate(async () => {
     const wait = ms => new Promise(r => setTimeout(r, ms));
-    const at = (sx, sy) => {
-      const wx = (sx - VW / 2) / cam.scale + cam.x, wy = (sy - VH / 2) / cam.scale + cam.y;
-      return [Math.floor(wx / TILE), Math.floor(wy / TILE)];
-    };
+    /* the tile the game itself sees under a finger: a terrace's top is drawn lifted */
+    const at = (sx, sy) => screenTile(sx, sy).slice(0, 2);
     const out = [];
     for (const [sx, sy] of [[70, 150], [350, 150], [210, 320]]) {
       closeObjMenu(); await wait(80);
