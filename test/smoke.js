@@ -2974,12 +2974,17 @@ async function ev(expr) {
     out.clamped=g.scrollHeight>g.clientHeight+2;
     out.moreShown=getComputedStyle($('mgSayMore')).display!=='none';
     const h0=box('#mgCanvas');
+    /* what the fold is compared against, so a failure explains itself */
+    const roomOf=()=>({cv:box('#mgCanvas'),acadH:$('boardTab').style.getPropertyValue('--acad-h'),
+      say:$('mgSay').offsetHeight,sayMin:$('mgSay').style.minHeight,cls:$('mgSay').className,ed:$('editor').className});
+    out.room0=roomOf();
     $('mgSayMore').click(); await wait(250);
     out.unfolded=g.scrollHeight<=g.clientHeight+2&&$('mgSay').classList.contains('open');
     out.lessLabel=$('mgSayMoreT').textContent;
     out.stillFits=box('#mgCanvas').bot<=fold();
     $('mgSay').click(); await wait(200);
     out.folded=!$('mgSay').classList.contains('open')&&box('#mgCanvas').bot===h0.bot;
+    if(!out.folded)out.room1=roomOf();
     /* the empty program offered the WORLD's blocks — Walk To, Chop, Drop —
        on a Tower level whose palette is Move, Turn, Build and Climb. The
        program belongs to the robot and outlives a level, so it is cleared. */
