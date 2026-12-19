@@ -656,7 +656,7 @@ window.renderProjects=function(){
     const isHot=!solved&&hot; if(isHot)hot=false;
     const peak=Math.max.apply(null,(lv.plan||[[0,0,1]]).map(x=>x[2]));
     ccCard(grid,{em:lv.em,name:'<span class="t3name">'+esc(lv.name)+'</span>',cls:"t3card",done:solved,hot:isHot,
-      meta:"⭐".repeat(lv.diff)+' · 🧩 '+lv.maxBlocks+' · ⛰ '+peak,
+      meta:ccDiff(lv.diff)+' · 🧩 '+lv.maxBlocks+' · ⛰ '+peak,
       desc:lv.desc?esc(lv.desc):"", badge:solved?"✓":"▶",ticket:lv.id,
       onTap:()=>{$("projects").classList.remove("open");t3Enter(lv);}});
   }

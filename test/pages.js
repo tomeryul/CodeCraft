@@ -128,6 +128,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     $('edMax').click(); await w(700);
     const ti = $('v5EdTitle');
     out.title = ti.textContent; out.sub = $('v5EdSub').textContent;
+    out.desk = ($('lvCount') || {}).textContent || '';
     out.fits = ti.scrollWidth <= ti.clientWidth + 1;
     $('edMax').click(); await w(600);
     // 4. at half height a cut-off area fades at its edge, and stops fading at the end
@@ -161,7 +162,9 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ck('world news leaves when a page opens over it', B.newsShown && B.newsAfter === false, B);
   ck('while a reply to the player\'s own tap stays', B.replyAfter === true, B);
   ck('a level\'s name fits its header at full height', B.fits === true && !/Level/.test(B.title), B);
-  ck('and the level number sits on the line under it, with the block count', /Level 1\/4/.test(B.sub) && /0\/\d/.test(B.sub), B);
+  /* the block count is the desk's ("0 / 12 blocks", v259); the header said
+     it again until v263 */
+  ck('and the level number sits on the line under it, the block count on the desk once', /Level 1\/4/.test(B.sub) && !/\d\s*\/\s*\d+\s*$/.test(B.sub.replace(/Level 1\/4/, '')) && /0\s*\/\s*\d/.test(B.desk), B);
   ck('a level whose board and strip fit its tab does not fade', B.wholeNoFade === true, B);
   ck('a board tab with more below fades at its edge, not in the middle of a line', B.over && B.faded, B);
   ck('scrolled to the end, the fade goes', B.fadedAtEnd === false, B);

@@ -716,7 +716,7 @@ function mkLayoutPanel(body){
     /* its holder lays it out: left and top are not used, and the way to
        move it is on the holder — so offer the holder */
     const note=document.createElement("div");note.className="mk-lnote";
-    note.textContent="The box it lives in lays it out, so left and top are not used - justify-content, align-items and its own margin are what move it.";
+    note.textContent="The box it lives in lays it out, so left and top are not used — justify-content, align-items and its own margin are what move it.";
     w.appendChild(note);
     if(holder!==mkRoot){
       const go=document.createElement("button");go.type="button";go.className="mk-btn mk-lgo";
@@ -750,7 +750,7 @@ function mkLayoutPanel(body){
   mkLNum(sh,"a",list,"a","rotate");
 
   /* ---- Space around: the box model, in the canvas's own colours ---- */
-  const sp=mkCard(body,"space","📐","Space around","Padding, border and margin - the box model",
+  const sp=mkCard(body,"space","📐","Space around","Padding, border and margin — the box model",
     [["padding",fv(one,"pad")+"px"],["border",fv(one,"bw")+"px"],["margin",fv(one,"mg")+"px"]]);
   mkLNum(sp,"pad",list,"pad","padding",null,"#93e09b");
   mkLNum(sp,"bw",list,"bw","border",null,"#ffd66b");

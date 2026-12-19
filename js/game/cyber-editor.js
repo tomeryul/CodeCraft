@@ -261,6 +261,8 @@ window.mgStatus=function(has,solved,banked){
   const v=check(mgState.proj);
   /* the same box as the flat designer's line, so the board does not move
      either: a warning longer than the box scrolls inside it (mgSteady) */
+  /* no flag yet is where every lock starts, not a mistake */
+  if(!mgState.proj.goal){el.className="t3warn todo";mgSay(el,v.errs[0]);return;}
   if(v.errs.length){el.className="t3warn bad";mgSay(el,"⚠️ "+v.errs[0]);return;}
   if(!solved){el.className="t3warn hmm";
     mgSay(el,v.warns.length?("💡 "+v.warns[0]):
@@ -503,7 +505,7 @@ window.renderProjects=function(){
   // the same rows as every other list of levels (ccCard)
   for(const e of (player.myChallenges||[]).filter(x=>x.cy)){
     ccCard(grid,{em:"🔐",name:'<span class="t3name">'+esc(e.name)+'</span>',cls:"t3card cy-card mine",
-      meta:"⭐".repeat(e.diff||1)+' · 🧩 '+e.maxBlocks+((e.strikes|0)?' · ⛔ '+(e.strikes|0):'')+' · <i>yours</i>',
+      meta:ccDiff(e.diff||1)+' · 🧩 '+e.maxBlocks+((e.strikes|0)?' · ⛔ '+(e.strikes|0):'')+' · <i>yours</i>',
       onTap:()=>{$("projects").classList.remove("open");mgEnter(e);}});
   }
   ccCard(grid,{em:"✏️",name:'<span class="t3name">Design a level</span>',cls:"t3card t3new pnew",

@@ -144,7 +144,7 @@ body:has(#vilCard.open) #coach{visibility:hidden;}
   border:1px solid var(--hair);}
 .vc-x:active{transform:scale(.92);}
 #vilCard .vil-btns{gap:8px;}
-.vc-btn{padding:10px 14px;border-radius:var(--r-ctl);font-size:var(--fs-sm);font-weight:var(--fw-bold);color:var(--ink);
+.vc-btn{min-height:40px;padding:10px 14px;border-radius:var(--r-ctl);font-size:var(--fs-sm);font-weight:var(--fw-bold);color:var(--ink);
   background:var(--glass-hi);border:1px solid var(--hair);}
 .vc-btn:active{transform:scale(.96);}
 /* the one gold thing on the card: sending what the bank already holds */

@@ -2976,7 +2976,12 @@ async function ev(expr) {
     const h0=box('#mgCanvas');
     /* what the fold is compared against, so a failure explains itself */
     const roomOf=()=>({cv:box('#mgCanvas'),acadH:$('boardTab').style.getPropertyValue('--acad-h'),
-      say:$('mgSay').offsetHeight,sayMin:$('mgSay').style.minHeight,cls:$('mgSay').className,ed:$('editor').className});
+      say:$('mgSay').offsetHeight,sayMin:$('mgSay').style.minHeight,cls:$('mgSay').className,ed:$('editor').className,
+      edTop:Math.round($('editor').getBoundingClientRect().top),edTf:getComputedStyle($('editor')).transform,
+      head:box('#editor .v5-head'),bt:box('#boardTab'),btS:$('boardTab').scrollTop,sayTop:box('#mgSay'),
+      sy:scrollY,docH:document.scrollingElement.scrollHeight,ih:innerHeight,
+      /* a page scrollbar takes 15px off the bottom every sheet stands on */
+      ch:document.documentElement.clientHeight,cw:document.documentElement.clientWidth});
     out.room0=roomOf();
     $('mgSayMore').click(); await wait(250);
     out.unfolded=g.scrollHeight<=g.clientHeight+2&&$('mgSay').classList.contains('open');
@@ -3041,7 +3046,8 @@ async function ev(expr) {
     /* the line on show: the box also holds the hidden copies that size it */
     const shown=id=>($(id).querySelector('.st-in')||$(id)).textContent;
     out.empty=shown('mgStatus');
-    out.emptyBad=$('mgStatus').className.indexOf('bad')>=0;
+    /* quiet, not the red of a mistake: every design starts here (v263) */
+    out.emptyTodo=$('mgStatus').classList.contains('todo');
     out.saveOff=$('mgSave').classList.contains('locked');
     /* design something: the strip moves on to what is left to do */
     mgState.proj.cells=[[3,3]]; mgState.solved=false; mgCreatorUI();
@@ -3086,7 +3092,7 @@ async function ev(expr) {
     (MAKE.tip||'').length > 30 && (MAKE.tip3d||'').length > 30,
     JSON.stringify({flat:(MAKE.tip||'').slice(0,44), tower:(MAKE.tip3d||'').slice(0,44)}));
   check("a greyed-out Save says why, and stops saying it once it is earned",
-    MAKE.emptyBad === true && MAKE.saveOff === true && MAKE.unprovenHmm === true &&
+    MAKE.emptyTodo === true && MAKE.saveOff === true && MAKE.unprovenHmm === true &&
     MAKE.proven === true && MAKE.saveOn === true, JSON.stringify(MAKE));
   check("the setup steppers say what their numbers are",
     JSON.stringify(MAKE.stp) === JSON.stringify(['Block budget','Width','Height']),

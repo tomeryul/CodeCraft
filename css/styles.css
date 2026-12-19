@@ -58,6 +58,14 @@ html,body{margin:0;padding:0;background:var(--bg);overscroll-behavior:none;
   font-family:"Fredoka",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);
   touch-action:none;user-select:none;-webkit-user-select:none;}
 button{font-family:inherit;border:none;cursor:pointer;color:var(--ink);}
+/* The page never scrolls (JS pins it at 0), so it never shows a scrollbar
+   either. On a desktop browser with classic scrollbars, anything that stood
+   past the edge for a moment brought both bars up; the in-flow #game canvas,
+   the window's own size, then overflowed the 15px they took and kept them
+   up, and every sheet, standing on the bottom edge, rose 15px under the
+   player (smoke's "a folded goal" failure: the editor at 33, then 48). */
+html{scrollbar-width:none;}
+html::-webkit-scrollbar{display:none;}
 /* IN-FLOW canvas (first element of body, at 0,0) — JS sets its px size to the
    real screen height (--vh). Fixed positioning would clip it to the short
    standalone viewport; normal flow paints all the way down. */
@@ -743,6 +751,14 @@ body:has(#coach.show) #journey{visibility:hidden;}
 .pcard .pname{font-weight:var(--fw-bold);font-size:var(--fs-md);line-height:1.25;}
 .pcard .pname s{text-decoration:none;font-size:var(--fs-xs);opacity:.85;white-space:nowrap;}
 .pcard .pname s .ui-emoji{width:11px;height:11px;vertical-align:0;}
+/* A level's difficulty: three bars, the filled ones in the ink (v263,
+   challenges.js ccDiff). Not gold — gold is a price or a reward — and not
+   stars, which are XP and a level's earned stars. */
+.dif{display:inline-flex;align-items:flex-end;gap:2px;height:11px;vertical-align:-1px;margin:0 2px;opacity:1;}
+.dif i{display:block;width:4px;border-radius:2px;background:rgba(255,255,255,.2);}
+.dif i:nth-child(1){height:5px;} .dif i:nth-child(2){height:8px;} .dif i:nth-child(3){height:11px;}
+.dif[data-d="1"] i:nth-child(1),.dif[data-d="2"] i:nth-child(-n+2),.dif[data-d="3"] i{background:var(--ink2);}
+.pcard .pname s{opacity:1;}
 .pcard .pmeta{font-size:var(--fs-sm);color:var(--ink2);margin-top:3px;line-height:1.35;}
 .pcard .pmeta i{font-style:normal;font-weight:var(--fw-bold);color:var(--accent2);}
 .pcard.done .pmeta i{color:var(--ink2);}
@@ -775,9 +791,19 @@ body:has(#coach.show) #journey{visibility:hidden;}
 #authBox.open .authtoggle .at-chev{transform:rotate(90deg);}
 #authBox .authform{display:none;margin-top:8px;}
 #authBox.open .authform{display:flex;}
-#authBox .authbtn.out{flex:0 0 auto;}
-/* an email is one unbreakable word: a long one pushed Log out off a 375px
-   phone. It gives way instead, and the full address is its title */
+/* signed in: two rows the shape of the one above and of Settings' — an
+   icon tile, a title and its line, the button at the right edge (v263) */
+#authBox .authrow{gap:11px;padding:11px 12px;border-radius:var(--r-card);
+  background:var(--glass-hi);border:1px solid var(--hair);font-size:var(--fs-md);}
+#authBox .authrow + .authrow{margin-top:8px;}
+#authBox .authrow .pico{flex:0 0 auto;width:42px;height:42px;border-radius:var(--r-ctl);background:rgba(0,0,0,.26);
+  display:flex;align-items:center;justify-content:center;font-size:var(--fs-xl);}
+#authBox .authrow .at-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;}
+#authBox .authrow .at-t b{font-size:var(--fs-md);font-weight:var(--fw-bold);}
+#authBox .authrow .at-t span{color:var(--ink2);font-size:var(--fs-sm);line-height:1.35;}
+#authBox .authrow .authbtn{flex:0 0 auto;height:40px;padding:0 15px;border-radius:var(--r-ctl);font-size:var(--fs-sm);}
+/* a username is one unbreakable word: a long one pushed Log out off a 375px
+   phone. It gives way instead, and the full name is its title */
 #authBox .authrow b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 
 /* --- run/creator bars: square icon buttons, setup folded behind ⚙ --- */
@@ -864,7 +890,7 @@ body:has(#coach.show) #journey{visibility:hidden;}
 
 /* ---- build tray: flat cells, one accent for the pick ---- */
 #buildBar{background:var(--glass);backdrop-filter:blur(18px);border:1px solid var(--hair);
-  border-radius:20px;box-shadow:var(--lift);padding:10px;}
+  border-radius:var(--r-card);box-shadow:var(--lift);padding:10px;}
 #buildBar .bb-cats{gap:3px;background:rgba(0,0,0,.24);border-radius:var(--r-ctl);padding:3px;}
 /* a segmented control is 40px tall wherever it is (Style's poses too) */
 #buildBar .bb-cat{background:none;border:none;box-shadow:none;border-radius:var(--r-ctl);padding:8px 4px;min-height:40px;}
@@ -992,7 +1018,7 @@ body:has(#coach.show) #journey{visibility:hidden;}
    📚 library rendered as an unstyled white chip with unreadable text */
 #funcLibBody .rowbtn{display:flex;align-items:center;gap:8px;width:100%;text-align:left;
   background:var(--glass-hi);color:var(--ink);border:1px solid var(--hair);border-bottom:none;
-  border-radius:var(--r-ctl);padding:11px 13px;font-size:var(--fs-sm);font-weight:var(--fw-bold);box-shadow:none;}
+  border-radius:var(--r-ctl);padding:11px 13px;font-size:var(--fs-md);font-weight:var(--fw-bold);box-shadow:none;}
 #funcLibBody .rowbtn:active{transform:scale(.99);background:var(--glass-on);}
 /* ✏️ which banked level the ➕ button will overwrite — this was `hidden`, so the
    creator could silently replace an earlier level instead of adding a new one */
@@ -1045,7 +1071,8 @@ body:has(#coach.show) #journey{visibility:hidden;}
 .t3tag{font-size:var(--fs-xs);font-weight:var(--fw-bold);letter-spacing:.06em;color:#0e2432;
   background:#8ad4ff;padding:3px 7px;border-radius:7px;}
 .t3tag .ui-emoji{width:11px;height:11px;vertical-align:0;}
-.t3btn{width:30px;height:30px;padding:0;border-radius:9px;font-size:var(--fs-md);line-height:1;
+/* 40, as every other control under a board (v263: these were 30) */
+.t3btn{width:40px;height:40px;padding:0;border-radius:var(--r-ctl);font-size:var(--fs-md);line-height:1;
   background:var(--glass-hi);border:1px solid var(--hair);color:var(--ink);
   display:flex;align-items:center;justify-content:center;cursor:pointer;}
 .t3btn:active{transform:scale(.92);background:var(--glass-on);}
@@ -1072,11 +1099,12 @@ body:has(#coach.show) #journey{visibility:hidden;}
 .t3edrow .spacer{flex:1;}
 /* 3D | Plan: one control with two halves, so which one is on is read at a
    glance instead of from a label that flips */
-.t3seg{display:inline-flex;padding:2px;gap:2px;border-radius:var(--r-ctl);background:rgba(0,0,0,.25);}
-.t3vbtn{padding:6px 11px;border-radius:8px;font-size:var(--fs-sm);font-weight:var(--fw-bold);line-height:1.1;
+.t3seg{display:inline-flex;padding:2px;gap:2px;align-items:stretch;border-radius:var(--r-ctl);background:rgba(0,0,0,.25);}
+.t3vbtn{min-height:36px;padding:0 12px;border-radius:8px;font-size:var(--fs-sm);font-weight:var(--fw-bold);line-height:1.1;
   background:transparent;border:0;color:var(--ink2);cursor:pointer;white-space:nowrap;}
 .t3vbtn:active{transform:scale(.95);}
-.t3vbtn.on{background:linear-gradient(180deg,#8ad4ff,#4aa6dd);color:#082436;}
+/* the one look for "this one" in a segment (the designer's #dsModes, v263) */
+.t3vbtn.on{background:rgba(255,184,48,.2);color:var(--accent2);box-shadow:inset 0 0 0 1.5px rgba(255,214,107,.7) !important;}
 .t3stat{font-size:var(--fs-sm);font-weight:var(--fw-bold);color:var(--ink2);white-space:nowrap;}
 .t3stat b{color:var(--ink);}
 .t3edrow .t3leg{flex:1 0 100%;justify-content:center;padding-top:6px;
@@ -1115,6 +1143,8 @@ body:has(#coach.show) #journey{visibility:hidden;}
 .t3warn.ok{background:rgba(67,184,98,.14);color:#8ff0ab;border:1px solid rgba(67,184,98,.3);}
 .t3warn.hmm{background:rgba(233,140,32,.14);color:#ffcf8a;border:1px solid rgba(233,140,32,.34);}
 .t3warn.bad{background:rgba(226,59,87,.15);color:#ffb0bd;border:1px solid rgba(226,59,87,.36);}
+/* nothing yet: where every design starts, so not red (v263) */
+.t3warn.todo{background:var(--glass-hi);color:var(--ink2);border:1px solid var(--hair);}
 
 /* where a 🚶 Walk To may go: a setting of that one block, so it hangs
    directly under its row, indented to its text */
@@ -1220,7 +1250,7 @@ body:has(#buildBar.on) #journey,body:has(#objMenu.open) #journey{display:none !i
   background:rgba(226,59,87,.10);border:1px solid rgba(226,59,87,.26);}
 #repBody{display:flex;flex-direction:column;gap:7px;padding:0 2px 8px;}
 .rep-opt{display:flex;align-items:center;gap:11px;width:100%;padding:12px 13px;
-  border-radius:var(--r-card);text-align:left;font-size:var(--fs-sm);font-weight:var(--fw-bold);color:var(--ink);
+  border-radius:var(--r-card);text-align:left;font-size:var(--fs-md);font-weight:var(--fw-bold);color:var(--ink);
   cursor:pointer;background:rgba(0,0,0,.2);border:1px solid var(--hair);}
 .rep-opt:active{transform:scale(.98);}
 .rep-em{font-size:19px;line-height:1;flex:0 0 auto;}
@@ -1256,7 +1286,7 @@ body:has(#buildBar.on) #journey,body:has(#objMenu.open) #journey{display:none !i
 .agenote{font-size:var(--fs-sm);font-weight:var(--fw-medium);line-height:1.55;color:#cfc4f5;
   padding:11px 13px;border-radius:var(--r-card);background:rgba(255,255,255,.07);
   border:1px solid rgba(255,255,255,.16);}
-.del-note{font-size:var(--fs-sm);font-weight:var(--fw-bold);color:var(--ink2);line-height:1.5;
+.del-note{font-size:var(--fs-sm);font-weight:var(--fw-medium);color:var(--ink2);line-height:1.5;
   padding:10px 12px;margin:0 2px 10px;border-radius:var(--r-ctl);
   background:rgba(226,59,87,.10);border:1px solid rgba(226,59,87,.26);}
 #delList{display:flex;flex-direction:column;gap:7px;padding:0 2px 10px;}
@@ -1272,7 +1302,6 @@ body:has(#buildBar.on) #journey,body:has(#objMenu.open) #journey{display:none !i
 #delMsg{font-size:var(--fs-sm);font-weight:var(--fw-bold);color:var(--ink2);text-align:center;
   min-height:18px;padding:4px 2px 2px;}
 .sp-link.danger{color:#ff8fa3;}
-.authdel{display:flex;justify-content:flex-end;padding:7px 2px 0;}
 .authbtn.danger.sm{padding:7px 11px;font-size:var(--fs-sm);}
 /* advanced Academy lessons read as a second half of the track */
 .acad-dot.adv{box-shadow:inset 0 0 0 1.5px rgba(150,120,255,.55);}

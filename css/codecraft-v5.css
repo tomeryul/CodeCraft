@@ -326,9 +326,9 @@ html.he #actionBar .ibtn{letter-spacing:0;}
 /* Run and Stop are CSS ::after content, which no DOM observer can reach,
    so their Hebrew lives here beside the English. */
 html.he #actionBar #runBtn::after{content:"הרצה";}
-html.he #actionBar #stopBtn::after{content:"עצור";}
+html.he #actionBar #stopBtn::after{content:"עצירה";}
 html.he #fabRun::after{content:"הרצה";}
-html.he #fabRun.running::after{content:"עצור";}
+html.he #fabRun.running::after{content:"עצירה";}
 
 /* ---------------------------------------------------------------------
    N. Focus — the blocks, and nothing else

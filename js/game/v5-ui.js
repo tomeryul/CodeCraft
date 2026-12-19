@@ -149,6 +149,24 @@ function editor(){
   /* tabs last, in every mode */
   const tabs=$("tabs"); if(tabs)ed.appendChild(tabs);
 
+  /* the words of a title, without what the icon swap drew in it */
+  const edTitleText=el=>{
+    if(!el)return "";
+    let s="";
+    const walk=n=>{ for(const k of n.childNodes){
+      if(k.nodeType===3)s+=k.nodeValue;
+      else if(k.nodeType===1&&!(k.classList&&k.classList.contains("ui-emoji"))&&k.namespaceURI!=="http://www.w3.org/2000/svg")walk(k);
+    } };
+    walk(el);
+    return s.replace(/^[\s\u200e\u200f]*(?:[\p{Extended_Pictographic}\uFE0F\u200D]+[\s\u200e\u200f]*)*/u,"").trim();
+  };
+  /* does the text fit its box on one line (or two, when .two is on)? */
+  const edFits=el=>{
+    if(el.classList.contains("two"))return el.scrollHeight<=el.clientHeight+1;
+    const r=document.createRange(); r.selectNodeContents(el);
+    return r.getBoundingClientRect().width<=el.clientWidth+1;
+  };
+  window.edFits=edFits;
   /* the one header has to say where you are: the challenge's title when
      there is one, the robot you are programming when there is not */
   const sync=()=>{
@@ -161,16 +179,29 @@ function editor(){
            at full height; the level number goes to the line under the name,
            next to the block count (design-audit bug 3). Split on the last
            dash so it works after the Hebrew layer has translated it. */
-        const full=($("mgTitle")||{}).textContent||"Challenge";
+        /* the name, not the level's emoji: mgTitle is "🔢 One More Digit",
+           and once the icon swap has drawn the 🔢 its <text>123</text> read
+           as part of the name ("123 One More Digit"), and a drawn one left
+           its space at the front, which is what cut "הרמפה הארו…" (v263) */
+        const full=edTitleText($("mgTitle"))||"Challenge";
         const m=/^(.*\S)\s+[—–]\s+(\S[^—–]*\d+\s*\/\s*\d+)\s*$/.exec(full);
-        ti.textContent=m?m[1]:full;
-        /* a name longer than its row ("One Program, Any Row" beside four
-           buttons) drops one step of the type scale before it is cut */
-        ti.classList.remove("long");
-        if(ti.scrollWidth>ti.clientWidth+1)ti.classList.add("long");
-        const c=($("mgCount")||{}).textContent||"";
+        if(ti.textContent!==(m?m[1]:full))ti.textContent=m?m[1]:full;
+        /* The desk says "4 / 11 blocks" right over the program (academy.js
+           lvDesk), so the header does not say it a second time — except
+           where there is no desk to say it: the designer, and a level's 🐍
+           listing, which stands where the desk's head was. */
+        const desk=ed.classList.contains("desk")&&!ed.classList.contains("lv-py");
+        const c=desk?"":(($("mgCount")||{}).textContent||"");
         const cnt=c?("🧩 "+c.replace(/^🧩\s*/,"")):"";
         su.textContent=m?(m[2]+(cnt?"  ·  "+cnt:"")):cnt;
+        /* a name longer than its row ("Never the Same Twice" beside four
+           buttons) drops one step of the type scale before it is cut, and
+           where nothing stands under it, it takes the second line too.
+           Measured as text, not by scrollWidth: under the Hebrew layer's
+           unicode-bidi:plaintext a cut name reported no overflow at all,
+           so no Hebrew name ever got the smaller size. */
+        ti.classList.remove("long","two");
+        if(!edFits(ti)){ ti.classList.add("long"); if(!su.textContent&&!edFits(ti))ti.classList.add("two"); }
       }else{
         const r=(typeof R==="function")?R():null;
         ti.textContent=r&&r.name?r.name:"Your code";
