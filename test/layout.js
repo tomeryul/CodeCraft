@@ -147,7 +147,7 @@ const ck=(n,ok,d)=>{ok?pass++:fail++; console.log((ok?'  ✅ ':'  ❌ ')+n+(ok?'
                  .filter(e=>e.offsetParent).map(e=>Math.round(e.getBoundingClientRect().height)) };
     });
     ck(`${W}x${H} challenge: Reset + Step appear, labelled`,
-       mg.reset&&mg.step&&mg.run&&!mg.stop&&mg.mgFlag&&mg.labels.join()==='RESET,STEP', mg);
+       mg.reset&&mg.step&&mg.run&&!mg.stop&&mg.mgFlag&&mg.labels.join()==='Reset,Step', mg);
     ck(`${W}x${H} every action-bar control >=40px`, mg.heights.every(h=>h>=40), mg.heights);
 
     // ---------------------------------------------- one primary at a time

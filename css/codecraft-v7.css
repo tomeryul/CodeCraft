@@ -130,7 +130,8 @@
 /* 44px inside the segment's own 3px, so the pill clears the tap floor */
 #maker .mk-sm{flex:1;min-width:0;min-height:44px;border-radius:var(--r-ctl);border:none;
   font-family:inherit;font-size:var(--fs-sm);font-weight:var(--fw-bold);background:transparent;color:var(--ink2);}
-#maker .mk-sm.on{background:var(--accent);color:#241b45;}
+/* the one look for "this one" in a segment (the designer's #dsModes, v263) */
+#maker .mk-sm.on{background:rgba(255,184,48,.2);color:var(--accent2);box-shadow:inset 0 0 0 1.5px rgba(255,214,107,.7);}
 
 /* =====================================================================
    Build mode — boxes, and the HTML they mean
@@ -373,7 +374,7 @@ body.sheets-full #maker.sized,
 
 /* the dock: a raised panel with one scroller and the inspector at its foot */
 #maker .mk-dock{flex:1 1 0;min-height:180px;display:flex;flex-direction:column;
-  padding:0 12px;background:var(--panel);border-radius:20px 20px 0 0;
+  padding:0 12px;background:var(--panel);border-radius:var(--r-sheet) var(--r-sheet) 0 0;
   border-top:1px solid var(--hair);box-shadow:0 -8px 22px rgba(0,0,0,.28);}
 #maker .mk-dock .mk-body{padding:8px 0 12px;}
 /* the inspector is docked to the bottom of the dock, not appended to the
@@ -401,10 +402,11 @@ body.sheets-full #maker.sized,
    is drawn ABOVE them rather than behind them — floated over the picture
    they covered the legs, which are exactly what the walk and the shoes are
    there to show. A canvas is a replaced element, so its size is stated. */
-#maker .mk-outfit .mk-prev canvas{height:calc(100% - 44px);}
 #maker .mk-outfit .mk-poses{position:absolute;left:8px;right:8px;bottom:6px;margin:0;z-index:2;}
-#maker .mk-outfit .mk-poses .mk-seg{background:rgba(23,17,48,.72);padding:2px;}
-#maker .mk-outfit .mk-poses .mk-sm{min-height:32px;font-size:var(--fs-sm);}
+/* the same switch, the same size, as Style's over its preview */
+#maker .mk-outfit .mk-poses .mk-seg{background:rgba(23,17,48,.72);padding:4px;border-radius:var(--r-ctl);}
+#maker .mk-outfit .mk-poses .mk-sm{min-height:40px;border-radius:8px;font-size:var(--fs-md);}
+#maker .mk-outfit .mk-prev canvas{height:calc(100% - 52px);}
 #maker .mk-cap{flex:0 0 auto;text-align:center;font-size:var(--fs-xs);font-weight:var(--fw-medium);color:var(--ink2);}
 
 /* the piece name and the class name share one row, so there is one place

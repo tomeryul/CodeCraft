@@ -182,6 +182,22 @@ segment of a segmented control is the designer's amber tint and ring
 never its words — the Hebrew layer had turned "Get" into "קנה" and every
 Hebrew buy button came out grey. `test/design.js`, stage 7.
 
+**The second walk** (v263, stage 8 of `docs/design-audit.md`). Hebrew is
+never letter-spaced (`apple.css` zeroes it under `lang="he"`, pseudo-elements
+too); a field takes the game's font (`font-family:inherit`); a label under an
+icon is Title Case, never uppercase. How hard a level is is `ccDiff(n)` in
+`challenges.js` — three bars, `.dif` — never ⭐, which is XP and a star
+earned. A level's header is its name without the leading emoji and never the
+desk's count again; a name too long for a line goes a size down (`.long`),
+then to two lines (`.two`), measured by `edFits` (`v5-ui.js`; a Range,
+because `scrollWidth` misses a cut Hebrew line). "Nothing on the board yet"
+is `.t3warn.todo`, quiet, never the red `.bad` — every design starts there.
+A Hebrew BUTTON says its action in the infinitive ("לקנות", "למחוק",
+"להתנתק"); a robot BLOCK keeps its order ("אסוף", "שנה"), so a word that is
+both — "Change" — is in `SCOPED` where it is a button. A number of four
+digits has its comma (`hudNum`). Controls 40 at least, radii the three
+tokens. `test/design.js`, stage 8.
+
 **The challenge maker's 🛠️ Design tab is `css/designer.css`**, every rule
 scoped to `#designTab` — two ids out-rank the creator bar's rules in four
 older stylesheets and the blanket `!important`s in `apple.css`. A control in

@@ -501,7 +501,9 @@ function ui(){
   $("t3Peak").textContent=peak(p);
   $("t3Bricks").textContent=bricks(p);
   const v=check(p);
-  if(v.errs.length){warn.className="t3warn bad";mgSay(warn,"⚠️ "+v.errs[0]);}
+  /* an empty blueprint is where every tower starts, not a mistake */
+  if(!p.plan.length){warn.className="t3warn todo";mgSay(warn,v.errs[0]);}
+  else if(v.errs.length){warn.className="t3warn bad";mgSay(warn,"⚠️ "+v.errs[0]);}
   else if(v.warns.length){warn.className="t3warn hmm";mgSay(warn,"⚠️ "+v.warns[0]);}
   else warn.className="t3warn ok",mgSay(warn,okLine(bricks(p),peak(p)));
   $("mgGoal").textContent=(p.desc3?"📜 “"+p.desc3+"”":"🧊 Tower design — tap a tile to raise it, hold to clear it.");
@@ -710,7 +712,7 @@ window.renderProjects=function(){
   // the same rows as the levels around them (ccCard)
   for(const e of (player.myChallenges||[]).filter(x=>x.t3)){
     ccCard(grid,{em:"🧊",name:'<span class="t3name">'+esc(e.name)+'</span>',cls:"t3card mine",
-      meta:"⭐".repeat(e.diff||1)+' · 🧩 '+e.maxBlocks+' · ⛰ '+peak(lists(e))+' · <i>yours</i>',
+      meta:ccDiff(e.diff||1)+' · 🧩 '+e.maxBlocks+' · ⛰ '+peak(lists(e))+' · <i>yours</i>',
       onTap:()=>{$("projects").classList.remove("open");t3Enter(e);}});
   }
   ccCard(grid,{em:"✏️",name:'<span class="t3name">Design a level</span>',cls:"t3card t3new pnew",

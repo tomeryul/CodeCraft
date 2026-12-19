@@ -169,6 +169,14 @@ b,strong{font-weight:var(--fw-bold);}
 :root:not([lang="he"]) .m-head h3{
   letter-spacing:-.015em;
 }
+/* ...and Hebrew is never tracked, in either direction. The section titles
+   were already scoped, but eleven other labels carried their English
+   tracking into Hebrew: the win card's "שלב 1 מתוך 4" was spaced 3px a
+   letter, the menu tiles' tags, the designer's tools, the maker's tabs, the
+   hint and lesson badges (v263, measured on every page). One rule, so the
+   next label cannot bring it back. A field and its painted copy (🐍, the
+   maker's code) both get it, so they still line up. */
+:root[lang="he"] body *,:root[lang="he"] body *::before,:root[lang="he"] body *::after{ letter-spacing:0 !important; }
 /* ONE section title (docs/design-audit.md, stage 3). The menu's groups,
    every page's bands, the Academy's two groups, the Cyber chapters, the
    block palette, the lesson card and the web-page maker each drew their
@@ -185,6 +193,14 @@ b,strong{font-weight:var(--fw-bold);}
     #projList .cy-act-n,#palette h4,#maker .mk-sect,#mgLesson .ls-sec,#mgHint .hn-sec,#styleBody .st-name){ letter-spacing:.08em !important; }
 :root[lang="he"] :is(#hub .hub-sec,#hub .hub-nlab,.sheet h4.qsec,#projList .acad-grp,#projList .t3title,
     #projList .cy-act-n,#palette h4,#maker .mk-sect,#mgLesson .ls-sec,#mgHint .hn-sec,#styleBody .st-name){ letter-spacing:0 !important; }
+/* The name under an icon is said the way the tab bar says it: "World",
+   "Play" — not shouted. The editor's tabs (BOARD · BLOCKS · PYTHON), the
+   maker's (BOXES · CODE), the designer's tools (TARGET · WALL) and the
+   level's Reset and Step were capitals while the tab bar under the world,
+   the same kind of label, never was (v263). Capitals stay for what they are
+   for: a section title, a card's small kicker. */
+:is(#editor #tabs button,#maker .mk-dtab,#mgCreatorBar .tool .tl-lb,#mgDock .tool .tl-lb,
+    #mgCreatorBar .cb-act .ibtn .tl-lb){ text-transform:none !important;letter-spacing:0 !important; }
 /* A page that is ONE list does not title the list again under its own
    name: "Academy" and then "ACADEMY — LEARN THE BASICS". The pages that
    keep theirs say something the header does not (Account's "Your save"),
@@ -314,6 +330,13 @@ b,strong{font-weight:var(--fw-bold);}
 /* and a level's name that does not fit its row takes the next size down
    (v5-ui.js adds .long only when it would be cut) */
 #editor .v5-head b.long{ font-size:var(--fs-md); }
+/* ...and where nothing stands under it (a lesson, the Tower, the Cyber
+   Lab: the desk says the block count, so the header does not), a name that
+   still does not fit takes the second line rather than lose its end —
+   "Never the Same Twice", "אף פעם לא אותו הדבר" (v263) */
+#editor .v5-head b.long.two{ white-space:normal; display:-webkit-box !important; -webkit-box-orient:vertical;
+  -webkit-line-clamp:2; line-height:1.15; text-overflow:clip; }
+#editor .v5-head b.two + small:empty{ display:none !important; }
 /* Where half height IS full height (--sheet-half, below 620px tall) the
    size control does nothing, and it was costing every header 48px — the
    width the titles and subtitles were being cut for. It goes where it is
@@ -466,6 +489,17 @@ input:not([type="range"]):not([type="file"]):not([type="checkbox"]):not([type="r
 textarea, select{
   font-size:16px !important;   /* exactly 16px: the iOS no-zoom threshold, a platform rule and not a size on the type scale */
 }
+/* ...and in the game's own type. A field does not inherit its font, so
+   every one of them — the birthday's Month and Year, the username and
+   password, "Ask Byte something…", the maker's "Name it" — was written in
+   the system face, the only text in the game that was not Fredoka (v263).
+   A type selector, so the code fields' own monospace (an id or a class)
+   still wins. */
+input,select,textarea{ font-family:inherit; }
+/* A Hebrew player writes Hebrew to Byte and names a piece in Hebrew: the
+   field starts on the right, where the placeholder's words begin. The
+   username stays left — it is English letters by rule. */
+:root[lang="he"] :is(#askInput,#mkName){ direction:rtl; text-align:right; }
 
 /* The one piece of the game that is CONTENT rather than a control: the
    Python the blocks turn into. body is user-select:none so a long press

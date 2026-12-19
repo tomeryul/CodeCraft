@@ -312,7 +312,8 @@ function meCard(el){
     '<div class="me-bar"><i></i></div></div>';
   c.querySelector(".me-name").textContent=has("nickOf")?nickOf():"builder";
   c.querySelector(".me-lv").textContent=String(player.level);
-  c.querySelector(".me-xp").textContent=xp+"/"+need;
+  const num=n=>has("hudNum")?hudNum(n):String(n);   // 4,200 as the HUD says it
+  c.querySelector(".me-xp").textContent=num(xp)+"/"+num(need);
   c.querySelector(".me-bar i").style.transform="scaleX("+f.toFixed(3)+")";
   el.appendChild(c);
   const st=document.createElement("div");st.className="me-stats";
@@ -321,7 +322,7 @@ function meCard(el){
   for(const [v,k] of cells){
     const d=document.createElement("div");d.className="me-st";
     d.innerHTML='<b></b><small></small>';
-    d.firstChild.textContent=String(v); d.lastChild.textContent=k;
+    d.firstChild.textContent=num(v); d.lastChild.textContent=k;
     st.appendChild(d);
   }
   el.appendChild(st);

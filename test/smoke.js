@@ -3041,7 +3041,8 @@ async function ev(expr) {
     /* the line on show: the box also holds the hidden copies that size it */
     const shown=id=>($(id).querySelector('.st-in')||$(id)).textContent;
     out.empty=shown('mgStatus');
-    out.emptyBad=$('mgStatus').className.indexOf('bad')>=0;
+    /* quiet, not the red of a mistake: every design starts here (v263) */
+    out.emptyTodo=$('mgStatus').classList.contains('todo');
     out.saveOff=$('mgSave').classList.contains('locked');
     /* design something: the strip moves on to what is left to do */
     mgState.proj.cells=[[3,3]]; mgState.solved=false; mgCreatorUI();
@@ -3086,7 +3087,7 @@ async function ev(expr) {
     (MAKE.tip||'').length > 30 && (MAKE.tip3d||'').length > 30,
     JSON.stringify({flat:(MAKE.tip||'').slice(0,44), tower:(MAKE.tip3d||'').slice(0,44)}));
   check("a greyed-out Save says why, and stops saying it once it is earned",
-    MAKE.emptyBad === true && MAKE.saveOff === true && MAKE.unprovenHmm === true &&
+    MAKE.emptyTodo === true && MAKE.saveOff === true && MAKE.unprovenHmm === true &&
     MAKE.proven === true && MAKE.saveOn === true, JSON.stringify(MAKE));
   check("the setup steppers say what their numbers are",
     JSON.stringify(MAKE.stp) === JSON.stringify(['Block budget','Width','Height']),

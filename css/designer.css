@@ -40,7 +40,7 @@
 #designTab #mgCreatorBar .dsec .ds-head:active{background:rgba(255,255,255,.05);}
 /* The icon sits on a tile of its own, tinted per topic, so the six cards
    are told apart at a glance and every title starts at the same x. */
-#designTab .dsec .ds-em{width:34px;height:34px;border-radius:10px;flex:0 0 34px;
+#designTab .dsec .ds-em{width:34px;height:34px;border-radius:var(--r-ctl);flex:0 0 34px;
   display:flex;align-items:center;justify-content:center;
   font-size:18px;line-height:1;background:rgba(255,255,255,.08);}
 #designTab .dsec .ds-em .ui-emoji{width:19px;height:19px;vertical-align:0;}
@@ -142,8 +142,10 @@
 #designTab #mgCreatorBar #mgDiff .df-ic{flex:0 0 20px;display:flex;justify-content:center;}
 #designTab #mgCreatorBar #mgDiff .df-ic .ui-emoji{width:20px;height:20px;vertical-align:0;}
 #designTab #mgCreatorBar #mgDiff .lb{flex:1 1 auto;font-size:var(--fs-md);font-weight:var(--fw-medium);color:var(--ink);}
+/* the value in the ink, like the budget's and the size's beside it; it
+   was gold, and gold is a price (v263) */
 #designTab #mgCreatorBar #mgDiff b{display:flex;align-items:center;gap:6px;
-  font-size:var(--fs-md);font-weight:var(--fw-bold);color:var(--accent2);}
+  font-size:var(--fs-md);font-weight:var(--fw-bold);color:var(--ink);}
 #designTab #mgCreatorBar #mgDiff b .ui-emoji{width:16px;height:16px;}
 
 /* ---- the blocks the player gets ----

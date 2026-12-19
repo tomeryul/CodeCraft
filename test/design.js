@@ -328,6 +328,91 @@ const WEIGHTS = ['400', '600', '700'];
   ck('Style\'s pose switch is the designer\'s segmented control, not a solid amber chip', !!S7.pose && S7.pose === S7.kind, { pose: S7.pose, kind: S7.kind });
   ck('the Python page does not title its one list again under its own name', S7.pyTitle.length === 0, S7.pyTitle);
 
+  /* Stage 8 (v263) — a second walk, 89 surfaces at 390 and 440 in both
+     languages, for what the first one missed: level names cut to "Never
+     the S…" with the desk's "0 / 12 blocks" said again under them; a field
+     in the phone's own font; ⭐ meaning XP, a star earned AND how hard a
+     level is; a third look for "this one" in a segment (solid gold in the
+     outfit maker, blue in the Tower designer); an empty board said in red;
+     "4200" where the HUD says "4,200"; ✖ beside ✕; buttons of 30-37px. */
+  console.log('▶ stage 8 — the second walk');
+  const S8 = await pg.evaluate(async () => {
+    const w = ms => new Promise(r => setTimeout(r, ms));
+    const keep = { open: window.powerModeOpen, ready: window.sbReady };
+    window.powerModeOpen = () => true; player.fresh = false;
+    const home = async () => { document.querySelectorAll('#ccCele').forEach(e => e.remove());
+      if (mgState) mgExit(false); navHome(); sbUser = null; await w(300); };
+    const look = e => { if (!e) return null; const c = getComputedStyle(e); return [c.backgroundColor, c.color, c.boxShadow].join(' / '); };
+    const tall = sel => [...document.querySelectorAll(sel)].filter(e => e.offsetParent).map(e => Math.round(e.getBoundingClientRect().height));
+    const out = { cut: [], count: [] };
+    /* a Range, not scrollWidth: a cut Hebrew line reports no overflow */
+    const fits = el => { if (el.classList.contains('two')) return el.scrollHeight <= el.clientHeight + 1;
+      const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width <= el.clientWidth + 1; };
+    /* the longest names there are: the Cyber Lab's and the Tower's */
+    const lv = [...CC_CYBER.levels.map(l => () => CC_CYBER.enter(l)), ...TOWER_LEVELS.map(l => () => t3Enter(l))];
+    for (const go of lv) {
+      await home(); go(); await w(250);
+      const ti = $('v5EdTitle'), su = $('v5EdSub');
+      if (!fits(ti)) out.cut.push(ti.textContent.trim());
+      if ($('editor').classList.contains('desk') && /\d+\s*\/\s*\d+/.test(su.textContent)) out.count.push(ti.textContent.trim() + ' · ' + su.textContent);
+    }
+    out.levels = lv.length;
+    t3Enter(TOWER_LEVELS[1]); await w(700); out.rot = tall('#t3RotL,#t3RotR');
+    /* a field is in the game's type, like the words round it */
+    const body = getComputedStyle(document.body).fontFamily;
+    /* (the Python field is code, and code is monospace on purpose) */
+    out.fields = [...document.querySelectorAll('input:not([type=file]):not([type=range]):not([type=checkbox]),select,textarea')]
+      .filter(e => e.id !== 'pyEdit' && getComputedStyle(e).fontFamily !== body).map(e => e.id || e.className || e.tagName);
+    /* the designer: its tabs and tools in the tab bar's Title Case, and an
+       empty board is where a design starts, not an error */
+    await home(); window.confirm = () => true; mgEnterCreator(); await w(400);
+    out.upper = [...document.querySelectorAll('#editor #tabs button,#mgCreatorBar .tool .tl-lb,#actionBar .ibtn i')]
+      .filter(e => getComputedStyle(e).textTransform === 'uppercase' || /^[A-Z]{3,}$/.test(e.textContent.trim())).map(e => e.textContent.trim());
+    out.empty = $('mgStatus').className;
+    setTab('design'); await w(300);
+    out.kind = look(document.querySelector('#dsModes button.on'));
+    out.diffWord = ($('mgDiff') && getComputedStyle($('mgDiff').querySelector('b') || $('mgDiff')).color) || '';
+    setTab('board'); $('t3Btn').click(); await w(500);
+    out.t3empty = $('t3Warn') && $('t3Warn').className;
+    out.plan = look(document.querySelector('.t3vbtn.on'));
+    await home(); makerOpen('hat'); await w(300);
+    const ob = [...document.querySelectorAll('#mkTabs button')][3]; if (ob) ob.click(); await w(500);
+    out.pose = look(document.querySelector('#maker .mk-sm.on'));
+    out.poseH = tall('#maker .mk-outfit .mk-sm');
+    await home();
+    /* difficulty is three bars, never ⭐ */
+    hubOpen(); hubPage('builds'); await w(500);
+    const nm = [...document.querySelectorAll('#projList .pcard .pname s')].filter(e => e.offsetParent);
+    out.diff = { n: nm.length, star: nm.filter(e => /⭐/.test(e.textContent) || e.querySelector('[data-e="⭐"]')).length, bars: nm.filter(e => e.querySelector('.dif')).length };
+    /* the Me page says a number the way the HUD does */
+    await home(); coins = 4200; hubOpen('me'); await w(500);
+    out.coins = (document.querySelector('.me-st b') || {}).textContent;
+    /* one ✕, and controls a finger can hit */
+    await home();
+    for (const [k, o] of objects) if (o.type === 'chest') { openObjMenu(k, o, 200, 400); break; }
+    await w(300); const xb = $('objCancel'), xe = xb.querySelector('[data-e]');
+    out.x = xe ? xe.dataset.e : xb.textContent.trim(); closeObjMenu();
+    player.village = { open: 1, n: 1, got: { wood: 6 } }; villageSync(); navHome(); villageCardOpen(); await w(700);
+    out.vc = tall('#vilCard .vc-btn');
+    await home(); window.sbReady = () => true; sbUser = { uid: 'u1', email: 'kiddo@players.codecraft.invalid' };
+    hubOpen(); hubPage('account'); await w(500);
+    out.acct = tall('#authBox button'); out.acctRows = document.querySelectorAll('#authBox .authrow .pico').length;
+    await home(); window.powerModeOpen = keep.open; window.sbReady = keep.ready;
+    return out;
+  });
+  ck('every Cyber and Tower level name fits its header, wrapped to two lines where it must', S8.levels >= 10 && S8.cut.length === 0, S8.cut);
+  ck('a level\'s header does not say the desk\'s "n / max blocks" again', S8.count.length === 0, S8.count);
+  ck('every field is in the game\'s type, not the phone\'s', S8.fields.length === 0, S8.fields);
+  ck('the designer\'s tabs, tools and Reset/Step are Title Case, as the tab bar is', S8.upper.length === 0, S8.upper);
+  ck('an empty board is a quiet note, not a red error, in both designers', /\btodo\b/.test(S8.empty) && /\btodo\b/.test(S8.t3empty || ''), { flat: S8.empty, tower: S8.t3empty });
+  ck('the outfit maker\'s poses and the Tower\'s 3D | Plan are the designer\'s segmented control', !!S8.kind && S8.pose === S8.kind && S8.plan === S8.kind, { kind: S8.kind, pose: S8.pose, plan: S8.plan });
+  ck('…and its segments are 40 tall, as Style\'s are', S8.poseH.length === 3 && S8.poseH.every(h => h >= 40), S8.poseH);
+  ck('how hard a level is is three bars — ⭐ is XP and stars earned', S8.diff.n > 0 && S8.diff.star === 0 && S8.diff.bars === S8.diff.n, S8.diff);
+  ck('the Me page writes 4,200 as the HUD does', S8.coins === '4,200', S8.coins);
+  ck('the object menu closes with the same ✕ as every other close', S8.x === '✕', S8.x);
+  ck('the Tower\'s rotate buttons and the build card\'s buttons are 40 or more', S8.rot.length >= 2 && S8.rot.every(h => h >= 40) && S8.vc.length > 0 && S8.vc.every(h => h >= 40), { rot: S8.rot, vc: S8.vc });
+  ck('signed in, the account is two rows like Settings\' with 40px buttons', S8.acctRows === 2 && S8.acct.length === 2 && S8.acct.every(h => h >= 40), { rows: S8.acctRows, h: S8.acct });
+
   /* In Hebrew the shop's buttons said "קנה", and the code that gives a
      price its gold read the word "Get" off the button: every one was grey */
   const he = await b.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
@@ -346,6 +431,26 @@ const WEIGHTS = ['400', '600', '700'];
       gold: bs.filter(b => b.classList.contains('v5-buy') && /255, 214, 107/.test(getComputedStyle(b).backgroundImage)).length };
   });
   ck('the Hebrew shop\'s buy buttons carry the gold of a price, as the English ones do', SH.n >= 6 && SH.gold === SH.n && SH.words.every(t => !/Get/.test(t)), SH);
+  /* Stage 8: Hebrew is never tracked out (a tile tag was 0.44px apart, the
+     win card's kicker 3px), and a button says what it does the one way the
+     rest do — "לקנות", "לכבות", never "קנה", "כבה" */
+  const HE8 = await he.evaluate(async () => {
+    const w = ms => new Promise(r => setTimeout(r, ms));
+    const spaced = () => [...document.querySelectorAll('body *')].filter(e => e.offsetParent && [...e.childNodes].some(n => n.nodeType === 3 && /[\u0590-\u05FF]/.test(n.nodeValue)))
+      .filter(e => { const l = getComputedStyle(e).letterSpacing; return l !== 'normal' && parseFloat(l) !== 0; }).map(e => (e.id || e.className) + ' ' + getComputedStyle(e).letterSpacing);
+    const out = { ls: [] };
+    navHome(); await w(300); out.ls.push(...spaced());
+    hubOpen('play'); await w(500); out.ls.push(...spaced());
+    if (mgState) mgExit(false); navHome(); window.confirm = () => true; mgEnterCreator(); await w(500); out.ls.push(...spaced());
+    mgExit(false); navHome(); CC_EXTRAS.celebrate('✅', 'Lesson 1 of 10', 'First Steps', 'Next', 'Next lesson ▶', { alt: 'Not now' }); await w(500);
+    out.ls.push(...spaced()); document.querySelectorAll('#ccCele').forEach(e => e.remove());
+    navHome(); openSettings(); await w(500);
+    out.set = [...document.querySelectorAll('#settingsList button')].filter(b => b.offsetParent).map(b => b.textContent.trim());
+    navHome(); await w(300);
+    return out;
+  });
+  ck('no Hebrew is letter-spaced, on the world, a menu, the designer or the win card', HE8.ls.length === 0, HE8.ls.slice(0, 6));
+  ck('every Settings button in Hebrew is an infinitive ("להפעיל", "לשנות"), never an order', HE8.set.length >= 4 && HE8.set.every(t => /^ל/.test(t) || /^[A-Za-z]/.test(t)), HE8.set);
   await he.close();
 
   ck('no uncaught exceptions', errs.length === 0, errs.slice(0, 3));

@@ -226,15 +226,24 @@ function renderAuthBox(){
   if(!ageOk()){box.innerHTML='<div class="agenote">'+AGE_NOTE+'</div>';return;}
   if(sbUser){
     const who=userName(sbUser);
-    box.innerHTML='<div class="authrow">🟢 <b title="'+esc(who).replace(/"/g,"&quot;")+'">'+esc(who)+'</b><span class="spacer"></span></div>';
+    /* the same rows as Settings (v263): an icon, a title, the line under
+       it and the button at the right edge — it was a dark strip with a
+       35px Log out and a 31px Delete account under it */
+    box.innerHTML="";
+    const row=(cls,em,title,sub)=>{ const d=document.createElement("div");d.className="authrow "+cls;
+      d.innerHTML='<span class="pico">'+em+'</span><span class="at-t"><b></b><span></span></span>';
+      d.querySelector("b").textContent=title; d.querySelector(".at-t span").textContent=sub;
+      box.appendChild(d); return d; };
+    const me=row("authme","👤",who,"Signed in · your world is saved online.");
+    me.querySelector("b").title=who;
     const out=document.createElement("button");out.className="authbtn out";out.textContent="Log out";
     out.addEventListener("click",sbLogout);
-    box.firstChild.appendChild(out);
+    me.appendChild(out);
     // Deleting the account has to be reachable from inside the app, not by
     // writing to support — see js/game/account.js.
-    const del=document.createElement("div");del.className="authdel";
-    del.appendChild(delAccBtn("authbtn danger sm"));
-    box.appendChild(del);
+    const del=row("authdel","🗑","Delete account","Your account and its online save, for good.");
+    const db=delAccBtn("authbtn danger");db.textContent="Delete";
+    del.appendChild(db);
     return;
   }
   // signed out: a single quiet line — the form unfolds only when it is tapped,
@@ -306,6 +315,18 @@ function ccToPack(row){
   return {id:"cc_"+row.id, community:row.id, em:"🎬", name:row.name, diff:row.diff||2,
     stages:JSON.parse(JSON.stringify(row.stages||[]))};
 }
+/* A level's difficulty is three bars, not stars (v263). ⭐ is XP — a Build
+   Project's row read "Big House ⭐ … +150🪙 +60⭐", a star twice for two
+   different things — and a level's EARNED stars are the .star shape
+   (stars.js), which is why the chapter cards lost their ⭐ already. The
+   rows that still rated with ⭐ (Build Projects, Tower, Cyber Lab,
+   Community, My Challenges, a friend's level) and the designer's own
+   Difficulty row all draw this one mark now. */
+const DIFF_SAY=["","Difficulty: easy","Difficulty: medium","Difficulty: hard"];
+function ccDiff(n){
+  n=Math.max(1,Math.min(3,(n|0)||1));
+  return '<span class="dif" data-d="'+n+'" role="img" aria-label="'+DIFF_SAY[n]+'"><i></i><i></i><i></i></span>';
+}
 /* One compact challenge row: icon tile · name + meta + clamped blurb · state badge.
    The whole row is the tap target, so no per-card action button is needed; small
    round side-buttons (✏️ / 🗑) hang off the right for rows the player owns. */
@@ -359,7 +380,7 @@ async function loadCommunity(){
       const sortC=(row.initial||[]).some(c=>c.length>2&&c[2]!=null)||(row.cells||[]).some(c=>c.length>2&&c[2]!=null);
       const mine=!!(myUid&&row.author===myUid);
       const card=ccCard(el,{em:multi?"🎬":(sortC?"🔢":"🌍"),name:esc(row.name),done:solved,
-        stars:"⭐".repeat(row.diff||2),
+        stars:ccDiff(row.diff||2),
         meta:'<i>'+(multi?"🎬 "+row.stages.length+" lv":"🧩 "+row.max_blocks)+' · ✅ '+row.solves+'</i> by '+esc(row.display_name||row.author_name)+(mine?" (you)":""),
         badge:solved?"🏅":"▶",
         ticket:"cc_"+row.id,
@@ -629,7 +650,9 @@ window.mgSteady=mgSteady; window.mgSay=mgSay;
 /* every sentence the board's status line says, in one place: mgStatus
    says them and the box is sized by them */
 const MG_STATUS={
-  bad:"Nothing on the board yet — pick a tool below and tap tiles.",
+  /* the line over the board already says how to start, so this one only
+     says where the design is — and it is not an error to have begun */
+  bad:"Nothing on the board yet.",
   hmm:"Now write it in 🧩 Blocks and press ▶ — a level counts as a level once you have solved it yourself.",
   ok:"✅ Solved — 💾 Save it, ➕ Add another level, or 🌍 Publish it.",
   okKid:"✅ Solved — 💾 Save it, ➕ Add another level, or 📤 Send it to a friend."
@@ -651,7 +674,7 @@ function mgStatus(has,solved,banked){
      not "below" — they are a tab away */
   const say=(cls,txt,away)=>both(e=>{ const t=(e===el||!away)?txt:away;
     e.className="t3warn "+cls; mgSay(e,t); });
-  if(!has&&!banked){ say("bad",MG_STATUS.bad,
+  if(!has&&!banked){ say("todo",MG_STATUS.bad,
     "Nothing on the board yet — go to the 🗺️ Board tab and tap tiles."); return; }
   if(!solved&&has){ say("hmm",MG_STATUS.hmm); return; }
   /* below 13 there is no Publish to point at; there is 📤 Send (share.js) */
@@ -1307,14 +1330,16 @@ function mgCreatorUI(){
   // (#mgBrickN is owned by mgToolsUI — it shows a block number or a colour)
   /* "⭐ Easy" on its own is a rating of nothing in particular. Two nodes,
      not one glued string — the dictionary matches whole text nodes. */
-  const dl=["","⭐ Easy","⭐⭐ Medium","⭐⭐⭐ Hard"];
+  const dl=["","Easy","Medium","Hard"];
   const df=$("mgDiff");
   if(df){
     df.textContent="";
     /* its own icon, like every other row of the board card (designer.css) */
     const ic=document.createElement("span");ic.className="df-ic";ic.textContent="🔥";
     const l=document.createElement("span");l.className="lb";l.textContent="Difficulty";
-    const v=document.createElement("b");v.textContent=dl[p.diff||1];
+    /* the rows' own mark, then the word: two nodes, for the dictionary */
+    const v=document.createElement("b");v.innerHTML=ccDiff(p.diff||1);
+    const w=document.createElement("span");w.textContent=dl[p.diff||1];v.appendChild(w);
     df.appendChild(ic);df.appendChild(l);df.appendChild(v);
   }
   const banked=(mgState.stages&&mgState.stages.length)||0, editing=mgState.editIndex!=null;
@@ -1326,7 +1351,7 @@ function mgCreatorUI(){
   if(si){
     si.style.display=editing?"flex":"none";
     if(editing)si.innerHTML='<span class="edchip">✏️ Editing level <b>'+(mgState.editIndex+1)+
-      '</b> — ➕ updates it<button id="mgCancelEdit" title="Leave edit mode and start a new level">✖</button></span>';
+      '</b> — ➕ updates it<button id="mgCancelEdit" title="Leave edit mode and start a new level" aria-label="Leave edit mode and start a new level">✕</button></span>';
     const cb=$("mgCancelEdit");
     if(cb)cb.addEventListener("click",()=>mgCancelEdit());
   }
@@ -3213,7 +3238,7 @@ function renderProjects(){
     const done=!!player.projects[p.id];
     const after=(p.needs&&!player.projects[p.needs])?PROJECTS.find(x=>x.id===p.needs):null;
     const isHot=!done&&!after&&hot; if(isHot)hot=false;
-    ccCard(el,{em:p.em,name:p.name,done,hot:isHot,stars:"⭐".repeat(p.diff),
+    ccCard(el,{em:p.em,name:p.name,done,hot:isHot,stars:ccDiff(p.diff),
       meta:'<i>+'+p.coins+'🪙 +'+p.xp+'⭐</i>'+(after?' · 💡 easier after '+after.name:''),
       desc:p.desc,
       badge:done?"✅":"▶",ticket:p.id,
@@ -3247,7 +3272,7 @@ function renderProjects(){
       desc:"Six rules that make a level worth solving, what turns a puzzle into a real algorithm question, and five ready boards you can build on.",
       onTap:()=>openGuide()});
   for(const p of (player.myChallenges||[])){
-    const card=ccCard(el,{em:p.em,name:esc(p.name),stars:"⭐".repeat(p.diff||1),cls:"my-row",
+    const card=ccCard(el,{em:p.em,name:esc(p.name),stars:ccDiff(p.diff||1),cls:"my-row",
       meta:p.pack?'<i>🎬 '+p.stages.length+(p.stages.length===1?' level':' levels')+'</i>':'',
       desc:esc(p.desc||""),
       onTap:()=>p.pack?packEnter(p,0):mgEnter(p)});
@@ -3272,7 +3297,7 @@ function renderProjects(){
     fh.appendChild(fn);fh.appendChild(fs);el.appendChild(fh);
     for(const p of fr){
       const solved=!!(player.projects[p.id]||player.projects["pack_"+p.id]);
-      const card=ccCard(el,{em:p.em||"📨",name:esc(p.name),stars:"⭐".repeat(p.diff||1),done:solved,
+      const card=ccCard(el,{em:p.em||"📨",name:esc(p.name),stars:ccDiff(p.diff||1),done:solved,
         meta:p.pack?'<i>🎬 '+p.stages.length+(p.stages.length===1?' level':' levels')+'</i>':'',
         desc:"A level a friend made for you.",badge:solved?"🏅":"▶",
         onTap:()=>{$("projects").classList.remove("open");p.pack?packEnter(p,0):mgEnter(p);}});

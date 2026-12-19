@@ -285,7 +285,7 @@ function renderStyle(){
       b.setAttribute("aria-label",val===null?"None":String(nm||val));
       if(locked)b.title="Unlocks at level "+lvl;
       if(paint){const c=document.createElement("canvas");b.appendChild(c);paint(c);}
-      else{const n=document.createElement("span");n.className="none";n.textContent="✖";b.appendChild(n);}
+      else{const n=document.createElement("span");n.className="none";n.textContent="✕";b.appendChild(n);}
       if(locked){const t=document.createElement("span");t.className="lk";t.textContent="🔒"+lvl;b.appendChild(t);}
       b.addEventListener("click",()=>{
         if(locked){toast("🔒 Unlocks at level "+lvl+" ⭐");return;}

@@ -175,7 +175,7 @@ body:has(#editor.acad.open) #topbar{visibility:hidden;}
 html.he #lvHead{direction:rtl;}
 html.he #lvHead #mgStars{margin:0 auto 0 0;}
 /* the program sits in a well cut into the desk */
-#editor.desk #programWrap{padding:9px;border:0;border-radius:20px;background:#1d1742;
+#editor.desk #programWrap{padding:9px;border:0;border-radius:var(--r-card);background:#1d1742;
   box-shadow:inset 0 2px 6px rgba(0,0,0,.25),0 var(--lv-fill,0px) 0 0 #1d1742;}
 #editor.desk #palette{position:relative;z-index:1;background:#2f2766;}
 #editor.desk #actionBar{position:relative;z-index:2;background:#2f2766;}
@@ -207,8 +207,8 @@ html.he #lvHead #mgStars{margin:0 auto 0 0;}
 /* a picked block's actions float over it, a menu grown from what opened
    it (lvSelPlace), instead of a bar that took the program's room */
 #editor.desk #selActions{position:absolute;z-index:3;flex-wrap:nowrap;gap:4px;padding:5px;
-  border-radius:17px;background:#120d2b;overflow:visible;
-  box-shadow:0 10px 26px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.1);}
+  border-radius:var(--r-card);background:#120d2b;overflow:visible;
+  box-shadow:0 12px 34px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.1);}  /* the lift of every menu over the world (objMenu, vilCard) */
 #editor.desk #selActions::after{content:"";position:absolute;bottom:-6px;left:var(--tx,30px);
   width:13px;height:13px;margin-left:-6.5px;background:#120d2b;transform:rotate(45deg);
   border-radius:0 0 3px 0;}

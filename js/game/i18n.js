@@ -52,8 +52,8 @@ const HE={
 "🧩 Code":"🧩 קוד","🔨 Build":"🔨 בנייה",
 "🗺️ Board":"🗺️ לוח","🧩 Blocks":"🧩 בלוקים","🐍 Python":"🐍 פייתון",
 "Board":"לוח","Blocks":"בלוקים","Python":"פייתון",
-"RESET":"אפס","STEP":"צעד","SPEED":"מהירות",
-"Run":"הרצה","Stop":"עצור","The world":"העולם","Your code":"הקוד שלך",
+"RESET":"איפוס","STEP":"צעד","SPEED":"מהירות",
+"Run":"הרצה","Stop":"עצירה","The world":"העולם","Your code":"הקוד שלך",
 "＋ robot":"＋ רובוט",
 
 /* ---- the menu ---- */
@@ -75,7 +75,7 @@ const HE={
 "How to design":"איך לעצב","guide":"מדריך",
 "Shop":"חנות","robots & upgrades":"רובוטים ושדרוגים",
 "Style":"סטייל","dress your robots":"להלביש את הרובוטים",
-"Open":"פתח",
+"Open":"לפתוח",
 "Settings":"הגדרות","sound & world":"צליל ועולם",
 "Market Orders":"הזמנות מהשוק","on a clock":"על השעון",
 "Quests":"משימות","progress":"התקדמות",
@@ -254,8 +254,7 @@ const HE={
 "Your Cyber level is live for everyone who plays it!":"שלב הסייבר שלך באוויר לכל מי שמשחק!",
 "Players everywhere can now try to crack your keypad!":"שחקנים בכל מקום יכולים עכשיו לנסות לפצח את מקלדת הקוד שלך!",
 "🧩 Block budget":"🧩 תקציב בלוקים","↔️ Width":"↔️ רוחב","↕️ Height":"↕️ גובה",
-"Nothing on the board yet — pick a tool below and tap tiles.":
-  "עדיין אין כלום על הלוח — תבחר כלי למטה ותלחץ על משבצות.",
+"Nothing on the board yet.":"עדיין אין כלום על הלוח.",
 "Nothing on the board yet — go to the 🗺️ Board tab and tap tiles.":
   "עדיין אין כלום על הלוח — תעבור ללשונית 🗺️ לוח ותלחץ על משבצות.",
 "Now write it in 🧩 Blocks and press ▶ — a level counts as a level once you have solved it yourself.":
@@ -274,7 +273,7 @@ const HE={
 "Where":"איפה","Inside what, and where in it":"בתוך מה, ואיפה בתוכו",
 "Size":"גודל","How wide and how tall":"כמה רחב וכמה גבוה",
 "The corners, and the turn":"הפינות, והסיבוב",
-"Space around":"רווח מסביב","Padding, border and margin - the box model":"padding, border ו-margin - מודל הקופסה",
+"Space around":"רווח מסביב","Padding, border and margin — the box model":"padding, border ו-margin — מודל הקופסה",
 "Boxes inside":"קופסאות בפנים","How it arranges what it holds":"איך היא מסדרת את מה שהיא מחזיקה",
 "The box every other box is inside":"הקופסה שכל שאר הקופסאות בתוכה",
 "Nothing inside yet. Open another box, set its Inside to this one, and arrange them here.":
@@ -292,8 +291,8 @@ const HE={
   "קודם תוסיף קופסה בקופסאות — כלל תמיד מדבר על משהו.",
 "Choose a box in Boxes, and its rule appears here.":
   "תבחר קופסה בקופסאות, והכלל שלה יופיע כאן.",
-"The box it lives in lays it out, so left and top are not used - justify-content, align-items and its own margin are what move it.":
-  "הקופסה שהיא נמצאת בתוכה מסדרת אותה, אז left ו-top לא בשימוש - justify-content, align-items וה-margin שלה הם שמזיזים אותה.",
+"The box it lives in lays it out, so left and top are not used — justify-content, align-items and its own margin are what move it.":
+  "הקופסה שהיא נמצאת בתוכה מסדרת אותה, אז left ו-top לא בשימוש — justify-content, align-items וה-margin שלה הם שמזיזים אותה.",
 "Everything inside a box moves with it, and measures its width and height against it.":
   "כל מה שבתוך קופסה זז איתה, ומודד את הרוחב והגובה שלו לפיה.",
 "Pick a tool under the board and tap tiles to design a level.":
@@ -328,7 +327,7 @@ const HE={
 "Gold":"זהב","Sand":"חול","Amber":"ענבר","Coral":"אלמוג","Cherry":"דובדבן",
 "Blush":"ורוד","Sky":"שמיים","Ocean":"אוקיינוס","Leaf":"עלה","Pine":"אורן",
 "Violet":"סגול","Snow":"שלג","Cloud":"ענן","Stone":"אבן","Cocoa":"קקאו","Ink":"דיו",
-"Name it":"תן שם","Clear":"לנקות","Save":"לשמור","Delete":"למחוק",
+"Name it":"לתת שם","Clear":"לנקות","Save":"לשמור","Delete":"למחוק",
 "Piece name":"שם האביזר",
 "Smooth":"חלק","Blocky":"מרובע",
 "My piece":"האביזר שלי","Eraser":"מחק",
@@ -354,7 +353,7 @@ const HE={
 "Done":"סיום",
 
 /* ---- shop ---- */
-"Get":"קנה","Sell":"מכור",
+"Get":"לקנות","Sell":"למכור",
 "New Robot":"רובוט חדש","Bigger Bag":"תיק גדול יותר",
 "Speed Boost":"האצה","Sell the Bank":"למכור את הבנק",
 "More robots = more automation! It spawns at your home base.":
@@ -370,23 +369,23 @@ const HE={
 /* "English · עברית" needs no entry: it is already in both languages, and a
    string the dictionary does not know is left exactly as it is. As an entry
    that translated to itself it was the trigger for the freeze above. */
-"Turn on":"הפעל","Turn off":"כבה","Change":"שנה","None":"אין",
+"Turn on":"להפעיל","Turn off":"לכבות","Change":"שנה","None":"אין",
 "New World":"עולם חדש",
 "Erase everything and generate a fresh world.":"למחוק הכול ולייצר עולם חדש.",
-"Reset":"אפס",
+"Reset":"לאפס",
 "What other players see on challenges you publish.":
   "מה שחקנים אחרים רואים על אתגרים שאתה מפרסם.",
 "Their challenges are hidden from you.":"האתגרים שלהם מוסתרים ממך.",
 "You haven't hidden anyone.":"לא הסתרת אף אחד.",
-"Show all":"הצג הכול",
-"Export a copy":"ייצא עותק","Import a save":"ייבא שמירה",
+"Show all":"להציג הכול",
+"Export a copy":"ייצוא עותק","Import a save":"ייבוא שמירה",
 "💾 Your save":"💾 השמירה שלך",
 
 /* ---- account, privacy, age gate ---- */
 "When were you born?":"מתי נולדת?",
 "We turn this into a yes-or-no straight away and keep only that — the date itself is never saved.":
   "אנחנו הופכים את זה לכן-או-לא מיד ושומרים רק את זה — התאריך עצמו לא נשמר בכלל.",
-"Continue":"המשך","Privacy policy":"מדיניות פרטיות",
+"Continue":"להמשיך","Privacy policy":"מדיניות פרטיות",
 "Delete your account":"מחיקת החשבון שלך",
 "This cannot be undone. Nobody can get any of it back for you — not even us.":
   "אין דרך לבטל את זה. אף אחד לא יוכל להחזיר לך שום דבר — גם לא אנחנו.",
@@ -398,10 +397,12 @@ const HE={
 
 /* ---- creator ---- */
 "Design guide & starter boards":"מדריך עיצוב ולוחות התחלה",
-"Rename challenge":"שנה שם לאתגר",
+"Rename challenge":"לשנות את שם האתגר",
 "Split into inputs — this board becomes input 1":"פצל לקלטים — הלוח הזה הופך לקלט 1",
 "Starter routines: off":"שגרות פתיחה: כבוי",
 "⭐ Easy":"⭐ קל",
+/* a level's difficulty, three bars on its row (challenges.js ccDiff), read aloud */
+"Difficulty: easy":"קושי: קל","Difficulty: medium":"קושי: בינוני","Difficulty: hard":"קושי: קשה",
 "always":"תמיד",
 
 /* ---- the Design tab: its six sections, and what each one is for ---- */
@@ -462,8 +463,8 @@ const HE={
   "יורד קומה אחת בדיוק. תן אותו בלוח שהרובוט מתחיל בו גבוה.",
 "Picks a brick back UP off the tile in front, so a robot that built the wrong thing can undo it.":
   "מרים לבנה בחזרה מהמשבצת שלפניו, כדי שרובוט שבנה את הדבר הלא נכון יוכל לבטל.",
-"➕ Add level":"➕ הוסף שלב","🌍 Publish":"🌍 פרסם",
-"🚚 Move":"🚚 הזז","🗑 Delete":"🗑 מחק",
+"➕ Add level":"➕ להוסיף שלב","🌍 Publish":"🌍 לפרסם",
+"🚚 Move":"🚚 להזיז","🗑 Delete":"🗑 למחוק",
 
 /* ---- blocks ---- */
 "Move":"קדימה","Turn Left":"פנה שמאלה","Turn Right":"פנה ימינה",
@@ -584,17 +585,17 @@ const HE={
 
 /* ---- the world's block editor (world-editor.js) ---- */
 "Tap ＋ Add a block to start.":"לחץ על ＋ הוסף בלוק כדי להתחיל.",
-"Add a block":"הוסף בלוק","Add inside":"הוסף בפנים","Add a block here":"הוסף בלוק כאן",
+"Add a block":"הוספת בלוק","Add inside":"להוסיף בפנים","Add a block here":"להוסיף בלוק כאן",
 "Where to?":"לאן ללכת?","Which question?":"על מה לשאול?","Compare numbers":"השוואת מספרים",
 "Get another robot":"עוד רובוט",
-"Add a block to Else":"הוסף בלוק ל״אחרת״","Run the blocks when":"מתי הבלוקים רצים",
+"Add a block to Else":"להוסיף בלוק ל״אחרת״","Run the blocks when":"מתי הבלוקים רצים",
 "Run every robot":"להפעיל את כל הרובוטים","Stop every robot":"לעצור את כל הרובוטים",
 "Step 2 of 3 — tap ＋ to add a block":"שלב 2 מתוך 3 — לחץ על ＋ כדי להוסיף בלוק",
 
 /* ---- 📜 the program as rules (rules.js); the short words are in SCOPED ---- */
 "Once, from the top":"פעם אחת, מלמעלה למטה","Again and again":"שוב ושוב",
 "Every round, from the top rule down.":"בכל סיבוב, מהחוק העליון ולמטה.",
-"Delete this rule":"מחק את החוק","Close this rule":"סגור את החוק",
+"Delete this rule":"למחוק את החוק","Close this rule":"לסגור את החוק",
 "These never run: the ♾️ loop above never ends.":"אלה אף פעם לא רצים: לולאת ה-♾️ שלמעלה לא נגמרת.",
 "Nothing inside yet.":"עדיין אין כלום בפנים.",
 "No program yet.":"עדיין אין תוכנית.",
@@ -634,7 +635,7 @@ const HE={
 "Complete a Build Project":"לסיים פרויקט בנייה",
 "Find a treasure chest":"למצוא תיבת אוצר",
 "Make a robot say something":"לגרום לרובוט להגיד משהו",
-"Claim reward":"קבל פרס","Quest complete:":"משימה הושלמה:",
+"Claim reward":"לקבל פרס","Quest complete:":"משימה הושלמה:",
 "LEVEL":"רמה","Day":"יום",
 "level up to unlock a perk":"עלה רמה כדי לפתוח הטבה",
 "Skills — level up by doing":"כישורים — עולים רמה בעשייה",
@@ -650,6 +651,8 @@ const HE={
 "Really erase your world, robots and coins?":
   "באמת למחוק את העולם, הרובוטים והמטבעות שלך?",
 "Delete account":"מחיקת חשבון","log out":"התנתקות",
+"Signed in · your world is saved online.":"מחובר · העולם שלך נשמר ברשת.",
+"Your account and its online save, for good.":"החשבון שלך והשמירה שלו ברשת, לתמיד.",
 "You're not signed in.":"אתה לא מחובר.",
 "Your session expired — log in again first.":"הסשן פג — התחבר שוב.",
 "Tap again to delete forever":"לחץ שוב כדי למחוק לצמיתות",
@@ -673,18 +676,18 @@ const HE={
 "CHALLENGE SOLVED!":"האתגר נפתר!","CHAPTER COMPLETE!":"הפרק הושלם!",
 "PROJECT COMPLETE!":"הפרויקט הושלם!",
 "Community challenge by":"אתגר קהילה מאת",
-"Create your own":"צור משלך",
+"Create your own":"ליצור משלך",
 "A flat board, a 3D tower or a Cyber lock — you pick inside.":"לוח שטוח, מגדל בתלת-ממד או מנעול סייבר — בוחרים בפנים.",
 "Continue my challenge":"תמשיך את האתגר שלי",
 "Your unfinished board is still here. Pick it up where you left it.":
-  "הלוח שלא סיימת עדיין כאן. תמשיך מאיפה שהפסקת.","Delete Level":"מחק שלב","Delete level":"מחק שלב",
-"Delete this input":"מחק את הקלט הזה","Edit level":"ערוך שלב",
-"Edit this challenge":"ערוך את האתגר הזה",
-"Hide everything by this player":"הסתר הכול מהשחקן הזה",
-"Hide this input from the player":"הסתר את הקלט הזה מהשחקן",
+  "הלוח שלא סיימת עדיין כאן. תמשיך מאיפה שהפסקת.","Delete Level":"למחוק שלב","Delete level":"למחוק שלב",
+"Delete this input":"למחוק את הקלט הזה","Edit level":"לערוך שלב",
+"Edit this challenge":"לערוך את האתגר הזה",
+"Hide everything by this player":"להסתיר הכול מהשחקן הזה",
+"Hide this input from the player":"להסתיר את הקלט הזה מהשחקן",
 "Put this input on the board":"שים את הקלט הזה על הלוח",
-"Leave edit mode and start a new level":"צא ממצב עריכה והתחל שלב חדש",
-"Log out":"התנתק","My Challenge":"האתגר שלי",
+"Leave edit mode and start a new level":"לצאת ממצב עריכה ולהתחיל שלב חדש",
+"Log out":"להתנתק","My Challenge":"האתגר שלי",
 "Fill the blueprint":"מלא את התוכנית","Fill the whole blueprint":"מלא את כל התוכנית",
 "Sort Any Row":"מיין כל שורה",
 "Sort the numbered blocks into order":"מיין את הבלוקים הממוספרים לפי הסדר",
@@ -715,36 +718,36 @@ const HE={
 "Creating account…":"יוצר חשבון…","Welcome back!":"ברוך שובך!",
 "Account created!":"החשבון נוצר!","Solved your challenge!":"פתרת את האתגר שלך!",
 "Check your email to confirm, then log in!":"אשר את המייל שלך ואז התחבר!",
-"Update level":"עדכן שלב","Update":"עדכן",
+"Update level":"לעדכן שלב","Update":"לעדכן",
 "Input removed.":"הקלט הוסר.","Level removed.":"השלב הוסר.",
 "empty hands":"ידיים ריקות","the secret test":"המבחן הסודי",
-"bank the board":"שמור את הלוח",
+"bank the board":"לשמור את הלוח",
 "is now a secret test.":"הוא עכשיו מבחן סודי.",
 "is visible again.":"גלוי שוב.",
 
 /* ---- attributes ---- */
 "Back":"אחורה","Back to the list":"חזרה לרשימה","Back to the menu":"חזרה לתפריט",
-"Exit to the world":"יציאה לעולם","Close":"סגור",
+"Exit to the world":"יציאה לעולם","Close":"לסגור",
 /* names VoiceOver reads for controls that show only a symbol */
-"Send":"שלח","Birth month":"חודש לידה","Birth year":"שנת לידה",
+"Send":"לשלוח","Birth month":"חודש לידה","Birth year":"שנת לידה",
 "Fewer blocks":"פחות בלוקים","More blocks":"יותר בלוקים",
 "Narrower":"צר יותר","Wider":"רחב יותר","Shorter":"נמוך יותר","Taller":"גבוה יותר",
 "Shrink or expand":"הקטן או הגדל","Expand / shrink editor":"הגדל / הקטן עורך",
 "Expand editor":"הגדל עורך","Menu":"תפריט",
 "Menu — everything in the game":"תפריט — כל מה שיש במשחק",
 "Find my robot":"מצא את הרובוט שלי","AI Mentor":"מנטור AI",
-"Undo":"בטל","Redo":"בצע שוב","Copy":"העתק","Paste here":"הדבק כאן",
-"Playback speed":"מהירות הרצה","Run one action at a time":"הרץ פעולה אחת בכל פעם",
-"Reset the board":"אפס את הלוח","Difficulty":"דרגת קושי",
+"Undo":"לבטל","Redo":"לבצע שוב","Copy":"להעתיק","Paste here":"להדביק כאן",
+"Playback speed":"מהירות הרצה","Run one action at a time":"להריץ פעולה אחת בכל פעם",
+"Reset the board":"לאפס את הלוח","Difficulty":"דרגת קושי",
 /* the time machine under the board (js/game/timemachine.js): its controls.
    What it says went wrong on a step is two or three words, so those are in
    SCOPED, under #mgTime. */
 "Time machine":"מכונת הזמן","Drag to go back in time":"גרור כדי לחזור אחורה בזמן",
 "One step back":"צעד אחד אחורה","One step forward":"צעד אחד קדימה",
 "Go to what went wrong":"לקפוץ למה שהשתבש",
-"Level setup":"הגדרות שלב","Save to My Challenges":"שמור לאתגרים שלי",
+"Level setup":"הגדרות שלב","Save to My Challenges":"לשמור באתגרים שלי",
 "Prove the level, then bank it and start the next":"הוכח את השלב, שמור אותו, והתחל את הבא",
-"Hand players a ready-made routine":"תן לשחקנים שגרה מוכנה",
+"Hand players a ready-made routine":"לתת לשחקנים שגרה מוכנה",
 "Clears the board and starts a new input on it":"מנקה את הלוח ומתחיל עליו קלט חדש",
 /* ---- academy ---- */
 "ACADEMY COMPLETE!":"האקדמיה הושלמה!",
@@ -833,7 +836,7 @@ const HE={
 "SOLVED AGAIN!":"נפתר שוב!",
 "It already stands next to your home base — this run was practice.":"הוא כבר עומד ליד הבית שלך — הפעם זה היה אימון.",
 "UPDATED!":"עודכן!",
-"Log in":"התחבר",
+"Log in":"להתחבר",
 "Sign up":"הרשמה",
 "Report this challenge":"דווח על האתגר הזה",
 "How to design a great challenge":"איך לעצב אתגר מעולה",
@@ -992,7 +995,7 @@ const HE={
 /* ---- tower editor ---- */
 "Always available":"תמיד זמין",
 "Design a level":"עצב שלב",
-"Erase everything on the tile":"מחק הכול מהמשבצת",
+"Erase everything on the tile":"למחוק הכול מהמשבצת",
 "Level hint for the player":"רמז לשחקן",
 "Pit — a hole to jump across":"בור — חור שצריך לקפוץ מעליו",
 "Ground — raise the terrain the robot starts on":"קרקע — הגבה את השטח שהרובוט מתחיל עליו",
@@ -1082,7 +1085,7 @@ const HE={
   "שם המשתמש והסיסמה שלך. לא תוכל להתחבר שוב",
 "Your saved game in the cloud — coins, levels, robots and every program you wrote":
   "המשחק השמור שלך בענן — מטבעות, רמות, רובוטים וכל תוכנית שכתבת",
-"delete account":"מחק חשבון",
+"delete account":"מחיקת חשבון",
 "Blue Roof":"גג כחול",
 "Green Roof":"גג ירוק",
 "Purple Roof":"גג סגול",
@@ -1132,7 +1135,7 @@ const HE={
 "Algorithm":"אלגוריתם",
 "blank":"ריק",
 /* ---- audit leftovers ---- */
-"Hide":"הסתר",
+"Hide":"להסתיר",
 "Zigzag":"זיגזג",
 /* ---- version row ---- */
 "Tap Update to fetch the newest version of the game.":
@@ -1498,7 +1501,7 @@ const HE={
 "The fence has two long sides and two short ones. One loop for a long side, one for a short side — and a loop round both.":
   "לגדר יש שתי צלעות ארוכות ושתיים קצרות. לולאה אחת לצלע ארוכה, אחת לצלע קצרה — ולולאה מסביב לשתיהן.",
 /* ---- 📤 send a level to a friend (share.js) ---- */
-"Send to a friend":"שלח לחבר",
+"Send to a friend":"לשלוח לחבר",
 "Send it to a friend with a link or a QR code":"שלח אותו לחבר בקישור או בקוד לסריקה",
 "Save keeps it for you. Send it to a friend, or publish it for everybody.":
   "שמירה שומרת אותו בשבילך. אפשר לשלוח אותו לחבר, או לפרסם אותו לכולם.",
@@ -1648,13 +1651,16 @@ const SCOPED=[
   /* the head of a level's desk: "4 / 11 blocks", the number its own node */
   ["#lvCount",       {"blocks":"בלוקים"}],
   /* 🚚 Move here relocates a piece; the global "Move" is the block, קדימה */
-  ["#objMenu",       {"Move":"הזז"}],
+  ["#objMenu",       {"Move":"להזיז"}],
   [".sk-nm",         {"Woodcutting":"כריתת עצים","Mining":"כרייה","Agility":"זריזות","Building":"בנייה","Trading":"מסחר"}],
   ["#statsBox",      {"Collected":"נאספו","Earned":"הרווחת"}],
-  ["#playBtn",       {"Play":"שחק","Play offline":"שחק במצב לא מקוון"}],
+  ["#settingsList",  {"Change":"לשנות"}],
+  ["#playBtn",       {"Play":"לשחק","Play offline":"לשחק במצב לא מקוון"}],
   /* the sign-in fields' names (placeholder and VoiceOver label) */
   ["#authBox",       {"Username":"שם משתמש","Password":"סיסמה"}],
-  ["#actionBar",     {"Reset":"אפס","ALL":"כולם"}],
+  ["#actionBar",     {"Reset":"איפוס","Step":"צעד","All":"כולם","ALL":"כולם"}],
+  /* the designer's Difficulty row: the word after its three bars */
+  ["#mgDiff",        {"Easy":"קל","Medium":"בינוני","Hard":"קשה"}],
   /* what the time machine saw go wrong on a step: short enough to be a
      challenge's name anywhere else */
   ["#mgTime",        {"Blocked":"הדרך חסומה","Nothing happened":"לא קרה כלום","Off the plan":"מחוץ לתוכנית"}],
@@ -2303,10 +2309,10 @@ const HE_RAW={
 "🎓 Go to the Academy":"🎓 לאקדמיה",
 "📡 Can't reach the internet right now.":"📡 אין חיבור לאינטרנט כרגע.",
 "⚠️ The levels didn't load.":"⚠️ השלבים לא נטענו.",
-"Tap ↻ to try again.":"לחצו על ↻ כדי לנסות שוב.",
+"Tap ↻ to try again.":"לחץ על ↻ כדי לנסות שוב.",
 "🚶 Walk To the resource → gather → 🚶 Walk To 🏪 → ⤵️ Drop.":
   "🚶 לך אל החומר ← תאסוף ← 🚶 לך אל 🏪 ← ⤵️ הנח.",
-"🧩 Open the code editor":"🧩 פתח את עורך הקוד",
+"🧩 Open the code editor":"🧩 לפתוח את עורך הקוד",
 "🤝 TEAMWORK UNLOCKED! 🚶 Walk To already keeps your robots off each other's trees — now use 📡 Tell Team and 📻 Go To Call to send one scout ahead for the whole fleet.":
   "🤝 עבודת צוות נפתחה! 🚶 לך אל כבר שומר שהרובוטים שלך לא ידרכו זה על העצים של זה — עכשיו השתמש ב-📡 ספר לצוות וב-📻 לך לקריאה כדי לשלוח סייר אחד קדימה בשביל כל הצי.",
 /* ---- account, build, editor, journey, tutorial, skills ---- */
@@ -2609,7 +2615,7 @@ const HE_T={
 "What does function {s} take in?\nComma-separated names, or leave empty for none:":
   "מה הפונקציה {1} מקבלת?\nשמות מופרדים בפסיקים, או ריק אם כלום:",
 "Save function {s} as:":"לשמור את הפונקציה {1} בשם:",
-"Save 🔧 {s} ({n} blocks{n})":"שמור 🔧 {1} ({2} בלוקים{3})",
+"Save 🔧 {s} ({n} blocks{n})":"לשמור 🔧 {1} ({2} בלוקים{3})",
 "📚 Saved {s} — use it in any world or minigame.":
   "📚 {1} נשמר — אפשר להשתמש בו בכל עולם ובכל משחקון.",
 "📚 Your library is full ({s}). Delete one first.":"📚 הספרייה שלך מלאה ({1}). תמחק אחת קודם.",
@@ -2617,7 +2623,7 @@ const HE_T={
   "🔧 הפונקציה {1} ריקה — קודם תכתוב בה משהו.",
 "🔧 {s} loaded into {s}.":"🔧 {1} נטען אל {2}.",
 "🪙 {s} on delivery":"🪙 {1} במסירה",
-"Sell the Bank — +{s} 🪙":"מכור את הבנק — +{1} 🪙",
+"Sell the Bank — +{s} 🪙":"מכירת הבנק — +{1} 🪙",
 "{s} carries {s} now. Fewer trips home!":"{1} נושא עכשיו {2}. פחות נסיעות הביתה!",
 /* no brackets: "(x1.00" between Hebrew and a Latin x is three bidi
    neutrals in a row, and the bracket landed on the wrong side of the number */
