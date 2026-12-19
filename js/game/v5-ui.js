@@ -226,9 +226,10 @@ function shop(){
   const items=$("shopItems");
   if(items){
     const tag=()=>{
+      /* which button is a price comes from shop.js (data-buy), never from
+         its words: the Hebrew layer has already turned "Get" into "קנה" */
       items.querySelectorAll(".shopitem>button").forEach(b=>{
-        const s=(b.textContent||"").trim();
-        b.classList.toggle("v5-buy",(s==="Get"||s==="Sell")&&!b.disabled);
+        b.classList.toggle("v5-buy",b.dataset.buy==="1"&&!b.disabled);
       });
     };
     tag();

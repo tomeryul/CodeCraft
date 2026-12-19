@@ -86,6 +86,8 @@ const HE={
   "אתגרי תכנות קשים יותר — מה שתסיים לבנות מופיע בעולם שלך!",
 "Design a great challenge":"לעצב אתגר טוב",
 "Six rules and five starters.":"שישה כללים וחמישה לוחות פתיחה.",
+"Ask anything about your code.":"שאל כל דבר על הקוד שלך.",
+"Sound, language and your name.":"צליל, שפה והשם שלך.",
 "Save once, use it everywhere.":"שמור פעם אחת, השתמש בכל מקום.",
 "Deliver before time runs out.":"לספק לפני שהזמן נגמר.",
 "New pieces unlock as you level up.":"כל רמה פותחת חלקים חדשים.",

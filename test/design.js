@@ -53,8 +53,12 @@ const WEIGHTS = ['400', '600', '700'];
     }
     /* stage 3: section titles, the header; stage 4: buttons */
     const vis = e => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && getComputedStyle(e).visibility !== 'hidden'; };
-    const secs = [...document.querySelectorAll('#hub .hub-sec,#hub .hub-nlab,.sheet h4.qsec,#projList .acad-grp,#projList .t3title,#projList .cy-act-n,#palette h4,#maker .mk-sect,#mgLesson .ls-sec,#styleBody .st-name')]
+    const secs = [...document.querySelectorAll('#hub .hub-sec,#hub .hub-nlab,.sheet h4.qsec,#projList .acad-grp,#projList .t3title,#projList .cy-act-n,#palette h4,#maker .mk-sect,#mgLesson .ls-sec,#mgHint .hn-sec,#styleBody .st-name')]
       .filter(vis).map(e => { const c = getComputedStyle(e); return c.fontSize + ' ' + c.fontWeight + ' ' + c.textTransform + ' ' + c.color; });
+    /* v262: a section title is words — its first node is not an icon */
+    const secIcons = [...document.querySelectorAll('.sheet h4.qsec,#mgLesson .ls-sec,#mgHint .hn-sec')].filter(vis).filter(e => {
+      let n = e.firstChild; while (n && n.nodeType === 3 && !n.nodeValue.trim()) n = n.nextSibling;
+      return n && n.nodeType === 1 && n.matches('.ui-emoji') && vis(n); }).map(e => name + ': "' + e.textContent.trim().slice(0, 30) + '"');
     const sheet = [...document.querySelectorAll('.sheet.open,#shopWrap.open')].pop();
     const hd = sheet && (sheet.querySelector(':scope > .m-head') || sheet.querySelector('.m-head') || sheet.querySelector('.v5-head'));
     let head = null;
@@ -62,6 +66,7 @@ const WEIGHTS = ['400', '600', '700'];
       const sub = hd.querySelector('p,small'), ttl = hd.querySelector('h3,b');
       head = { h: Math.round(hd.getBoundingClientRect().height),
         subCut: !!sub && vis(sub) && sub.scrollWidth > sub.clientWidth + 1,
+        hasSub: !hd.classList.contains('m-head') || (!!sub && vis(sub) && !!sub.textContent.trim()),
         titleIcon: !!ttl && [...ttl.querySelectorAll('.ui-emoji')].some(vis) };
     }
     /* the amber circle is "play this" — a ▶, or a row already done / locked */
@@ -74,15 +79,16 @@ const WEIGHTS = ['400', '600', '700'];
       const c = getComputedStyle(b), bg = c.backgroundImage + ' ' + c.backgroundColor;
       return /(155, 107, 255|122, 77, 255|95, 52, 214|69, 58, 119)/.test(bg); })
       .map(b => (b.id ? '#' + b.id : '.' + String(b.className).split(' ')[0]) + ' "' + b.textContent.trim().slice(0, 18) + '"');
-    return { sizes: [...sizes], weights: [...weights], off, secs, head, amber, purple };
+    return { sizes: [...sizes], weights: [...weights], off, secs, secIcons, head, amber, purple };
   }, [name, SIZES, WEIGHTS]);
 
   console.log('▶ every page is set in the six sizes and three weights');
-  const seen = { sizes: new Set(), weights: new Set(), off: [], secs: new Set(), heads: {}, cut: [], icon: [], amber: [], purple: [] };
+  const seen = { sizes: new Set(), weights: new Set(), off: [], secs: new Set(), heads: {}, cut: [], icon: [], amber: [], purple: [], secIcons: [], noSub: [] };
   let where = '';
   const add = s => { s.sizes.forEach(x => seen.sizes.add(x)); s.weights.forEach(x => seen.weights.add(x)); seen.off.push(...s.off);
-    s.secs.forEach(x => seen.secs.add(x));
-    if (s.head) { seen.heads[where] = s.head.h; if (s.head.subCut) seen.cut.push(where); if (s.head.titleIcon) seen.icon.push(where); }
+    s.secs.forEach(x => seen.secs.add(x)); seen.secIcons.push(...s.secIcons);
+    if (s.head) { seen.heads[where] = s.head.h; if (s.head.subCut) seen.cut.push(where); if (s.head.titleIcon) seen.icon.push(where);
+      if (!s.head.hasSub) seen.noSub.push(where); }
     s.amber.forEach(t => seen.amber.push(where + ': ' + t)); s.purple.forEach(t => seen.purple.push(where + ': ' + t)); };
   add(await survey('age gate'));
   await pg.selectOption('#ageMonth', '6');
@@ -96,7 +102,8 @@ const WEIGHTS = ['400', '600', '700'];
     if (mgState) mgExit(false); navHome(); });
   const pages = [
     ['world', 'navHome()'], ['menu', 'hubOpen()'], ['me', "hubOpen('me')"], ['create', "hubOpen('create')"],
-    ['academy', "hubOpen();hubPage('academy')"], ['chapters', "hubOpen();hubPage('puzzles')"],
+    ['academy', "hubOpen();hubPage('academy')"], ['python', "hubOpen();hubPage('python')"], ['chapters', "hubOpen();hubPage('puzzles')"],
+    ['community', "hubOpen();hubPage('community')"],
     ['cyber', "hubOpen();hubPage('cyber')"], ['account', "hubOpen();hubPage('account')"],
     ['village', "player.village={open:1,n:3,got:{wood:4}};stash.iron=3;villageSync();hubOpen();hubPage('village')"],
     ['shop', 'openShop()'], ['style', 'styleOpen()'], ['settings', 'openSettings()'],
@@ -105,6 +112,8 @@ const WEIGHTS = ['400', '600', '700'];
     ['market', "$('ticker').classList.add('open');renderMarket()"],
     ['editor', "$('editor').classList.add('open');setTab('blocks');renderProgram()"],
     ['a level', "packEnter(PUZZLE_PACKS[1],0)"], ['a lesson', 'academyEnter(2)'],
+    ['a lesson card', "academyEnter(2);setTimeout(()=>$('mgSayHelp').click(),300)"],
+    ['a hint card', "packEnter(PUZZLE_PACKS[1],0);setTimeout(()=>$('mgHintBtn').click(),300)"],
     ['a tower level', 't3Enter(TOWER_LEVELS[1])'],
     ['the designer', "window.confirm=()=>true;mgEnterCreator();setTab('board')"],
   ];
@@ -133,6 +142,11 @@ const WEIGHTS = ['400', '600', '700'];
   ck('every page header is the same height (it was 85, 75 and 71)', hs.size === 1, seen.heads);
   ck('no header subtitle is cut — each says it in one line', seen.cut.length === 0, seen.cut);
   ck('a page title is words, with no icon in front', seen.icon.length === 0, seen.icon);
+  /* v262: nine section titles still led with an icon (Your save, Community,
+     My Functions, the guide, the lesson and hint cards) and the rest did
+     not; Settings and Byte were the two pages with no line under the title */
+  ck('a section title is words too, with no icon in front', seen.secIcons.length === 0, seen.secIcons.slice(0, 8));
+  ck('every page says in one line what it is for, under its title', seen.noSub.length === 0, seen.noSub);
 
   console.log('▶ stage 4 — one set of buttons');
   ck('the amber circle on a row only ever means "play this"', seen.amber.length === 0, seen.amber);
@@ -262,6 +276,77 @@ const WEIGHTS = ['400', '600', '700'];
     home(); return out;
   });
   ck("every page's list sits 14px from the sheet's sides", Object.values(IN).every(x => x === 14), IN);
+
+  /* Stage 7 (v262) — the same thing looks the same. A walk of every
+     surface at 390 and 440, in both languages, found the same job done in
+     two looks: the one commit on a card was green on the win card and gold
+     on five others; a second gold button on the night report; the Style
+     pose switch a solid amber chip where the designer's segmented control
+     is a tint and a ring; the Python page titling its one list again. */
+  console.log('▶ stage 7 — the same thing looks the same');
+  const S7 = await pg.evaluate(async () => {
+    const w = ms => new Promise(r => setTimeout(r, ms));
+    const home = async () => { document.querySelectorAll('#ccCele').forEach(e => e.remove());
+      try { powerDialogClose(); } catch (_) {} try { shareCloseCard(); } catch (_) {}
+      if (mgState) mgExit(false); navHome(); await w(350); };
+    const look = sel => { const e = document.querySelector(sel); if (!e || !e.offsetParent) return null;
+      const c = getComputedStyle(e), r = e.getBoundingClientRect();
+      return { bg: c.backgroundImage, pill: parseFloat(c.borderTopLeftRadius) >= r.height / 2 - 1, h: Math.round(r.height) }; };
+    const out = {};
+    await home(); CC_EXTRAS.celebrate('✅', 'Lesson 1 of 10', 'First Steps', 'Next', 'Next lesson ▶', { alt: 'Not now' }); await w(500);
+    out.win = look('#ccCele .cc-cta');
+    await home(); powerLocked('tower'); await w(450); out.locked = look('#pwDlg .pw-go');
+    await home(); todayDone(); await w(450); out.today = look('#pwDlg .pw-go');
+    await home(); window.confirm = () => true; mgEnterCreator(); setTab('design'); await w(400);
+    const p = mgState.proj; p.cells = [[2, 1]]; p.name = 'Maze'; mgState.solved = true; mgCreatorUI(); shareFromCreator(); await w(900);
+    out.share = look('#shareCard .sh-go');
+    await home();
+    const n = nightState();
+    n.r = { at: Date.now(), from: Date.now() - 8 * 3600000, away: 8 * 3600000, hours: 8, cap: 8, idle: [], tot: { wood: 4 }, coins: 0, built: [],
+      bots: [{ name: robots[0].name, kind: 'robo', color: robots[0].color, idx: 0, res: 'wood', n: 4, to: 'bag', coins: 0, stop: { at: Date.now() - 3600000, why: 'bag' } }] };
+    n.seen = 0; powerSheet(); await w(500);
+    out.night = look('#questList .nt-go');
+    const fx = document.querySelector('#questList .nt-fix');
+    out.fixGold = !!fx && /255, 214, 107|255, 184, 48/.test(getComputedStyle(fx).backgroundImage);
+    n.seen = 1;
+    /* the pose switch and the kind of level: one segmented control */
+    await home(); styleOpen(); await w(500);
+    const st = document.querySelector('#styleBody .st-mode.on'), sc = st && getComputedStyle(st);
+    out.pose = sc && [sc.backgroundColor, sc.color, sc.boxShadow].join(' / ');
+    await home(); mgEnterCreator(); setTab('design'); await w(500);
+    const km = document.querySelector('#dsModes button.on'), kc = km && getComputedStyle(km);
+    out.kind = kc && [kc.backgroundColor, kc.color, kc.boxShadow].join(' / ');
+    await home(); hubOpen(); hubPage('python'); await w(500);
+    out.pyTitle = [...document.querySelectorAll('#projList > h4.qsec')].filter(e => e.offsetParent).map(e => e.textContent.trim());
+    await home();
+    return out;
+  });
+  const cards = ['locked', 'today', 'share', 'night'];
+  ck('the one commit on every card is the win card\'s green pill (it was gold on four)',
+    !!S7.win && S7.win.pill && cards.every(k => S7[k] && S7[k].bg === S7.win.bg && S7[k].pill), S7);
+  ck('the night report has one main button — "Fix the program" is not a second gold one', S7.fixGold === false, S7);
+  ck('Style\'s pose switch is the designer\'s segmented control, not a solid amber chip', !!S7.pose && S7.pose === S7.kind, { pose: S7.pose, kind: S7.kind });
+  ck('the Python page does not title its one list again under its own name', S7.pyTitle.length === 0, S7.pyTitle);
+
+  /* In Hebrew the shop's buttons said "קנה", and the code that gives a
+     price its gold read the word "Get" off the button: every one was grey */
+  const he = await b.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  he.on('pageerror', e => errs.push(String(e)));
+  await he.addInitScript(() => { try { localStorage.setItem('codecraft_lang', 'he'); } catch (_) {} });
+  await he.goto(APP); await wait(1100);
+  await he.selectOption('#ageMonth', '6'); await he.selectOption('#ageYear', String(new Date().getFullYear() - 30));
+  await he.click('#ageGo'); await wait(400);
+  await he.evaluate(() => $('playBtn').click()); await wait(2400);
+  const SH = await he.evaluate(async () => {
+    player.fresh = false; coins = 5000; HELD.length = 0; document.querySelectorAll('#ccCele').forEach(e => e.remove());
+    if (mgState) mgExit(false); navHome(); updateHud(); openShop();
+    await new Promise(r => setTimeout(r, 600));
+    const bs = [...document.querySelectorAll('#shopItems .shopitem > button')].filter(b => b.dataset.buy === '1' && !b.disabled);
+    return { n: bs.length, words: bs.map(b => b.textContent.trim()).slice(0, 3),
+      gold: bs.filter(b => b.classList.contains('v5-buy') && /255, 214, 107/.test(getComputedStyle(b).backgroundImage)).length };
+  });
+  ck('the Hebrew shop\'s buy buttons carry the gold of a price, as the English ones do', SH.n >= 6 && SH.gold === SH.n && SH.words.every(t => !/Get/.test(t)), SH);
+  await he.close();
 
   ck('no uncaught exceptions', errs.length === 0, errs.slice(0, 3));
   console.log('\n' + pass + ' passed, ' + fail + ' failed');

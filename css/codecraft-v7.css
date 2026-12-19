@@ -34,7 +34,10 @@
 #styleBody .st-mode{padding:0 13px;min-width:0;flex:1;max-width:120px;min-height:44px;border-radius:999px;border:none;
   font-family:inherit;font-size:var(--fs-sm);font-weight:var(--fw-bold);
   background:transparent;color:var(--ink2);}
-#styleBody .st-mode.on{background:var(--accent);color:#241b45;}
+/* chosen: the game's one segmented control, the designer's "Kind of level"
+   (css/designer.css #dsModes) — an amber tint and ring, not a solid amber
+   chip, which was a second idea of "this one" (v262) */
+#styleBody .st-mode.on{background:rgba(255,184,48,.2);color:var(--accent2);box-shadow:inset 0 0 0 1.5px rgba(255,214,107,.7);}
 
 /* ---- which robot you are dressing ---- */
 #styleBody .st-crew{display:flex;gap:6px;overflow-x:auto;padding:2px 0;margin:12px 0 0;
@@ -810,9 +813,9 @@ body.sheets-full #maker.sized,
 /* ---- 6. STYLE: the poses sit inside the preview, as in the maker ---- */
 #styleBody .st-prev{position:relative;}
 #styleBody .st-prev canvas{height:186px;}
-#styleBody .st-modes{position:absolute;left:8px;right:8px;bottom:6px;margin:0;
-  padding:2px;border-radius:var(--r-card);background:rgba(23,17,48,.72);}
-#styleBody .st-mode{min-height:36px;max-width:none;border-radius:var(--r-ctl);font-size:var(--fs-sm);}
+#styleBody .st-modes{position:absolute;left:8px;right:8px;bottom:6px;margin:0;gap:4px;
+  padding:4px;border-radius:var(--r-ctl);background:rgba(23,17,48,.72);}
+#styleBody .st-mode{min-height:36px;max-width:none;border-radius:8px;font-size:var(--fs-md);}
 
 /* ---- 6. AGE GATE: "not yet" is grey, not a faded green that reads as an
    error ---- */

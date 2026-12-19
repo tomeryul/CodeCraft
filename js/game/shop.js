@@ -70,6 +70,10 @@ function renderShop(){
     if(it.kind)shopKindPic(d.querySelector(".em"),it.kind);
     /* the bank row sells: a "Get" on it read as buying the bank */
     const btn=document.createElement("button");btn.textContent=it.go||"Get";btn.disabled=!it.can;
+    /* a price you can pay: v5-ui.js gives it the commit's gold. Said here,
+       not read back off the label — in Hebrew the label is "קנה", and every
+       buy button in the Hebrew shop came out grey */
+    btn.dataset.buy="1";
     btn.addEventListener("click",()=>{it.fn();updateHud();updateChips();renderShop();saveSoon();});
     d.appendChild(btn);el.appendChild(d);
   }
