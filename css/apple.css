@@ -177,20 +177,28 @@ b,strong{font-weight:var(--fw-bold);}
    deliberate and scoped to these few properties: the old rules are
    id-scoped all over, and this is the one place that decides. */
 :is(#hub .hub-sec,#hub .hub-nlab,.sheet h4.qsec,#projList .acad-grp,#projList .t3title,
-    #projList .cy-act-n,#palette h4,#maker .mk-sect,#mgLesson .ls-sec,#styleBody .st-name){
+    #projList .cy-act-n,#palette h4,#maker .mk-sect,#mgLesson .ls-sec,#mgHint .hn-sec,#styleBody .st-name){
   font-size:var(--fs-xs) !important;font-weight:var(--fw-bold) !important;
   text-transform:uppercase !important;color:var(--ink2) !important;
 }
 :root:not([lang="he"]) :is(#hub .hub-sec,#hub .hub-nlab,.sheet h4.qsec,#projList .acad-grp,#projList .t3title,
-    #projList .cy-act-n,#palette h4,#maker .mk-sect,#mgLesson .ls-sec,#styleBody .st-name){ letter-spacing:.08em !important; }
+    #projList .cy-act-n,#palette h4,#maker .mk-sect,#mgLesson .ls-sec,#mgHint .hn-sec,#styleBody .st-name){ letter-spacing:.08em !important; }
 :root[lang="he"] :is(#hub .hub-sec,#hub .hub-nlab,.sheet h4.qsec,#projList .acad-grp,#projList .t3title,
-    #projList .cy-act-n,#palette h4,#maker .mk-sect,#mgLesson .ls-sec,#styleBody .st-name){ letter-spacing:0 !important; }
+    #projList .cy-act-n,#palette h4,#maker .mk-sect,#mgLesson .ls-sec,#mgHint .hn-sec,#styleBody .st-name){ letter-spacing:0 !important; }
 /* A page that is ONE list does not title the list again under its own
    name: "Academy" and then "ACADEMY — LEARN THE BASICS". The pages that
    keep theirs say something the header does not (Account's "Your save"),
    or carry a control (Community's ↻). */
-#projects:is([data-page="academy"],[data-page="puzzles"],[data-page="builds"],[data-page="mine"]) #projList > h4.qsec,
+#projects:is([data-page="academy"],[data-page="python"],[data-page="puzzles"],[data-page="builds"],[data-page="mine"]) #projList > h4.qsec,
 #projects:is([data-page="tower"],[data-page="cyber"]) #projList .t3sec > .t3head{ display:none; }
+/* ...and a section title is words, like a page title (stage 3). Nine of
+   them still led with an icon — Your save, Community, My Functions, the
+   design guide's rules, the lesson card's two, the hint card's three —
+   while the menu, the Academy, Today and every other one did not, and in
+   Hebrew the icon stood at the far end of the line from its words (v262).
+   The icon is the title's own first node, so only that one goes: a state
+   that follows the words, like the palette's 🔒, stays. */
+:is(.sheet h4.qsec,#mgLesson .ls-sec,#mgHint .hn-sec) > .ui-emoji:first-child{ display:none; }
 
 /* ---------------------------------------------------------------------
    BUTTONS — one system (docs/design-audit.md, stage 4)
@@ -200,7 +208,10 @@ b,strong{font-weight:var(--fw-bold);}
    next, a secondary button in five heights. Six kinds, each with one job:
 
    primary    green, a pill — the one thing this screen is for. One per
-              screen. (Play, Run, Next lesson, Send, Save, Keep my account)
+              screen. (Play, Run, Next lesson, Send, Save, Keep my account,
+              and the one commit on every card: Copy the link, See the
+              village, See you tomorrow, Collect it all — v262; those four
+              had drifted to gold)
    play       the amber circle on a row: play THIS. Nothing else is amber
               and round.
    secondary  glass, 40px, the control radius — everything else you tap
@@ -214,11 +225,12 @@ b,strong{font-weight:var(--fw-bold);}
   --btn-primary-ink:var(--green-text,#0b3d1c);
 }
 /* primary */
-.cc-cta,#askrow button,#askSend,.del-actions #delCancel,#mkSaveBtn{
+.cc-cta,#askrow button,#askSend,.del-actions #delCancel,#mkSaveBtn,
+#pwDlg .pw-go,#shareCard .sh-go,#questList .nt-go{
   background:var(--btn-primary) !important;color:var(--btn-primary-ink) !important;
   border:none !important;box-shadow:none !important;font-weight:var(--fw-bold) !important;
 }
-.cc-cta,.del-actions #delCancel{ border-radius:999px !important;min-height:48px; }
+.cc-cta,.del-actions #delCancel,#pwDlg .pw-go,#shareCard .sh-go,#questList .nt-go{ border-radius:999px !important;min-height:48px; }
 /* the sign-in pair are two equal choices on a screen whose one job is Play */
 #splashAuth .authbtn.go{ background:var(--glass-hi) !important;border:1px solid var(--hair) !important;color:var(--ink) !important; }
 /* play circle only for ▶ — every other badge is the quiet circle */

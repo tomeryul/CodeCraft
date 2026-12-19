@@ -521,6 +521,12 @@ button{font-family:inherit;border:none;cursor:pointer;color:var(--ink);}
 .ls-badge{font-size:var(--fs-xs);font-weight:var(--fw-bold);letter-spacing:.06em;text-transform:uppercase;
   color:#c9b8ff;background:rgba(150,120,255,.18);padding:3px 9px;border-radius:999px;}
 .ls-x{background:none;border:0;color:var(--ink2);font-size:var(--fs-md);padding:2px 4px;cursor:pointer;}
+/* the lesson card and the hint card stand in the same place (the program's)
+   and close the same way: one 36px ✕ (css/hints.css .hn-x), v262 */
+#mgLesson .ls-x{width:36px;height:36px;padding:0;margin:-6px -1px -6px 0;display:flex;align-items:center;justify-content:center;
+  border-radius:var(--r-ctl);transition:background-color var(--dur-quick) var(--ease-settle);}
+#mgLesson .ls-x::after{inset:-4px;}
+#mgLesson .ls-x:active{background:var(--glass-on);}
 /* ➕ More blocks (dragdrop.js renderPalette): a block-shaped way to the rest,
    in the palette's own quiet colour so it does not read as a block to run */
 #palette .pblk.pmore{background:var(--glass-hi);color:var(--ink2);border:1px dashed var(--hair);box-shadow:none;}

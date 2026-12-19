@@ -230,7 +230,9 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ck('after the last lesson, the one still to do is next', /Left and Right/.test(TRACK.gap || ''), TRACK.gap);
   ck('Play has a 🐍 Python tile with its count', TRACK.tile === 'Python|1/8', TRACK.tile);
   ck('its page is the track: one card, eight lessons, the next one lit, nothing else',
-    /Python/.test(TRACK.title) && TRACK.card && TRACK.rows === 8 && TRACK.next === '1' && TRACK.others.length === 1, TRACK);
+    /* no section title at all: a page that is one list does not title it
+       again under its own name (v262, apple.css — as the Academy's) */
+    /Python/.test(TRACK.title) && TRACK.card && TRACK.rows === 8 && TRACK.next === '1' && TRACK.others.length === 0, TRACK);
   ck('a lesson row opens that lesson, in Python', TRACK.opened, TRACK);
   ck('what the player typed is kept, notes and all', TRACK.kept, TRACK);
   ck('no uncaught exceptions', errs.length === 0, errs.slice(0, 3));

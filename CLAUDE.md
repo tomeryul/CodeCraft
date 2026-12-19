@@ -170,6 +170,18 @@ number: `test/design.js` walks the pages and fails on any text off the
 scale. Emoji and icon glyphs are sized to their box and are not type.
 `docs/design-audit.md` is the page-by-page audit and its plan.
 
+**The same job looks the same** (v262, stage 7 of `docs/design-audit.md`).
+The one commit on a screen OR a card is the green pill — the win card's
+Next, `--btn-primary` in `css/apple.css`; a new card adds its button to that
+rule there, never a gold one of its own (five cards had drifted to gold).
+Gold is a price or a reward on a row (Get, Open, the ▶ circle) and the
+designer's Publish. A section title is words: its leading icon is hidden
+(`apple.css`), and every page header has its one-line subtitle. The chosen
+segment of a segmented control is the designer's amber tint and ring
+(`#dsModes`). Which shop button is a price is `data-buy` from `shop.js`,
+never its words — the Hebrew layer had turned "Get" into "קנה" and every
+Hebrew buy button came out grey. `test/design.js`, stage 7.
+
 **The challenge maker's 🛠️ Design tab is `css/designer.css`**, every rule
 scoped to `#designTab` — two ids out-rank the creator bar's rules in four
 older stylesheets and the blanket `!important`s in `apple.css`. A control in

@@ -9,7 +9,8 @@
      path, the day's three stops done.
      A dialog over a dimmed screen, the shape of 📤 Send to a friend,
      because each answers a tap the player just made and wants one answer.
-     It appears and settles — --ease-settle, nobody threw it. Solid fill,
+     Its one commit is the green primary of every card (apple.css).
+   It appears and settles — --ease-settle, nobody threw it. Solid fill,
      so reduced transparency has nothing to take away.
    - the lines a building's card gains ("Opens", "Night shift").
    - a locked tile on the Play tab, and the Create tab before the Sawmill.
@@ -60,13 +61,13 @@
 #pwDlg .j-chip.ok{color:#8ff0a0;background:rgba(84,214,106,.18);}
 
 #pwDlg .pw-btns{display:flex;flex-direction:column;gap:8px;width:100%;margin-top:6px;}
-#pwDlg .pw-btns button{width:100%;min-height:50px;padding:0 16px;border-radius:var(--r-ctl);
+#pwDlg .pw-btns button{width:100%;min-height:50px;padding:0 16px;border-radius:999px;
   display:flex;align-items:center;justify-content:center;gap:8px;
   font-size:var(--fs-md);font-weight:var(--fw-bold);}
 #pwDlg .pw-btns .ui-emoji{width:18px;height:18px;}
-/* the one commit on the card is gold, raised on a lip like Run's */
-#pwDlg .pw-go{background:linear-gradient(180deg,var(--accent2),var(--accent));color:var(--accent-text);
-  border:0;border-bottom:3px solid var(--accent-deep);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45);}
+/* the one commit on the card is the game's primary button — green, a
+   pill, the win card's Next (css/apple.css decides its look). It was gold
+   here and on the share card while every other card's was green. */
 #pwDlg .pw-alt{background:rgba(255,255,255,.08);color:var(--ink);border:1px solid var(--hair);}
 #pwDlg .pw-btns button:active{transform:scale(.98);transition:transform var(--dur-quick) var(--ease-settle);}
 

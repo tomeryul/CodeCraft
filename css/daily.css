@@ -3,8 +3,9 @@
    (js/game/night.js, js/game/today.js, js/game/island.js)
    ---------------------------------------------------------------------
    Three surfaces, one look: the cards of the rest of the sheet (a glass
-   fill, a hairline, --r-card), gold only for the one commit on each, and
-   green for what is done. Nothing here moves on its own except the next
+   fill, a hairline, --r-card), the green primary for the one commit
+   (css/apple.css), gold for a reward claimed on a row, and green for what
+   is done. Nothing here moves on its own except the next
    stop's glow, which is still under reduced motion (apple.css).
    ===================================================================== */
 
@@ -42,10 +43,11 @@
 #questList .nt-why{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:0 12px 12px 62px;
   font-size:var(--fs-sm);color:#ffcfbf;line-height:1.4;}
 :root[lang="he"] #questList .nt-why{padding:0 62px 12px 12px;}
+/* a way to the program, not the report's commit: the secondary button
+   (it was a second gold one, beside Collect it all) */
 #questList .nt-fix{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:var(--r-ctl);
   font-size:var(--fs-sm);font-weight:var(--fw-bold);
-  background:linear-gradient(180deg,var(--accent2),var(--accent));color:var(--accent-text);
-  border:0;border-bottom:3px solid var(--accent-deep);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45);}
+  background:var(--glass-hi);color:var(--ink);border:1px solid var(--hair);box-shadow:none;}
 #questList .nt-fix .ui-emoji{width:16px;height:16px;}
 #questList .nt-fix:active{transform:scale(.97);transition:transform var(--dur-quick) var(--ease-settle);}
 #questList .nt-idle{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border-radius:var(--r-card);
@@ -56,10 +58,9 @@
 #questList .nt-built.nt-soon{background:rgba(155,140,255,.1);border-color:rgba(155,140,255,.42);}
 #questList .nt-bem{flex:0 0 auto;font-size:30px;line-height:1;}
 #questList .nt-bem .ui-emoji{width:32px;height:32px;}
-#questList .nt-go{width:100%;min-height:52px;border-radius:var(--r-ctl);display:flex;align-items:center;justify-content:center;
-  font-size:var(--fs-md);font-weight:var(--fw-bold);
-  background:linear-gradient(180deg,var(--accent2),var(--accent));color:var(--accent-text);
-  border:0;border-bottom:3px solid var(--accent-deep);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45);}
+/* the report's one commit: the green primary pill (css/apple.css) */
+#questList .nt-go{width:100%;min-height:52px;display:flex;align-items:center;justify-content:center;
+  font-size:var(--fs-md);font-weight:var(--fw-bold);}
 #questList .nt-go:active{transform:scale(.98);transition:transform var(--dur-quick) var(--ease-settle);}
 
 /* ---------------- the night shift card ---------------- */
