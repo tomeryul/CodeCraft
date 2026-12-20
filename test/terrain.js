@@ -133,28 +133,50 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ck('rock stands on a tall face of stone (' + S.crags + ' tiles)', S.crags > 5 && S.rockFace === S.crags && S.rockTall === S.crags, S);
   ck('a plateau shades the sand south of it, and east of it', S.shaded === S.banks && (S.easts === 0 || S.eastShade === S.easts), S);
 
-  console.log('▶ hills and peaks: the seed\'s own height, cut finer');
+  console.log('▶ hills: the seed\'s own height, few and broad, and every step gentle');
+  /* v265: the owner found v264 "a little too dramatic, all the height
+     differences", eighteen small hills a world and peaks on the rock. Now
+     a hill is at least five tiles across, there are a few a world, no
+     peaks, and no face is taller than 24px. */
   const HL = await pg.evaluate(() => {
-    const keep = seed, out = { seeds: 0, hills: 0, peaks: 0, badHill: 0, badPeak: 0, home: 0, same: true, rules: true, where: null };
+    const keep = seed, out = { seeds: 0, hills: 0, parts: 0, peaks: 0, badHill: 0, narrow: 0, home: 0, same: true, rules: true, tallest: 0, highest: 0, where: null };
     for (let i = 0; i < 40; i++) {
       seed = 1000 + i * 7919; buildTerrain(); out.seeds++;
       const before = Array.from(terrain).join('');
+      const t = (x, y) => CC_LAND.tier(x, y), L = CC_LAND.lift;
+      /* a 5x5 square of hill with (x,y) in it */
+      const sq = (x, y) => { for (let cy = y - 2; cy <= y + 2; cy++) for (let cx = x - 2; cx <= x + 2; cx++) { let all = true; for (let dy = -2; dy <= 2 && all; dy++) for (let dx = -2; dx <= 2; dx++) if (t(cx + dx, cy + dy) !== 3) { all = false; break; } if (all) return true; } return false; };
+      const seen = new Uint8Array(W * H);
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-        const t = CC_LAND.tier(x, y), l = __lv(x, y);
+        const k = t(x, y), l = __lv(x, y);
         const ring = min => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (__lv(x + dx, y + dy) < min) return false; return true; };
-        if (t === 3) { out.hills++; if (l !== 2 || !ring(2)) { out.badHill++; out.where = out.where || [seed, x, y]; } }
-        if (t === 5) { out.peaks++; if (l !== 3 || !ring(3)) { out.badPeak++; out.where = out.where || [seed, x, y]; } }
-        if ((t === 3 || t === 5) && Math.abs(x - homePos.x) <= 5 && Math.abs(y - homePos.y) <= 5) out.home++;
+        if (k === 3) {
+          out.hills++;
+          if (l !== 2 || !ring(2)) { out.badHill++; out.where = out.where || [seed, x, y]; }
+          if (!sq(x, y)) { out.narrow++; out.where = out.where || [seed, x, y]; }
+          if (Math.abs(x - homePos.x) <= 5 && Math.abs(y - homePos.y) <= 5) out.home++;
+          if (!seen[key(x, y)]) {
+            out.parts++; const st = [[x, y]]; seen[key(x, y)] = 1;
+            while (st.length) { const [cx, cy] = st.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = cx + dx, ny = cy + dy; if (t(nx, ny) === 3 && !seen[key(nx, ny)]) { seen[key(nx, ny)] = 1; st.push([nx, ny]); } } }
+          }
+        }
+        if (k === 5) out.peaks++;
         /* a level is still its tier's kind: sand and water never lifted, rock always above any grass */
-        if ((l <= 1 && t !== l) || (l === 3 && t < 4) || (l === 2 && t > 3)) out.rules = false;
+        if ((l <= 1 && k !== l) || (l === 3 && k !== 4) || (l === 2 && k > 3)) out.rules = false;
+        out.highest = Math.max(out.highest, L(x, y));
+        if (x < W - 1) out.tallest = Math.max(out.tallest, Math.abs(L(x, y) - L(x + 1, y)));
+        if (y < H - 1) out.tallest = Math.max(out.tallest, Math.abs(L(x, y) - L(x, y + 1)));
       }
       if (Array.from(terrain).join('') !== before) out.same = false;
     }
     seed = keep; buildTerrain(); genObjects();
+    out.perWorld = +(out.parts / out.seeds).toFixed(1);
     return out;
   });
-  ck('the highest grass is lifted into hills and the highest rock into peaks (' + HL.hills + ' hill tiles, ' + HL.peaks + ' peak tiles over ' + HL.seeds + ' seeds)', HL.hills > 2000 && HL.peaks > 50, HL);
-  ck('only where every tile round it is at least its own kind, so the land still comes down a step at a time', HL.badHill === 0 && HL.badPeak === 0 && HL.rules, HL);
+  ck('the highest grass is lifted into hills, a few broad ones a world (' + HL.hills + ' hill tiles in ' + HL.parts + ' hills over ' + HL.seeds + ' seeds)', HL.hills > 2000 && HL.perWorld >= 1.5 && HL.perWorld <= 6, HL);
+  ck('every hill tile is in a five-by-five square of hill, and there are no peaks', HL.narrow === 0 && HL.peaks === 0, HL);
+  ck('no face is taller than 24px and nothing stands higher than 34px (' + HL.tallest + ', ' + HL.highest + ')', HL.tallest <= 24 && HL.highest <= 34 && HL.tallest >= 20, HL);
+  ck('only where every tile round it is at least its own kind, so the land still comes down a step at a time', HL.badHill === 0 && HL.rules, HL);
   ck('never in the meadow round home, and the rules\' terrain is untouched', HL.home === 0 && HL.same, HL);
 
   console.log('▶ water has depth');
