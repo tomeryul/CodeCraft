@@ -389,7 +389,7 @@ function wedAimDraw(t){
     wedAimCache={k,at:t,p};
   }
   const p=wedAimCache.p; if(!p)return;
-  const ax=(r.rx+.5)*TILE, ay=(r.ry+.5)*TILE, bx=(p.x+.5)*TILE, by=(p.y+.5)*TILE;
+  const ax=(r.rx+.5)*TILE, ay=(r.ry+.5)*TILE-liftAt(r.rx,r.ry), bx=(p.x+.5)*TILE, by=(p.y+.5)*TILE-liftOf(p.x,p.y);
   ctx.save();
   ctx.lineCap="round";
   ctx.strokeStyle="rgba(255,214,107,.95)";ctx.lineWidth=3.5;

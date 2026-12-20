@@ -807,6 +807,31 @@ is softened, never its tiles. And nothing here feeds the rules — what can
 be walked on is `terrain[]` in `interpreter.js`, never a pixel. A cut
 corner is still a whole tile of land.
 
+**The high ground really stands higher** (v264, the owner: "more depth",
+option B of `/mnt/project-files/world-depth/`). A tile's TIER says how far
+up the screen its top is drawn, whole: water 0, sand 0 (a beach runs into
+the sea), grass 16, a hill 34, rock 52, a peak 72 (`TIER_HILLS`;
+`CC_LAND.hills=false` is option A, no hills). Hills are the highest grass
+and peaks the highest rock, read off the seed's own height (`terrainN`,
+kept by `buildTerrain`), only where all eight tiles round are at least the
+same kind and never within five of home — a picture, never a rule. Under
+each tier's southern edge is the face it stands on (soil under grass and a
+hill, natural stone under rock: a ledge drawn from world x so it runs on
+from tile to tile), and before it the shade it throws, south-east, soft (a
+`shadowBlur` of the outline drawn far off: the sun is in the north-west).
+**Everything that stands on a tile is lifted with it** — `liftOf(x,y)` /
+`liftAt(rx,ry)` in `render.js` (a step is taken in the middle of the
+crossing): objects, decor, robots, animals, pops, particles (`burst`),
+claims, the Walk To ring, the build card's camera. A new thing drawn at a
+tile's world position needs the same, or it floats beside its terrace.
+**Rows are drawn from the back** (`frontLip`): after a row, the band where a
+higher tile of the next row overhangs it is copied again from the kept
+chunk, so whatever stands at the foot of a cliff is behind it; a robot gets
+the same after its body, then shows through at `LIP_GHOST` (38%) so it is
+never lost. A tap goes through `screenTile` (`input.js`), which knows a
+finger on a lifted top means that tile — a test that taps the world asks it
+too. Every object casts a shade ellipse (`CAST`).
+
 The ground is kept in 16x16-tile chunks (`drawGround` in `render.js`),
 each 9MB. The next one is drawn ahead in idle time, at most two are drawn
 in one frame (the rest show as flat squares for a frame), and the ones

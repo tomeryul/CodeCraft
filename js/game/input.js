@@ -72,9 +72,24 @@ canvas.addEventListener("pointerup",endPointer);
 canvas.addEventListener("pointercancel",e=>pointers.delete(e.pointerId));
 canvas.addEventListener("wheel",e=>{cam.scale=clamp(cam.scale*(e.deltaY<0?1.1:0.9),.4,2.2);follow=false;e.preventDefault();},{passive:false});
 const PLAYER_BUILT={proj:1,chest:1,bridge:1}; // things the player made and may move/remove
+/* Which row a tap at world y lands in, in column tx. A terrace's top is
+   drawn lifted (terrain.js), so the tile a finger sees there may be the one
+   in front, standing higher: the nearest row whose lifted top is under the
+   finger wins. */
+function tileUnder(tx,wy){
+  const L=window.CC_LAND?CC_LAND.lift:()=>0;
+  const ty=Math.floor(wy/TILE);
+  if(Math.floor((wy+L(tx,ty+1))/TILE)===ty+1)return ty+1;
+  if(Math.floor((wy+L(tx,ty))/TILE)===ty)return ty;
+  return ty-1;
+}
+/* the tile a finger at screen (sx,sy) sees */
+function screenTile(sx,sy){
+  const wx=(sx-VW/2)/cam.scale+cam.x, wy=(sy-VH/2)/cam.scale+cam.y, tx=Math.floor(wx/TILE);
+  return [tx,tileUnder(tx,wy),wx,wy];
+}
 function handleTap(sx,sy){
-  const wx=(sx-VW/2)/cam.scale+cam.x, wy=(sy-VH/2)/cam.scale+cam.y;
-  const tx=Math.floor(wx/TILE), ty=Math.floor(wy/TILE);
+  const [tx,ty,wx,wy]=screenTile(sx,sy);
   if(typeof villageCardAway==="function")villageCardAway(tx,ty);   // the build card: any tap but its own building closes it
   if(!inB(tx,ty)){closeObjMenu();return;}
   if(buildMode){buildTap(tx,ty);return;} // manual build mode owns taps (place/remove decor)
@@ -95,7 +110,7 @@ function handleTap(sx,sy){
     const U=window.CC_RIG?TILE*CC_RIG.UNIT:0, F=window.CC_RIG?TILE*CC_RIG.FOOT:0;
     let best=-1,bd=1e9;
     robots.forEach((r,i)=>{
-      const cx=(r.rx+.5)*TILE, gy=(r.ry+.5)*TILE+F;
+      const cx=(r.rx+.5)*TILE, gy=(r.ry+.5)*TILE+F-(typeof liftAt==="function"?liftAt(r.rx,r.ry):0);
       const tall=CC_RIG.tallOf?CC_RIG.tallOf(r.kind):CC_RIG.TALL;
       const inBody=U&&Math.abs(wx-cx)<TILE*.42&&wy<gy+TILE*.12&&wy>gy-(tall+4)*U;
       if(!inBody&&!(Math.round(r.rx)===tx&&Math.round(r.ry)===ty))return;

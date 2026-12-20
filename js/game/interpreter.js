@@ -431,7 +431,7 @@ function burst(x,y,kind){
   const d=BURSTS[kind];if(!d)return;
   for(let i=0;i<d.n;i++){
     const a=Math.random()*6.283, sp=d.sp*(.4+Math.random()*.8);
-    parts.push({x:(x+.5)*TILE,y:(y+.5)*TILE,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-40,
+    parts.push({x:(x+.5)*TILE,y:(y+.5)*TILE-(typeof liftOf==="function"?liftOf(x,y):0),vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-40,
       life:.5+Math.random()*.4,t:0,c:d.c[i%d.c.length],s:d.s*(.7+Math.random()*.6),g:d.g});
   }
   if(parts.length>280)parts.splice(0,parts.length-280);

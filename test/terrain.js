@@ -43,19 +43,22 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     window.__watery = c => c[2] > c[0] + 40 && c[2] > 180;
     /* a tile carries a blade of grass or a speck here and there: its tone is
        what two of three samples agree on */
-    window.__tone = (x, y, want, spots) => spots.filter(o => __near(__at(x * TILE + o[0], y * TILE + o[1]), want, 4)).length >= 2;
+    window.__tone = (x, y, want, spots) => spots.filter(o => __near(__at(x * TILE + o[0], y * TILE + o[1] - CC_LAND.lift(x, y)), want, 4)).length >= 2;
+    /* a tile with nothing higher or lower anywhere round it: no face, no shade, no lip reaches it */
+    window.__calm = (x, y) => { const t = CC_LAND.tier(x, y); for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (CC_LAND.tier(x + dx, y + dy) !== t) return false; return true; };
     /* every tile that fits a description, well inside the map */
     window.__find = pred => { const out = []; for (let y = 3; y < H - 3; y++) for (let x = 3; x < W - 3; x++) if (pred(x, y)) out.push([x, y]); return out; };
   });
 
   console.log('▶ the grid a child counts on is untouched');
   const G = await pg.evaluate(() => {
-    const inner = __find((x, y) => [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].every(d => __lv(x + d[0], y + d[1]) === 2)).slice(0, 400);
+    const inner = __find((x, y) => __lv(x, y) === 2 && __calm(x, y)).slice(0, 400);
     let wrong = 0;
-    /* five spots, three to agree: a tile has two blades of grass on it, and one tile in four hundred had both under the samples */
-    window.__tone = (x, y, want, spots) => spots.filter(o => __near(__at(x * TILE + o[0], y * TILE + o[1]), want, 4)).length * 2 > spots.length;
+    /* five spots, three to agree: a tile has two blades of grass on it, and one tile in four hundred had both under the samples.
+       Read where the tile is drawn: its top stands lifted by its tier's height. */
+    window.__tone = (x, y, want, spots) => spots.filter(o => __near(__at(x * TILE + o[0], y * TILE + o[1] - CC_LAND.lift(x, y)), want, 4)).length * 2 > spots.length;
     for (const [x, y] of inner) if (!__tone(x, y, __hex(GRASS[(x * 31 + y * 17) % 3]), [[5, 5], [43, 6], [24, 44], [12, 30], [36, 20]])) wrong++;
-    const rock = __find((x, y) => [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].every(d => __lv(x + d[0], y + d[1]) === 3)).slice(0, 200);
+    const rock = __find((x, y) => __lv(x, y) === 3 && __calm(x, y)).slice(0, 200);
     let wrongR = 0;
     for (const [x, y] of rock) {
       if (!__tone(x, y, __hex(ROCKC[(x * 31 + y * 17) % 3]), [[5, 5], [43, 5], [24, 44]])) wrongR++;
@@ -91,28 +94,68 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   console.log('▶ the land stands in steps');
   const S = await pg.evaluate(() => {
     const out = {};
-    const soil = __hex('#b27d48'), soilLow = __hex('#9a693a'), stone = __hex('#84849a'), stoneLow = __hex('#6f6f86');
+    const soil = __hex('#b27d48'), soilLow = __hex('#9a693a'), stone = __hex('#84849a'), stoneLow = __hex('#6f6f86'), stoneDark = __hex('#5c5c72');
     const isAny = (c, list) => list.some(k => __near(c, k, 10));
-    /* grass with sand south of it, and grass both sides so no corner is near */
-    const banks = __find((x, y) => __lv(x, y) === 2 && __lv(x, y + 1) === 1 && __lv(x - 1, y) >= 2 && __lv(x + 1, y) >= 2);
+    const L = CC_LAND.lift;
+    /* grass above sand, grass both sides so no corner is near, and the same tier along the edge */
+    const banks = __find((x, y) => CC_LAND.tier(x, y) === 2 && __lv(x, y + 1) === 1 && CC_LAND.tier(x - 1, y) === 2 && CC_LAND.tier(x + 1, y) === 2);
     out.banks = banks.length;
-    out.face = banks.filter(([x, y]) => isAny(__at(x * TILE + 24, y * TILE + 44), [soil, soilLow])).length;      // the last 7px: soil
-    out.top = banks.filter(([x, y]) => __tone(x, y, __hex(GRASS[(x * 31 + y * 17) % 3]), [[8, 34], [24, 36], [40, 34]])).length;
+    /* the face shows under the lifted top, down to where the sand begins: its foot is soil */
+    out.face = banks.filter(([x, y]) => isAny(__at(x * TILE + 24, y * TILE + 46), [soil, soilLow])).length;
+    out.top = banks.filter(([x, y]) => __tone(x, y, __hex(GRASS[(x * 31 + y * 17) % 3]), [[8, 26], [24, 28], [40, 26]])).length;
+    /* the top is the tile whole, lifted: its own green from its first row to its last */
+    const open = banks.filter(([x, y]) => [-1, 0, 1].every(d => CC_LAND.tier(x + d, y - 1) <= 2));   // nothing higher behind it to shade it
+    out.open = open.length;
+    out.whole = open.filter(([x, y]) => __tone(x, y, __hex(GRASS[(x * 31 + y * 17) % 3]), [[8, 6], [24, 40], [40, 6]])).length;
     /* the north side of a plateau shows no face: you are looking down on it */
-    const norths = __find((x, y) => __lv(x, y) === 2 && __lv(x, y - 1) === 1 && __lv(x - 1, y) >= 2 && __lv(x + 1, y) >= 2);
+    const norths = __find((x, y) => CC_LAND.tier(x, y) === 2 && __lv(x, y - 1) === 1 && CC_LAND.tier(x - 1, y) === 2 && CC_LAND.tier(x + 1, y) === 2);
     out.norths = norths.length;
-    out.flat = norths.filter(([x, y]) => __tone(x, y, __hex(GRASS[(x * 31 + y * 17) % 3]), [[8, 2], [24, 3], [40, 2]])).length;
-    const crags = __find((x, y) => __lv(x, y) === 3 && __lv(x, y + 1) === 2 && __lv(x - 1, y) === 3 && __lv(x + 1, y) === 3);
+    out.flat = norths.filter(([x, y]) => __tone(x, y, __hex(GRASS[(x * 31 + y * 17) % 3]), [[8, 6], [24, 7], [40, 6]])).length;
+    /* rock above the ground south of it stands on stone, all the way down */
+    const crags = __find((x, y) => __lv(x, y) === 3 && CC_LAND.tier(x, y + 1) < CC_LAND.tier(x, y) && __lv(x - 1, y) === 3 && __lv(x + 1, y) === 3 && CC_LAND.tier(x - 1, y) === CC_LAND.tier(x, y) && CC_LAND.tier(x + 1, y) === CC_LAND.tier(x, y));
     out.crags = crags.length;
-    out.rockFace = crags.filter(([x, y]) => isAny(__at(x * TILE + 24, y * TILE + 43), [stone, stoneLow])).length;
-    /* it shades the ground just south of it */
-    out.shaded = banks.filter(([x, y]) => { const c = __at(x * TILE + 24, y * TILE + 50), s = __hex(SANDC); return c[0] < s[0] - 8 && c[1] < s[1] - 8; }).length;
+    /* grey, and never green: a tall cliff's upper half throws its shade on the lower half, so the tone varies */
+    const greyish = c => Math.abs(c[0] - c[1]) < 12 && c[2] >= c[0] && c[0] < 150;
+    out.rockFace = crags.filter(([x, y]) => greyish(__at(x * TILE + 24, (y + 1) * TILE - L(x, y + 1) - 1.5)) && greyish(__at(x * TILE + 24, (y + 1) * TILE - L(x, y) + 4))).length;
+    out.rockTall = crags.filter(([x, y]) => L(x, y) - L(x, y + 1) >= 18).length;
+    /* it throws its shade on the sand just south of it */
+    out.shaded = banks.filter(([x, y]) => { const c = __at(x * TILE + 24, y * TILE + 52), s = __hex(SANDC); return c[0] < s[0] - 8 && c[1] < s[1] - 8; }).length;
+    /* and south-east: the sun is in the north-west, so a shade falls east of a plateau too, never west */
+    const easts = __find((x, y) => CC_LAND.tier(x, y) === 2 && __lv(x + 1, y) === 1 && __lv(x + 1, y + 1) === 1 && __lv(x + 1, y - 1) === 1 && CC_LAND.tier(x, y - 1) === 2 && CC_LAND.tier(x, y + 1) === 2);
+    out.easts = easts.length;
+    const lum = c => c[0] + c[1] + c[2];
+    out.eastShade = easts.filter(([x, y]) => lum(__at((x + 1) * TILE + 3, y * TILE + 20)) < lum(__at((x + 1) * TILE + 36, y * TILE + 20)) - 12).length;
     return out;
   });
-  ck('grass above sand shows a face of soil along its southern edge (' + S.banks + ' tiles)', S.banks > 10 && S.face === S.banks && S.top === S.banks, S);
-  ck('and none along its northern edge', S.norths > 5 && S.flat === S.norths, S);
-  ck('rock above grass stands on a face of stone', S.crags > 5 && S.rockFace === S.crags, S);
-  ck('a plateau shades the sand just south of it', S.shaded === S.banks, S);
+  ck('grass above sand stands on a face of soil along its southern edge (' + S.banks + ' tiles)', S.banks > 10 && S.face === S.banks && S.top === S.banks, S);
+  ck('its top is the whole tile, lifted, not a tile cut short', S.open > 10 && S.whole === S.open, S);
+  ck('and no face along its northern edge', S.norths > 5 && S.flat === S.norths, S);
+  ck('rock stands on a tall face of stone (' + S.crags + ' tiles)', S.crags > 5 && S.rockFace === S.crags && S.rockTall === S.crags, S);
+  ck('a plateau shades the sand south of it, and east of it', S.shaded === S.banks && (S.easts === 0 || S.eastShade === S.easts), S);
+
+  console.log('▶ hills and peaks: the seed\'s own height, cut finer');
+  const HL = await pg.evaluate(() => {
+    const keep = seed, out = { seeds: 0, hills: 0, peaks: 0, badHill: 0, badPeak: 0, home: 0, same: true, rules: true, where: null };
+    for (let i = 0; i < 40; i++) {
+      seed = 1000 + i * 7919; buildTerrain(); out.seeds++;
+      const before = Array.from(terrain).join('');
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const t = CC_LAND.tier(x, y), l = __lv(x, y);
+        const ring = min => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (__lv(x + dx, y + dy) < min) return false; return true; };
+        if (t === 3) { out.hills++; if (l !== 2 || !ring(2)) { out.badHill++; out.where = out.where || [seed, x, y]; } }
+        if (t === 5) { out.peaks++; if (l !== 3 || !ring(3)) { out.badPeak++; out.where = out.where || [seed, x, y]; } }
+        if ((t === 3 || t === 5) && Math.abs(x - homePos.x) <= 5 && Math.abs(y - homePos.y) <= 5) out.home++;
+        /* a level is still its tier's kind: sand and water never lifted, rock always above any grass */
+        if ((l <= 1 && t !== l) || (l === 3 && t < 4) || (l === 2 && t > 3)) out.rules = false;
+      }
+      if (Array.from(terrain).join('') !== before) out.same = false;
+    }
+    seed = keep; buildTerrain(); genObjects();
+    return out;
+  });
+  ck('the highest grass is lifted into hills and the highest rock into peaks (' + HL.hills + ' hill tiles, ' + HL.peaks + ' peak tiles over ' + HL.seeds + ' seeds)', HL.hills > 2000 && HL.peaks > 50, HL);
+  ck('only where every tile round it is at least its own kind, so the land still comes down a step at a time', HL.badHill === 0 && HL.badPeak === 0 && HL.rules, HL);
+  ck('never in the meadow round home, and the rules\' terrain is untouched', HL.home === 0 && HL.same, HL);
 
   console.log('▶ water has depth');
   const Wt = await pg.evaluate(() => {
@@ -278,6 +321,67 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ck('the face is shadow: the canvas is still exactly the grid, and nothing below it is covered', B.grid && B.clear, B);
   ck('its grass is the world\'s grass, undarkened, with the turf\'s rim along the near edge', B.corner && B.rim, B);
   ck('the 3D board, a view of a sky, has none', B.tower.slab === false && B.tower.shadow === 'none', B.tower);
+
+  console.log('▶ what stands on a terrace stands on it');
+  const ST = await pg.evaluate(async () => {
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const frames = async n => { for (let i = 0; i < n; i++) await new Promise(f => requestAnimationFrame(f)); };
+    const out = {};
+    document.querySelectorAll('.sheet.open').forEach(e => e.classList.remove('open'));
+    const r = R(); stopRobot(r); r.anim = null;
+    /* a robot on a hill: its feet are lifted with the hill */
+    const hill = __find((x, y) => CC_LAND.tier(x, y) === 3 && __calm(x, y) && !objects.has(key(x, y)))[0];
+    r.x = r.rx = hill[0]; r.y = r.ry = hill[1];
+    follow = false; cam.scale = 1; cam.x = (hill[0] + .5) * TILE; cam.y = (hill[1] + .5) * TILE;
+    await frames(10);
+    const g = CC_RIG.botFor(r).anchors.ground;
+    out.hillFeet = g && Math.round((hill[1] + .5) * TILE + CC_RIG.FOOT * TILE - CC_LAND.lift(hill[0], hill[1]) - g.y);
+    out.hillLift = CC_LAND.lift(hill[0], hill[1]);
+    /* half way off a step, half way up it — never a jump at the tile line */
+    const up = __find((x, y) => CC_LAND.tier(x, y) === 3 && CC_LAND.tier(x, y - 1) === 2)[0];
+    out.mid = Math.round(liftAt(up[0], up[1] - .5) * 10) / 10;
+    out.ends = [liftAt(up[0], up[1] - 1), liftAt(up[0], up[1])];
+    /* a finger on the hill's lifted centre picks the hill */
+    const sx = VW / 2, sy = VH / 2 - CC_LAND.lift(hill[0], hill[1]);
+    out.tap = screenTile(sx, sy).slice(0, 2).join() === hill.join();
+    /* the foot of a cliff: a tile with a higher one south of it. A finger on
+       the lip of the higher one picks it, and what stands behind is hidden by it */
+    const foot = __find((x, y) => CC_LAND.tier(x, y + 1) - CC_LAND.tier(x, y) >= 1 && CC_LAND.lift(x, y + 1) - CC_LAND.lift(x, y) >= 18 && !objects.has(key(x, y)) && !objects.has(key(x, y + 1)) && CC_LAND.tier(x - 1, y + 1) === CC_LAND.tier(x, y + 1) && CC_LAND.tier(x + 1, y + 1) === CC_LAND.tier(x, y + 1))[0];
+    out.foot = foot;
+    const Lb = CC_LAND.lift(foot[0], foot[1]), Lf = CC_LAND.lift(foot[0], foot[1] + 1);
+    cam.x = (foot[0] + .5) * TILE; cam.y = (foot[1] + .5) * TILE;
+    const lipY = (foot[1] + 1) * TILE - (Lf + Lb) / 2;            // inside the band, world px
+    out.lipTap = screenTile(VW / 2, VH / 2 + (lipY - cam.y)).slice(0, 2).join() === [foot[0], foot[1] + 1].join();
+    r.x = r.rx = foot[0]; r.y = r.ry = foot[1]; r.dir = 2;
+    const keepG = LIP_GHOST; LIP_GHOST = 0;
+    await frames(10);
+    /* a row of screen pixels across the robot's legs, inside the lip's band,
+       against the kept ground there */
+    const fy = (foot[1] + 1) * TILE - Lb - 2, fx = (foot[0] + .5) * TILE;
+    const scr = (wx, wy) => { const d = ctx.getImageData(Math.round((wx - cam.x) * cam.scale * DPR + VW * DPR / 2), Math.round((wy - cam.y) * cam.scale * DPR + VH * DPR / 2), 1, 1).data; return [d[0], d[1], d[2]]; };
+    const row = y => [-9, -6, -3, 0, 3, 6, 9].map(dx => __near(scr(fx + dx, y), __at(fx + dx, y), 12));
+    const legY = (foot[1] + .5 + CC_RIG.FOOT) * TILE - Lb - 3;
+    out.band = [(foot[1] + 1) * TILE - Lf, (foot[1] + 1) * TILE - Lb, legY];
+    out.hidden = row(legY).every(Boolean);
+    /* …and with the see-through on, it shows faintly */
+    LIP_GHOST = keepG; await frames(6);
+    out.ghost = row(legY).some(v => !v);
+    /* on open ground, nothing is in front of it */
+    const open = __find((x, y) => CC_LAND.tier(x, y) === 2 && __calm(x, y) && __calm(x, y + 1) && !objects.has(key(x, y)))[0];
+    r.x = r.rx = open[0]; r.y = r.ry = open[1];
+    cam.x = (open[0] + .5) * TILE; cam.y = (open[1] + .5) * TILE;
+    await frames(10);
+    const oy = (open[1] + .5 + CC_RIG.FOOT) * TILE - CC_LAND.lift(open[0], open[1]) - 3, ox = (open[0] + .5) * TILE;
+    out.shows = [-9, -6, -3, 0, 3, 6, 9].some(dx => !__near(scr(ox + dx, oy), __at(ox + dx, oy), 12));
+    /* a tree stands on its terrace too, with its shade */
+    out.cast = typeof CAST === 'object' && !!CAST.tree && !!CAST.rock;
+    return out;
+  });
+  ck('a robot on a hill stands on the hill: its feet lifted by the hill\'s height (' + ST.hillLift + 'px)', ST.hillLift > 16 && Math.abs(ST.hillFeet) <= 2, ST);
+  ck('a step is taken in the middle of the crossing, not at the tile line', ST.mid > ST.ends[0] && ST.mid < ST.ends[1], ST);
+  ck('a finger finds the tile it sees: a hill\'s lifted top, and the lip of the tile in front', ST.tap && ST.lipTap, ST);
+  ck('at the foot of a cliff the cliff is in front of the robot, which still shows through it faintly', ST.hidden && ST.ghost, ST);
+  ck('on open ground nothing is drawn in front of it, and what stands throws a shade', ST.shows && ST.cast, ST);
 
   console.log('▶ it ships');
   const idx = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
