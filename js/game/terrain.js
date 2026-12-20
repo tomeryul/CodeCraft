@@ -49,10 +49,13 @@ const CUT=R, FILL=RC;       // the same two, for the functions that take their o
    still a 48px square — and what shows under its southern edge is the face
    it stands on. Everything standing on a tile stands that much higher too
    (CC_LAND.lift, render.js). */
-const TIER_H=[0,0,16,16,40,40];
+const TIER_H=[0,0,10,10,30,30];
 /* with hills: a hill stands a step above the meadow, rock a step above
-   that, a peak a step above the rock */
-const TIER_HILLS=[0,0,16,34,52,72];
+   that. Gentle on purpose (v265): v264 stood grass 16, hills 34, rock 52
+   and peaks 72 over the beach, and the owner found it "a little too
+   dramatic, all the height differences" — so the steps are lower, there
+   are no peaks, and the hills are few and broad (makeTiers). */
+const TIER_HILLS=[0,0,10,22,34,34];
 /* the shade a tier throws: how far east, how far south and how soft, in
    tier heights */
 const SHADE=[.5,.95,.45];
@@ -64,7 +67,7 @@ const INK={
   shade:"rgba(54,38,14,.17)",
   /* one sun, high in the north-west: a face is lit from above, its foot
      is in shadow, and a terrace throws its shade south and east */
-  cast:"rgba(40,30,12,.5)", lit:"rgba(255,255,255,.38)",
+  cast:"rgba(40,30,12,.38)", lit:"rgba(255,255,255,.32)",
   soilLine:"rgba(92,56,24,.45)", soilDark:"#7d5530", soilTop:"#c99560",
   stoneLine:"rgba(52,52,70,.5)", stoneDark:"#5c5c72", stoneTop:"#9d9db2"
 };
@@ -73,24 +76,45 @@ const INK={
 function lv(x,y){return (x<0||y<0||x>=W||y>=H)?0:terrain[key(x,y)];}
 const atLeast=[null,(x,y)=>lv(x,y)>=1,(x,y)=>lv(x,y)>=2,(x,y)=>lv(x,y)>=3];
 /* A tile's tier, and how high its top is drawn. A tier is its level, but
-   the picture lifts the highest grass into hills, as high as rock, and the
-   highest rock into peaks: the seed's own height (terrainN, world.js), cut
-   finer. Only where every tile round it is at least the same kind, so the
-   land still comes down one step at a time, and never in the meadow round
-   home. The rules never read a tier. */
+   the picture lifts the highest grass into hills: the seed's own height
+   (terrainN, world.js), cut finer. Only where every tile round it is grass
+   or rock, so the land still comes down one step at a time, and never in
+   the meadow round home. The rules never read a tier. */
 let tiers=null;
-const HILL_N=.585, PEAK_N=.79;
+/* A hill is grass whose own height is over HILL_N, then made broad: its
+   notches filled in, then only what a 5x5 square of it fits in is kept, so
+   a hill is at least five tiles across and its edge is a few long steps.
+   v264 cut the height finer and kept every scrap, and the meadows were a
+   staircase of small hills (18 a world; now 3 or 4) — the "number of
+   jumps" the owner asked to lower. Peaks were rock cut finer again; they
+   are gone. */
+const HILL_N=.57;
 function makeTiers(){
   tiers=new Uint8Array(W*H);
-  /* water 0, sand 1, grass 2, hill 3, rock 4, peak 5 */
+  /* water 0, sand 1, grass 2, hill 3, rock 4 (5, a peak, is no longer made) */
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const l=lv(x,y);tiers[key(x,y)]=l===3?4:l;}
   if(!CC_LAND.hills||typeof terrainN==="undefined"||!terrainN)return;
-  const ring=(x,y,min)=>{for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(lv(x+dx,y+dy)<min)return false;return true;};
-  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){
-    const k=key(x,y), l=lv(x,y), n=terrainN[k];
-    if(l===2&&n>=HILL_N&&ring(x,y,2)&&!(Math.abs(x-homePos.x)<=5&&Math.abs(y-homePos.y)<=5))tiers[k]=3;
-    else if(l===3&&n>=PEAK_N&&ring(x,y,3))tiers[k]=5;
-  }
+  const ring=(x,y)=>{for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(lv(x+dx,y+dy)<2)return false;return true;};
+  /* where a hill may stand: grass with no sand or water round it, and not the meadow round home */
+  const ok=new Uint8Array(W*H);
+  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++)
+    if(lv(x,y)===2&&ring(x,y)&&!(Math.abs(x-homePos.x)<=5&&Math.abs(y-homePos.y)<=5))ok[key(x,y)]=1;
+  let m=new Uint8Array(W*H);
+  for(let i=0;i<W*H;i++)if(ok[i]&&terrainN[i]>=HILL_N)m[i]=1;
+  /* grow or shrink by one tile, corners counted, never outside `ok` */
+  const step=(src,grow)=>{
+    const out=new Uint8Array(W*H);
+    for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){
+      const k=key(x,y);if(!ok[k])continue;
+      let any=0,all=1;
+      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const v=src[key(x+dx,y+dy)];any|=v;if(!v)all=0;}
+      out[k]=grow?any:all;
+    }
+    return out;
+  };
+  m=step(step(m,true),false);                       // fill the notches
+  m=step(step(step(step(m,false),false),true),true); // keep only what a 5x5 square fits in
+  for(let i=0;i<W*H;i++)if(m[i])tiers[i]=3;
 }
 function tier(x,y){
   if(x<0||y<0||x>=W||y>=H)return 0;
@@ -314,7 +338,7 @@ function rise(g,t,a,b,c,d,ox,oy){
   const inside=above[t], lo=hgt(t-1), hi=hgt(t), dh=hi-lo;
   if(dh<=0)return;
   /* what a tile stands on is its own kind: soil under grass and a hill,
-     stone under rock and a peak — one tier can hold both */
+     stone under rock — one tier can hold both */
   const rocky=(x,y)=>lv(x,y)===3;
   /* 1. the shade, south and east of its foot, soft. Only the tiles that can
      throw a shade anyone sees: one with lower ground east, south or

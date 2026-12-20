@@ -808,13 +808,18 @@ be walked on is `terrain[]` in `interpreter.js`, never a pixel. A cut
 corner is still a whole tile of land.
 
 **The high ground really stands higher** (v264, the owner: "more depth",
-option B of `/mnt/project-files/world-depth/`). A tile's TIER says how far
-up the screen its top is drawn, whole: water 0, sand 0 (a beach runs into
-the sea), grass 16, a hill 34, rock 52, a peak 72 (`TIER_HILLS`;
-`CC_LAND.hills=false` is option A, no hills). Hills are the highest grass
-and peaks the highest rock, read off the seed's own height (`terrainN`,
-kept by `buildTerrain`), only where all eight tiles round are at least the
-same kind and never within five of home — a picture, never a rule. Under
+option B of `/mnt/project-files/world-depth/`), **and gently** (v265: v264's
+grass 16, hill 34, rock 52, peak 72 and eighteen small hills a world were
+"a little too dramatic, all the height differences"). A tile's TIER says
+how far up the screen its top is drawn, whole: water 0, sand 0 (a beach
+runs into the sea), grass 10, a hill 22, rock 34 (`TIER_HILLS`;
+`CC_LAND.hills=false` is option A, no hills), so no face is taller than
+24px. Hills are the highest grass, read off the seed's own height
+(`terrainN`, kept by `buildTerrain`), only where all eight tiles round are
+grass or rock, never within five of home, notches filled and only what a
+5x5 square fits in kept — three or four broad hills a world, each a few
+long steps. No peaks. A picture, never a rule. Do not add steps back
+without asking: the count of them is what the owner felt. Under
 each tier's southern edge is the face it stands on (soil under grass and a
 hill, natural stone under rock: a ledge drawn from world x so it runs on
 from tile to tile), and before it the shade it throws, south-east, soft (a
