@@ -854,6 +854,16 @@ into the sand: on a staircase coast every step had a curl joining it to the
 next, which the owner circled as "a weird line that connects them by
 mistake". Flat coasts (sand at the water) keep every curve.
 
+**A rounded inward corner is drawn the one way round** (v267, `fillet` in
+`terrain.js`): from the corner, a line to the edge, then `arc()`
+anticlockwise. It was `moveTo` + `arcTo`, and Safari drew the two corners
+whose arc turned clockwise (open to the south-west and north-east) as a
+pale crescent between the arc and its chord with the corner left empty —
+on the owner's iPhone, across every such step of rock. Chrome drew all four
+right, so no suite saw it; `test/terrain.js` now fails on any `arcTo`
+straight after a `moveTo` in the ground. Playwright here has no WebKit:
+a shape Safari might draw differently is checked on the owner's phone.
+
 **The sea goes on past the map** (v266, the owner: the edge was "only
 blue"). The canvas is filled with the map's own deep water (`CC_LAND.SEA`,
 also `#game`'s background), the ripples run over the sea in view past the
