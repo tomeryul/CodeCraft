@@ -45,7 +45,10 @@ function bridge(seed){
           window.__splashAt = window.__splashAt || performance.now(); } },
         Haptics: {
           impact: async (o) => { rec('haptics.impact',o); },
-          notification: async (o) => { rec('haptics.notification',o); }
+          notification: async (o) => { rec('haptics.notification',o); },
+          selectionStart: async () => { rec('haptics.selectionStart'); },
+          selectionChanged: async () => { rec('haptics.selectionChanged'); },
+          vibrate: async (o) => { rec('haptics.vibrate',o); }
         }
       },
       __store: store
@@ -256,6 +259,22 @@ function bridge(seed){
   ck('a commit is a firmer one', feel[1]==='haptics.impact:{"style":"MEDIUM"}', feel);
   ck('a solve is the success notification', feel[2]==='haptics.notification:{"type":"SUCCESS"}', feel);
   ck('a failed run is the error notification', feel[3]==='haptics.notification:{"type":"ERROR"}', feel);
+  /* A key of the code keyboard (v269) comes a few times a second, so it is
+     the lightest tick there is: on an iPhone the selection generator, started
+     once and kept prepared so it does not lag the finger; on Android a 10ms
+     pulse, because the plugin's own selection buzzes for 100ms. */
+  const keyFeel = await hp.evaluate(()=>{
+    window.__calls.length = 0;
+    ccFeel('key'); ccFeel('key'); ccFeel('key');
+    const ios = window.__calls.slice();
+    const was = Capacitor.getPlatform; Capacitor.getPlatform = () => 'android';
+    window.__calls.length = 0; ccFeel('key');
+    Capacitor.getPlatform = was;
+    return { ios, android: window.__calls.slice() };
+  });
+  ck('a key is the selection tick on an iPhone, started once and then only ticked',
+     keyFeel.ios.map(c=>c.split(':')[0]).join()==='haptics.selectionStart,haptics.selectionChanged,haptics.selectionChanged,haptics.selectionChanged', keyFeel);
+  ck('…and a short pulse on Android', keyFeel.android.join()==='haptics.vibrate:{"duration":10}', keyFeel);
 
   /* The real moments, not the router in isolation: a creator proving
      their level solvable goes through mgSuccess() like every other solve. */

@@ -368,8 +368,9 @@ const FINE = [
   await pg.evaluate(() => { __at('u'); renderPalette(); $('editor').classList.add('open');
     if (!$('editor').classList.contains('max')) $('edMax').click(); setTab('python'); CC_PY.type('# Robo-1 — program\n'); $('pyEdit').blur(); });
   await wait(500);
+  let taps = 0;
   const key = async k => { const q = await (await pg.$('#pyKb .k[data-k=\'' + k + '\']')).boundingBox();
-    await pg.touchscreen.tap(q.x + q.width / 2, q.y + q.height / 2); await wait(30); };
+    await pg.touchscreen.tap(q.x + q.width / 2, q.y + q.height / 2); taps++; await wait(30); };
   const keys = async s => { for (const c of s) await key(c === ' ' ? 'sp' : c); };
   const rcs = ids => pg.evaluate(ids => Object.fromEntries(ids.map(id => { const q = $(id).getBoundingClientRect(); return [id, [Math.round(q.top), Math.round(q.bottom)]]; })), ids);
   const tapCode = async () => { const q = await (await pg.$('#pyEdit')).boundingBox(); await pg.touchscreen.tap(q.x + 150, q.y + q.height - 20); await wait(450); };
@@ -382,6 +383,9 @@ const FINE = [
   ck('the sheet does not move: the code ends above the keys, ▶ and the chips ride on them, the tab bar is under them',
     O.editor.join() === ED0.editor.join() && O.pyBox[1] <= O.pySnips[0] && O.pySnips[1] <= O.actionBar[0] && O.actionBar[1] <= O.pyKb[0] &&
     O.pyBox[1] - O.pyBox[0] >= 240 && O.tabs === 'none' && O.keys === 'none', { O, ED0 });
+  /* every key is felt as it goes down (v269), the way a phone's own keys tick */
+  await pg.evaluate(() => { window.__feel = []; const was = ccFeel; ccFeel = k => { window.__feel.push(k); return was(k); }; });
+  taps = 0;
   await keys('robot.move('); await key('nl');
   await keys('for i in range(3'); await key(')'); await key(':'); await key('nl');
   await keys('robot.turn'); await key('_'); await keys('left('); await key('nl'); await key('bs');
@@ -391,6 +395,8 @@ const FINE = [
   ck('the keys write code: ( closes itself and ) steps over it, Enter finishes move(|) and keeps the depth, ⌫ steps out, ⇧ is one capital',
     TY.text === '# Robo-1 — program\nrobot.move()\nfor i in range(3):\n    robot.turn_left()\n# Done' && TY.focus === 'pyEdit', TY);
   ck('…and what they wrote is the robot\'s program', TY.shape === 'move,repeat[turnL]', TY.shape);
+  const FL = await pg.evaluate(() => window.__feel.slice());
+  ck('every key pressed is felt once, as a key, and nothing else buzzed', FL.length === taps && FL.every(k => k === 'key'), { taps, FL: FL.length, kinds: [...new Set(FL)] });
   await key('sym'); await key('+'); await key('sym');
   const SY = await pg.evaluate(() => ({ last: $('pyEdit').value.slice(-1), back: document.querySelector('#pyKb .kr-sym .k').dataset.k }));
   ck('+− flips the symbols row to its second set and back', SY.last === '+' && SY.back === '(', SY);

@@ -149,8 +149,10 @@ together. The rule in `css/apple.css` is scoped for that reason.
 
 **Feedback has to earn its place.** Haptics and sound are for commits,
 snaps, successes and errors. Put them everywhere and players learn to
-ignore all of them. Those four are also the only arguments `ccFeel()`
-takes (`js/game/native.js`) — it reaches the Taptic Engine in the app and
+ignore all of them. Those four, and a KEY of the game's code keyboard
+(v269, the owner asked for it: the lightest tick there is — the iPhone's
+selection tick, kept prepared; a 10ms pulse on Android), are the only
+arguments `ccFeel()` takes (`js/game/native.js`) — it reaches the Taptic Engine in the app and
 `navigator.vibrate` on the web, which iOS Safari never had. Never call
 `vibrate()` directly; there were two and neither worked on an iPhone.
 
@@ -704,7 +706,8 @@ its rows end higher; ▶ and the chips ride up on them (FLIP), a half sheet
 goes full height, and in a level the board steps aside (academy.css). Six
 rows: symbols (a second set behind +−), digits, letters, and ⌄ +− globe ‹
 space › ↵. Keys act on `pointerdown`, which is cancelled so the caret stays
-in the code; ( and " pair and are stepped over, ↵ after `move(|)` finishes
+in the code, and each is felt there (`kbFeel` → `ccFeel("key")`, every step
+of a held ⌫ ‹ › too); ( and " pair and are stepped over, ↵ after `move(|)` finishes
 the line, ⌫ in an indent goes back a step, and a tap under the last line
 is a tap on a new one (`tapBelow`). The globe key hands one focus to the
 phone's keyboard (a word in Hebrew in a `say("")`), which still goes
