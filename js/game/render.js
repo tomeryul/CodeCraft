@@ -74,7 +74,45 @@ function getChunk(cx,cy){
   return c;
 }
 /* a new seed is a new landscape: nothing drawn for the old one is true */
-function terrainReset(){chunks.clear();CC_LAND.reset();}
+function terrainReset(){chunks.clear();seaStrips.clear();CC_LAND.reset();}
+/* The sea goes on past the map. The camera can look half a screen beyond
+   its edge, and that used to be a flat blue of its own, darker than any
+   water on the map, with the edge of the world a ruled line across it.
+   Off the map is water (terrain.js), so the sea there is the map's own deep
+   water (the canvas's fill, CC_LAND.SEA), its ripples, and — in the ONE
+   ring of tiles touching the map — the shallows a coast at the edge throws
+   out, baked like a chunk. That ring is all a coast can reach (the deep
+   starts 30px off it), so it is kept as strips a tile wide, one per chunk
+   of the edge and one per corner: small, kept until the seed changes. */
+const seaStrips=new Map();
+function seaStrip(X0,Y0,NX,NY){
+  const k=X0+"_"+Y0;
+  let c=seaStrips.get(k);
+  if(!c){
+    c=document.createElement("canvas");c.width=NX*TILE*2;c.height=NY*TILE*2;
+    const g=c.getContext("2d");g.scale(2,2);
+    CC_LAND.bakeBox(g,X0,Y0,NX,NY);
+    seaStrips.set(k,c);
+  }
+  ctx.drawImage(c,X0*TILE,Y0*TILE,NX*TILE,NY*TILE);
+}
+/* the strips of that ring the view [x0..x1]×[y0..y1] (tiles, not clamped
+   to the map) takes in */
+function drawSeaRing(x0,y0,x1,y1){
+  if(x0>=0&&y0>=0&&x1<W&&y1<H)return;
+  for(const y of [-1,H]){
+    if(y<y0||y>y1)continue;
+    if(x0<=-1)seaStrip(-1,y,1,1);
+    if(x1>=W)seaStrip(W,y,1,1);
+    for(let cx=Math.floor(Math.max(0,x0)/CHUNK);cx<=Math.floor(Math.min(W-1,x1)/CHUNK);cx++)
+      seaStrip(cx*CHUNK,y,Math.min(CHUNK,W-cx*CHUNK),1);
+  }
+  for(const x of [-1,W]){
+    if(x<x0||x>x1)continue;
+    for(let cy=Math.floor(Math.max(0,y0)/CHUNK);cy<=Math.floor(Math.min(H-1,y1)/CHUNK);cy++)
+      seaStrip(x,cy*CHUNK,1,Math.min(CHUNK,H-cy*CHUNK));
+  }
+}
 /* a chunk that is not ready yet, for one frame: its tiles as plain squares */
 function roughChunk(cx,cy,x0,y0,x1,y1){
   const ax=Math.max(x0,cx*CHUNK), bx=Math.min(x1,cx*CHUNK+CHUNK-1);
@@ -131,7 +169,7 @@ const clouds=Array.from({length:6},(_,i)=>({
 function draw(t){
   const w=VW,h=VH;
   ctx.setTransform(DPR,0,0,DPR,0,0);
-  ctx.fillStyle="#2c7fb8";ctx.fillRect(0,0,w,h);
+  ctx.fillStyle=CC_LAND.SEA;ctx.fillRect(0,0,w,h);
   if(follow){
     /* the WORLD's robot, never R(): inside a level R() is the level's robot,
        made at (0,0), so the camera drifted to the corner of the map behind
@@ -149,12 +187,16 @@ function draw(t){
   const x1=clamp(Math.ceil((cam.x+w/2/cam.scale)/TILE)+1,0,W-1);
   const y0=clamp(Math.floor((cam.y-h/2/cam.scale)/TILE)-1,0,H-1);
   const y1=clamp(Math.ceil((cam.y+h/2/cam.scale)/TILE)+1,0,H-1);
+  /* the same, not clamped: what of the sea past the map is in view */
+  const sx0=Math.floor((cam.x-w/2/cam.scale)/TILE)-1, sx1=Math.ceil((cam.x+w/2/cam.scale)/TILE)+1;
+  const sy0=Math.floor((cam.y-h/2/cam.scale)/TILE)-1, sy1=Math.ceil((cam.y+h/2/cam.scale)/TILE)+1;
   // terrain via cached chunks
   const cx0=Math.floor(x0/CHUNK),cx1=Math.floor(x1/CHUNK),cy0=Math.floor(y0/CHUNK),cy1=Math.floor(y1/CHUNK);
   drawGround(x0,y0,x1,y1);
-  // animated water: ripples in open water
-  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
-    if(terrain[key(x,y)]!==T_WATER)continue;
+  drawSeaRing(sx0,sy0,sx1,sy1);
+  // animated water: ripples in open water, and on the sea past the map
+  for(let y=sy0;y<=sy1;y++)for(let x=sx0;x<=sx1;x++){
+    if(x>=0&&y>=0&&x<W&&y<H&&terrain[key(x,y)]!==T_WATER)continue;
     const wx=x*TILE,wy=y*TILE;
     const ph=Math.sin(t/750+x*1.4+y*.8);
     ctx.globalAlpha=.10+.07*ph;

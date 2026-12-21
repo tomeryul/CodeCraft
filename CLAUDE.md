@@ -844,6 +844,24 @@ not seen for longest are let go — it used to keep all twenty-five. Two
 costs already paid for: stroke an OUTLINE (`edge`), never an area of
 tile-rectangles, and send only a terrace's edge tiles through a clip.
 
+**Where the land steps back a tile, the face ends square** (v266, `HANG`
+in `terrain.js`). A terrace that stands up does not round the inward
+corner its face hangs under — the one on the north edge of the lower tile —
+in its top (`area`), its rims (`edge`, which also stops a rim half its
+width short there) or its face (`faces`). Rounded, the top's corner bent
+down over the end of the face, its rim hooked round it and the face curled
+into the sand: on a staircase coast every step had a curl joining it to the
+next, which the owner circled as "a weird line that connects them by
+mistake". Flat coasts (sand at the water) keep every curve.
+
+**The sea goes on past the map** (v266, the owner: the edge was "only
+blue"). The canvas is filled with the map's own deep water (`CC_LAND.SEA`,
+also `#game`'s background), the ripples run over the sea in view past the
+edge, and the one ring of tiles touching the map — all a coast's shallows
+reach — is baked by the same `bakeBox` as a chunk, in strips one tile wide
+(`seaStrip`/`drawSeaRing` in `render.js`, kept until the seed changes).
+Off the map is water, so nothing else needed to know.
+
 A level's flat board is a slab of the same ground: the world's greens with
 nothing laid over them, the turf's rim along the near edge, standing on
 the same two-tone face of soil. The face is the canvas's own `box-shadow`
