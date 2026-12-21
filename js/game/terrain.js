@@ -151,11 +151,22 @@ function rrect(p,x1,y1,x2,y2,tl,tr,br,bl){
   p.closePath();
 }
 /* the sliver that rounds an inward corner: between the corner at (cx,cy)
-   and a circle of radius rc tucked into it */
+   and a circle of radius rc tucked into it.
+   Drawn from the corner, with arc() and always the same way round — never
+   arcTo() straight after a moveTo. That was the old shape, and Safari drew
+   two of the four corners (open to the south-west and to the north-east,
+   the ones whose arc turned clockwise) as the thin crescent between the arc
+   and its chord, with the corner itself left empty: a pale curved line
+   across every such step of rock, which the owner circled on his iPhone
+   (v267). Chrome drew all four right, so no test here could see it. */
 function fillet(p,cx,cy,sx,sy,rc){
-  p.moveTo(cx+sx*rc,cy);
-  p.arcTo(cx,cy,cx,cy+sy*rc,rc);
-  p.lineTo(cx,cy);
+  const ox=cx+sx*rc, oy=cy+sy*rc;                  // the circle's centre
+  const a=Math.atan2(-sy,0), b=sx>0?Math.PI:0;     // where it touches the two edges
+  /* anticlockwise always: start on whichever edge makes that the short way */
+  const fromA=sx*sy>0, s=fromA?a:b, e=fromA?b:a;
+  p.moveTo(cx,cy);
+  p.lineTo(ox+rc*Math.cos(s),oy+rc*Math.sin(s));
+  p.arc(ox,oy,rc,s,e,true);
   p.closePath();
 }
 /* Every tile `inside` says yes to, as one area. With `lift`, a tile whose

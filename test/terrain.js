@@ -163,6 +163,55 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ck('the face under a step runs square into the tile in front: no curl of the top over its end (' + Q.steps + ' steps, ' + Q.west + ' stepping west)', Q.steps > 10 && Q.west > 3 && Q.west < Q.steps && Q.face === Q.steps && Q.full === Q.steps, Q);
   ck('and it does not curl down into the sand below the corner', Q.sand === Q.steps, Q);
 
+  console.log('▶ every rounded inward corner is drawn the one way round');
+  /* v267, the owner's iPhone: on rock, every step open to the south-west
+     showed a pale crescent across its corner, the corner itself left empty.
+     The sliver that rounds an inward corner was moveTo + arcTo, and Safari
+     drew the two whose arc turned clockwise as the crescent between the arc
+     and its chord. Chrome draws all four right, so this suite cannot see
+     Safari's picture: it holds the ground to the shape Safari draws right
+     (no arcTo straight after a moveTo), and checks every kind of corner is
+     filled. */
+  const RC = await pg.evaluate(() => {
+    const out = {};
+    const P = Path2D.prototype, keep = { moveTo: P.moveTo, arcTo: P.arcTo };
+    let last = null; out.arcToAfterMove = 0; out.calls = 0;
+    P.moveTo = function (...a) { last = 'm'; out.calls++; return keep.moveTo.apply(this, a); };
+    P.arcTo = function (...a) { if (last === 'm') out.arcToAfterMove++; last = 'a'; return keep.arcTo.apply(this, a); };
+    for (const k of ['lineTo', 'arc', 'closePath', 'rect']) { keep[k] = P[k]; P[k] = function (...a) { last = k; return keep[k].apply(this, a); }; }
+    try { terrainReset(); for (let cy = 0; cy < 5; cy++) for (let cx = 0; cx < 5; cx++) { getChunk(cx, cy); if (chunks.size > 6) chunks.clear(); } }
+    finally { Object.assign(P, keep); }
+    terrainReset();
+    /* every kind of rounded inward corner is filled with its terrace, on rock, a hill, grass and the beach */
+    const t = CC_LAND.tier, L = CC_LAND.lift;
+    const grey = c => Math.abs(c[0] - c[1]) < 14 && c[2] >= c[1] - 4 && c[1] > 120;
+    const green = c => c[1] > c[0] + 25 && c[1] > c[2] + 40;
+    const sand = c => c[0] > 200 && c[1] > 180 && c[2] < 190 && c[0] > c[2] + 30;
+    const kinds = { sw: [1, -1], se: [-1, -1], nw: [1, 1], ne: [-1, 1] };
+    out.miss = [];
+    let n = 0;
+    for (const [tier, want, flat] of [[4, grey, false], [3, green, false], [2, green, false], [1, sand, true]]) {
+      const up = flat ? (x, y) => __lv(x, y) >= 1 : (x, y) => t(x, y) >= tier;
+      for (const [k, [sx, sy]] of Object.entries(kinds)) {
+        if (!flat && sy > 0) continue;                    // a raised terrace leaves those square (HANG)
+        for (const [x, y] of __find((x, y) => !up(x, y) && up(x - sx, y) && up(x, y - sy) && up(x - sx, y - sy))) {
+          /* only where nothing higher stands in front to cover the corner */
+          if (!flat && [[0, 1], [-sx, 1], [0, 0]].some(([dx, dy]) => t(x + dx, y + dy) > tier)) continue;
+          if (!flat && [[-sx, 0], [0, -sy], [-sx, -sy]].some(([dx, dy]) => t(x + dx, y + dy) !== tier)) continue;
+          const cx = (sx > 0 ? x : x + 1) * TILE, cy = (sy > 0 ? y : y + 1) * TILE - (flat ? 0 : L(x - sx, y - sy));
+          /* just inside the corner, in the tile that is NOT the terrace: the sliver */
+          const c1 = __at(cx + sx * 1.5, cy + sy * 1.5), c2 = __at(cx + sx * 2.5, cy + sy * 2.5);
+          n++;
+          if (!(want(c1) && want(c2))) out.miss.push([tier, k, x, y, c1, c2]);
+        }
+      }
+    }
+    out.n = n; out.miss = out.miss.slice(0, 6);
+    return out;
+  });
+  ck('no sliver of ground is drawn as moveTo + arcTo, the shape Safari draws as a crescent (' + RC.calls + ' shapes)', RC.calls > 1000 && RC.arcToAfterMove === 0, RC);
+  ck('and every rounded inward corner is filled with its terrace, rock, hill, grass and beach alike (' + RC.n + ' corners)', RC.n > 100 && RC.miss.length === 0, RC);
+
   console.log('▶ the sea goes on past the map');
   /* v266, the owner: the edge of the map was "only blue" — a flat blue of its
      own, darker than any water on the map, with the foam ruled across it. */
