@@ -694,6 +694,32 @@ own line, so nothing has to be typed at all. ▶ asks `pyHold()` first: on
 the Python tab a mistake is answered, never skipped past to run the older
 blocks. None of the keyboard part can be tested without a real phone.
 
+**On a phone the code is typed on the game's own keys** (v268, the owner:
+the phone's keyboard "really makes the screen jump"; he said to build one).
+`#pyKb` (pyedit.js, css/pyedit.css): on a touch screen (`OWN`, hover:none
+and pointer:coarse) the field says `inputmode="none"`, so focusing it brings
+up nothing of the phone's, and these keys rise from the sheet's foot into
+the tab bar's place — `#editor.ckb` pads the sheet by their height, so only
+its rows end higher; ▶ and the chips ride up on them (FLIP), a half sheet
+goes full height, and in a level the board steps aside (academy.css). Six
+rows: symbols (a second set behind +−), digits, letters, and ⌄ +− globe ‹
+space › ↵. Keys act on `pointerdown`, which is cancelled so the caret stays
+in the code; ( and " pair and are stepped over, ↵ after `move(|)` finishes
+the line, ⌫ in an indent goes back a step, and a tap under the last line
+is a tap on a new one (`tapBelow`). The globe key hands one focus to the
+phone's keyboard (a word in Hebrew in a `say("")`), which still goes
+through `kbSync` and `#pyKeys`, as does a key typed on a real keyboard (an
+iPad's, `S.hw`). Typed text goes through the field's own `input` handler
+(a synthetic `InputEvent`), so indent rules live in one place.
+`test/python.js`. Whether WKWebView really shows nothing for
+`inputmode="none"` is a check on the owner's iPhone.
+
+**The designer's other tabs** (v268, `#editor.mk`, codecraft-v7.css): the
+Blocks tab's palette is flat and never cut, as in a level (it was 407px in
+a 301px box); the Board tab's tool number is a Design-tab row; the Design
+tab has no run row (`.on-design`, set by the tab handler in hud.js) —
+Publish is its one commit and ▶ is a tab away, with the board.
+
 ## 📤 Send to a friend
 
 A level from any designer (or a row of My Challenges) goes to a friend as a

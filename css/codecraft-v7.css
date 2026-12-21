@@ -763,6 +763,33 @@ body.sheets-full #maker.sized,
   /* a two-word tool keeps both words rather than being cut mid-letter */
   display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;}
 #mgDock .tool.on .tl-lb{color:var(--accent2);}
+/* ---- the designer's Board and Blocks tabs (v268) ----
+   The tool's number is a ROW like every row in the Design tab: its name on
+   the left, − n + at the right edge. It was a pill in the middle of a dark
+   bar the width of the screen, a different shape from every other value
+   the designer asks for. */
+#editor.mk #mgDock .stp{justify-content:flex-start;gap:6px;min-height:52px;padding:0 8px 0 14px;
+  border-radius:var(--r-ctl);background:rgba(255,255,255,.06);}
+#editor.mk #mgDock .stp .clab{flex:1 1 auto;min-width:0;margin:0;display:flex;align-items:center;gap:12px;
+  font-size:var(--fs-md);font-weight:var(--fw-medium);color:var(--ink);white-space:normal;line-height:1.2;}
+#editor.mk #mgDock .stp .clab .ui-emoji{width:20px;height:20px;flex:0 0 20px;vertical-align:0;}
+#editor.mk #mgDock .stp button{width:40px;height:40px;flex:0 0 40px;background:rgba(255,255,255,.1);}
+#editor.mk #mgDock .stp .num{flex:0 0 40px;font-size:var(--fs-lg);}
+/* The palette is never cut, as in a level: every block the designer has,
+   on screen, without the five category names over them (the colours are
+   the categories). It was 407px of palette in a 301px box, so Logic and
+   Functions were under the fold with nothing saying so. */
+#editor.mk #palette{flex:0 0 auto;max-height:none;overflow:visible;display:flex;flex-wrap:wrap;
+  gap:8px;align-content:flex-start;padding:8px 0 4px;}
+#editor.mk #palette .pcat,#editor.mk #palette .pcat .row{display:contents;}
+#editor.mk #palette .pcat h4{display:none;}
+#editor.mk #palette .pblk{margin:0;}
+#editor.mk #blocksTab #programWrap{flex:1 1 0;min-height:96px;}
+/* The Design tab is the level's settings: there is no board on it to run,
+   step or reset, and the green ▶ stood beside Publish as a second commit.
+   ▶ is one tab away, where the board is. */
+#editor.mk.on-design #actionBar{display:none;}
+
 /* three lines before the goal folds: two cut the creator's one sentence.
    A folded goal says so — it used to be silently clamped, so the rest of a
    Tower level's instructions simply did not exist as far as a player could

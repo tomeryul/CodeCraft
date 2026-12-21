@@ -255,6 +255,9 @@ document.querySelectorAll("#tabs button").forEach(b=>b.addEventListener("click",
      and the 🐍 swaps the program under it for its Python (.lv-py) */
   const ed=$("editor"), one=ed.classList.contains("acad");
   $("boardTab").style.display=(tab==="board"||one)?"flex":"none";
+  /* the designer's settings page has no board to run on: no run row there,
+     and Publish is its one commit (codecraft-v7.css) */
+  ed.classList.toggle("on-design",tab==="design");
   /* a 🐍 lesson (.pyl) has no blocks: its desk is the listing, whatever
      a hint or the time machine asks for */
   if(one&&tab!=="board"&&!ed.classList.contains("pyl")&&ed.classList.contains("lv-py")!==(tab==="python")){

@@ -140,7 +140,7 @@ body:has(#editor.acad.open) #topbar{visibility:hidden;}
 #editor.acad.lv-py #blocksTab{display:none !important;}
 #editor.acad.lv-py #pyTab{display:flex !important;flex:1 1 0;min-height:0;
   border-top:1px solid rgba(255,255,255,.08);padding-top:8px;}
-#editor.acad.lv-py.kb #boardTab{display:none !important;}
+#editor.acad.lv-py:is(.kb,.ckb) #boardTab{display:none !important;}
 /* the hint card, opened from the 💡: it takes the program's place under
    the board, as the lesson card does, until it is closed */
 #editor.acad.hn-pop #blocksTab,#editor.acad.hn-pop #pyTab{display:none !important;}

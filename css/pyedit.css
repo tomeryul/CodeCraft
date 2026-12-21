@@ -173,6 +173,53 @@ html.he #pyHint{direction:rtl;text-align:right;left:auto;right:16px;}
 #editor.kb #tabs{display:none;}
 #editor.kb #actionBar{padding-bottom:7px;}
 
+/* ---- the code keyboard (v268) ----
+   On a phone the listing is typed on the game's own keys, which rise from
+   the foot of the sheet into the place of the tab bar: the sheet does not
+   move, only its rows end above the keys (padding the height of them).
+   Out the way it came in — pyedit.js keeps it on screen (.going) while it
+   slides back down. Always left to right: it types code, in either
+   language. */
+#pyKb{position:absolute;left:0;right:0;bottom:0;z-index:7;display:none;flex-direction:column;gap:7px;
+  --k-h:42px;
+  padding:7px 4px calc(6px + var(--sab));background:#191433;border-top:1px solid var(--hair);
+  direction:ltr;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;}
+#editor.ckb #pyKb,#pyKb.going{display:flex;}
+#editor.ckb{padding-bottom:var(--ckb-h,300px);}
+#editor.ckb #tabs,#editor.ckb #pyKeys{display:none;}
+#editor.ckb #actionBar{padding-bottom:7px;}
+/* a half-height sheet goes to full height for the keys, the way a sheet on
+   an iPhone goes to its large size when a keyboard comes up */
+@media (max-width:919px){#editor.ckb{height:var(--sheet-full);max-height:var(--sheet-full);}}
+#pyKb .kr{display:flex;gap:5px;}
+/* the middle row of letters sits half a key in, as on every phone */
+#pyKb .kr-mid::before,#pyKb .kr-mid::after{content:"";flex:.5 1 0;}
+#pyKb .k{position:relative;flex:1 1 0;min-width:0;height:var(--k-h);padding:0;margin:0;border:none;
+  border-radius:var(--r-ctl);background:#4a4280;color:var(--ink);box-shadow:0 1.5px 0 rgba(0,0,0,.4);
+  display:flex;align-items:center;justify-content:center;
+  font-family:inherit;font-size:var(--fs-lg);font-weight:var(--fw-medium);line-height:1;
+  -webkit-tap-highlight-color:transparent;}
+#pyKb .k.fn{background:#2d2756;color:var(--ink2);}
+#pyKb .k.sym{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:var(--fw-bold);}
+#pyKb .k.t{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:var(--fs-sm);font-weight:var(--fw-bold);}
+#pyKb .k.w125{flex-grow:1.25;} #pyKb .k.w15{flex-grow:1.5;} #pyKb .k.w175{flex-grow:1.75;}
+#pyKb .k.sp{flex-grow:3;}
+#pyKb .k svg{width:21px;height:21px;display:block;}
+#pyKb .k:disabled{opacity:.35;}
+#pyKb .k.on{background:var(--ink);color:#191433;}
+/* the press: the key lights, and a character key says itself above the
+   finger that covers it */
+#pyKb .k.down{background:#6c63b4;}
+#pyKb .k.fn.down{background:#433b7a;}
+#pyKb .k.ch.down::after,#pyKb .k.sym.down::after{content:attr(data-k);position:absolute;left:50%;bottom:calc(100% + 5px);
+  min-width:100%;padding:7px 0;transform:translateX(-50%);border-radius:var(--r-ctl);
+  background:#6c63b4;color:#fff;font-size:var(--fs-xl);font-weight:var(--fw-bold);text-align:center;
+  box-shadow:0 6px 16px rgba(0,0,0,.45);pointer-events:none;}
+#pyKb .k.ch.down::after{text-transform:none;}
+#pyKb.caps .k.ch.down::after{text-transform:uppercase;}
+/* a short phone keeps the code its lines */
+@media (max-height:760px){#pyKb{--k-h:37px;gap:6px;}}
+
 /* ---- a 🐍 Python lesson (js/game/pytrack.js) ----
    The program is typed or it is nothing: no Blocks tab, no block chips (the
    two indent keys stay), no "blocks only" button. The empty editor says
