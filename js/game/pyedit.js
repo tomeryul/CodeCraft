@@ -644,6 +644,10 @@ function caretBy(d){
   ta.setSelectionRange(p,p); reveal(caretLine()); revealX();
 }
 const REPEAT={bs:1,left:1,right:1};
+/* every key is felt as it goes down, the way a phone's own keyboard ticks
+   under the finger (v269, the owner asked for it) — and every step of a
+   held ⌫ ‹ › too, since each one takes a letter or moves the caret one */
+function kbFeel(){ if(typeof ccFeel==="function")ccFeel("key"); }
 function kbPress(k){
   if(S.ro&&k!=="hide")return;
   if(document.activeElement!==ta)ta.focus({preventScroll:true});
@@ -673,9 +677,10 @@ if(kbEl){
     try{b.setPointerCapture(e.pointerId);}catch(_){}
     b.classList.add("down");
     const k=b.dataset.k;
+    kbFeel();
     kbPress(k);
     clearTimeout(S.rpt);
-    if(REPEAT[k]){const go=()=>{kbPress(k);S.rpt=setTimeout(go,70);};S.rpt=setTimeout(go,420);}
+    if(REPEAT[k]){const go=()=>{kbFeel();kbPress(k);S.rpt=setTimeout(go,70);};S.rpt=setTimeout(go,420);}
   });
   const lift=e=>{
     clearTimeout(S.rpt);

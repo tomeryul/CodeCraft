@@ -172,23 +172,40 @@ function nativeSplashHide(){
 if(isNative())setTimeout(nativeSplashHide,4000);
 
 /* ---------------- 6. one voice for the hand ---------------- */
-/* Four kinds, and only four, because CLAUDE.md is explicit that feedback
+/* Five kinds, and only five, because CLAUDE.md is explicit that feedback
    has to earn its place: a SNAP (a block landing, a sheet coming loose), a
    COMMIT (a sheet thrown away, a window resized), a SUCCESS (a challenge
-   solved) and an ERROR (a run that failed). Anything that is not one of
-   those should not be buzzing.
+   solved), an ERROR (a run that failed) and a KEY — a key of the game's own
+   code keyboard (#pyKb, pyedit.js) pressed, the tick a phone's keyboard
+   gives under the finger (v269, the owner asked for it). Anything that is
+   not one of those should not be buzzing.
+
+   A key is the lightest there is, because it comes a few times a second.
+   On an iPhone it is the selection tick (UISelectionFeedbackGenerator, the
+   one a picker gives as it turns), started once and kept prepared, so the
+   tap is felt the moment the key goes down; a light IMPACT is a new
+   generator every time, which can lag behind the finger. On Android the
+   plugin's selection is a 100ms buzz, so a key is a 10ms pulse instead.
 
    Native: Capacitor's Haptics, which is UIFeedbackGenerator on iOS and so
    obeys the phone's own System Haptics switch — the platform owns that
    choice, not the game. Web: navigator.vibrate, which on Android is an
    audible motor, so it answers the game's Sound toggle. iPhone Safari has
    no vibrate at all, and gets nothing, correctly. */
-const FEEL_WEB={snap:8,commit:14,success:[12,50,20],error:[28,40,28]};
+const FEEL_WEB={snap:8,commit:14,success:[12,50,20],error:[28,40,28],key:6};
+let feelSel=false;
 function ccFeel(kind){
   const H=nativePlugin("Haptics");
   if(H){
     try{
-      if(kind==="success")H.notification({type:"SUCCESS"}).catch(()=>{});
+      if(kind==="key"){
+        if(Capacitor.getPlatform()==="android")H.vibrate({duration:10}).catch(()=>{});
+        else{
+          if(!feelSel){feelSel=true;H.selectionStart().catch(()=>{});}
+          H.selectionChanged().catch(()=>{});
+        }
+      }
+      else if(kind==="success")H.notification({type:"SUCCESS"}).catch(()=>{});
       else if(kind==="error")H.notification({type:"ERROR"}).catch(()=>{});
       else H.impact({style:kind==="commit"?"MEDIUM":"LIGHT"}).catch(()=>{});
     }catch(_){}
