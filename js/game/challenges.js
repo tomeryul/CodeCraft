@@ -484,6 +484,7 @@ function mgEnterCreator(){
   mgState.publishId=null;   // when editing an already-published community challenge, its id (→ Publish PATCHes it)
   $("mgCreatorBar").classList.add("on");
   $("mgPanel").classList.add("mk");   // the bar is in another tab now; the dock rides on this
+  $("editor").classList.add("mk");    // and the designer's own tabs are styled by it (codecraft-v7.css)
 
   /* Designing needs the room, and on a half-height sheet the box of tools
      is below the fold with nothing saying so. Playing a challenge still
@@ -2267,6 +2268,7 @@ function mgExit(reopen){
   { const pn=$("mgCanvas")&&$("mgCanvas").parentNode; if(pn)pn.classList.remove("t3side"); }  // the Tower designer's board row
   $("mgCreatorBar").classList.remove("on");
   $("mgPanel").classList.remove("mk");
+  $("editor").classList.remove("mk");
   setTab("blocks");
   selBlock=null;elseSel=null;
   renderPalette();updateChips();renderProgram();renderPy();updateUndoBtns();

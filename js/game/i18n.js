@@ -1734,6 +1734,15 @@ const SCOPED=[
      anyone's challenge. */
   ["#pyKeys",        {"Dot":"נקודה","Brackets":"סוגריים","Colon":"נקודתיים","Quotes":"מירכאות",
                       "Equals":"שווה","Underscore":"קו תחתון","Note":"הערה"}],
+  /* the code keyboard's keys (pyedit.js, v268): a letter or a digit says
+     itself; these are the ones that show a symbol */
+  ["#pyKb",          {"Code keyboard":"מקלדת קוד","Open bracket":"פתיחת סוגריים","Close bracket":"סגירת סוגריים",
+                      "Colon":"נקודתיים","Equals":"שווה","Quote":"מירכאות","Dot":"נקודה","Underscore":"קו תחתון",
+                      "Note":"הערה","Plus":"פלוס","Minus":"מינוס","Times":"כפול","Divided by":"חלקי",
+                      "Less than":"קטן מ","More than":"גדול מ","Comma":"פסיק","Not":"לא","Brackets":"סוגריים",
+                      "Capital letter":"אות גדולה","Delete":"למחוק","Hide the keyboard":"להסתיר את המקלדת",
+                      "More symbols":"עוד סימנים","Phone keyboard":"המקלדת של הטלפון","Move left":"להזיז שמאלה",
+                      "Move right":"להזיז ימינה","Space":"רווח","New line":"שורה חדשה"}],
   ["#buildBar",      {"Nature":"טבע","Decor":"קישוט",
                       "Wall":"קיר","Roof":"גג","Blue Roof":"גג כחול","Green Roof":"גג ירוק","Purple Roof":"גג סגול",
                       "Door":"דלת","Window":"חלון","Storefront":"חזית חנות","Awning":"סוכך","Sign":"שלט",

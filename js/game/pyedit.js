@@ -365,9 +365,9 @@ const KEYS=[[".","Dot","."],["()","Brackets","( )"],[":","Colon",":"],['""',"Quo
 keysEl.innerHTML=KEYS.map(k=>'<button type="button" data-k="'+ESC(k[0]).replace(/"/g,"&quot;")+
   '" aria-label="'+k[1]+'">'+k[2]+'</button>').join("");
 function histKeys(){
-  const u=keysEl.querySelector('[data-k="undo"]'), r=keysEl.querySelector('[data-k="redo"]');
-  if(u)u.disabled=S.hi<=0;
-  if(r)r.disabled=S.hi>=S.hist.length-1;
+  /* the row over the phone's keyboard, and the code keyboard's own pair */
+  document.querySelectorAll('#pyKeys [data-k="undo"],#pyKb [data-k="undo"]').forEach(u=>{u.disabled=S.hi<=0;});
+  document.querySelectorAll('#pyKeys [data-k="redo"],#pyKb [data-k="redo"]').forEach(r=>{r.disabled=S.hi>=S.hist.length-1;});
 }
 /* A tap on one of these must not take the caret out of the code: the press
    is stopped from moving focus, and the tap does the work. (Not on the
@@ -534,10 +534,246 @@ if(window.visualViewport){
 /* the sheet stands on the keyboard now, so the page itself must not also
    scroll to "reveal" the field — that pushes the code off the top */
 addEventListener("scroll",()=>{if(S.kb&&document.activeElement===ta&&(scrollX||scrollY))scrollTo(0,0);},{passive:true});
-ta.addEventListener("focus",()=>{ed.classList.add("typing");histKeys();kbSync();setTimeout(kbSync,350);
+
+/* ---- the code keyboard ----
+   On a phone the listing is typed on keys of the game's own (#pyKb), not
+   the phone's. The phone's keyboard pushed the whole sheet up to stand on
+   it, a strip of the world showed through between the two, the tab bar went
+   and the code was squeezed — "it really makes the screen jump" (tomer,
+   v268). The field says inputmode="none", so focusing it brings up nothing;
+   this keyboard rises from the bottom of the sheet instead, in the place
+   the tab bar was, and ▶ and the chips ride up on it. Nothing else moves.
+
+   Six rows, the ones code wants: the symbols a phone buries two layers
+   down (a second set behind +−), the digits, three rows of letters, and
+   a row of space, the caret and Enter. ( and " close themselves and are
+   stepped over, Enter keeps the line's depth, ⌫ in the indent goes back a
+   whole step — the rules the phone's keyboard got from the input handler.
+   The globe key still hands over to the phone's own keyboard, for a word in Hebrew
+   inside a say(""): the old way, kbSync, is all still there for it. */
+const OWN=!!(window.matchMedia&&matchMedia("(hover: none) and (pointer: coarse)").matches);
+const kbEl=$("pyKb");
+const SYMS=[["(",")",":","=",'"',".","_","#"],["+","-","*","/","<",">",",","!"]];
+const SYM_NAME={"(":"Open bracket",")":"Close bracket",":":"Colon","=":"Equals",'"':"Quote",".":"Dot",
+  "_":"Underscore","#":"Note","+":"Plus","-":"Minus","*":"Times","/":"Divided by","<":"Less than",
+  ">":"More than",",":"Comma","!":"Not"};
+const KIC={
+  shift:SVG+'<path d="M12 4l7.5 8H15v7H9v-7H4.5z"/></svg>',
+  bs:SVG+'<path d="M9 5h11v14H9l-6-7z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/></svg>',
+  left:SVG+'<path d="M15 5l-7 7 7 7"/></svg>',
+  right:SVG+'<path d="M9 5l7 7-7 7"/></svg>',
+  nl:SVG+'<path d="M19 5v6a3 3 0 0 1-3 3H5"/><path d="M9 9.5L4.5 14 9 18.5"/></svg>',
+  hide:SVG+'<rect x="3" y="4" width="18" height="11" rx="2"/><path d="M7 8h.01M11 8h.01M15 8h.01M8 11.5h8M9 18l3 2.5 3-2.5"/></svg>',
+  sys:SVG+'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c-3 3.2-3 13.8 0 17M12 3.5c3 3.2 3 13.8 0 17"/></svg>'};
+S.ckb=false; S.sym=0; S.caps=false; S.sys=false; S.hw=false; S.kbAnim=[];
+const kKey=(k,cls,label,html)=>'<button type="button" class="k'+(cls?" "+cls:"")+'" data-k="'+ESC(k).replace(/"/g,"&quot;")+'"'+
+  (label?' aria-label="'+label+'"':"")+'>'+(html===undefined?ESC(k):html)+'</button>';
+function symRow(){
+  return SYMS[S.sym].map(c=>kKey(c,"sym",SYM_NAME[c])).join("")+
+    kKey("undo","fn","Undo typing",IC.undo)+kKey("redo","fn","Redo typing",IC.redo);
+}
+function kbBuild(){
+  if(!kbEl)return;
+  const row=(s,cls)=>'<div class="kr'+(cls?" "+cls:"")+'">'+s+'</div>';
+  const chars=s=>[...s].map(c=>kKey(c,"ch",null,'<span>'+c+'</span>')).join("");
+  kbEl.innerHTML=
+    row(symRow(),"kr-sym")+
+    row(chars("1234567890"))+
+    row(chars("qwertyuiop"))+
+    row(chars("asdfghjkl"),"kr-mid")+
+    row(kKey("shift","fn w15","Capital letter",KIC.shift)+chars("zxcvbnm")+kKey("bs","fn w15","Delete",KIC.bs))+
+    row(kKey("hide","fn","Hide the keyboard",KIC.hide)+kKey("sym","fn w125 t","More symbols","+−")+
+      kKey("sys","fn","Phone keyboard",KIC.sys)+kKey("left","fn","Move left",KIC.left)+
+      kKey("sp","sp","Space","")+kKey("right","fn","Move right",KIC.right)+kKey("nl","fn w175","New line",KIC.nl));
+  histKeys();
+}
+kbBuild();
+/* the symbols row flips between its two sets, and the key that flips it
+   says which set it brings */
+function symFlip(){
+  S.sym=1-S.sym;
+  const r=kbEl.querySelector(".kr-sym"); if(r)r.innerHTML=symRow();
+  const t=kbEl.querySelector('[data-k="sym"]');
+  if(t){t.textContent=S.sym?"(:=":"+−";t.setAttribute("aria-label",S.sym?"Brackets":"More symbols");}
+  histKeys();
+}
+/* one capital, as a phone does it: the next letter, then back */
+function capsSet(on){
+  S.caps=on;
+  kbEl.classList.toggle("caps",on);
+  const b=kbEl.querySelector('[data-k="shift"]'); if(b)b.classList.toggle("on",on);
+  kbEl.querySelectorAll(".k.ch span").forEach(s=>{const c=s.parentNode.dataset.k;s.textContent=on?c.toUpperCase():c;});
+}
+const lineEnd=(v,a)=>{const e=v.indexOf("\n",a);return e<0?v.length:e;};
+function typeCh(c){
+  const v=ta.value, a=ta.selectionStart, b=ta.selectionEnd, next=v[b]||"", prev=v[a-1]||"";
+  /* a closer that is already there is stepped over, the way it was opened */
+  if(a===b&&(c===")"||c==='"')&&next===c){ta.setSelectionRange(a+1,a+1);revealX();return;}
+  /* ( and " come as a pair, caret inside, when nothing follows them */
+  const open=a===b&&/^[\s):,]?$/.test(next)&&(c==="("||(c==='"'&&!/\w/.test(prev)&&
+    ((v.slice(v.lastIndexOf("\n",a-1)+1,a).match(/"/g)||[]).length%2===0)));
+  ta.setRangeText(open?c+(c==="("?")":'"'):c,a,b,"end");
+  if(open)ta.setSelectionRange(a+1,a+1);
+  ta.dispatchEvent(new InputEvent("input",{inputType:"insertText",data:c}));
+}
+function newLine(){
+  let a=ta.selectionStart, b=ta.selectionEnd;
+  const v=ta.value;
+  /* Enter with only closers after the caret — move(|) — finishes the line
+     rather than breaking the call in two */
+  if(a===b){const e=lineEnd(v,a);if(e>a&&/^[)"']*:?\s*$/.test(v.slice(a,e)))a=b=e;}
+  ta.setRangeText("\n",a,b,"end");
+  ta.dispatchEvent(new InputEvent("input",{inputType:"insertLineBreak"}));
+}
+function backKey(){
+  const v=ta.value, a=ta.selectionStart, b=ta.selectionEnd;
+  let from=a, to=b;
+  if(a===b){
+    if(!a)return;
+    const lead=v.slice(v.lastIndexOf("\n",a-1)+1,a);
+    from=a-1;
+    if(lead.length&&/^ +$/.test(lead))from=a-(lead.length%4||4);   // the indent goes back a step
+    else if((v[a-1]==="("&&v[a]===")")||(v[a-1]==='"'&&v[a]==='"'))to=a+1;   // an empty pair goes together
+  }
+  ta.setRangeText("",from,to,"end");
+  changed(false); reveal(caretLine()); revealX();
+}
+function caretBy(d){
+  const a=ta.selectionStart, b=ta.selectionEnd;
+  const p=a!==b?(d<0?a:b):Math.max(0,Math.min(ta.value.length,a+d));
+  ta.setSelectionRange(p,p); reveal(caretLine()); revealX();
+}
+const REPEAT={bs:1,left:1,right:1};
+function kbPress(k){
+  if(S.ro&&k!=="hide")return;
+  if(document.activeElement!==ta)ta.focus({preventScroll:true});
+  if(k==="undo")unredo(-1);
+  else if(k==="redo")unredo(1);
+  else if(k==="bs")backKey();
+  else if(k==="left")caretBy(-1);
+  else if(k==="right")caretBy(1);
+  else if(k==="nl")newLine();
+  else if(k==="sp")typeCh(" ");
+  else if(k==="shift")capsSet(!S.caps);
+  else if(k==="sym")symFlip();
+  else if(k==="hide")ta.blur();
+  else if(k==="sys"){}   // on the tap, below: the phone shows its keyboard only for a tap
+  else{
+    typeCh(S.caps&&/^[a-z]$/.test(k)?k.toUpperCase():k);
+    if(S.caps)capsSet(false);
+  }
+}
+if(kbEl){
+  /* the key is pressed on the press — the finger is still on it, so it
+     lights and says itself above the finger — and the press is stopped
+     from taking the caret out of the code */
+  kbEl.addEventListener("pointerdown",e=>{
+    const b=e.target.closest(".k"); if(!b||b.disabled)return;
+    e.preventDefault();
+    try{b.setPointerCapture(e.pointerId);}catch(_){}
+    b.classList.add("down");
+    const k=b.dataset.k;
+    kbPress(k);
+    clearTimeout(S.rpt);
+    if(REPEAT[k]){const go=()=>{kbPress(k);S.rpt=setTimeout(go,70);};S.rpt=setTimeout(go,420);}
+  });
+  const lift=e=>{
+    clearTimeout(S.rpt);
+    const b=e.target.closest&&e.target.closest(".k");
+    if(b)b.classList.remove("down"); else kbEl.querySelectorAll(".k.down").forEach(x=>x.classList.remove("down"));
+  };
+  kbEl.addEventListener("pointerup",lift);
+  kbEl.addEventListener("pointercancel",lift);
+  kbEl.addEventListener("lostpointercapture",lift);
+  /* no double-tap zoom, no text selection, no callout on a held key. Not
+     on the globe key: a phone shows its keyboard only for a tap, and a
+     stopped touch is never one */
+  kbEl.addEventListener("touchstart",e=>{if(e.target.closest('.k:not([data-k="sys"])'))e.preventDefault();},{passive:false});
+  kbEl.addEventListener("contextmenu",e=>e.preventDefault());
+  /* the globe key: the phone's keyboard, for this time in the field */
+  kbEl.addEventListener("click",e=>{
+    const b=e.target.closest('.k[data-k="sys"]'); if(!b||S.ro)return;
+    S.sys=true; S.swap=true;
+    ckbShow(false);
+    ta.setAttribute("inputmode","text");
+    ta.blur(); ta.focus();
+    S.swap=false;
+  });
+  /* a keyboard with keys of its own (an iPad's) types, and this one goes */
+  ta.addEventListener("keydown",e=>{
+    if(S.ckb&&e.isTrusted&&e.key&&e.key.length===1&&!e.metaKey&&!e.ctrlKey){S.hw=true;ckbShow(false);}
+  },true);
+  if(OWN)ta.setAttribute("inputmode","none");
+}
+const kbUse=()=>OWN&&!!kbEl&&!S.sys&&!S.hw&&!S.ro;
+/* A tap in the empty room under the code is a tap on a new line. The caret
+   lands at the end of the last line, so the next word was typed onto the
+   end of it — robot.turn_left()for i in range(3): — which is never what a
+   finger on the blank part of the editor meant. As Enter would: the depth
+   kept, a step deeper after a colon. */
+/* Where the finger was is read as it lifts, against the field as it was
+   then: the first tap brings the keys up, and in a level the whole listing
+   moves up with them before the caret is placed. */
+ta.addEventListener("pointerup",e=>{
+  S.tapY=e.clientY-ta.getBoundingClientRect().top-PAD; S.tapT=performance.now();
+});
+function tapBelow(){
+  if(!kbUse()||!S.tapT||performance.now()-S.tapT>800)return;
+  S.tapT=0;
+  const v=ta.value, a=ta.selectionStart;
+  if(a!==ta.selectionEnd||a!==v.length||!v.slice(v.lastIndexOf("\n")+1).trim())return;
+  if(S.tapY<v.split("\n").length*LH+4)return;
+  ta.setRangeText("\n",a,a,"end");
+  ta.dispatchEvent(new InputEvent("input",{inputType:"insertLineBreak"}));
+}
+ta.addEventListener("click",tapBelow);
+/* Up or down. The sheet's rows change at once — the code ends above the
+   keys, the tab bar is under them — and the eye is shown the way there:
+   the keys rise from the sheet's foot, and the rows that ride on them (▶,
+   the chips) rise from where they were. Down is the same, backwards. */
+function ckbShow(on){
+  if(!kbEl||on===S.ckb)return;
+  S.ckb=on;
+  S.kbAnim.forEach(a=>a.cancel()); S.kbAnim=[];
+  /* In a level the board steps aside for the keys (css/academy.css), so the
+     whole listing rises into its place; anywhere else the listing stays
+     and only what is under it rides up. */
+  const desk=ed.classList.contains("acad")&&ed.classList.contains("lv-py");
+  const ride=(desk?[tab,$("actionBar")]:[$("actionBar"),snipsEl]).filter(x=>x&&x.offsetParent);
+  const y0=ride.map(x=>x.getBoundingClientRect().top);
+  const flip=window.ccSizeFlip&&!ed.classList.contains("max")?ccSizeFlip:(f=>f());
+  if(!on)kbEl.classList.add("going");
+  flip(()=>{
+    ed.classList.toggle("ckb",on);
+    if(on)ed.style.setProperty("--ckb-h",kbEl.offsetHeight+"px");
+    if(window.mgFitReset&&!ed.classList.contains("max")){mgFitReset();if(typeof mgDraw==="function")mgDraw();}
+  });
+  if(!on)capsSet(false);
+  const done=()=>{if(!S.ckb)kbEl.classList.remove("going");};
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches){done();afterKb();return;}
+  const css=getComputedStyle(document.documentElement);
+  const o={duration:(parseFloat(css.getPropertyValue("--dur-move"))||.28)*1000,
+    easing:css.getPropertyValue("--ease-settle").trim()||"ease-out"};
+  const T=v=>"translateY("+v+")";
+  const a=kbEl.animate(on?[{transform:T("100%")},{transform:"none"}]:[{transform:"none"},{transform:T("100%")}],o);
+  S.kbAnim.push(a);
+  a.finished.then(()=>{done();afterKb();},()=>{});
+  ride.forEach((x,i)=>{
+    if(!x.offsetParent)return;
+    const d=y0[i]-x.getBoundingClientRect().top;
+    if(Math.abs(d)>1)S.kbAnim.push(x.animate([{transform:T(Math.round(d)+"px")},{transform:"none"}],o));
+  });
+  requestAnimationFrame(()=>{reveal(caretLine());say();});
+}
+function afterKb(){ if(S.ckb){reveal(caretLine());revealX();} say(); }
+ta.addEventListener("focus",()=>{ed.classList.add("typing");histKeys();
+  if(kbUse()){ckbShow(true);setTimeout(tapBelow,60);} else{kbSync();setTimeout(kbSync,350);}
   revealX();requestAnimationFrame(revealX);});
 ta.addEventListener("blur",()=>{
+  if(S.swap)return;                 // the globe key, handing over to the phone's keyboard
   ed.classList.remove("typing");
+  ckbShow(false);
+  if(S.sys&&OWN){S.sys=false;ta.setAttribute("inputmode","none");}
   kbSync();
   /* stopped typing: read it now, and say what is wrong if anything is */
   if(S.owner===R()&&(S.tCheck||(S.err&&!S.shown)))check(true);

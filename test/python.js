@@ -358,6 +358,71 @@ const FINE = [
   ck('no uncaught exceptions', errs.length === 0, errs.slice(0, 3));
   await pg.close();
 
+  // -------------------------------------------------------- 3b. the code keyboard (v268)
+  /* On a phone the listing is typed on the game's own keys (#pyKb): the
+     phone's keyboard pushed the whole sheet up, showed the world through a
+     gap and squeezed the code. A fresh page — the one above has had a key
+     typed on a real keyboard, which puts these keys away for good. */
+  console.log('▶ on a phone the code is typed on keys of the game\'s own');
+  ({ pg, errs } = await open());
+  await pg.evaluate(() => { __at('u'); renderPalette(); $('editor').classList.add('open');
+    if (!$('editor').classList.contains('max')) $('edMax').click(); setTab('python'); CC_PY.type('# Robo-1 — program\n'); $('pyEdit').blur(); });
+  await wait(500);
+  const key = async k => { const q = await (await pg.$('#pyKb .k[data-k=\'' + k + '\']')).boundingBox();
+    await pg.touchscreen.tap(q.x + q.width / 2, q.y + q.height / 2); await wait(30); };
+  const keys = async s => { for (const c of s) await key(c === ' ' ? 'sp' : c); };
+  const rcs = ids => pg.evaluate(ids => Object.fromEntries(ids.map(id => { const q = $(id).getBoundingClientRect(); return [id, [Math.round(q.top), Math.round(q.bottom)]]; })), ids);
+  const tapCode = async () => { const q = await (await pg.$('#pyEdit')).boundingBox(); await pg.touchscreen.tap(q.x + 150, q.y + q.height - 20); await wait(450); };
+  const ED0 = await rcs(['editor']);
+  await tapCode();
+  const O = await pg.evaluate(() => ({ mode: $('pyEdit').getAttribute('inputmode'), focus: document.activeElement.id, n: document.querySelectorAll('#pyKb .k').length,
+    tabs: getComputedStyle($('tabs')).display, keys: getComputedStyle($('pyKeys')).display }));
+  Object.assign(O, await rcs(['editor', 'pyBox', 'pySnips', 'actionBar', 'pyKb']));
+  ck('a tap in the code brings up no phone keyboard, but the game\'s own keys', O.mode === 'none' && O.focus === 'pyEdit' && O.n > 40 && O.pyKb[1] === 844, O);
+  ck('the sheet does not move: the code ends above the keys, ▶ and the chips ride on them, the tab bar is under them',
+    O.editor.join() === ED0.editor.join() && O.pyBox[1] <= O.pySnips[0] && O.pySnips[1] <= O.actionBar[0] && O.actionBar[1] <= O.pyKb[0] &&
+    O.pyBox[1] - O.pyBox[0] >= 240 && O.tabs === 'none' && O.keys === 'none', { O, ED0 });
+  await keys('robot.move('); await key('nl');
+  await keys('for i in range(3'); await key(')'); await key(':'); await key('nl');
+  await keys('robot.turn'); await key('_'); await keys('left('); await key('nl'); await key('bs');
+  await key('#'); await key('sp'); await key('shift'); await keys('done');
+  await wait(400);
+  const TY = await pg.evaluate(() => ({ text: $('pyEdit').value, shape: __shape(R().program), focus: document.activeElement.id }));
+  ck('the keys write code: ( closes itself and ) steps over it, Enter finishes move(|) and keeps the depth, ⌫ steps out, ⇧ is one capital',
+    TY.text === '# Robo-1 — program\nrobot.move()\nfor i in range(3):\n    robot.turn_left()\n# Done' && TY.focus === 'pyEdit', TY);
+  ck('…and what they wrote is the robot\'s program', TY.shape === 'move,repeat[turnL]', TY.shape);
+  await key('sym'); await key('+'); await key('sym');
+  const SY = await pg.evaluate(() => ({ last: $('pyEdit').value.slice(-1), back: document.querySelector('#pyKb .kr-sym .k').dataset.k }));
+  ck('+− flips the symbols row to its second set and back', SY.last === '+' && SY.back === '(', SY);
+  await key('hide'); await wait(450);
+  const HD = await pg.evaluate(() => ({ focus: document.activeElement.id, ckb: $('editor').classList.contains('ckb'), kb: getComputedStyle($('pyKb')).display, tabs: getComputedStyle($('tabs')).display }));
+  ck('the hide key puts the keys away, down the way they came, and the tab bar is back', HD.focus !== 'pyEdit' && !HD.ckb && HD.kb === 'none' && HD.tabs !== 'none', HD);
+  await tapCode(); await key('sys'); await wait(200);
+  const GL = await pg.evaluate(() => ({ mode: $('pyEdit').getAttribute('inputmode'), focus: document.activeElement.id, ckb: $('editor').classList.contains('ckb') }));
+  await pg.evaluate(() => $('pyEdit').blur()); await wait(300);
+  GL.after = await pg.evaluate(() => $('pyEdit').getAttribute('inputmode'));
+  ck('the globe key hands this one time over to the phone\'s keyboard (a word in Hebrew in a say)', GL.mode === 'text' && GL.focus === 'pyEdit' && !GL.ckb && GL.after === 'none', GL);
+  await pg.evaluate(() => { __at('l'); $('edPy').click(); }); await wait(700);
+  await tapCode();
+  const LV = await pg.evaluate(() => ({ board: getComputedStyle($('boardTab')).display, ckb: $('editor').classList.contains('ckb') }));
+  Object.assign(LV, await rcs(['pyBox', 'pyKb']));
+  await pg.evaluate(() => $('pyEdit').blur()); await wait(450);
+  LV.after = await pg.evaluate(() => getComputedStyle($('boardTab')).display);
+  ck('in a level the board steps aside for the keys and the listing takes its place; it comes back after',
+    LV.ckb && LV.board === 'none' && LV.pyBox[1] - LV.pyBox[0] >= 240 && LV.pyBox[1] <= LV.pyKb[0] && LV.after !== 'none', LV);
+  await pg.evaluate(() => { mgExit(false); navHome(); }); await wait(500);
+  await pg.evaluate(() => { $('codeBtn').click(); }); await wait(700);
+  await pg.evaluate(() => { if ($('editor').classList.contains('max')) $('edMax').click(); setTab('python'); }); await wait(500);
+  const W0 = (await rcs(['editor'])).editor[0];
+  await tapCode();
+  const W1 = (await rcs(['editor', 'pyBox']));
+  await pg.evaluate(() => $('pyEdit').blur()); await wait(500);
+  const W2 = (await rcs(['editor'])).editor[0];
+  ck('the world\'s half-height sheet goes to full height for the keys, and back to half after',
+    W1.editor[0] < W0 - 100 && W1.pyBox[1] - W1.pyBox[0] >= 200 && Math.abs(W2 - W0) <= 2, { W0, W1, W2 });
+  ck('no uncaught exceptions', errs.length === 0, errs.slice(0, 3));
+  await pg.close();
+
   // -------------------------------------------------------- 4. in Hebrew
   console.log('▶ in Hebrew');
   ({ pg, errs } = await open({ he: true }));
@@ -370,6 +435,9 @@ const FINE = [
     /שורה 2/.test(HE.text) && /הרובוט לא מכיר/.test(HE.text) && HE.codes.join() === 'robot.jupm(),robot.jump()' && HE.dir === 'rtl', HE);
   ck('the listing itself is never translated', !/[\u0590-\u05FF]/.test(HE.pre), HE.pre);
   ck('every key and chip is named in Hebrew for a screen reader', HE.keys.length === 0 && /[\u0590-\u05FF]/.test(HE.aria), HE);
+  const HK = await pg.evaluate(() => ({ en: [...document.querySelectorAll('#pyKb [aria-label]')].map(x => x.getAttribute('aria-label')).filter(a => /[A-Za-z]{2}/.test(a)),
+    own: $('pyKb').getAttribute('aria-label'), dir: getComputedStyle($('pyKb')).direction }));
+  ck('the code keyboard\'s keys are named in Hebrew too, and it stays left to right: it types code', HK.en.length === 0 && /[\u0590-\u05FF]/.test(HK.own) && HK.dir === 'ltr', HK);
   await pg.evaluate(() => { for (const k in unlocks) unlocks[k] = false; CC_PY.type('# x\nfor i in range(3):\n    robot.chop()'); }); await wait(500);
   const LK = await pg.evaluate(() => $('pySay').innerText.replace(/\s+/g, ' '));
   ck('a locked block says how to unlock it, in Hebrew', /עדיין נעול/.test(LK) && /לולאות/.test(LK) && !/unlock/.test(LK), LK);
