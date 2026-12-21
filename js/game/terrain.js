@@ -42,6 +42,14 @@ const T=TILE;
 const R=15;                 // an outward corner is cut back this far
 const RC=11;                // an inward corner is filled in this far
 const CUT=R, FILL=RC;       // the same two, for the functions that take their own
+/* A terrace that stands up does NOT round the inward corner its face hangs
+   under — where the land steps back a tile, the face of the tile behind
+   ends square against the top of the tile in front. Rounded, the corner of
+   the top bent down over the end of the face and its rim hooked round with
+   it, and every step of a staircase coast had a curl joining it to the
+   next: "a weird line that connects them by mistake" (the owner, v266).
+   A flat coast (sand at the water) keeps every curve. */
+const HANG=true;
 /* How high each TIER's top is drawn above its own tiles, in world px. A
    tier is a level (0 water, 1 sand, 2 grass, 3 rock); the beach runs down
    into the water, so sand stands at the water's own height. The top of a
@@ -152,8 +160,10 @@ function fillet(p,cx,cy,sx,sy,rc){
 }
 /* Every tile `inside` says yes to, as one area. With `lift`, a tile whose
    southern neighbour is outside stops that many pixels short — what is
-   left uncovered below it is the face the terrace stands on. */
-function area(inside,x0,y0,x1,y1,ox,oy,lift,r,rc,edgeOnly){
+   left uncovered below it is the face the terrace stands on. With `hang`
+   (a terrace that stands up, rise), an inward corner a face hangs under is
+   left square: see HANG. */
+function area(inside,x0,y0,x1,y1,ox,oy,lift,r,rc,edgeOnly,hang){
   if(r==null)r=R;
   if(rc==null)rc=RC;
   const p=new Path2D();
@@ -172,8 +182,8 @@ function area(inside,x0,y0,x1,y1,ox,oy,lift,r,rc,edgeOnly){
       /* an inward corner needs all three neighbours: two tiles that only
          touch at a point stay two rounded tiles */
       const up=py-(lift||0);        // the top corners sit under the lip of the tile above
-      if(n&&w&&inside(x-1,y-1))fillet(p,px,up,1,1,rc);
-      if(n&&e&&inside(x+1,y-1))fillet(p,px+T,up,-1,1,rc);
+      if(!hang&&n&&w&&inside(x-1,y-1))fillet(p,px,up,1,1,rc);
+      if(!hang&&n&&e&&inside(x+1,y-1))fillet(p,px+T,up,-1,1,rc);
       if(s&&w&&inside(x-1,y+1))fillet(p,px,py+T,1,-1,rc);
       if(s&&e&&inside(x+1,y+1))fillet(p,px+T,py+T,-1,-1,rc);
     }
@@ -182,9 +192,12 @@ function area(inside,x0,y0,x1,y1,ox,oy,lift,r,rc,edgeOnly){
 }
 /* The edge of that area as a line — only the sides that face lower ground,
    with the same rounding — moved `d` pixels outward (inward if negative).
-   Each side is its own stroke; round caps join them. */
+   Each side is its own stroke; round caps join them. With `hang`, the
+   inward corners a face hangs under are square, as in area(), and a line
+   stops that far short of one (half its width), so its round cap ends
+   where the face ends instead of poking over the tile beside it. */
 const SIDES=[[1,0,0,-1],[0,1,1,0],[-1,0,0,1],[0,-1,-1,0]];   // along x,y · outward x,y — N,E,S,W
-function edge(inside,x0,y0,x1,y1,ox,oy,d,R,RC,sides){
+function edge(inside,x0,y0,x1,y1,ox,oy,d,R,RC,sides,hang){
   if(R==null)R=CUT;
   if(RC==null)RC=FILL;
   if(sides==null)sides=15;              // N E S W, one bit each from the left
@@ -200,11 +213,14 @@ function edge(inside,x0,y0,x1,y1,ox,oy,d,R,RC,sides){
       any=true;
       const sx=px+((k===1||k===2)?T:0), sy=py+((k===2||k===3)?T:0);
       const ex=sx+ax*T, ey=sy+ay*T;
+      /* the lower tile this side faces: a corner on ITS northern edge is one
+         a face hangs under */
+      const sq=hang?(y+qy)*T-oy:NaN, back=+hang||0;
       let t0=0, t1=T, turn=0;
       if(!inside(x-ax,y-ay))t0=R;                         // outward corner behind
-      else if(inside(x-ax+qx,y-ay+qy))t0=RC;              // inward corner behind
+      else if(inside(x-ax+qx,y-ay+qy))t0=sy===sq?back:RC; // inward corner behind
       if(!inside(x+ax,y+ay)){t1=T-R;turn=1;}              // outward corner ahead
-      else if(inside(x+ax+qx,y+ay+qy)){t1=T-RC;turn=2;}   // inward corner ahead
+      else if(inside(x+ax+qx,y+ay+qy)){if(ey===sq)t1=T-back;else{t1=T-RC;turn=2;}}   // inward corner ahead
       p.moveTo(sx+ax*t0+qx*d,sy+ay*t0+qy*d);
       p.lineTo(sx+ax*t1+qx*d,sy+ay*t1+qy*d);
       if(turn===1)
@@ -221,10 +237,10 @@ function edge(inside,x0,y0,x1,y1,ox,oy,d,R,RC,sides){
    rounded corner or stop short above a face, so only those go through the
    outline: the inside is filled tile by tile, straight. (Putting every
    tile through one big outline was 11ms a chunk; this is 4.) */
-function terrace(g,inside,a,b,c,d,ox,oy,lift,r,rc,base,tile){
+function terrace(g,inside,a,b,c,d,ox,oy,lift,r,rc,base,tile,hang){
   for(let y=b;y<=d;y++)for(let x=a;x<=c;x++)
     if(inside(x,y)&&inside(x,y-1)&&inside(x+1,y)&&inside(x,y+1)&&inside(x-1,y))tile(x,y,x*T-ox,y*T-oy);
-  const rim=area(inside,a,b,c,d,ox,oy,lift,r,rc,true);
+  const rim=area(inside,a,b,c,d,ox,oy,lift,r,rc,true,hang);
   if(!rim)return;
   g.save();g.clip(rim);
   /* one flat fill first: the slivers that round an inward corner lie in a
@@ -241,33 +257,31 @@ function terrace(g,inside,a,b,c,d,ox,oy,lift,r,rc,base,tile){
     if(inside(x,y)&&!(inside(x,y-1)&&inside(x+1,y)&&inside(x,y+1)&&inside(x-1,y)))tile(x,y,x*T-ox,y*T-oy);
   g.restore();
 }
-/* the face a terrace stands on: under every southern edge, and the slivers
-   that carry it round an inward corner */
+/* the face a terrace stands on: under every southern edge. It ends square
+   where the land steps back a tile (HANG). */
 function faces(inside,a,b,c,d,ox,oy,lip,which){
   const p=new Path2D();
   let any=false;
   const ok=which||(()=>true);
   for(let y=b;y<=d;y++)for(let x=a;x<=c;x++){
+    if(!inside(x,y)||inside(x,y+1)||!ok(x,y))continue;
     const px=x*T-ox, py=y*T-oy;
-    if(inside(x,y)){
-      if(inside(x,y+1)||!ok(x,y))continue;
-      any=true;
-      const e=inside(x+1,y), w=inside(x-1,y);
-      /* tall enough to reach up behind the rounded corner of the top */
-      rrect(p,px,py+T-lip-R,px+T+(e?.5:0),py+T,0,0,e?0:R,w?0:R);
-    }else{
-      const n=inside(x,y-1);
-      if(n&&inside(x-1,y)&&inside(x-1,y-1)&&ok(x-1,y)){any=true;fillet(p,px,py,1,1,RC);}
-      if(n&&inside(x+1,y)&&inside(x+1,y-1)&&ok(x+1,y)){any=true;fillet(p,px+T,py,-1,1,RC);}
-    }
+    any=true;
+    const e=inside(x+1,y), w=inside(x-1,y);
+    /* tall enough to reach up behind the rounded corner of the top */
+    rrect(p,px,py+T-lip-R,px+T+(e?.5:0),py+T,0,0,e?0:R,w?0:R);
   }
   return any?p:null;
 }
-function bake(g,cx,cy){
-  const X0=cx*CHUNK, Y0=cy*CHUNK, ox=X0*T, oy=Y0*T, S=CHUNK*T;
+function bake(g,cx,cy){bakeBox(g,cx*CHUNK,cy*CHUNK,CHUNK,CHUNK);}
+/* Any box of tiles, NX by NY from (X0,Y0) — a chunk, or a strip of the sea
+   just off the map (render.js seaStrip): off the map is water, so the same
+   drawing carries a coast's shallows out past the map's edge. */
+function bakeBox(g,X0,Y0,NX,NY){
+  const ox=X0*T, oy=Y0*T, SW=NX*T, SH=NY*T;
   /* a margin all round: a neighbour's shallows and rounding reach into
      this chunk, and a terrace two rows below it reaches up into it, lifted */
-  const a=X0-1, b=Y0-1, c=X0+CHUNK, d=Y0+CHUNK+1;
+  const a=X0-1, b=Y0-1, c=X0+NX, d=Y0+NY+1;
   g.lineJoin="round";g.lineCap="round";
   let kinds=0;
   for(let y=b;y<=d;y++)for(let x=a;x<=c;x++)kinds|=1<<lv(x,y);
@@ -279,9 +293,9 @@ function bake(g,cx,cy){
      outline instead gives the same band but leaves the deep with a square
      corner in every bay; grown from here, a bay's corner is a 33px curve,
      and the big inward radius (30) keeps a curve round a headland too. */
-  if(kinds===1){g.fillStyle=INK.deep;g.fillRect(0,0,S,S);return;}
+  if(kinds===1){g.fillStyle=INK.deep;g.fillRect(0,0,SW,SH);return;}
   if(kinds&1){
-    g.fillStyle=INK.shallow1;g.fillRect(0,0,S,S);
+    g.fillStyle=INK.shallow1;g.fillRect(0,0,SW,SH);
     /* grown by stroking its outline: a fat stroke along the coastline only */
     const far=edge(deep,a,b,c,d,ox,oy,0,R,30);
     if(far){g.strokeStyle=INK.deep;g.lineWidth=36;g.stroke(far);}
@@ -419,13 +433,13 @@ function rise(g,t,a,b,c,d,ox,oy){
   }
   /* 3. the top, lifted */
   g.save();g.translate(0,-hi);
-  terrace(g,inside,a,b,c,d,ox,oy,0,R,RC,(x,y)=>rocky(x,y)?ROCKC[0]:GRASS[0],(x,y,px,py)=>paintTile(g,x,y,px,py));
+  terrace(g,inside,a,b,c,d,ox,oy,0,R,RC,(x,y)=>rocky(x,y)?ROCKC[0]:GRASS[0],(x,y,px,py)=>paintTile(g,x,y,px,py),HANG);
   /* its edges in the sun: lit where it faces north and west, a darker rim
      where it ends above its face, so it reads as a thing with an edge and
      not a colour that stops */
-  const litE=edge(inside,a,b,c,d,ox,oy,-1.4,R,RC,0b1001);
+  const litE=edge(inside,a,b,c,d,ox,oy,-1.4,R,RC,0b1001,HANG&&1.2);
   if(litE){g.strokeStyle=INK.lit;g.lineWidth=2.4;g.stroke(litE);}
-  const dark=edge(inside,a,b,c,d,ox,oy,-1.2,R,RC,0b0010);
+  const dark=edge(inside,a,b,c,d,ox,oy,-1.2,R,RC,0b0010,HANG&&1.3);
   if(dark){g.strokeStyle=t===2?INK.turf:"rgba(30,36,40,.3)";g.lineWidth=2.6;g.stroke(dark);}
   g.restore();
 }
@@ -473,7 +487,7 @@ function calm(){
   return calmIs;
 }
 
-window.CC_LAND={bake,foam,level:lv,tier,lift,hills:true,reset(){coasts.clear();tiers=null;},
+window.CC_LAND={bake,bakeBox,foam,level:lv,tier,lift,hills:true,SEA:INK.deep,reset(){coasts.clear();tiers=null;},
   /* for the suite: the shapes themselves */
   _area:area,_edge:edge,R,RC,TIER_H,TIER_HILLS};
 })();

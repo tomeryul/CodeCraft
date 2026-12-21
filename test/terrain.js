@@ -133,6 +133,82 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ck('rock stands on a tall face of stone (' + S.crags + ' tiles)', S.crags > 5 && S.rockFace === S.crags && S.rockTall === S.crags, S);
   ck('a plateau shades the sand south of it, and east of it', S.shaded === S.banks && (S.easts === 0 || S.eastShade === S.easts), S);
 
+  console.log('▶ where the land steps back a tile, the face ends square');
+  /* v266, the owner's screenshot: at every step of a staircase coast the
+     top's rounded inward corner bent down over the end of the face, its rim
+     hooked round with it, and the face curled down into the sand — "a weird
+     line that connects them by mistake". Now the face of the tile behind
+     ends square against the top of the tile in front. */
+  const Q = await pg.evaluate(() => {
+    const out = {};
+    const t = CC_LAND.tier;
+    const soilish = c => c[0] > c[1] + 30 && c[1] > c[2] + 25;
+    /* nothing higher than grass within two tiles, so no other shade or lip reaches the corner */
+    const low = (x, y) => { for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (t(x + dx, y + dy) > 2) return false; return true; };
+    /* grass (k,y) over sand, and the grass beside it comes a tile further south: the land steps back west (s = -1) or east (s = 1) */
+    const steps = [];
+    for (const s of [-1, 1]) for (const [x, y] of __find((x, y) => t(x, y) === 2 && __lv(x, y + 1) === 1 && t(x + s, y) === 2 && t(x + s, y + 1) === 2 && __lv(x - s, y) === 1 && t(x, y - 1) === 2 && low(x, y))) steps.push([x, y, s]);
+    out.steps = steps.length;
+    out.west = steps.filter(q => q[2] < 0).length;
+    /* the corner, in the chunk: x at the side the land steps back on */
+    const hi = (CC_LAND.hills ? CC_LAND.TIER_HILLS : CC_LAND.TIER_H)[2], at = ([x, y, s], ix, iy) => __at((s < 0 ? x * TILE : (x + 1) * TILE) - s * ix, (y + 1) * TILE + iy);
+    /* just inside the corner, under the top's edge: the face, not a green curl of the top over it */
+    out.face = steps.filter(q => soilish(at(q, 3, -hi + 2.5))).length;
+    /* just below the corner, on the sand: sand, not the face carried round the corner */
+    out.sand = steps.filter(q => !soilish(at(q, 3, 3)) && !soilish(at(q, 1, 4))).length;
+    /* and the face runs right up to the tile in front: the last pixel before it is face too */
+    out.full = steps.filter(q => soilish(at(q, 1, -hi + 5))).length;
+    return out;
+  });
+  ck('the face under a step runs square into the tile in front: no curl of the top over its end (' + Q.steps + ' steps, ' + Q.west + ' stepping west)', Q.steps > 10 && Q.west > 3 && Q.west < Q.steps && Q.face === Q.steps && Q.full === Q.steps, Q);
+  ck('and it does not curl down into the sand below the corner', Q.sand === Q.steps, Q);
+
+  console.log('▶ the sea goes on past the map');
+  /* v266, the owner: the edge of the map was "only blue" — a flat blue of its
+     own, darker than any water on the map, with the foam ruled across it. */
+  const E = await pg.evaluate(async () => {
+    const out = {};
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    /* one still frame: no tint of the hour, no clouds, the robots far away */
+    for (const r of robots) { r.x = r.rx = 40; r.y = r.ry = 40; }
+    clouds.forEach(c => { c.y = -1e5; });
+    const st = simTime; simTime = 0;
+    follow = false; camAim = null; cam.scale = 1; cam.x = W * TILE * .5; cam.y = H * TILE;
+    draw(performance.now());
+    const px = (wx, wy) => {
+      const sx = Math.round(((wx - cam.x) * cam.scale + VW / 2) * DPR), sy = Math.round(((wy - cam.y) * cam.scale + VH / 2) * DPR);
+      const d = ctx.getImageData(sx, sy, 1, 1).data; return [d[0], d[1], d[2]];
+    };
+    const sea = __hex(CC_LAND.SEA);
+    /* the tiles across the view */
+    const xs = []; for (let x = 0; x < W; x++) if ((x * TILE - cam.x) * cam.scale + VW / 2 >= 0 && ((x + 1) * TILE - cam.x) * cam.scale + VW / 2 <= VW) xs.push(x);
+    out.across = xs.length;
+    out.sameDeep = __near(sea, __hex('#3f9fd8'), 0);
+    /* open sea three tiles past the edge: the map's own deep water (beside a ripple, not on one) */
+    const far = [];
+    for (const x of xs) far.push(px(x * TILE + 3, (H + 3) * TILE + 30));
+    out.far = far.filter(c => __near(c, sea, 6)).length; out.farN = far.length; out.farC = far[0];
+    /* a beach at the edge throws its shallows out past it, as a coast inside the map does */
+    const beach = []; for (const x of xs) if (__lv(x - 1, H - 1) >= 1 && __lv(x, H - 1) >= 1 && __lv(x + 1, H - 1) >= 1) beach.push(x);
+    out.beach = beach.length;
+    const lum = c => c[0] + c[1] + c[2];
+    out.shallow = beach.filter(x => { const c = px(x * TILE + 3, H * TILE + 6); return __watery(c) && lum(c) > lum(sea) + 30; }).length;
+    out.deepOff = beach.filter(x => __near(px(x * TILE + 3, H * TILE + 44), sea, 8)).length;
+    /* and the sea has its ripples too */
+    let rip = 0;
+    for (const x of xs) for (let i = 0; i < TILE; i += 2) { const c = px(x * TILE + 24, (H + 3) * TILE + i); if (lum(c) > lum(sea) + 5) { rip++; break; } }
+    out.rip = rip;
+    /* the strips past the edge are small and kept: one row of tiles each */
+    out.strips = seaStrips.size;
+    out.thin = [...seaStrips.values()].every(c => Math.min(c.width, c.height) === TILE * 2);
+    simTime = st;
+    return out;
+  });
+  ck('past the map is the map\'s own deep water, not a blue of its own', E.sameDeep && E.far === E.farN, E);
+  ck('a beach at the edge has its shallows past it, then the deep (' + E.beach + ' tiles of beach)', E.beach > 3 && E.shallow === E.beach && E.deepOff === E.beach, E);
+  ck('the sea past the map ripples like the water on it', E.across >= 6 && E.rip === E.across, E);
+  ck('what is baked for it is a ring one tile wide, not whole chunks', E.strips >= 1 && E.thin, E);
+
   console.log('▶ hills: the seed\'s own height, few and broad, and every step gentle');
   /* v265: the owner found v264 "a little too dramatic, all the height
      differences", eighteen small hills a world and peaks on the rock. Now
