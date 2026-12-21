@@ -707,7 +707,14 @@ goes full height, and in a level the board steps aside (academy.css). Six
 rows: symbols (a second set behind +−), digits, letters, and ⌄ +− globe ‹
 space › ↵. Keys act on `pointerdown`, which is cancelled so the caret stays
 in the code, and each is felt there (`kbFeel` → `ccFeel("key")`, every step
-of a held ⌫ ‹ › too); ( and " pair and are stepped over, ↵ after `move(|)` finishes
+of a held ⌫ ‹ › too). Every point of the keys is a key (`kbKeyAt`, v270): a
+press in a gap — between keys or rows, beside the middle row, a third of the
+area — presses the nearest one; it used to be a press on nothing, which took
+the focus out of the code and put the keys away mid-word, and the next tap
+landed on ▶ or the tab bar. Chromium nudges a touch onto the nearest button
+by itself, so only an exact press (the mouse, in the suite) shows a gap.
+And whatever puts the keys away, a press where they stood is let go for the
+slide and a moment after (`S.shield`, `kbEat`); ( and " pair and are stepped over, ↵ after `move(|)` finishes
 the line, ⌫ in an indent goes back a step, and a tap under the last line
 is a tap on a new one (`tapBelow`). The globe key hands one focus to the
 phone's keyboard (a word in Hebrew in a `say("")`), which still goes

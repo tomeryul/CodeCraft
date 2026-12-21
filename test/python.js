@@ -400,9 +400,33 @@ const FINE = [
   await key('sym'); await key('+'); await key('sym');
   const SY = await pg.evaluate(() => ({ last: $('pyEdit').value.slice(-1), back: document.querySelector('#pyKb .kr-sym .k').dataset.k }));
   ck('+− flips the symbols row to its second set and back', SY.last === '+' && SY.back === '(', SY);
-  await key('hide'); await wait(450);
+  /* A third of the keys' area is gaps: between keys, between rows, the half
+     keys at the ends of the middle row. A press there was a press on
+     nothing — the focus left the code and the keys went away mid-word (v270,
+     the owner). Chromium nudges a touch onto the nearest button, which an
+     iPhone does not, so the press here is an exact one: the mouse's. */
+  const GP0 = await pg.evaluate(() => { const r = k => document.querySelector('#pyKb .k[data-k=\'' + k + '\']').getBoundingClientRect();
+    const q = r('q'), w = r('w'), a = r('a'); return { v0: $('pyEdit').value.length,
+      pts: [[(q.right + w.left) / 2, q.top + q.height / 2], [a.left - 6, a.top + a.height / 2], [a.left + a.width / 2, (q.bottom + a.top) / 2]] }; });
+  for (const [x, y] of GP0.pts) { await pg.mouse.click(x, y); await wait(40); }
+  const GP = await pg.evaluate(v0 => ({ typed: $('pyEdit').value.slice(v0), focus: document.activeElement.id, ckb: $('editor').classList.contains('ckb') }), GP0.v0);
+  ck('a press between two keys, between rows or beside the middle row presses the nearest key, and the keys stay up',
+    GP.typed === 'qaa' && GP.focus === 'pyEdit' && GP.ckb, GP);
+  /* whatever puts the keys away, the finger that was typing does not land on
+     what comes back from under them (▶, the chips, the tab bar) */
+  const KR = (await rcs(['pyKb'])).pyKb;
+  await pg.evaluate(() => { window.__hit = []; const f = e => window.__hit.push(e.type + ':' + (e.target.id || e.target.className || e.target.tagName));
+    document.addEventListener('pointerdown', f); document.addEventListener('click', f);
+    window.__hitOff = () => { document.removeEventListener('pointerdown', f); document.removeEventListener('click', f); }; });
+  await key('hide');
+  await pg.evaluate(() => { window.__hit.length = 0; });
+  await pg.mouse.click(195, KR[0] + 12); await pg.mouse.click(195, (KR[0] + KR[1]) / 2);
+  await wait(420);
   const HD = await pg.evaluate(() => ({ focus: document.activeElement.id, ckb: $('editor').classList.contains('ckb'), kb: getComputedStyle($('pyKb')).display, tabs: getComputedStyle($('tabs')).display }));
   ck('the hide key puts the keys away, down the way they came, and the tab bar is back', HD.focus !== 'pyEdit' && !HD.ckb && HD.kb === 'none' && HD.tabs !== 'none', HD);
+  const HIT = await pg.evaluate(() => { const h = window.__hit.slice(); window.__hitOff(); return h; });
+  ck('…and a press where they stood, as they go, reaches nothing under them', HIT.length === 0, HIT);
+  await wait(200);
   await tapCode(); await key('sys'); await wait(200);
   const GL = await pg.evaluate(() => ({ mode: $('pyEdit').getAttribute('inputmode'), focus: document.activeElement.id, ckb: $('editor').classList.contains('ckb') }));
   await pg.evaluate(() => $('pyEdit').blur()); await wait(300);

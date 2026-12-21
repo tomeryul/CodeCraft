@@ -667,13 +667,53 @@ function kbPress(k){
     if(S.caps)capsSet(false);
   }
 }
+/* Every point of the keys is a key. A phone's keyboard has no gaps: a
+   finger between two keys presses the nearer one. Here the gaps — between
+   the keys, between the rows, the half keys at the ends of the middle row
+   and the margins, a third of it all — were the keyboard's own background,
+   so a press there was a press on nothing: it took the focus out of the
+   code, the keys went away, and the next tap landed on whatever had been
+   under them (v270, the owner: "sometimes while typing it just
+   disappears"). Chromium nudges a touch onto the nearest button by itself,
+   so only an exact press (a mouse, in test/python.js) showed it; an
+   iPhone's touches land where the finger is. */
+function kbKeyAt(t,x,y){
+  const own=t&&t.closest&&t.closest(".k");
+  if(own)return own;
+  let best=null,bd=1e9;
+  kbEl.querySelectorAll(".k").forEach(b=>{
+    const r=b.getBoundingClientRect();
+    const dx=Math.max(r.left-x,0,x-r.right), dy=Math.max(r.top-y,0,y-r.bottom), d=dx*dx+dy*dy;
+    if(d<bd){bd=d;best=b;}
+  });
+  return best;
+}
+/* And whatever puts the keys away, the finger that was typing does not land
+   on what comes back from under them: for the slide and a moment after, a
+   press where the keys stood is let go (▶ and the chips ride down into that
+   place, the tab bar is under it). */
+const SHIELD_MS=250;
+function kbEat(e){
+  const sh=S.shield; if(!sh)return;
+  const now=performance.now(), click=e.type==="click";
+  if(now>(click?S.eat||0:sh.until))return;     // a click only after a press let go
+  const p=e.touches&&e.touches[0]||e.changedTouches&&e.changedTouches[0]||e;
+  if(!(p.clientX>=sh.l&&p.clientX<=sh.r&&p.clientY>=sh.t&&p.clientY<=sh.b))return;
+  if(!click)S.eat=now+700;
+  if(e.cancelable)e.preventDefault();
+  e.stopPropagation(); e.stopImmediatePropagation();
+}
 if(kbEl){
+  ["pointerdown","mousedown","click"].forEach(t=>window.addEventListener(t,kbEat,true));
+  window.addEventListener("touchstart",kbEat,{capture:true,passive:false});
   /* the key is pressed on the press — the finger is still on it, so it
-     lights and says itself above the finger — and the press is stopped
-     from taking the caret out of the code */
+     lights and says itself above the finger — and no press anywhere on the
+     keys takes the caret out of the code */
+  kbEl.addEventListener("mousedown",e=>e.preventDefault());
   kbEl.addEventListener("pointerdown",e=>{
-    const b=e.target.closest(".k"); if(!b||b.disabled)return;
     e.preventDefault();
+    if(kbEl.classList.contains("going"))return;   // on its way down: let it go
+    const b=kbKeyAt(e.target,e.clientX,e.clientY); if(!b||b.disabled)return;
     try{b.setPointerCapture(e.pointerId);}catch(_){}
     b.classList.add("down");
     const k=b.dataset.k;
@@ -693,7 +733,7 @@ if(kbEl){
   /* no double-tap zoom, no text selection, no callout on a held key. Not
      on the globe key: a phone shows its keyboard only for a tap, and a
      stopped touch is never one */
-  kbEl.addEventListener("touchstart",e=>{if(e.target.closest('.k:not([data-k="sys"])'))e.preventDefault();},{passive:false});
+  kbEl.addEventListener("touchstart",e=>{if(!e.target.closest('.k[data-k="sys"]'))e.preventDefault();},{passive:false});
   kbEl.addEventListener("contextmenu",e=>e.preventDefault());
   /* the globe key: the phone's keyboard, for this time in the field */
   kbEl.addEventListener("click",e=>{
@@ -747,7 +787,12 @@ function ckbShow(on){
   const ride=(desk?[tab,$("actionBar")]:[$("actionBar"),snipsEl]).filter(x=>x&&x.offsetParent);
   const y0=ride.map(x=>x.getBoundingClientRect().top);
   const flip=window.ccSizeFlip&&!ed.classList.contains("max")?ccSizeFlip:(f=>f());
-  if(!on)kbEl.classList.add("going");
+  if(!on){
+    kbEl.classList.add("going");
+    const r=kbEl.getBoundingClientRect(), css0=getComputedStyle(document.documentElement);
+    S.shield={l:r.left,r:r.right,t:r.top,b:r.bottom,
+      until:performance.now()+(parseFloat(css0.getPropertyValue("--dur-move"))||.28)*1000+SHIELD_MS};
+  }else S.shield=null;
   flip(()=>{
     ed.classList.toggle("ckb",on);
     if(on)ed.style.setProperty("--ckb-h",kbEl.offsetHeight+"px");
