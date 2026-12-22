@@ -101,21 +101,21 @@ function renderBuildBar(){
     buildCat=b.dataset.c;
     const first=DECOR.find(d=>d.cat===buildCat);
     if(first&&(!DECOR_BY[buildSel]||DECOR_BY[buildSel].cat!==buildCat))buildSel=first.id;
-    renderBuildBar();sfx(480,.03);
+    renderBuildBar();sfx("tap");
   }));
-  bar.querySelectorAll(".bb-item").forEach(b=>b.addEventListener("click",()=>{buildSel=b.dataset.d;renderBuildBar();sfx(560,.03);}));
+  bar.querySelectorAll(".bb-item").forEach(b=>b.addEventListener("click",()=>{buildSel=b.dataset.d;renderBuildBar();sfx("tap");}));
 }
 // place / remove a decor piece at a tapped tile (called from handleTap in build mode)
 function buildTap(tx,ty){
   const k=key(tx,ty), o=objects.get(k);
-  if(o&&o.type==="decor"){ decorRefund(o);objects.delete(k);burst(tx,ty,"sparkle");toast("↩️ Removed — resources refunded to the bank");sfx(300,.06);saveSoon();updateHud();renderBuildBar();return; }
+  if(o&&o.type==="decor"){ decorRefund(o);objects.delete(k);burst(tx,ty,"sparkle");toast("↩️ Removed — resources refunded to the bank");sfx("gone");saveSoon();updateHud();renderBuildBar();return; }
   if(o){ toast("🚫 That tile is taken — pick an empty spot.");return; }
   if(terrain[k]===T_WATER){ toast("🌊 Can't build on water.");return; }
   if(robots.some(r=>Math.round(r.rx)===tx&&Math.round(r.ry)===ty)){ toast("🤖 A robot is standing there.");return; }
   const d=DECOR_BY[buildSel]||DECOR[0];
-  if(!decorAfford(d)){ toast("😕 Need "+costStr(d)+" — send robots to gather & bank more!");sfx(200,.08);return; }
+  if(!decorAfford(d)){ toast("😕 Need "+costStr(d)+" — send robots to gather & bank more!");sfx("no");return; }
   decorPay(d);
   objects.set(k,{type:"decor",deco:d.id,em:d.em});
-  burst(tx,ty,"leaf");sfx(520,.05);saveSoon();updateHud();renderBuildBar();
+  burst(tx,ty,"leaf");sfx("brick");saveSoon();updateHud();renderBuildBar();
 }
 if($("buildBtn"))$("buildBtn").addEventListener("click",()=>toggleBuild());

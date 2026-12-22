@@ -24,7 +24,7 @@
 function ordersOpen(){
   renderOrders();
   $("orders").classList.add("open");
-  if(typeof sfx==="function")sfx(560,.04);
+  if(typeof sfx==="function")sfx("open");
 }
 function ordersClose(){$("orders").classList.remove("open");}
 

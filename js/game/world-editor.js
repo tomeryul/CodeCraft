@@ -116,7 +116,7 @@ function wedPickOpen(mode,b,fresh){
   p.classList.add("open");
   $("editor").classList.add("wpick");
   wedKeepInView(b);
-  if(typeof sfx==="function")sfx(520,.03);
+  if(typeof sfx==="function")sfx("open");
   /* the world coach's step 2 pointed at ＋; inside the picker it points at
      🚶 Walk To, the first block the journey asks for */
   if(typeof tutRepoint==="function")tutRepoint();

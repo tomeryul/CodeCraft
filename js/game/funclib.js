@@ -17,7 +17,7 @@ function funcSig(f){return (f.name||"?")+"("+((f.params||[]).join(", "))+")";}
 // bank the slot the editor is on (or the given one) into the library
 function saveFuncToLib(id){
   const r=R(), f=routineOf(r,id);
-  if(!f.body.length){toast("🔧 Function "+id+" is empty — write something in it first.");sfx(200,.06);return;}
+  if(!f.body.length){toast("🔧 Function "+id+" is empty — write something in it first.");sfx("no");return;}
   const lib=funcLib();
   if(lib.length>=FUNCLIB_MAX){toast("📚 Your library is full ("+FUNCLIB_MAX+"). Delete one first.");return;}
   const nm=prompt("Save function "+id+" as:", "my_"+id.toLowerCase());
@@ -30,7 +30,7 @@ function saveFuncToLib(id){
   if(at>=0)lib[at]=entry; else lib.push(entry);
   saveNow();
   toast("📚 Saved "+funcSig(entry)+" — use it in any world or minigame.");
-  sfx(760,.06);
+  sfx("save");
   renderFuncLib();
 }
 // copy a library entry into slot A or B, with fresh uids so editing it here can
@@ -44,7 +44,7 @@ function loadFuncFromLib(entryId,slot){
                     body:JSON.parse(JSON.stringify(e.body||[]))};
   reUid(routineOf(r,slot).body);
   edTarget=slot;
-  sfx(660,.06);
+  sfx("snap");
   toast("🔧 "+funcSig(e)+" loaded into "+slot+".");
   closeFuncLib();
   programChanged();
@@ -53,7 +53,7 @@ function deleteFuncFromLib(entryId){
   const lib=funcLib(), i=lib.findIndex(x=>x.id===entryId);
   if(i<0)return;
   if(!confirm("Delete “"+funcSig(lib[i])+"” from your library?"))return;
-  lib.splice(i,1);saveNow();sfx(300,.05);renderFuncLib();
+  lib.splice(i,1);saveNow();sfx("gone");renderFuncLib();
 }
 
 function renderFuncLib(){

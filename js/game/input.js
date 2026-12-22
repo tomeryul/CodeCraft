@@ -98,7 +98,7 @@ function handleTap(sx,sy){
     const nk=key(tx,ty), no=objects.get(nk);
     if(!no && ((movingObj.o.type==="bridge")?terrain[nk]===T_WATER:(terrain[nk]!==T_WATER))){
       objects.delete(movingObj.k);objects.set(nk,movingObj.o);
-      burst(tx,ty,"sparkle");toast("🚚 Moved!");sfx(600,.06);saveSoon();
+      burst(tx,ty,"sparkle");toast("🚚 Moved!");sfx("brick");saveSoon();
       movingObj=null;return;
     }
     toast(movingObj.o.type==="bridge"?"🌉 Bridges go on water.":"🚫 Pick an empty spot on land.");
@@ -119,7 +119,7 @@ function handleTap(sx,sy){
     });
     return best;
   })();
-  if(ri>=0){selRobot=ri;selBlock=null;elseSel=null;follow=true;updateChips();updateHud();updateFab();renderProgram();renderPy();toast("🤖 Selected "+robots[ri].name);sfx(500,.05);
+  if(ri>=0){selRobot=ri;selBlock=null;elseSel=null;follow=true;updateChips();updateHud();updateFab();renderProgram();renderPy();toast("🤖 Selected "+robots[ri].name);
     if(typeof robotHello==="function")robotHello(robots[ri]);return;}
   const o=objects.get(key(tx,ty));
   if(o&&PLAYER_BUILT[o.type]){openObjMenu(key(tx,ty),o,sx,sy);return;}
@@ -170,7 +170,7 @@ function openObjMenu(k,o,sx,sy){
   /* Origin first, then open: the measurement needs the menu at rest, and
      the growth has to know where it is growing from before it starts. */
   objMenuOrigin(m,sx,sy);
-  m.classList.add("open");sfx(500,.04);
+  m.classList.add("open");sfx("open");
 }
 $("objMove").addEventListener("click",()=>{
   const k=+$("objMenu").dataset.k, o=objects.get(k);
@@ -179,7 +179,7 @@ $("objMove").addEventListener("click",()=>{
 });
 $("objDelete").addEventListener("click",()=>{
   const k=+$("objMenu").dataset.k, o=objects.get(k);
-  if(o){objects.delete(k);burst(k%W,(k/W)|0,"stone");toast("🗑 Removed.");sfx(300,.06);saveSoon();}
+  if(o){objects.delete(k);burst(k%W,(k/W)|0,"stone");toast("🗑 Removed.");sfx("gone");saveSoon();}
   closeObjMenu();
 });
 $("objCancel").addEventListener("click",closeObjMenu);

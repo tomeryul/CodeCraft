@@ -188,12 +188,12 @@ function villageDrop(r,ax,ay){
     const give=Math.min(r.inv[res]||0,left[res]);
     if(give>0){r.inv[res]-=give;v.got[res]=(v.got[res]||0)+give;n+=give;}
   }
-  if(!n){r.blocked=true;if(typeof sfxIf==="function")sfxIf(r,180,.05);return 0;}
+  if(!n){r.blocked=true;if(typeof sfxIf==="function")sfxIf(r,"miss");return 0;}
   r.pop=1;
   if(typeof todayEv==="function")todayEv("site",null,n);   // 📜 today's tasks (today.js)
   if(typeof addPop==="function")addPop(ax,ay,"🏗️ +"+n);
   if(typeof burst==="function")burst(ax,ay,"stone");
-  if(typeof sfxIf==="function")sfxIf(r,620,.06);
+  if(typeof sfxIf==="function")sfxIf(r,"build");
   villageCheck();
   if(typeof updateHud==="function")updateHud();
   return n;
@@ -215,7 +215,7 @@ function villageFromBank(){
   if(n){
     if(typeof todayEv==="function")todayEv("site",null,n);
     if(typeof ccFeel==="function")ccFeel("commit");
-    if(typeof sfx==="function")sfx(620,.06);
+    if(typeof sfx==="function")sfx("bank");
     const k=villageSiteKey(); if(k>=0&&typeof burst==="function")burst(k%W,(k/W)|0,"stone");
     if(!villageCheck())toast("🏦 "+n+" from the bank went to the build site.");
     if(typeof updateHud==="function")updateHud();
@@ -299,7 +299,7 @@ function villageCheck(){
      the player is inside a level */
   villageCele(overnight,"village:"+st.id,()=>{
     if(typeof confetti==="function")confetti();
-    if(typeof sfx==="function"){sfx(660,.1);sfx(880,.1,.12);sfx(1320,.14,.24);}
+    if(typeof sfx==="function"){sfx("build");sfx("level",{at:.5});}
     if(typeof ccFeel==="function")ccFeel("success");
     if(window.CC_EXTRAS)CC_EXTRAS.celebrate(st.em,done?"VILLAGE COMPLETE!":"BUILT!",st.name,
       '<span>'+st.perk+'</span>'+(typeof powerGiftHTML==="function"?powerGiftHTML(st.id):""),
@@ -519,7 +519,7 @@ function villageSec(){
   const on=(id,fn)=>{const b=sec.querySelector("#"+id); if(b)b.addEventListener("click",fn);};
   sec.querySelectorAll(".vil-dot[data-i]").forEach(b=>b.addEventListener("click",()=>{
     vilSel=+b.dataset.i;
-    if(typeof sfx==="function")sfx(520,.03);
+    if(typeof sfx==="function")sfx("tap");
     villageLive(true);
   }));
   on("vilNext",()=>{
@@ -678,7 +678,7 @@ function villageCardOpen(i,sx,sy){
     Math.max(0,Math.min(r.width,sx-r.left))+"px "+Math.max(0,Math.min(r.height,sy-r.top))+"px":"50% 100%";
   if(!was)el.classList.add("open");
   vcAim(i,r);
-  if(typeof sfx==="function")sfx(560,.04);
+  if(typeof sfx==="function")sfx("open");
   return true;
 }
 /* the camera glides so the building sits in the middle of the world that

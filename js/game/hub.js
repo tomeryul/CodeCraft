@@ -153,7 +153,7 @@ function hubOpen(tab){
   hubRender();
   hub.classList.add("open");
   if(was&&from!==hubTab)hubStep(TAB_ORDER.indexOf(hubTab)>TAB_ORDER.indexOf(from)?1:-1);
-  if(has("sfx"))sfx(560,.04);
+  if(has("sfx"))sfx("open");
 }
 function hubStep(dir){
   const hub=$("hub"), el=$("hubBody");
@@ -202,7 +202,7 @@ function createGate(el){
     '<p>It opens when your robots build:</p>'+
     '<span class="pw-bld"><span aria-hidden="true">'+b.em+'</span><span>'+esc(b.name)+'</span></span>'+
     '<button type="button">🏘️ How to get there</button>';
-  w.querySelector("button").addEventListener("click",()=>{ if(has("sfx"))sfx(620,.035); powerLocked("create"); });
+  w.querySelector("button").addEventListener("click",()=>{ if(has("sfx"))sfx("tap"); powerLocked("create"); });
   el.appendChild(w);
 }
 
@@ -285,7 +285,7 @@ function hubRender(){
         '<span class="ht-foot"><i class="ht-tag">'+esc(t.tag||"")+'</i>'+
         (m&&m!=="null"?'<i class="ht-n">'+esc(m)+'</i>':'')+'</span>'));
       b.addEventListener("click",()=>{
-        if(has("sfx"))sfx(620,.035);
+        if(has("sfx"))sfx("tap");
         if(gate){powerLocked(shut);return;}
         if(t.go)t.go(); else hubPage(t.page);
       });

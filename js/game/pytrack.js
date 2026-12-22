@@ -251,7 +251,7 @@ function pyTrackSolved(proj){
      opens the next board without leaving this one first */
   if(mgRobot){player.projPrograms[proj.id]=packProg(mgRobot);if(typeof pyStash==="function")pyStash(proj.id,mgRobot);}
   if(first&&proj.xp)addXP(proj.xp);
-  confetti();sfx(760,.08);sfx(1040,.09,.09);
+  confetti();sfx("win");
   /* after the last lesson, the first one still to do — if there is one */
   const i=pyTrackIndex(proj.id), st=mgState;
   const nx=i+1<PY_TRACK.length?i+1:PY_TRACK.findIndex(t=>!player.pyTrack[t.id]), next=PY_TRACK[nx];

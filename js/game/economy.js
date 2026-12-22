@@ -89,8 +89,7 @@ function marketTick(){
     m.wantAt=now+MKT_WANT_MS;
     const pick=MKT_RES.filter(k=>k!==m.want);
     m.want=pick[Math.floor(Math.random()*pick.length)];
-    worldNews("📈 The market now wants "+RES[m.want].em+" most — worth "+priceOf(m.want)+" 🪙 each!",false,30000);
-    sfx(700,.06);sfx(900,.06,.08);
+    worldNews("📈 The market now wants "+RES[m.want].em+" most — worth "+priceOf(m.want)+" 🪙 each!",false,30000,"news");
   }
   orderTick();
   eventTick();
@@ -133,8 +132,7 @@ function newOrder(){
   let reward=0;for(const k in need)reward+=need[k]*priceOf(k);
   reward=Math.round(reward*(bulk?2.1:1.7))+40;   // hauling is paid for
   m.order={need,got:{},until:now+ORDER_MS,reward,shape,at:now};
-  worldNews("📋 New order! "+orderText(m.order)+" → "+reward+" 🪙",true,90000);
-  sfx(660,.08);sfx(880,.08,.1);
+  worldNews("📋 New order! "+orderText(m.order)+" → "+reward+" 🪙",true,90000,"order");
 }
 function orderText(o){
   return Object.keys(o.need).map(k=>RES[k].em+" "+(o.got[k]||0)+"/"+o.need[k]).join("  ");
@@ -161,7 +159,7 @@ function orderCredit(res,n){
       if(window.CC_EXTRAS)CC_EXTRAS.celebrate("📋","ORDER FILLED!","+"+o.reward+" 🪙  +1 ⚡",
         "Delivered before the clock ran out — that is what a fast program buys you.","Nice! 🎉");
       else bigToast("📋 Order filled! +"+o.reward+" 🪙");
-      confetti();sfx(880,.1);sfx(1320,.12,.12);
+      confetti();sfx("done");
     },Infinity,true);
     setTimeout(()=>{if(market&&!market.order)newOrder();},4000);
   }
@@ -223,14 +221,12 @@ function startRush(){
   const m=marketReady();
   const res=MKT_RES[Math.floor(Math.random()*MKT_RES.length)];
   m.event={kind:"rush",res,until:now+RUSH_MS};
-  worldNews("📣 "+RES[res].em+" RUSH! Prices spiked to "+priceOf(res)+" 🪙 for a minute — send everyone!",true,50000);
-  sfx(880,.09);sfx(1180,.1,.1);
+  worldNews("📣 "+RES[res].em+" RUSH! Prices spiked to "+priceOf(res)+" 🪙 for a minute — send everyone!",true,50000,"news");
 }
 function startNight(){
   const m=marketReady();
   m.event={kind:"night",until:now+NIGHT_MS};
-  worldNews("🌙 Nightfall — everything costs more energy, but 💎 crystal is precious. Watch for 😴 tired!",true,60000);
-  sfx(300,.12);
+  worldNews("🌙 Nightfall — everything costs more energy, but 💎 crystal is precious. Watch for 😴 tired!",true,60000,"dusk");
 }
 // a rich seam appears somewhere near home AND announces itself on the 📻
 // noticeboard, so a fleet with 📻 Go To Call reacts to it without you touching
@@ -253,8 +249,7 @@ function startLode(){
   const c=spots[0];
   m.event={kind:"lode",res:NODE_YIELD[type],until:now+LODE_MS,x:c.x,y:c.y,spots};
   if(typeof radioPost==="function")radioPost(type==="rock"?"rock":type,c.x,c.y,-1,0);
-  worldNews("💎 A rich "+(OBJ_EM[type]||"")+" seam surfaced — it is on the 📻 team channel for "+Math.round(LODE_MS/1000)+"s!",true,LODE_MS-5000);
-  sfx(760,.09);sfx(1040,.1,.1);
+  worldNews("💎 A rich "+(OBJ_EM[type]||"")+" seam surfaced — it is on the 📻 team channel for "+Math.round(LODE_MS/1000)+"s!",true,LODE_MS-5000,"news");
 }
 function clearLode(e){
   for(const s of (e.spots||[])){
@@ -362,7 +357,7 @@ $("ticker").addEventListener("click",e=>{
   const el=$("ticker");
   const opening=!el.classList.contains("open");
   el.classList.toggle("open");
-  if(typeof sfx==="function")sfx(520,.03);
+  if(typeof sfx==="function")sfx("tap");
   renderMarket();
   /* The grow goes on the panel THIS tap created, not on .tk-panel in the
      stylesheet: the ticker rewrites its own markup once a second, so a

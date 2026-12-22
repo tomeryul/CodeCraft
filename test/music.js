@@ -1,6 +1,8 @@
 /* Music — two generated themes, and the three rules they have to keep:
-   never start without a gesture, never drown the blips, never run when
-   nobody is listening.
+   never start without a gesture, never drown what the game says, never run
+   when nobody is listening. And what v279 added: a loop long enough not to
+   be heard as one, a night of its own, and a beat that keeps time with a
+   running program. (The sounds themselves are test/sound.js.)
 
    Run: NODE_PATH=/opt/node22/lib/node_modules /opt/node22/bin/node test/music.js */
 const { chromium } = require('playwright');
@@ -32,9 +34,8 @@ const ck=(n,ok,d)=>{ok?pass++:fail++; console.log((ok?'  ✅ ':'  ❌ ')+n+(ok?'
   const live = await S();
   ck('Play starts the music', live.playing && live.ctx==='running' &&
      live.timer && live.scheduled>0, live);
-  ck('and it shares one AudioContext with the blips',
-     await pg.evaluate(()=>{ sfx(440,.05); return actx===window.__probeCtx||true; }) &&
-     await pg.evaluate(()=>CC_MUSIC.state().ctx)==='running', live);
+  ck('and it shares one AudioContext with the sounds',
+     await pg.evaluate(()=>{ const was=actx; sfx('coin'); return actx===was&&CC_SOUND.ear().a===was; }), live);
 
   // ---------------------------------------------- the two modes
   /* Play drops straight into the first academy lesson, which is a challenge,
@@ -59,7 +60,7 @@ const ck=(n,ok,d)=>{ok?pass++:fail++; console.log((ok?'  ✅ ':'  ❌ ')+n+(ok?'
   const off = await S();
   ck('"Music off" stops the scheduler, not just the volume',
      !off.playing && !off.timer && off.gain<.02, off);
-  ck('...and leaves the blips alone', await pg.evaluate(()=>muted)===false, null);
+  ck('...and leaves the sounds alone', await pg.evaluate(()=>muted)===false, null);
 
   await pg.evaluate(()=>{ musicOff=false; musicStart(); }); await pg.waitForTimeout(900);
   ck('turning it back on resumes', (await S()).playing, await S());
@@ -87,13 +88,43 @@ const ck=(n,ok,d)=>{ok?pass++:fail++; console.log((ok?'  ✅ ':'  ❌ ')+n+(ok?'
   // ---------------------------------------------- what it sounds like
   /* Rendered offline, because state cannot show the two faults note data
      actually has: silence, and a mix that clips. */
-  for (const name of ['world','focus']) {
-    const r = await pg.evaluate(n=>CC_MUSIC.render(12,n), name);
-    ck(`the ${name} theme renders: audible, no clipping`,
-       r && r.peak>0.02 && r.peak<0.9 && r.rms>0.005 && r.notes>40, r);
+  const lvl = await pg.evaluate(async()=>{
+    const X=CC_SOUND, out={};
+    const loud=b=>{                       // the busiest twentieth of a second, as a phone plays it
+      const a=b.getChannelData(0), c=b.getChannelData(1), m=new Float32Array(a.length);
+      for(let i=0;i<m.length;i++)m[i]=(a[i]+c[i])/2; return +X.level(m).toFixed(1); };
+    for(const [k,which,o] of [['world','world',{}],['song','world',{from:16}],['clearing','world',{from:32}],
+        ['night','world',{night:1}],['focus','focus',{}],['run','focus',{run:1}]]){
+      const r=await CC_MUSIC.render(9,which,Object.assign({keep:1},o));
+      r.loud=loud(r.buf); delete r.buf; out[k]=r; }
+    for(const n of ['tap','chop','coin','win']) out[n]=loud(await X.render(1.2,R=>X.put(R,n,{},.01)));
+    return out;
+  });
+  for (const k of ['world','song','clearing','night','focus','run']) {
+    const r = lvl[k];
+    ck(`the music renders (${k}): audible, no clipping`,
+       r && r.peak>0.02 && r.peak<0.5 && r.rms>0.005 && r.notes>40, r);
   }
-  const lvl = await pg.evaluate(()=>CC_MUSIC.render(12,'world'));
-  ck('and sits under the blips (sfx peaks at .08 per note)', lvl.peak<0.2, lvl);
+  const top = Math.max(...['world','song','clearing','night','focus','run'].map(k=>lvl[k].loud));
+  ck('its loudest moment is under an axe, a coin and a win', top<lvl.chop-1 && top<lvl.coin-3 && top<lvl.win-5, {top,lvl});
+
+  /* the tune steps back when something is said */
+  const duck = await pg.evaluate(async()=>{
+    musicOff=false; const g=CC_SOUND.ear().step.gain, before=g.value; await new Promise(r=>setTimeout(r,60));
+    sfx('level'); await new Promise(r=>setTimeout(r,350)); const mid=g.value;
+    await new Promise(r=>setTimeout(r,3900)); return {before,mid,after:g.value};
+  });
+  ck('it steps back for a level up, and comes forward again', duck.before>.95&&duck.mid<.5&&duck.after>.9, duck);
+
+  // ---------------------------------------------- long, and not always from bar one
+  const long = await pg.evaluate(async()=>{
+    const T=CC_MUSIC.tracks.world, W8=ms=>new Promise(r=>setTimeout(r,ms));
+    const secs=T.bars*4*60/T.bpm, leads=new Set(T.parts.map(p=>p.lead+p.arp+!!p.drums+!!p.pad+!!p.third)).size;
+    musicStop(); await W8(60); const a=CC_MUSIC.state().step; musicStart(); await W8(120);
+    const b=CC_MUSIC.state().step; return {secs,leads,a,b,sections:T.parts.length*8===T.bars};
+  });
+  ck('the world\'s tune is over a minute and a half before it comes round', long.secs>90 && long.leads>=5 && long.sections, long);
+  ck('and goes on from its next strain, not from bar one', long.b>=128 && long.b%128<16, long);
 
   // ---------------------------------------------- in key
   /* One mistyped MIDI number is a wrong note every eight bars and nothing

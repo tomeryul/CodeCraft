@@ -399,7 +399,7 @@ async function shareLevel(entry){
   /* the same sieve a published name goes through; a level is for a
      friend, but a name is still the one thing in it a child typed */
   const bad=has("nameOk")?nameOk(entry.name):null;
-  if(bad){toast("✏️ "+bad);if(has("sfx"))sfx(200,.06);return;}
+  if(bad){toast("✏️ "+bad);if(has("sfx"))sfx("no");return;}
   if(entry.desc&&!textOk(entry.desc)){toast("✏️ Names can't contain links, contact details or long numbers.");return;}
   let url;
   try{url=await shareLink(entry);}catch(_){url=null;}
@@ -407,7 +407,7 @@ async function shareLevel(entry){
   const code=url.slice(url.indexOf("#"+KEY+"=")+KEY.length+2);
   if(code.length>MAX_CODE){
     toast("📏 This level is too big for a link. Try fewer inputs or fewer levels.");
-    if(has("sfx"))sfx(200,.06);
+    if(has("sfx"))sfx("no");
     return;
   }
   const qr=window.ccQRSvg?ccQRSvg(url,"A code to scan for this level"):null;
@@ -421,7 +421,7 @@ async function shareLevel(entry){
     sendRow(c,{text:say("🤖 Can you solve the level I made in CodeCraft?"),url});
     c.appendChild(el("p","sh-priv","Only the level goes in the link: not your name, not your account."));
   },"Send to a friend");
-  if(has("sfx"))sfx(660,.05);
+  if(has("sfx"))sfx("open");
 }
 /* From the designer: the level is saved first (all three kinds have their
    own Save, which also refuses an unproven level and says why), and the
@@ -430,7 +430,7 @@ async function shareLevel(entry){
 function shareFromCreator(){
   if(typeof mgState==="undefined"||!mgState||!mgState.creator)return;
   const bad=has("nameOk")?nameOk(mgState.proj.name):null;
-  if(bad){toast("\u270F\uFE0F "+bad);if(has("sfx"))sfx(200,.06);return;}
+  if(bad){toast("\u270F\uFE0F "+bad);if(has("sfx"))sfx("no");return;}
   const before=new Set(player.myChallenges||[]);
   const t=window.toast; let said=null;
   window.toast=m=>{said=m;};

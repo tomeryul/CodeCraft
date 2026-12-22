@@ -553,7 +553,9 @@ window.T3Act=function(st,b){
   const did=T3.act(sc,b.t);
   rb.z=T3.hAt(sc,rb.x,rb.y);
   if(did===null)return false;
-  if(did)sfx(b.t==="build"?430:b.t==="jump"?640:520,.04); else sfx(185,.05);
+  /* a step has the program's own note (sound.js), so only the rest says more */
+  if(!did)sfx("bump");
+  else if(b.t!=="move")sfx(b.t==="build"?"brick":b.t==="dig"?"dig":"hop",b.t==="build"||b.t==="dig"?{at:.15}:null);
   return true;
 };
 

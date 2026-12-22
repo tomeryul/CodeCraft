@@ -227,7 +227,12 @@ function nativeInit(){
     App.addListener("backButton",()=>{ if(!nativeBack())App.exitApp(); });
     // a home-button press is the most likely moment to lose the app, so
     // flush rather than wait out the autosave interval
-    App.addListener("appStateChange",s=>{ if(s&&!s.isActive&&typeof saveNow==="function")saveNow(); });
+    // and a phone call that was declined never hides the page, so it is
+    // here that a silenced speaker is noticed (js/game/sound.js, `back`)
+    App.addListener("appStateChange",s=>{
+      if(s&&!s.isActive&&typeof saveNow==="function")saveNow();
+      if(s&&s.isActive)CC_SOUND.back();
+    });
   }
   const SB=nativePlugin("StatusBar");
   if(SB&&SB.setStyle)SB.setStyle({style:"DARK"}).catch(()=>{});

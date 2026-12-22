@@ -114,7 +114,7 @@ function pwOpen(build,label){
   document.addEventListener("keydown",pwKey,true);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{ if(pwDlg===o)o.classList.add("on"); }));
   const first=c.querySelector(".pw-go")||x; try{first.focus({preventScroll:true});}catch(_){}
-  if(typeof sfx==="function")sfx(300,.05);
+  if(typeof sfx==="function")sfx("open");
   return o;
 }
 function pwBtn(c,cls,em,txt,fn){
@@ -259,7 +259,7 @@ function powerSheet(){
   powerHead();
   if(typeof renderQuests==="function")renderQuests();
   $("quests").classList.add("open");
-  if(typeof sfx==="function")sfx(560,.04);
+  if(typeof sfx==="function")sfx("open");
 }
 /* the top of the sheet: the report while it is new, then the night shift */
 function powerCard(el){

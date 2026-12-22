@@ -242,7 +242,7 @@ function shop(){
   const x=document.createElement("button");
   x.className="iconbtn x";x.textContent="✕";
   x.title="Exit to the world";x.setAttribute("aria-label","Exit to the world");
-  x.addEventListener("click",()=>{close();if(has("sfx"))sfx(430,.05);});
+  x.addEventListener("click",()=>{close();if(has("sfx"))sfx("back");});
 
   const sz=document.createElement("button");
   sz.className="iconbtn size";

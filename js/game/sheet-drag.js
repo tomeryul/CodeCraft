@@ -364,7 +364,7 @@ function begin(e,sheet){
     }else if(half<h&&landing>half/2&&resize(sheet,vel)){
       ccHaptic("commit");
     }else{
-      if(typeof sfx==="function"&&y>20)sfx(430,.03);
+      if(typeof sfx==="function"&&y>20)sfx("tap");
       settle(sheet,0,vel,()=>clearY(sheet));
     }
   }

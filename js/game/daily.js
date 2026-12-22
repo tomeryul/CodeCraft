@@ -172,7 +172,7 @@ function daySolved(proj){
   if(pay){coins+=pay;if(typeof coinFlash==="function")coinFlash();}
   if(xp)addXP(xp);
   if(pay||xp)card+='<span class="star-pay">+'+pay+" 🪙"+(xp?" +"+xp+" ⭐":"")+"</span>";
-  sfx(760,.08);sfx(1040,.09,.09);
+  sfx("win");
   confetti();updateHud();saveNow();
   starsLine();
   mgWinCard("🧩","SOLVED!",DAY_NAME,card,"Nice! 🎉",{alt:"📤 Send to a friend",onClose:why=>{
@@ -226,7 +226,7 @@ function daySend(date){
     ccShare.sendRow(c,{text:dayMessage(date),url,copy:dayMessage(date)+"\n"+url});
     c.appendChild(el("p","sh-priv","Only the date and your number of blocks go in the link."));
   },"Send to a friend");
-  sfx(660,.05);
+  sfx("open");
 }
 /* one arriving (share.js reads the address and calls back) */
 function dayArrive(d,isNewPlayer){

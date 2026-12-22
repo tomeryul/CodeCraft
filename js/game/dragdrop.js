@@ -64,7 +64,7 @@ function beginDrag(b,row,x,y,pid){
   dragCtx.clone=clone;
   dragCtx.host.wrap.classList.add("dragging");
   if(typeof ccFeel==="function")ccFeel("snap");   // it came loose in your fingers
-  sfx(600,.04);
+  sfx("pick");
   dragMove(x,y);
 }
 function dragMove(x,y){
@@ -124,7 +124,7 @@ function dragEnd(x,y){
   ctx.host.list.querySelectorAll(".blk.dz-into").forEach(el=>el.classList.remove("dz-into"));
   ctx.host.wrap.classList.remove("dragging");
   dragCtx=null;
-  if(t){moveBlock(ctx.uid,t.mode,t.uid);sfx(780,.05);
+  if(t){moveBlock(ctx.uid,t.mode,t.uid);CC_SOUND.blockSound(byUid(curList(),ctx.uid));
     if(typeof ccFeel==="function")ccFeel("snap");}  // and it landed
   else renderProgram();
 }
@@ -164,7 +164,7 @@ $("copyBlk").addEventListener("click",()=>{
   if(!selBlock)return;
   blkClip=JSON.parse(JSON.stringify(selBlock));   // deep copy incl. any nested blocks
   updatePasteBtn();
-  sfx(700,.05);
+  sfx("copy");
   toast("📋 Copied "+(DEFS[selBlock.t]?DEFS[selBlock.t].lbl:"block"));
 });
 $("pasteBlk").addEventListener("click",()=>{
@@ -180,7 +180,7 @@ $("pasteBlk").addEventListener("click",()=>{
   else curList().push(copy);
   selBlock=copy;elseSel=null;
   programChanged();
-  sfx(820,.05);
+  sfx("snap");
 });
 updatePasteBtn();
 $("delBlk").addEventListener("click",()=>{

@@ -96,7 +96,7 @@ function makerOpen(slot,id){
   $("style").classList.remove("open");
   renderMaker();
   $("maker").classList.add("open");
-  if(typeof sfx==="function")sfx(600,.04);
+  if(typeof sfx==="function")sfx("open");
 }
 /* Two ways out, and they mean what they mean everywhere else in the app:
    ‹ Back is one step, which from here is Style; ✕ is out to the world, and
@@ -113,7 +113,7 @@ function makerExit(){
 function makerWideToggle(){
   mkWide=!mkWide;
   mkWideApply();
-  if(typeof sfx==="function")sfx(mkWide?600:520,.04);
+  if(typeof sfx==="function")sfx(mkWide?"on":"off");
   /* the canvas changed size under its own backing store */
   requestAnimationFrame(mkDraw);
 }
@@ -596,7 +596,7 @@ function mkLNum(host,key,list,k,prop,tip,dot){
     rng.value=next;
     mkDraw(); mkCodeRefresh(); mkInsRefresh();
     if(settle){
-      if(typeof sfx==="function")sfx(620,.02);
+      if(typeof sfx==="function")sfx("tap");
       if(typeof feCheck==="function"&&feCheck())mkRender();
     }
   };
@@ -615,7 +615,7 @@ function mkLNum(host,key,list,k,prop,tip,dot){
   rng.setAttribute("aria-label",prop||f.prop);
   rng.addEventListener("input",()=>write(+rng.value,false));
   rng.addEventListener("change",()=>{
-    if(typeof sfx==="function")sfx(620,.02);
+    if(typeof sfx==="function")sfx("tap");
     if(typeof feCheck==="function"&&feCheck())mkRender();
   });
   box.appendChild(rng);
@@ -645,7 +645,7 @@ function mkLKw(host,key,list,k,prop,tip,labels){
     b.addEventListener("click",()=>{
       if(CC_WEAR.field(list[0],k)===i)return;
       for(const q of list)q[k]=i;
-      if(typeof sfx==="function")sfx(660,.03);
+      if(typeof sfx==="function")sfx("tap");
       mkRender();
     });
     box.appendChild(b);
@@ -854,7 +854,7 @@ function mkAddPart(){
   mkParts.push(mkBox(host?{pin:host.pid}:null));
   mkSel=mkParts.length-1;
   mkRender();
-  if(typeof sfx==="function")sfx(660,.04);
+  if(typeof sfx==="function")sfx("snap");
 }
 /* the boxes held inside one box, however deep */
 function mkDescend(pid,acc){
@@ -946,7 +946,7 @@ function mkBuildUI(body){
   btn("Delete","danger",()=>{
     mkOrphan(mkParts[mkSel].pid);
     mkParts.splice(mkSel,1); mkSel=Math.min(mkSel,mkParts.length-1); mkRender();
-    if(typeof sfx==="function")sfx(360,.05);
+    if(typeof sfx==="function")sfx("gone");
   });
   body.appendChild(acts);
 
@@ -979,7 +979,7 @@ function mkNestInto(pid,cls){
   }
   mkSel=mkParts.findIndex(q=>q.cls===cls);
   mkRender();
-  if(typeof sfx==="function")sfx(680,.04);
+  if(typeof sfx==="function")sfx("snap");
 }
 
 /* A copy shares the class, so it shares the rule — and it takes whatever is
@@ -1003,7 +1003,7 @@ function mkCopyPart(at){
   }
   mkSel=mkParts.indexOf(c);
   mkRender();
-  if(typeof sfx==="function")sfx(720,.04);
+  if(typeof sfx==="function")sfx("copy");
 }
 
 /* Drag inside the selected box to move it; drag its corner grip to resize.
@@ -1122,7 +1122,7 @@ function mkNudge(d){
   for(const p of list)p[mkVal.k]=next;
   mkDraw(); mkCodeRefresh(); mkInsRefresh();
   if(typeof feCheck==="function"&&feCheck())mkRender();
-  if(typeof sfx==="function")sfx(620,.02);
+  if(typeof sfx==="function")sfx("tap");
 }
 function mkInsRefresh(){
   const v=$("mkInsVal"); if(!v||!mkVal)return;
@@ -1342,7 +1342,7 @@ function mkFocusOn(cls){
   const at=mkParts.findIndex(p=>p.cls===cls);
   if(at>=0)mkSel=at;
   mkRender();
-  if(typeof sfx==="function")sfx(640,.04);
+  if(typeof sfx==="function")sfx("tap");
 }
 function mkFocusOff(){ mkFocus=null; mkVal=null; mkRender(); }
 
@@ -1365,7 +1365,7 @@ function mkSave(){
   if(r)r[mkSlot]=mkId;
   saveSoon();
   if(typeof feCheck==="function")feCheck();
-  if(typeof sfx==="function"){sfx(700,.07);sfx(940,.08,.09);}
+  if(typeof sfx==="function"){sfx("save");}
   toast("🎨 "+nm+" is yours!");
   makerClose();
 }
@@ -1379,7 +1379,7 @@ function mkDelete(){
   robots.forEach(r=>{ if(r.hat===mkId)r.hat=null;
     if(r.outfit===mkId)r.outfit=null; if(r.shoes===mkId)r.shoes=null; });
   saveSoon();
-  if(typeof sfx==="function")sfx(360,.08);
+  if(typeof sfx==="function")sfx("gone");
   makerClose();
 }
 

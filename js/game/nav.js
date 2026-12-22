@@ -52,7 +52,7 @@ function closeAll(){
 function navHome(){
   if(typeof mgState!=="undefined"&&mgState&&has("mgExit"))mgExit(false);
   closeAll();
-  if(has("sfx"))sfx(430,.05);
+  if(has("sfx"))sfx("back");
 }
 
 /* Back: exactly one step. Inside a challenge that is the page the
@@ -66,16 +66,16 @@ function navBack(){
      class — so the step before Style is dropping that filter. */
   if($("maker")&&$("maker").classList.contains("open")){
     if(typeof mkFocus!=="undefined"&&mkFocus!=null&&has("renderMaker")){
-      mkFocus=null; renderMaker(); if(has("sfx"))sfx(500,.04); return;
+      mkFocus=null; renderMaker(); if(has("sfx"))sfx("back"); return;
     }
-    if(has("makerClose")){ makerClose(); if(has("sfx"))sfx(500,.04); return; }
+    if(has("makerClose")){ makerClose(); if(has("sfx"))sfx("back"); return; }
   }
   /* in the same task as the close, so the menu takes the page's place
      instead of rising after it has sunk (see swap below) */
   swapBack=true;
   closeAll();
   if(has("hubOpen"))hubOpen();
-  if(has("sfx"))sfx(500,.04);
+  if(has("sfx"))sfx("back");
 }
 
 /* A tab: its page, from wherever you are, in one step. From another tab's

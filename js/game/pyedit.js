@@ -447,7 +447,7 @@ bar(snipsEl,b=>{
   else if(s==="out")shift(-1);
   else if(s==="def")addDef();
   else addLine(chipLine(s));
-  if(typeof sfx==="function")sfx(440,.04);
+  if(typeof sfx==="function")sfx("snap");
 });
 /* A chip's line goes after the line the caret is on — one step deeper if
    that line opens a loop — or onto the caret's line if it is empty. */
@@ -1106,7 +1106,7 @@ window.pyHold=function(){
   if(typeof setTab==="function")setTab("python");
   S.err=p.err; S.shown=true;
   paint(); goTo(p.err);
-  if(typeof sfx==="function")sfx(200,.08);
+  if(typeof sfx==="function")sfx("no");
   if(typeof ccFeel==="function")ccFeel("error");
   return true;
 };

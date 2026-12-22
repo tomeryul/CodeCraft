@@ -308,7 +308,7 @@ function nightCheck0(away,from){
     if(typeof updateHud==="function")updateHud();
     if(typeof updateChips==="function")updateChips();
     if(typeof saveSoon==="function")saveSoon();
-    whenCalm("night:report",()=>nightShow(),Infinity,true,400);
+    whenCalm("night:report",()=>{sfx("dawn");nightShow();},Infinity,true,400);
     flush();                             // behind the report, in the order they came
   });
   return true;
@@ -464,7 +464,7 @@ function nightCollect(){
   const n=nightState(); n.seen=1;
   if(typeof coinFlash==="function")coinFlash();
   if(typeof ccFeel==="function")ccFeel("success");
-  if(typeof sfx==="function"){sfx(660,.08);sfx(990,.1,.1);}
+  if(typeof sfx==="function"){sfx("done");}
   if(typeof saveSoon==="function")saveSoon();
   if(typeof pwSync==="function")pwSync();
   $("quests").classList.remove("open");

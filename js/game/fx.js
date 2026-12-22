@@ -1,5 +1,4 @@
 "use strict";
-/* ---------------- toasts & sfx ---------------- */
 /* ---------------- toasts ----------------
    Two rules, both learned the hard way: never stack the SAME line twice, and
    never let more than a few on screen at once. Removing eight decorations in
@@ -118,7 +117,9 @@ function whenCalm(key,run,ttl,reward,gap){
 /* News is about the world, so it leaves when the world is covered: a
    toast that arrived in the world does not stay on over the page that
    opened after it, where it sat on the page's title (design-audit bug 2). */
-function worldNews(t,big,ttl){ whenCalm("n:"+t,()=>{ (big?bigToast:toast)(t); newsMark(t,big); },ttl,false,big?3000:1100); }
+/* `snd` is its sound, and it waits with it: an order that came up inside a
+   level used to ring there, about nothing the player could see */
+function worldNews(t,big,ttl,snd){ whenCalm("n:"+t,()=>{ if(snd)sfx(snd); (big?bigToast:toast)(t); newsMark(t,big); },ttl,false,big?3000:1100); }
 function newsMark(t,big){
   const box=$("toasts"); if(!box)return;
   const d=big?box.querySelector(".toast.big:last-child")||[...box.querySelectorAll(".toast.big")].pop()
@@ -207,17 +208,3 @@ function edgeFadeWire(){ ["boardTab","programWrap","palette","designTab","pyTab"
   ["robotChips","chips","routineTabs","pySnips","pyKeys"].forEach(id=>edgeFade($(id),"x")); }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",edgeFadeWire);
 else edgeFadeWire();
-
-let actx=null;
-function sfx(freq,dur,delay){
-  if(muted)return;
-  try{
-    if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();
-    const t=actx.currentTime+(delay||0);
-    const o=actx.createOscillator(),g=actx.createGain();
-    o.type="triangle";o.frequency.value=freq;
-    g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+dur+.02);
-    o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+dur+.05);
-  }catch(_){}
-}
-function sfxIf(r,f,d){if(robots[selRobot]===r)sfx(f,d);}

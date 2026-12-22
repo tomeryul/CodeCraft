@@ -89,7 +89,7 @@ function feCheck(){
   if(!s||!s.done())return false;
   player.feTut=at+1;
   saveSoon();
-  if(typeof sfx==="function"){sfx(700,.06);sfx(940,.07,.08);}
+  if(typeof sfx==="function"){sfx("good");}
   if(player.feTut>=FE_STEPS.length){
     if(typeof bigToast==="function")bigToast("🎩 You built a hat out of HTML and CSS!");
     if(typeof confetti==="function")confetti();

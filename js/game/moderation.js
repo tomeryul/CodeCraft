@@ -133,7 +133,7 @@ function reportChallenge(row){
     el.appendChild(b);
   }
   $("report").classList.add("open");
-  sfx(520,.04);
+  sfx("open");
 }
 async function sendReport(row,reason){
   $("report").classList.remove("open");

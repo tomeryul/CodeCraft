@@ -34,6 +34,7 @@ function celebrate(icon,kicker,title,desc,cta,opts){
     return;
   }
   const old=document.getElementById("ccCele"); if(old)old.remove();
+  let done=false;
   const o=document.createElement("div");o.id="ccCele";
   /* A win is the robot, its stars and Next. The badge says WHAT was given
      (a power, a gift, an order), so it is only on a card that gives
@@ -56,7 +57,11 @@ function celebrate(icon,kicker,title,desc,cta,opts){
   }
   document.body.appendChild(o);
   party(o);
-  let done=false;
+  /* each star rings as it fills (css/stars.css says when), one higher than the last */
+  let calm=false;try{calm=matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(_){}
+  o.querySelectorAll(".star-win .star.on").forEach((s,i)=>setTimeout(()=>{
+    if(!done&&o.isConnected&&typeof sfx==="function")sfx("star",{up:[0,3,8][i]});
+  },calm?i*140:600+i*250));
   const close=why=>{
     if(done)return; done=true;
     o.classList.add("out");setTimeout(()=>o.remove(),320);

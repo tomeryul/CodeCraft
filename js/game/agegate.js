@@ -80,7 +80,7 @@ function ageGateShow(done){
     // keep using the account. Logging out leaves their progress on the device.
     if(!ok&&typeof sbUser!=="undefined"&&sbUser&&typeof sbLogout==="function")sbLogout();
     el.classList.remove("open");
-    sfx(660,.07);
+    sfx("on");
     if(done)done();
   };
   el.classList.add("open");

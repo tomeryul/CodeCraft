@@ -166,7 +166,7 @@ function journeyCheck(){
   if(n===1&&last.id==="academy"){ if(typeof saveSoon==="function")saveSoon(); return true; }
   const next=journeyStep();
   if(typeof confetti==="function")confetti();
-  if(typeof sfx==="function"){sfx(760,.08);sfx(1040,.09,.09);}
+  if(typeof sfx==="function"){sfx("done");}
   /* what was done, and only that: the next step is on the journey bar,
      which is on screen at the same moment — saying it twice is the toast
      and the bar competing for the same line (design-audit bug 5) */
@@ -204,7 +204,7 @@ function renderJourney(){
 $("journey").addEventListener("click",e=>{
   if(!e.target.closest(".j-btn"))return;
   const s=journeyNext(); if(!s)return;
-  if(typeof sfx==="function")sfx(560,.04);
+  if(typeof sfx==="function")sfx("tap");
   if(s.where)toast(s.em+" "+s.where);
   try{s.go();}catch(_){}
 });
