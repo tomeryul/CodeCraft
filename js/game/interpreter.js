@@ -74,9 +74,9 @@ function evalCond(r,c){
 function startRobot(r){
   if(mgState){mgRun();return;}
   if(!r.program.length){toast("🧩 "+r.name+" has no program yet! Open the Code editor.");return;}
-  r.frames=[{blocks:r.program,i:0,reps:1}];r.running=true;r.wait=0;r.path=null;r.blocked=false;
+  r.frames=[{blocks:r.program,i:0,reps:1}];r.running=true;r.wait=0;r.path=null;r.blocked=false;r.again=false;r.fell=null;
   sfx("run");updateChips();updateFab();
-  if(!tut.done&&tut.step>0)tutFinish();
+  if(tut.step===1)tutFinish();
   if(hasLoop(r.program))qProg("loop");
   if(robots.filter(x=>x.running).length>=2)qProg("duo");
 }
@@ -110,9 +110,9 @@ function tickRobot(r){
     if(fr.i>=fr.blocks.length){
       // a 🔄 While frame re-checks its condition here and falls out when it's false
       if(fr.wc!==undefined&&!evalCond(r,fr.wc)){r.frames.pop();const pw=r.frames[r.frames.length-1];if(pw){pw.i++;continue;}stopRobot(r);robotMoment(r,"done");return;}
-      if(fr.reps===Infinity){fr.i=0;if(!fr.blocks.length)return;continue;}
+      if(fr.reps===Infinity){fr.i=0;if(!fr.blocks.length)return;lapStart(fr);continue;}
       if(fr.reps>1){
-        fr.reps--;fr.i=0;
+        fr.reps--;fr.i=0;lapStart(fr);
         if(fr.cv!==undefined){fr.cur++;r.vars[fr.cv]=fr.cur;}
         continue;
       }
@@ -160,8 +160,29 @@ function tickRobot(r){
       if(br.length){r.curUid=b.uid;r.frames.push({blocks:br,i:0,reps:1});}
       else fr.i++;
       continue;}
-    r.curUid=b.uid; doAction(r,b); fr.i++; return;
+    /* 🪓 ⛏️ ✋ one block brings the whole tree down. A tree takes three swings
+       (NODE_HP), and each used to be a block of its own: a child whose
+       Academy trees fell to one Chop ran "Walk To 🌳, Chop" in the world,
+       got nothing, and was told nothing. The swings, the time and the
+       battery are the same; the block is only done when the tree is down
+       (or the bag is full, or the battery empty). A program written before
+       that asked for the swings one by one ("Repeat 3 { Chop }"): the ones
+       already made are passed over at no cost, so it is not a tick slower. */
+    if(r.fell){
+      if(r.fell.n>0&&FELLS[b.t]&&fellAhead(r)){r.fell.n--;fr.i++;continue;}
+      r.fell=null;
+    }
+    r.curUid=b.uid; r.again=false; doAction(r,b); if(!r.again)fr.i++; return;
   }
+}
+const FELLS={chop:1,mine:1,collect:1};
+function fellAhead(r){ const a=ahead(r); return inB(a.x,a.y)&&key(a.x,a.y)===r.fell.k&&!objects.has(r.fell.k); }
+/* 🔁 the second round of a loop that goes somewhere: a robot at work on its
+   own. That is what the journey's loop step waits for (journey.js) */
+function lapStart(fr){
+  if(totals.laps||!fr.blocks.length)return;
+  const goes=l=>l.some(b=>b.t==="goNear"||b.t==="goHome"||b.t==="goTo"||b.t==="move"||b.t==="call"||goes(b.body||[])||goes(b.els||[]));
+  if(goes(fr.blocks))totals.laps=1;
 }
 /* a soft foot on the ground, from the two that have feet; tracks, wheels
    and wings say nothing */
@@ -393,12 +414,14 @@ function doAction(r,b){
 }
 function sellInv(r){
   let sum=0;
+  if(bagCount(r)>=r.cap)totals.bags=(totals.bags|0)+1;   // a whole bag in one trip: a step of the journey
   // live market price, not the static base — and what you sell counts toward the
   // 📋 order on the board
   for(const res in r.inv){
     const n=r.inv[res];if(!n)continue;
     sum+=n*(typeof priceOf==="function"?priceOf(res):RES[res].price);
     r.inv[res]=0;
+    if(typeof mktSold==="function")mktSold(res,n);         // what this player knows how to bring (economy.js)
     if(typeof orderCredit==="function")orderCredit(res,n);
   }
   sum=Math.round(sum*(1+skills.trade.lvl*.02)); // trading skill perk

@@ -3,7 +3,7 @@
 /* Bumped with sw.js on every deploy, and shown at the bottom of Settings.
    A player reporting "this change is not there" and a build number in the
    same screenshot answers, in one look, whether they are even running it. */
-const CC_BUILD="v279";
+const CC_BUILD="v280";
 const W=80, H=80, TILE=48;
 const DX=[0,1,0,-1], DY=[-1,0,1,0];
 const T_WATER=0,T_SAND=1,T_GRASS=2,T_ROCKY=3;
@@ -32,7 +32,7 @@ const ITEM_LIFE_MS=60000, ITEM_FADE_MS=6000;
 /* A full bag is heavy: the robot slogs home this much slower. The walk it
    plays says so (the rig's "heavy"), and so does the clock. */
 const HEAVY_SLOW=1.25;
-const NODE_HP={tree:3,rock:4,iron:5,crystal:6}; // hits needed to harvest — forces loops
+const NODE_HP={tree:3,rock:4,iron:5,crystal:6}; // swings needed to harvest: one block makes them all (interpreter.js, tickRobot)
 const NODE_YIELD={tree:"wood",rock:"stone",iron:"iron",crystal:"crystal"};
 const NODE_RESPAWN={tree:25000,rock:50000,iron:70000,crystal:120000};
 const ROBOT_COLORS=["#ffb830","#5ab8ff","#ff5d73","#54d66a","#b184ff","#ff9d6b","#4dd4c0","#f06bd4"];

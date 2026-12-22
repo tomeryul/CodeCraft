@@ -79,15 +79,17 @@ function party(o){
   const cv=o.querySelector(".cc-bot"), R=window.CC_RIG;
   if(!cv||!R)return;
   let r=null;try{r=robots[selRobot]||robots[0];}catch(_){}
-  const W=220,H=176,d=Math.min(2.5,window.devicePixelRatio||1);
-  cv.width=W*d;cv.height=H*d;
+  /* HEAD of room over the picture's box: a cheering robot leaps, and its
+     antenna was cut off at the top of every win card */
+  const W=220,H=176,HEAD=28,d=Math.min(2.5,window.devicePixelRatio||1);
+  cv.width=W*d;cv.height=(H+HEAD)*d;
   const g=cv.getContext("2d"), t0=performance.now();
   let still=false;try{still=matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(_){}
   const col=r&&typeof safeColor==="function"?safeColor(r.color):"#ffb830";
   const wear=r?{hat:r.hat,outfit:r.outfit,shoes:r.shoes}:{};
   const kind=(typeof mgState!=="undefined"&&mgState)?"robo":(r&&r.kind)||"robo";
   const draw=t=>{
-    g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);
+    g.setTransform(d,0,0,d,0,HEAD*d);g.clearRect(0,-HEAD,W,H+HEAD);
     let s=g.createLinearGradient(0,134,0,H-1);s.addColorStop(0,"#8fdc55");s.addColorStop(.5,"#58a943");s.addColorStop(1,"rgba(60,130,60,0)");
     g.fillStyle=s;g.beginPath();g.ellipse(W/2,155,94,21,0,0,7);g.fill();
     g.fillStyle="rgba(230,255,170,.6)";g.beginPath();g.ellipse(W/2-18,140,44,4.4,-.06,0,7);g.fill();

@@ -177,6 +177,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     await __home();
     // an order on the clock: the ticker's timer ticks, the rest stands still
     player.fresh = false;   // a new game's market sleeps until graduation (first-session.js)
+    totals.earned = Math.max(1, totals.earned);   // …and its button comes with the first coins (first-world.js)
     const m = marketReady();
     m.order = { need: { wood: 3 }, got: {}, reward: 10, until: now + 120000, at: now };
     renderMarket(); await wait(300);

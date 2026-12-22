@@ -150,10 +150,14 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     ck(`${LANG}: one instruction at a time — the journey card waits`, w1.journey === 'hidden', w1);
     if (LANG === 'he') ck(`he: the coach is all Hebrew`, !/[A-Za-z]/.test(w1.text), w1.text);
     await pg.click('#codeBtn'); await wait(900);
-    const w2 = await pg.evaluate(() => ({ step: tut.step, text: $('coach').innerText.replace(/\s+/g, ' ').trim(),
-      pulse: [...document.querySelectorAll('.tut-pulse')].map(e => e.dataset.t || e.id) }));
-    ck(`${LANG}: step 2 names the journey's own blocks — Walk To, then Chop`,
-      w2.step === 2 && (LANG === 'en' ? /Walk To.*Chop/.test(w2.text) : /לך אל.*כרות/.test(w2.text)) && w2.pulse.length === 1, w2);
+    /* v280: the coach is one line, and is done here. What to write stands in
+       the editor until it is written (firststeps.js, test/first-world.js) */
+    const w2 = await pg.evaluate(() => ({ coach: $('coach').classList.contains('show'), done: tut.done,
+      text: $('fsGoal') && !$('fsGoal').hidden ? $('fsGoal').innerText.replace(/\s+/g, ' ').trim() : '',
+      pulse: [...document.querySelectorAll('.fs-next, .tut-pulse')].map(e => e.id || e.dataset.t) }));
+    ck(`${LANG}: then the editor says what to write — Walk To, then Chop — and points at ＋`,
+      !w2.coach && w2.done && (LANG === 'en' ? /Walk To.*Chop/.test(w2.text) : /לך אל.*כרות/.test(w2.text)) &&
+      w2.pulse.join() === 'wedAdd', w2);
 
     console.log('  the world palette: what the first tasks need, the rest a tap away');
     await pg.evaluate(() => { tutSet(0); tut.done = true; });

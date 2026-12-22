@@ -103,6 +103,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   const T = await pg.evaluate(async () => {
     const wait = ms => new Promise(r => setTimeout(r, ms));
     player.fresh = false;   // a new game's market sleeps until graduation (first-session.js)
+    totals.earned = Math.max(1, totals.earned);   // …and its button comes with the first coins (first-world.js)
     const el = $('ticker');
     renderMarket();
     el.style.display = '';

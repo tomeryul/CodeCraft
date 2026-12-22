@@ -380,7 +380,9 @@ async function ev(expr) {
   const split = await ev(`(()=>{
     document.getElementById('editor').classList.add('open');
     const pw=document.getElementById('programWrap'),bt=document.getElementById('blocksTab');
-    const a=pw.getBoundingClientRect().height,b=bt.getBoundingClientRect().height;
+    /* without the strip a new player has over it (test/first-world.js) */
+    const g=document.getElementById('fsGoal'), was=g&&g.hidden; if(g)g.hidden=true;
+    const a=pw.getBoundingClientRect().height,b=bt.getBoundingClientRect().height; if(g)g.hidden=was;
     return JSON.stringify([Math.round(a),Math.round(b),document.getElementById('palette').parentNode.id,a>b*0.6]);
   })()`);
   check("the program fills the Blocks tab, the palette is behind ＋", JSON.parse(split)[3] === true && JSON.parse(split)[2] === 'wedPickBody', split);
@@ -544,6 +546,7 @@ async function ev(expr) {
     if(typeof mgState!=='undefined'&&mgState)mgExit(false);
     document.querySelectorAll('.sheet.open').forEach(x=>x.classList.remove('open'));
     document.getElementById('ticker').classList.remove('open');
+    totals.earned=Math.max(totals.earned,1);      // the handle comes with the first sale (v280)
     market.order={need:{wood:41},got:{},until:now+110000,reward:298,shape:'bulk'};
     renderMarket();
     const q=s=>document.querySelector(s);
@@ -1185,7 +1188,12 @@ async function ev(expr) {
     r.inv.iron=3; const before=coins;
     sellInv(r);
     out.soldLive=(coins-before)>=3*RES.iron.price;   // premium actually paid out
-    // --- prices actually drift over time, within sane bounds ---
+    // --- prices stand still until the first order is filled (v280) ---
+    player.orders=0; player.sold={};
+    for(let i=0;i<4;i++){market.driftAt=now-1;marketTick();now+=1000;}
+    out.calm=MKT_RES.every(k=>market.prices[k]===RES[k].price);
+    // --- and then they actually drift over time, within sane bounds ---
+    player.orders=1; market.order=null;
     const p0=JSON.stringify(market.prices);
     for(let i=0;i<12;i++){market.driftAt=now-1;marketTick();now+=1000;}
     out.drifted=JSON.stringify(market.prices)!==p0;
@@ -1257,6 +1265,7 @@ async function ev(expr) {
   check("📖 Read 💰 price reports exactly what the market pays",
     MK.readsLive === true && MK.decidable === true, mkt);
   check("...so selling uses the live price, not the static base", MK.soldLive === true, mkt);
+  check("until the first order is filled every price is its plain one", MK.calm === true, mkt);
   check("prices drift over time and stay in sane bounds", MK.drifted === true && MK.inBounds === true, mkt);
   check("📋 an order counts what you sell and pays out when filled", MK.orderFilled === true, mkt);
   check("...and an order past its clock is dropped, not paid", MK.expired === true, mkt);
@@ -1421,6 +1430,9 @@ async function ev(expr) {
     out.noLoss=(b.inv.wood+a.inv.wood===4&&bagCount(b)<=b.cap);
     // --- orders come in two shapes, and they pay differently ---
     market=freshMarket();
+    // the board of a player who knows all four and has filled a few (v280:
+    // how much it asks for, and of what, grows with the player)
+    player.orders=9; player.ordSize=1; player.sold={wood:9,stone:9,iron:9,crystal:9};
     const shapes={}; let bulkPer=0,spreadPer=0,nb=0,ns=0;
     for(let i=0;i<60;i++){
       market.order=null; newOrder();
@@ -1913,7 +1925,7 @@ async function ev(expr) {
     player.academy={};player.projects={};player.myChallenges=[];player.orders=0;
     player.journey={claimed:{}};
     totals={collected:0,earned:0};
-    robots.length=1; robots[0].program=[];
+    robots.length=1; robots[0].program=[{t:"forever",uid:"f",body:[]}];   // an empty loop is not a loop that ran
     journeyCheck();                       // priming pass
     out.first=journeyStep().id;
     out.total=JOURNEY.length;
@@ -1924,7 +1936,10 @@ async function ev(expr) {
       ["academy",()=>{player.academy={t_move:1,t_turn:1,t_chop:1,t_collect:1,t_loop:1,t_if:1};}],
       ["chop",   ()=>{totals.collected=3;}],
       ["sell",   ()=>{totals.earned=40;}],
-      ["loop",   ()=>{robots[0].program=[{t:"repeat",uid:"r",n:2,body:[{t:"collect",uid:"c"}]}];}],
+      /* v280: done by what happens in the world — a second round, a whole
+         bag sold — never by what the program looks like */
+      ["loop",   ()=>{totals.laps=1;}],
+      ["full",   ()=>{totals.bags=1;}],
       ["robot2", ()=>{robots.push(makeRobot(homePos.x,homePos.y+1));}],
       ["order",  ()=>{player.orders=1;}]
       /* v253: Build Projects, Tower Mode and designing a level left the
@@ -1972,10 +1987,10 @@ async function ev(expr) {
   }catch(e){return JSON.stringify({ERR:e.message+" @ "+(e.stack||"").split("\\n")[1]});} })()`);
   const JR = JSON.parse(jrn);
   if(JR.ERR) throw new Error("journey block threw: "+JR.ERR);
-  check("a brand-new player is pointed at the Academy, step 1 of 6",
-    JR.first === "academy" && JR.total === 6 && JR.startsAtZero === true, jrn);
+  check("a brand-new player is pointed at the Academy, step 1 of 7",
+    JR.first === "academy" && JR.total === 7 && JR.startsAtZero === true, jrn);
   check("the spine advances one step at a time, in order, to the end",
-    JR.order === JR.expected && JR.finished === true && JR.progress === 6, jrn);
+    JR.order === JR.expected && JR.finished === true && JR.progress === 7, jrn);
   check("a later step cannot claim before the ones in front of it",
     JR.noSkipping === true, jrn);
   check("a save that loads with progress records it silently, no wall of banners",

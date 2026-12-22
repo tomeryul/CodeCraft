@@ -505,17 +505,12 @@ $("hubClose").addEventListener("click",hubClose);
    because this file loads after journey.js, but never on `window`. */
 if(typeof JOURNEY!=="undefined"){
   const step=id=>JOURNEY.find(s=>s.id===id);
-  const point=(id,where,page,sel)=>{
-    const s=step(id); if(!s)return;
-    s.where=where; s.go=()=>hubPage(page,sel);
-  };
-  point("academy","Menu ▸ Academy","academy",".acad-card");
-  const r2=step("robot2");
-  if(r2){r2.where="Menu ▸ Shop";r2.go=()=>{hubClose();openShop();};}
-  const or=step("order");
-  if(or){or.where="Menu ▸ Market Orders";or.go=()=>{
+  const go=(id,f)=>{ const s=step(id); if(s)s.go=f; };
+  go("academy",()=>hubPage("academy",".acad-card"));
+  go("robot2",()=>{hubClose();openShop();});
+  go("order",()=>{
     hubClose();$("editor").classList.remove("open");$("projects").classList.remove("open");
-    if(has("ordersOpen"))ordersOpen();};}
+    if(has("ordersOpen"))ordersOpen();});
 }
 
 /* The journey bar hides itself while any sheet is open; it did not know

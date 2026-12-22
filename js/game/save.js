@@ -23,6 +23,7 @@ function buildSave(){
     market:market?{prices:market.prices,want:market.want,
       wantIn:Math.max(0,market.wantAt-now),
       order:market.order?{need:market.order.need,got:market.order.got,shape:market.order.shape,
+        calm:market.order.calm?1:undefined,                    // the first order has no clock (economy.js)
         untilIn:Math.max(0,market.order.until-now),reward:market.order.reward}:null}:null};
 }
 let saveT=null, cloudT=null;
@@ -92,7 +93,10 @@ function applySave(d){
     saveOwner=d.owner||null; // remember whose data this is (null for old/guest saves)
     seed=d.seed;buildTerrain();
     objects=new Map(d.objects);
-    coins=d.coins;stash=Object.assign({wood:0,stone:0,iron:0,crystal:0,water:0},d.stash);totals=d.totals;
+    coins=d.coins;stash=Object.assign({wood:0,stone:0,iron:0,crystal:0,water:0},d.stash);
+    /* never undefined: everything that asks "has anything been sold yet"
+       (the journey, the 📈, the blocks) reads it every second */
+    totals=Object.assign({collected:0,earned:0},d.totals);
     unlocks=Object.assign({loops:false,logic:false,smart:false,vars:false,team:false},d.unlocks);
     muted=!!d.muted;
     musicOff=!!d.musicOff;
@@ -125,8 +129,9 @@ function applySave(d){
       if(d.market.want)market.want=d.market.want;
       market.wantAt=(d.market.wantIn||MKT_WANT_MS);
       const o=d.market.order;
-      // an order whose clock ran out while you were away is simply gone
-      if(o&&o.untilIn>0)market.order={need:o.need,got:o.got||{},until:o.untilIn,reward:o.reward,shape:o.shape||'spread'};
+      // an order whose clock ran out while you were away is simply gone, and
+      // so is a FIRST one from before v280: nobody could fill it (economy.js)
+      if(o&&o.untilIn>0&&(o.calm||(player.orders|0)>0))market.order={need:o.need,got:o.got||{},until:o.untilIn,reward:o.reward,shape:o.shape||'spread',calm:o.calm?1:0};
     }
     skills=freshSkills();
     if(d.skills)for(const k in skills)if(d.skills[k])skills[k]=d.skills[k];
@@ -147,6 +152,7 @@ function applySave(d){
       return r;
     });
     selRobot=clamp(d.selRobot||0,0,robots.length-1);
+    if(typeof fsLoaded==="function")fsLoaded();   // the first steps, for a save from before they were counted
     // fast-forward growth and respawns by the real time spent away (sim clock restarts at 0)
     const elapsed=Math.max(0,Date.now()-(d.savedAt||Date.now()));
     /* 🌙 the night shift counts from here once the game starts (night.js) */

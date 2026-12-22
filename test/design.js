@@ -109,7 +109,7 @@ const WEIGHTS = ['400', '600', '700'];
     ['shop', 'openShop()'], ['style', 'styleOpen()'], ['settings', 'openSettings()'],
     ['orders', 'ordersOpen()'], ['quests', "renderQuests();$('quests').classList.add('open')"],
     ['functions', 'openFuncLib()'], ['guide', 'openGuide()'], ['mentor', "$('mentor').classList.add('open')"],
-    ['market', "$('ticker').classList.add('open');renderMarket()"],
+    ['market', "totals.earned=Math.max(1,totals.earned);$('ticker').classList.add('open');renderMarket()"],
     ['editor', "$('editor').classList.add('open');setTab('blocks');renderProgram()"],
     ['a level', "packEnter(PUZZLE_PACKS[1],0)"], ['a lesson', 'academyEnter(2)'],
     ['a lesson card', "academyEnter(2);setTimeout(()=>$('mgSayHelp').click(),300)"],

@@ -186,8 +186,15 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     const W8 = ms => new Promise(r => setTimeout(r, ms)), X = CC_SOUND, out = {};
     document.querySelectorAll('.sheet.open').forEach(x => x.classList.remove('open'));
     const h0 = CC_AIR.hour; CC_AIR.hour = () => ({ night: 0, t: .5 });
-    follow = true; await W8(700); X.airTick(); out.home = X.state().air;
-    follow = false; camAim = null; let s = null;
+    /* the tile of this world that is furthest from any water: in some worlds
+       the house stands beside a beach, and waves are heard from it */
+    follow = false; camAim = null; let s = null, far = null, best = -1; const wet = [];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (terrain[key(x, y)] === T_WATER) wet.push([x, y]);
+    for (let y = 9; y < H - 9; y++) for (let x = 5; x < W - 5; x++) {
+      let d = 99; for (const [a, b] of wet) { d = Math.min(d, Math.max(Math.abs(a - x) * 2, Math.abs(b - y))); if (d <= best) break; }
+      if (d > best) { best = d; far = [x, y]; }
+    }
+    cam.x = far[0] * TILE; cam.y = far[1] * TILE; await W8(700); X.airTick(); out.inland = X.state().air;
     for (let y = 0; y < H && !s; y++) for (let x = 0; x < W && !s; x++) if (terrain[key(x, y)] === T_WATER) s = [x, y];
     cam.x = s[0] * TILE; cam.y = s[1] * TILE; await W8(60); X.airTick(); out.sea = X.state().air; out.loops = X.state().loops;
     CC_AIR.hour = () => ({ night: 1, t: 0 }); X.airTick(); out.night = X.state().air;
@@ -195,7 +202,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     sfx('tap'); out.tap = X.log.splice(0).includes('tap');
     musicOff = false; CC_AIR.hour = h0; follow = true; musicStart(); return out;
   });
-  ck('waves where there is water in view, none at home', air.sea.sea > .4 && air.home.sea < .2 && air.loops.includes('sea'), air);
+  ck('waves where there is water in view, none far from it', air.sea.sea > .4 && air.inland.sea < .2 && air.loops.includes('sea'), air);
   ck('crickets only at night', air.night.cricket > 0 && air.sea.cricket === 0, air);
   ck('they go with the Music switch, and the taps stay', !air.off.sea && !air.off.cricket && !air.none.length && air.tap, air);
 

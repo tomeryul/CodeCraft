@@ -2232,6 +2232,9 @@ function mgEnter(proj0){
   }
   selBlock=null;elseSel=null;
   renderPalette();updateChips();renderProgram();renderPy();updateUndoBtns();
+  /* ▶ or ■ is this level's own from here: with the world's robot running, every
+     level opened on a red Stop that stopped nothing */
+  updateFab();
   mgUpdateCount();
   // a multi-input level shows its FIRST input, and the verdict strip up front, so
   // it's obvious from the start that one program has to handle all of them
@@ -2281,7 +2284,7 @@ function mgExit(reopen){
   $("editor").classList.remove("mk");
   setTab("blocks");
   selBlock=null;elseSel=null;
-  renderPalette();updateChips();renderProgram();renderPy();updateUndoBtns();
+  renderPalette();updateChips();updateFab();renderProgram();renderPy();updateUndoBtns();
   saveSoon();
   if(reopen!==false){
     $("editor").classList.remove("open");

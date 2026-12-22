@@ -131,16 +131,18 @@ function fxFlush(){
 const nodeGhosts=new Map(), nodeHidden=new Map(), GHOST_FADE=180;
 function nodeGhost(k,o,ms){ if(ms>0)nodeGhosts.set(k,{o,until:performance.now()+ms}); }
 function nodeShowAt(k,ms){ if(ms>0)nodeHidden.set(k,performance.now()+ms); }
-// hit a resource node ahead; harvest only when its HP reaches 0 (so gathering needs repetition/loops)
+// hit a resource node ahead; harvest only when its HP reaches 0. One block keeps swinging until it does (tickRobot)
 function hitNode(r,a,k,o){
   if(bagCount(r)>=r.cap){r.blocked=true;mentorFlag("bagFull");robotMoment(r,"stuff");return;}
   if(!useEnergy(r,5))return;
   if(o.hp===undefined)o.hp=NODE_HP[o.type]||1;
   o.hp--;
+  r.again=o.hp>0;                       // still standing: the same block swings again (tickRobot)
   const tree=o.type==="tree";
   const hit=()=>{r.pop=1;burst(a.x,a.y,tree?"leaf":o.type==="crystal"?"sparkle":"stone");sfxIf(r,tree?"chop":o.type==="crystal"?"gem":"mine");};
   if(o.hp>0){atContact(r,()=>{hit();addPop(a.x,a.y,tree?"🪓":"⛏️");});return;}
   const got=NODE_YIELD[o.type];
+  r.fell={k,n:(NODE_HP[o.type]||1)-1};
   objects.delete(k);
   // a seam's node is gone when it is mined — only the world's own nodes regrow
   if(!o.lode)respawnQ.push({at:now+NODE_RESPAWN[o.type]*(tree&&typeof villageTreeMul==="function"?villageTreeMul():1),x:a.x,y:a.y,type:o.type});

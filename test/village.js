@@ -69,6 +69,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     const out = {};
     player.academy = { t_move: 1, t_turn: 1, t_chop: 1, t_collect: 1, t_loop: 1, t_if: 1 };
     totals.collected = Math.max(3, totals.collected); totals.earned = Math.max(40, totals.earned);
+    totals.laps = 1; totals.bags = 1;             // a loop that ran, a whole bag sold (journey.js)
     robots[0].program = [{ t: 'forever', uid: 'f', body: [{ t: 'collect', uid: 'c' }] }];
     while (robots.length < 2) robots.push(makeRobot(homePos.x + 1, homePos.y + 1));
     player.orders = 1; player.projects.house = 1; player.projects[TOWER_LEVELS[0].id] = 1;

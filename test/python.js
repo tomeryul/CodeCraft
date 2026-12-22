@@ -291,7 +291,7 @@ const FINE = [
   const H2 = await pg.evaluate(() => { const r = R().running; stopRobot(R()); return r; });
   ck('…and on the Blocks tab, where the blocks are what is on screen, they run', H2 === true, H2);
   await pg.evaluate(() => { setTab('python'); CC_PY.type($('pyEdit').value.replace('chpo', 'chop')); }); await wait(200);
-  await pg.tap('#runBtn'); await wait(1300);
+  await pg.tap('#runBtn'); await wait(700);   // two 🪓 at nothing are over in 1.3s
   const RUN = await pg.evaluate(() => { const o = { running: R().running, line: CC_PY.state.run, mark: $('pyMarks').children[1].style.display,
       gut: (document.querySelector('#pyGut .run') || {}).textContent }; stopRobot(R()); return o; });
   ck('fixed, it runs — and the line the robot is on is lit', RUN.running && RUN.line >= 2 && RUN.mark === 'block' && +RUN.gut === RUN.line, RUN);

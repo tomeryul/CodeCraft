@@ -1,8 +1,21 @@
 "use strict";
 /* ---------------- unlocks ---------------- */
+/* 🔁 Loops come with the first sale and ❓ If once a robot has gone round a
+   loop: each is handed over at the step of the journey that asks for it, by
+   a card that says what it is for (firststeps.js). They came the other way
+   round: ❓ If at the first sale, one log in, while the step on screen asked
+   for a 🔁 loop that was still locked until five logs. The second number of
+   each is the way in for a player who went about it another way. */
 function checkUnlocks(){
-  if(!unlocks.loops&&totals.collected>=5){unlocks.loops=true;bigToast("🔁 LOOPS UNLOCKED! Repeat & Forever blocks are yours!");confetti();sfx("level");renderPalette();}
-  if(!unlocks.logic&&totals.earned>=1){unlocks.logic=true;bigToast("❓ LOGIC UNLOCKED! Your robots can now make decisions with If!");confetti();sfx("level");renderPalette();}
+  if(!unlocks.loops&&(totals.earned>=1||totals.collected>=10)){
+    unlocks.loops=true; renderPalette();
+    if(totals.earned<1){bigToast("🔁 LOOPS UNLOCKED! Repeat & Forever blocks are yours!");confetti();sfx("level");}
+  }
+  const looped=typeof journeyState==="function"&&!!journeyState().claimed.loop;
+  if(!unlocks.logic&&(looped||totals.collected>=25||robots.length>=2)){
+    unlocks.logic=true; renderPalette();
+    if(typeof fsLogic==="function")fsLogic();
+  }
   /* 🗺️ the rest come from the Island Path (island.js): a region finished
      teaches the robots in the world, with a card of its own */
   if(typeof islTaught!=="function")return;
@@ -58,7 +71,9 @@ function renderShop(){
   const r=R(), el=$("shopItems");
   const stashSum=Object.keys(stash).reduce((s,k2)=>s+stash[k2]*RES[k2].price,0);
   const items=Object.keys(ROBOT_KINDS).map(k=>{const K=ROBOT_KINDS[k];return{kind:k,em:"🤖",b:K.name+" — "+K.price+" 🪙",s:KIND_LINE[k],
-     can:coins>=K.price,fn(){coins-=K.price;const p=robotSpot(),nr=makeRobot(p.x,p.y,null,k);if(typeof villageBag==="function")nr.cap+=villageBag();robots.push(nr);selRobot=robots.length-1;toast("🤖 "+nr.name+" joined your team!");checkUnlocks();}};}).concat([
+     can:coins>=K.price,fn(){coins-=K.price;const p=robotSpot(),nr=makeRobot(p.x,p.y,null,k);if(typeof villageBag==="function")nr.cap+=villageBag();robots.push(nr);selRobot=robots.length-1;checkUnlocks();
+       /* it has no program: it says so itself, over the world (firststeps.js) */
+       if(typeof fsWelcome==="function")fsWelcome(nr);else toast("🤖 "+nr.name+" joined your team!");}};}).concat([
     {em:"🎒",b:"Bigger Bag +4 — 60 🪙",s:esc(r.name)+" carries "+r.cap+" now. Fewer trips home!",
      can:coins>=60,fn(){coins-=60;r.cap+=4;toast("🎒 "+r.name+" bag upgraded to "+r.cap+"!");}},
     {em:"🚀",b:"Speed Boost — 80 🪙",s:esc(r.name)+" runs code 25% faster. (x"+r.speed.toFixed(2)+" now, max x2)",

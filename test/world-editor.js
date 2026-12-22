@@ -37,6 +37,10 @@ async function boot(b, lang) {
     player.academy = { t_move: 1, t_turn: 1, t_chop: 1, t_collect: 1, t_loop: 1, t_if: 1 };
     Object.assign(unlocks, { loops: true, logic: true, smart: true, vars: true, team: true });
     player.palMore = true;
+    /* a player past the first steps, who has the whole sheet for the program:
+       the strip that guides a new one is test/first-world.js */
+    Object.assign(totals, { collected: 200, earned: 600, laps: 1, bags: 1 }); player.orders = 1;
+    JOURNEY.forEach(s => journeyState().claimed[s.id] = 1); player.village = { open: 1, n: 6, got: {} }; villageSync();
     while (robots.length < 4) robots.push(makeRobot(homePos.x + robots.length, homePos.y + 1));
     robots.forEach((r, i) => { r.kind = ['robo', 'timber', 'rocky', 'sabli'][i]; r.program = []; r.routines = {}; });
     selRobot = 0;
@@ -752,18 +756,21 @@ async function boot(b, lang) {
   ck('Say\'s words are a field in the game, the old words in it', LQ.text && LQ.said === 'Done!', LQ);
   ck('no phone dialog asked for any of it', dialogs === 0, dialogs);
 
-  console.log('▶ the coach points at ＋, then Walk To, then the tree');
+  console.log('▶ the first step points at ＋, then Walk To, then the tree');
   const K = await pg.evaluate(async () => {
     const w = ms => new Promise(r => setTimeout(r, ms));
     const out = {};
-    R().program = []; tut.done = false; renderProgram(); tutSet(2); await w(50);
-    const on = () => { const e = document.querySelector('.tut-pulse'); return e ? (e.id || e.dataset.t || e.dataset.v) : null; };
+    /* v280: the journey's own step, on the strip over the program (firststeps.js) */
+    TUTS.slice(0, ACADEMY_CORE).forEach(t => player.academy[t.id] = 1);
+    totals.collected = 0; totals.earned = 0; totals.laps = 0; totals.bags = 0; journeyState().claimed = { academy: 1 };
+    player.orders = 0; player.village = {};
+    R().program = []; setTab('blocks'); renderProgram(); fsSync(); await w(50);
+    const on = () => { const e = document.querySelector('.fs-next'); return e ? (e.id || e.dataset.t || e.dataset.v) : null; };
     out.a = on();
     $('wedAdd').click(); await w(200); out.b = on();
     document.querySelector('#palette .pblk[data-t="goNear"]').click(); await w(200); out.c = on();
     document.querySelector('#wedGrid .wtile[data-v="tree"]').click(); await w(200); out.d = on();
-    out.n = document.querySelectorAll('.tut-pulse').length;
-    tutSet(0); tut.done = true;
+    out.n = document.querySelectorAll('.fs-next').length;
     return out;
   });
   ck('the pulse follows the hand: ＋, Walk To, 🌳, back to ＋', K.a === 'wedAdd' && K.b === 'goNear' && K.c === 'tree' && K.d === 'wedAdd' && K.n === 1, K);

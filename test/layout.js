@@ -413,7 +413,7 @@ const ck=(n,ok,d)=>{ok?pass++:fail++; console.log((ok?'  ✅ ':'  ❌ ')+n+(ok?'
     const pill = await pg.evaluate(async () => {
       if (typeof mgState !== 'undefined' && mgState) mgExit(false);
       document.querySelectorAll('.sheet.open').forEach(x => x.classList.remove('open'));
-      coins = 1234; player.level = 7; R().energy = 100; updateHud();
+      coins = 1234; totals.earned = 1234; player.level = 7; R().energy = 100; updateHud();
       market.order = { need:{wood:6}, got:{}, until: now + 94000, reward: 40, shape:'spread' };
       if (typeof renderMarket === 'function') renderMarket();
       await new Promise(r => setTimeout(r, 400));

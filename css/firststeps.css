@@ -1,0 +1,104 @@
+/* =====================================================================
+   👣 First steps (js/game/firststeps.js)
+   ---------------------------------------------------------------------
+   What a new player sees over the program until a robot of theirs brings a
+   whole bag to the market by itself: the step, and the blocks it takes.
+
+   It shares the row of undo and redo, and is that row and one more: its
+   words stand where the functions' tabs will be one day, its blocks under
+   them. No box and no fill of its own: it is a sentence on the sheet, and
+   the blocks in it are the blocks, in their own colours. What is done
+   steps back; the one to tap has the pulse.
+   ===================================================================== */
+#editor:not(.mg) .v5-edrow:has(> #fsGoal:not([hidden])){flex-wrap:wrap;row-gap:4px;}
+#fsGoal{display:contents;}
+#fsGoal[hidden]{display:none;}
+/* a level has the row to itself */
+#editor.mg #fsGoal{display:none;}
+/* a program with functions keeps its tabs beside undo: the step stands under them */
+.v5-edrow:has(> #routineTabs:not([hidden])) #fsGoal .fs-t{order:2;flex:0 0 100%;}
+
+#fsGoal .fs-t{order:0;flex:1 1 0;min-width:0;display:flex;align-items:center;gap:8px;
+  font-size:var(--fs-md);font-weight:var(--fw-bold);color:var(--ink);line-height:1.2;}
+#fsGoal .fs-t > span:last-child{min-width:0;text-wrap:balance;}
+#fsGoal .fs-em{flex:0 0 auto;display:inline-flex;}
+#fsGoal .fs-em .ui-emoji{width:22px;height:22px;}
+#fsGoal .fs-r{order:3;flex:0 0 100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 7px;min-height:44px;}
+
+/* a block of the recipe: the block, a size down, and 44 tall to a finger */
+#fsGoal .fs-b{position:relative;flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 10px;
+  border:0;border-bottom:3px solid rgba(0,0,0,.3);border-radius:var(--r-ctl);box-shadow:none;
+  color:#fff;font-family:inherit;font-size:var(--fs-sm);font-weight:var(--fw-bold);line-height:1;white-space:nowrap;
+  transition:transform var(--dur-quick) var(--ease-settle),opacity var(--dur-move) var(--ease-settle);}
+#fsGoal .fs-b::before{content:"";position:absolute;inset:-6px -3px;}
+#fsGoal .fs-b:active{transform:scale(.95);}
+#fsGoal .fs-b .ui-emoji{width:16px;height:16px;}
+#fsGoal .fs-b > span{display:inline-flex;align-items:center;gap:5px;}
+#fsGoal .fs-b.c-basic{background:var(--c-basic);border-bottom-color:var(--c-basic-d);}
+#fsGoal .fs-b.c-loops{background:var(--c-loops);border-bottom-color:var(--c-loops-d);}
+#fsGoal .fs-b.c-logic{background:var(--c-logic);border-bottom-color:var(--c-logic-d);}
+/* what goes inside another block is not a block: a dashed place for one */
+#fsGoal .fs-b.fs-in{background:var(--glass-hi);border:1.5px dashed rgba(255,255,255,.3);color:var(--ink);}
+#fsGoal .fs-b.fs-run{background:var(--green);border-bottom-color:rgba(0,0,0,.28);color:#0c2a12;}
+/* done: it steps back, with its ✓ */
+#fsGoal .fs-b.ok{opacity:.62;}
+#fsGoal .fs-b .fs-ok{margin-inline-start:1px;}
+#fsGoal .fs-b .fs-ok .ui-emoji{width:13px;height:13px;}
+#fsGoal .fs-a{flex:0 0 auto;width:6px;height:6px;border-top:2px solid var(--ink-dim);border-right:2px solid var(--ink-dim);transform:rotate(45deg);}
+html.he #fsGoal .fs-a{transform:rotate(-135deg);}
+html.he #editor:not(.mg) .v5-edrow:has(> #fsGoal:not([hidden])){direction:rtl;}
+
+/* a step done, said where it was asked */
+#fsGoal.done .fs-t,#fsGoal.done .fs-say{color:#8ff0a0;}
+#fsGoal .fs-say{font-size:var(--fs-sm);font-weight:var(--fw-medium);}
+#fsGoal.done .fs-t{animation:fsDone var(--dur-move) var(--ease-settle);}
+@keyframes fsDone{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* the next tap: three pulses and then a still ring, because a thing that
+   never stops moving teaches the eye to stop looking */
+.fs-next{animation:nudgePulse 1.2s ease-in-out 3;outline:2.5px solid #ffc530;outline-offset:2px;}
+/* the program's list cuts what sticks out of it: in there the ring is inside */
+#editor:not(.mg) #programEl :is(.wadd,.wscoop,.blk).fs-next{outline-offset:-2.5px;}
+#editor:not(.mg) #programEl .wplus.fs-next{outline:none;animation:none;}
+#editor:not(.mg) #programEl .wplus.fs-next::before{background:var(--accent);box-shadow:0 0 0 4px rgba(255,184,48,.35);animation:fsBead 1.2s ease-in-out 3;}
+#editor:not(.mg) #programEl .wplus.fs-next{color:var(--accent-text);}
+@keyframes fsBead{0%,100%{transform:scale(1)}50%{transform:scale(1.22)}}
+@media (prefers-reduced-motion:reduce){
+  .fs-next,#editor:not(.mg) #programEl .wplus.fs-next::before,#fsGoal.done .fs-t{animation:none;}
+}
+
+/* the recipe is on the strip: the empty program does not say it again */
+#editor:not(.mg) :is(#blocksTab):has(#fsGoal:not([hidden])) .empty .wtry{display:none;}
+#editor:not(.mg) :is(#blocksTab):has(#fsGoal:not([hidden])) .empty{padding-top:12px;}
+
+/* ---------------- an empty loop takes the blocks beside it ----------------
+   (world-editor.js wedScoops) One tap, in the colour of the block it fills. */
+#editor:not(.mg) :is(#programEl,#rulesEl) .wtake{display:flex;flex-direction:column;gap:6px;margin:8px 0 6px;}
+#editor:not(.mg) :is(#programEl,#rulesEl) .wtake .wadd.in{margin:0;}
+#editor:not(.mg) :is(#programEl,#rulesEl) .wscoop{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:44px;padding:0 14px;
+  border:0;border-bottom:3px solid rgba(0,0,0,.28);border-radius:var(--r-ctl);background:var(--rail,var(--c-loops));box-shadow:none;
+  color:#fff;font-family:inherit;font-size:var(--fs-md);font-weight:var(--fw-bold);line-height:1.2;
+  transition:transform var(--dur-quick) var(--ease-settle);}
+#editor:not(.mg) :is(#programEl,#rulesEl) .wscoop:active{transform:scale(.97);}
+/* from above: an arrow that comes down and turns in; from below, up */
+.wscoop .ws-a{flex:0 0 auto;width:9px;height:9px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:translateY(-3px) rotate(45deg);}
+.wscoop.up .ws-a{transform:translateY(2px) rotate(-135deg);}
+
+/* ---------------- a new robot has no program ---------------- */
+#pwDlg .fs-pic{width:104px;height:104px;margin-top:2px;border-radius:26px;overflow:hidden;}
+#pwDlg .fs-pic canvas{display:block;width:104px;height:104px;}
+#pwDlg .fs-who{direction:ltr;unicode-bidi:isolate;}
+#pwDlg .fs-new .pw-how{text-wrap:balance;}
+#editor:not(.mg) #programEl .fs-same{display:inline-flex;align-items:center;gap:7px;min-height:44px;margin:12px auto 0;padding:0 16px;
+  border:0;border-radius:999px;background:var(--glass-on);box-shadow:none;
+  color:var(--ink);font-family:inherit;font-size:var(--fs-md);font-weight:var(--fw-bold);
+  transition:transform var(--dur-quick) var(--ease-settle);}
+#editor:not(.mg) #programEl .fs-same:active{transform:scale(.97);}
+
+/* ---------------- the robot in the light ----------------
+   The world's own editor is a window over the robot it moves: under it the
+   world was as dark as behind a menu, so the first program of a child's
+   life ran in the dark. It is half that while they write, and gone while
+   the robot works. */
+body:has(#editor.open:not(.mg):not(.max)) #scrim{opacity:.42;}
+body:has(#editor.open.running:not(.mg):not(.max)) #scrim{opacity:0;}
