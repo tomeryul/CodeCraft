@@ -1729,7 +1729,10 @@ const SCOPED=[
                       "Less than":"קטן מ","More than":"גדול מ","Comma":"פסיק","Not":"לא","Brackets":"סוגריים",
                       "Capital letter":"אות גדולה","Delete":"למחוק","Hide the keyboard":"להסתיר את המקלדת",
                       "More symbols":"עוד סימנים","Phone keyboard":"המקלדת של הטלפון","Move left":"להזיז שמאלה",
-                      "Move right":"להזיז ימינה","Space":"רווח","New line":"שורה חדשה"}],
+                      "Move right":"להזיז ימינה","Space":"רווח","New line":"שורה חדשה",
+                      /* the suggestions over the keys (v274): a line's own block names it;
+                         these are the ones that are a word, not a block */
+                      "Suggestions":"הצעות","Robot":"רובוט","Team":"צוות","Market":"שוק","Else":"אחרת"}],
   ["#buildBar",      {"Nature":"טבע","Decor":"קישוט",
                       "Wall":"קיר","Roof":"גג","Blue Roof":"גג כחול","Green Roof":"גג ירוק","Purple Roof":"גג סגול",
                       "Door":"דלת","Window":"חלון","Storefront":"חזית חנות","Awning":"סוכך","Sign":"שלט",

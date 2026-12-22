@@ -268,6 +268,7 @@ function changed(now,noSnap){
     paint();
   }
   histKeys();
+  if(typeof sgSoon==="function")sgSoon();
 }
 ta.addEventListener("input",e=>{
   if(S.ro)return;
@@ -566,6 +567,8 @@ const KIC={
   hide:SVG+'<rect x="3" y="4" width="18" height="11" rx="2"/><path d="M7 8h.01M11 8h.01M15 8h.01M8 11.5h8M9 18l3 2.5 3-2.5"/></svg>',
   sys:SVG+'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c-3 3.2-3 13.8 0 17M12 3.5c3 3.2 3 13.8 0 17"/></svg>'};
 S.ckb=false; S.sym=0; S.caps=false; S.sys=false; S.hw=false; S.kbAnim=[];
+/* the strip of suggestions over the keys ("what comes next", below) */
+const SG={el:null,sig:"",list:[],cSig:"",base:[],full:[],t:0};
 const kKey=(k,cls,label,html)=>'<button type="button" class="k'+(cls?" "+cls:"")+'" data-k="'+ESC(k).replace(/"/g,"&quot;")+'"'+
   (label?' aria-label="'+label+'"':"")+'>'+(html===undefined?ESC(k):html)+'</button>';
 function symRow(){
@@ -577,6 +580,11 @@ function kbBuild(){
   const row=(s,cls)=>'<div class="kr'+(cls?" "+cls:"")+'">'+s+'</div>';
   const chars=s=>[...s].map(c=>kKey(c,"ch",null,'<span>'+c+'</span>')).join("");
   kbEl.innerHTML=
+    /* the line's own two moves (out a step, in a step) stand still at its
+       start, since the chips that had them step aside; the suggestions
+       scroll beside them */
+    row(kKey("out","fn ind","Pull the line out",IC.out)+kKey("in","fn ind","Push the line in",IC.inn)+
+      '<div class="sg-list" id="pySg" role="toolbar" aria-label="Suggestions" translate="no"></div>',"kr-sg")+
     row(symRow(),"kr-sym")+
     row(chars("1234567890"))+
     row(chars("qwertyuiop"))+
@@ -588,6 +596,7 @@ function kbBuild(){
   histKeys();
 }
 kbBuild();
+SG.el=$("pySg");
 /* the symbols row flips between its two sets, and the key that flips it
    says which set it brings */
 function symFlip(){
@@ -641,7 +650,7 @@ function backKey(){
 function caretBy(d){
   const a=ta.selectionStart, b=ta.selectionEnd;
   const p=a!==b?(d<0?a:b):Math.max(0,Math.min(ta.value.length,a+d));
-  ta.setSelectionRange(p,p); reveal(caretLine()); revealX();
+  ta.setSelectionRange(p,p); reveal(caretLine()); revealX(); sgSoon();
 }
 const REPEAT={bs:1,left:1,right:1};
 /* every key is felt as it goes down, the way a phone's own keyboard ticks
@@ -660,6 +669,8 @@ function kbPress(k){
   else if(k==="sp")typeCh(" ");
   else if(k==="shift")capsSet(!S.caps);
   else if(k==="sym")symFlip();
+  else if(k==="in")shift(1);
+  else if(k==="out")shift(-1);
   else if(k==="hide")ta.blur();
   else if(k==="sys"){}   // on the tap, below: the phone shows its keyboard only for a tap
   else{
@@ -686,7 +697,7 @@ function kbKeyAt(t,x,y){
     const dx=Math.max(r.left-x,0,x-r.right), dy=Math.max(r.top-y,0,y-r.bottom), d=dx*dx+dy*dy;
     if(d<bd){bd=d;best=b;}
   });
-  return best;
+  return bd<=16*16?best:null;
 }
 /* And whatever puts the keys away, the finger that was typing does not land
    on what comes back from under them: for the slide and a moment after, a
@@ -713,6 +724,7 @@ if(kbEl){
   kbEl.addEventListener("pointerdown",e=>{
     e.preventDefault();
     if(kbEl.classList.contains("going"))return;   // on its way down: let it go
+    if(e.target.closest("#pySg"))return;          // a suggestion is taken on the tap, below: the strip scrolls
     const b=kbKeyAt(e.target,e.clientX,e.clientY); if(!b||b.disabled)return;
     try{b.setPointerCapture(e.pointerId);}catch(_){}
     b.classList.add("down");
@@ -733,7 +745,12 @@ if(kbEl){
   /* no double-tap zoom, no text selection, no callout on a held key. Not
      on the globe key: a phone shows its keyboard only for a tap, and a
      stopped touch is never one */
-  kbEl.addEventListener("touchstart",e=>{if(!e.target.closest('.k[data-k="sys"]'))e.preventDefault();},{passive:false});
+  kbEl.addEventListener("touchstart",e=>{if(!e.target.closest('.k[data-k="sys"],#pySg'))e.preventDefault();},{passive:false});
+  /* a suggestion, on the tap (a drag scrolls the strip) */
+  kbEl.addEventListener("click",e=>{
+    const b=e.target.closest("#pySg .sg"); if(!b)return;
+    sgTake(SG.list[+b.dataset.i]);
+  });
   kbEl.addEventListener("contextmenu",e=>e.preventDefault());
   /* the globe key: the phone's keyboard, for this time in the field */
   kbEl.addEventListener("click",e=>{
@@ -771,11 +788,241 @@ function tapBelow(){
   ta.setRangeText("\n",a,a,"end");
   ta.dispatchEvent(new InputEvent("input",{inputType:"insertLineBreak"}));
 }
-ta.addEventListener("click",tapBelow);
+ta.addEventListener("click",()=>{tapBelow();sgSoon();});
+ta.addEventListener("keyup",()=>sgSoon());
 /* Up or down. The sheet's rows change at once — the code ends above the
    keys, the tab bar is under them — and the eye is shown the way there:
    the keys rise from the sheet's foot, and the rows that ride on them (▶,
    the chips) rise from where they were. Down is the same, backwards. */
+/* ---- what comes next (v274) ----
+   The owner: "autocomplete on the keyboard, so the player understands how
+   to go on — and make it pretty". A strip of suggestions stands on top of
+   the keys, where a phone keeps its own (QuickType). It reads the line the
+   caret is on and offers what that line can become, in the code's own
+   colours, the part already typed dimmed and the block's colour down each
+   one's edge; on an empty line, or after a finished one, it offers what can
+   come next. Only what this robot, this level or this lesson accepts
+   (snipTypes and pyCtx, the same lists as the chips), so a suggestion is
+   never a mistake. A tap writes the line through the same `landed` as a
+   chip, and a line that opens a loop opens its body under it.
+
+   With the keys up the chips (#pySnips) step aside: on an empty line the
+   strip offers the same lines, and only the ones that fit where the caret
+   is. A 🐍 lesson is solved by typing, so there an empty line offers the
+   first WORD of each line — robot. / for / if — and the rest comes as the
+   word is typed. */
+const lineOf=b=>toPy([b],"").split("\n")[0];
+function sgCands(){
+  const types=snipTypes(), X=pyCtx(), d=defsIn(ta.value);
+  const sig=types.join(",")+"|"+[...X.conds].join(",")+"|"+[...X.go].join(",")+"|"+[...X.face].join(",")+"|"+(d.A?1:0)+(d.B?1:0);
+  if(sig===SG.cSig)return SG;
+  const base=[], full=[], seen=new Set();
+  const one=(t,code,to)=>{
+    if(!code||seen.has(code))return;
+    seen.add(code);
+    const D=DEFS[t]||DEFS.call;
+    to.push({code,t,cat:D.cat,ic:D.ic,lbl:D.lbl});
+  };
+  for(const t of types){
+    if(!DEFS[t])continue;
+    one(t,chipLine(t),base);
+    if(t==="if"||t==="whileLoop")for(const c of X.conds){const b=newBlock(t);b.cond=c;one(t,lineOf(b),full);}
+    else if(t==="goNear"||t==="faceNearest")for(const g of (t==="goNear"?X.go:X.face)){const b=newBlock(t);b.opt=g;b.src=null;one(t,lineOf(b),full);}
+    else if(t==="call"){
+      for(const id of ["A","B"])if(d[id]){const b=newBlock(t);b.fn=id;one(t,lineOf(b),full);}
+      for(const id of ["a","b"])if(!d[id.toUpperCase()]){one(t,"def routine_"+id+"():",full);break;}
+    }
+  }
+  SG.base=base; SG.full=base.concat(full); SG.cSig=sig;
+  return SG;
+}
+/* Damerau-Levenshtein, small: is `a` a slip of `b`? */
+function sgSlip(a,b){
+  const m=a.length, n=b.length, D=[];
+  for(let i=0;i<=m;i++){D[i]=[i];}
+  for(let j=0;j<=n;j++)D[0][j]=j;
+  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++){
+    D[i][j]=Math.min(D[i-1][j]+1,D[i][j-1]+1,D[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+    if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])D[i][j]=Math.min(D[i][j],D[i-2][j-2]+1);
+  }
+  return D[m][n];
+}
+/* what is still open on a line: ( " and a block's colon */
+function sgClose(p){
+  let st="", q=false;
+  for(const c of p){
+    if(c==='"'){q=!q;continue;}
+    if(q)continue;
+    if(c==="(")st+=")";
+    else if(c===")"&&st)st=st.slice(1);
+  }
+  let out=(q?'"':"")+st;
+  if(/^(for|if|elif|while|def)\b/.test(p)&&!/:\s*$/.test(p))out+=":";
+  return out;
+}
+/* the `else:` an if above is still waiting for, at that if's depth: the
+   caret is in the if's body, or on the first line after it */
+function sgElse(v,ls,cur){
+  const above=v.slice(0,ls).split("\n");
+  let deeper=false, sib=false;
+  for(let i=above.length-2;i>=0;i--){
+    const l=above[i]; if(!l.trim()||/^\s*#/.test(l))continue;
+    const d=/^ */.exec(l)[0].length, opener=/^\s*(if|elif)\b.*:\s*(#.*)?$/.test(l);
+    if(d>cur){deeper=true;continue;}
+    if(d===cur){
+      if(opener&&deeper&&!sib)return l.slice(0,d);
+      if(/^\s*else\s*:/.test(l))return null;
+      sib=true; deeper=false; continue;
+    }
+    /* the block the caret is in: an if, and already holding a line */
+    return opener&&(sib||deeper)?l.slice(0,d):null;
+  }
+  return null;
+}
+function sgFind(){
+  const v=ta.value, a=ta.selectionStart;
+  if(a!==ta.selectionEnd||S.ro)return {mode:"",list:[]};
+  const ls=v.lastIndexOf("\n",a-1)+1, le=lineEnd(v,a), line=v.slice(ls,le);
+  const ind=/^ */.exec(line)[0], col=a-ls;
+  if(!/^[)"'\s:]*$/.test(v.slice(a,le)))return {mode:"",list:[]};       // in the middle of a line
+  const p=col<=ind.length?"":line.slice(ind.length,col), P=p.toLowerCase();
+  const C=sgCands(), lesson=ed.classList.contains("pyl");
+  const words=list=>{
+    const out=[], had=new Set();
+    for(const s of list){
+      const m=/^(robot\.|team\.|market\.|for |if |while |def )/.exec(s.code); if(!m||had.has(m[1]))continue;
+      had.add(m[1]);
+      out.push(Object.assign({},s,{code:m[1],word:1,lbl:{"robot.":"Robot","team.":"Team","market.":"Market"}[m[1]]||s.lbl}));
+    }
+    return out;
+  };
+  const els=sgElse(v,ls,ind.length);
+  const elseS=els!=null&&DEFS["if"]?[{code:"else:",t:"if",cat:DEFS["if"].cat,ic:DEFS["if"].ic,lbl:"Else",ind:els}]:[];
+  /* nothing typed on this line yet: what can start it */
+  if(!p.trim()){
+    if(line.trim())return {mode:"",list:[]};
+    return {mode:"start",list:elseS.concat(lesson?words(C.base):C.base)};
+  }
+  if(/^#/.test(p))return {mode:"",list:[]};
+  const L=[], had=new Set(), put=(s,q)=>{if(had.has(s.code)||s.code.toLowerCase()===P)return;had.add(s.code);L.push(Object.assign({},s,{q}));};
+  const all=elseS.concat(C.full);
+  /* 1. what this line already begins */
+  for(const s of all)if(s.code.toLowerCase().startsWith(P))put(s,{a:0,b:p.length});
+  if(!/[.( "]/.test(p)){
+    /* 2. a method typed without its robot. in front */
+    for(const s of all){const m=/^(robot|team|market)\./.exec(s.code);
+      if(m&&s.code.slice(m[0].length).toLowerCase().startsWith(P))put(s,{a:m[0].length,b:m[0].length+p.length});}
+    /* 3. a word from the middle of one (left → turn_left) */
+    if(p.length>=3)for(const s of all){const i=s.code.toLowerCase().indexOf(P);if(i>0)put(s,{a:i,b:i+p.length});}
+  }
+  if(!/[( "]/.test(p)){
+    /* 4. a slip of the finger (mvoe, robto.mo) */
+    const who=/^(robot|team|market)\./.exec(P), Q=who?P.slice(who[0].length):P, k=Q.length>=6?2:1;
+    if(!L.length&&Q.length>=3)for(const s of all){
+      const c=s.code.toLowerCase(), m=/^(robot|team|market)\./.exec(c), meth=m?c.slice(m[0].length):c;
+      /* robot.mvoe and mvoe: the method; robto.mo: the whole */
+      if(who?(m&&m[0]===who[0]&&sgSlip(Q,meth.slice(0,Q.length))<=k)
+            :(sgSlip(P,c.slice(0,P.length))<=k||(m&&sgSlip(P,meth.slice(0,P.length))<=k)))put(s,null);
+    }
+  }
+  /* 5. a line of their own, finished: what is still open, closed */
+  const close=sgClose(p);
+  if(!L.length&&close){
+    /* in the colour of the block it is (robot.say( → Say, for → Repeat) */
+    const head=p.split("(")[0], w0=p.split(/[ .(]/)[0];
+    const like=all.find(s=>s.code.startsWith(head+"("))||all.find(s=>s.code.split(/[ .(]/)[0]===w0)||{t:"",cat:"",ic:"",lbl:""};
+    put({code:p+close,t:like.t,cat:like.cat,ic:like.ic,lbl:like.lbl,close:1},{a:0,b:p.length});
+  }
+  if(L.length)return {mode:"line",list:L.slice(0,12)};
+  /* a finished line: what can come after it */
+  if(/[):]\s*$|^\w+\s*=\s*\S/.test(p)||/^(pass|break|return)\b/.test(p))
+    return {mode:"next",list:(lesson?words(C.base):C.base)};
+  return {mode:"",list:[]};
+}
+/* a line of code, coloured as the editor colours it, its typed part dim */
+function sgHtml(code,q){
+  let pos=0, h="";
+  for(const [t,c] of segs(code)){
+    const s=pos, e=pos+t.length; pos=e;
+    const cut=[s,e];
+    if(q){ if(q.a>s&&q.a<e)cut.splice(1,0,q.a); if(q.b>s&&q.b<e)cut.splice(cut.length-1,0,q.b); }
+    for(let i=0;i<cut.length-1;i++){
+      const x=cut[i], y=cut[i+1], dim=q&&x>=q.a&&y<=q.b;
+      h+='<span class="y'+(c||"p")+(dim?" d":"")+'">'+ESC(code.slice(x,y))+'</span>';
+    }
+  }
+  return h;
+}
+/* The likeliest line is also written in the code itself, faint, after the
+   caret — where the eyes already are — and the pill under it writes it.
+   Only at the end of a line (a bracket that closed itself may follow the
+   caret), and only for a line that begins with exactly what was typed, so
+   it never stands over a letter. Its type is the code's
+   own (the one rule in pyedit.css), so it carries on the line to the pixel. */
+const ghost=document.createElement("code");
+ghost.id="pyGhost"; ghost.setAttribute("aria-hidden","true"); ghost.setAttribute("translate","no");
+$("pyField").appendChild(ghost);
+function ghostSet(s){
+  let rest="", v=ta.value, a=ta.selectionStart;
+  if(s&&S.ckb&&a===ta.selectionEnd){
+    const ls=v.lastIndexOf("\n",a-1)+1, le=lineEnd(v,a), ind=/^ */.exec(v.slice(ls,le))[0].length;
+    const p=v.slice(ls+ind,a), after=v.slice(a,le);
+    /* what is already after the caret (a bracket that closed itself) is
+       part of it: the rest goes on after that */
+    if(p&&s.code.startsWith(p)&&s.code.slice(p.length).startsWith(after))rest=s.code.slice(p.length+after.length);
+    if(rest){ghost.style.top=(PAD+(caretLine()-1)*LH)+"px";ghost.style.left="calc(4px + "+(le-ls)+"ch)";}
+  }
+  if(ghost.textContent!==rest)ghost.textContent=rest;
+  ghost.classList.toggle("on",!!rest);
+}
+function sgSync(){
+  SG.t=0;
+  if(!SG.el||!S.ckb){ghostSet(null);return;}
+  const f=sgFind(), list=f.list;
+  const sig=f.mode+"|"+list.map(s=>s.code+(s.q?s.q.a+"-"+s.q.b:"")).join("|")+"|"+(he()?1:0);
+  ghostSet(f.mode==="line"&&list[0]&&list[0].q&&list[0].q.a===0?list[0]:null);
+  if(sig===SG.sig)return;
+  SG.sig=sig; SG.list=list; SG.mode=f.mode;
+  let h=f.mode==="next"&&list.length?'<span class="sg-nl" aria-hidden="true">'+KIC.nl+'</span>':"";
+  list.forEach((s,i)=>{
+    h+='<button type="button" class="sg'+(i===0?" best":"")+(s.word?" word":"")+'" data-i="'+i+'"'+(s.t?' data-s="'+s.t+'"':"")+
+      (s.cat?' style="--cat:var(--c-'+s.cat+')"':"")+(s.lbl?' aria-label="'+ESC(s.lbl)+'"':"")+'>'+
+      (s.ic?'<span class="ic">'+s.ic+'</span>':"")+'<code>'+sgHtml(s.code,f.mode==="line"?s.q:null)+'</code></button>';
+  });
+  SG.el.innerHTML=h;
+  SG.el.scrollLeft=0;
+  SG.el.classList.toggle("more",SG.el.scrollWidth>SG.el.clientWidth+2);
+}
+function sgSoon(){ if(!SG.t&&S.ckb)SG.t=requestAnimationFrame(sgSync); }
+/* a suggestion taken: the line becomes it, or — after a finished line —
+   it goes on a new line under it, one step deeper after a colon */
+function sgTake(s){
+  if(!s||S.ro)return;
+  if(document.activeElement!==ta)ta.focus({preventScroll:true});
+  const v=ta.value, a=ta.selectionStart, ls=v.lastIndexOf("\n",a-1)+1, le=lineEnd(v,a), line=v.slice(ls,le);
+  let ind=/^ */.exec(line)[0], at=ls;
+  if(SG.mode==="next"&&line.trim()){
+    if(/:\s*(#.*)?$/.test(line)&&!/^\s*#/.test(line))ind+="    ";
+    ta.setRangeText("\n"+ind+s.code,le,le,"end"); at=le+1;
+  }else{
+    if(s.ind!=null)ind=s.ind;
+    ta.setRangeText(ind+s.code,ls,le,"end");
+  }
+  const end=at+ind.length+s.code.length;
+  ta.setSelectionRange(end,end);
+  kbFeel();
+  if(s.word){changed(false);reveal(caretLine());revealX();}
+  else{
+    /* a block that holds others opens its first line, unless it has one */
+    if(/:$/.test(s.code)){
+      const nx=ta.value.slice(end+1,lineEnd(ta.value,end+1));
+      if(end>=ta.value.length||/^ */.exec(nx)[0].length<=ind.length||!nx.trim())
+        ta.setRangeText("\n"+ind+"    ",end,end,"end");
+    }
+    landed(at);
+  }
+  SG.sig=""; sgSoon();
+}
 function ckbShow(on){
   if(!kbEl||on===S.ckb)return;
   S.ckb=on;
@@ -798,7 +1045,7 @@ function ckbShow(on){
     if(on)ed.style.setProperty("--ckb-h",kbEl.offsetHeight+"px");
     if(window.mgFitReset&&!ed.classList.contains("max")){mgFitReset();if(typeof mgDraw==="function")mgDraw();}
   });
-  if(!on)capsSet(false);
+  if(!on){capsSet(false);ghostSet(null);} else {SG.sig="";sgSync();}
   const done=()=>{if(!S.ckb)kbEl.classList.remove("going");};
   if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches){done();afterKb();return;}
   const css=getComputedStyle(document.documentElement);
@@ -813,6 +1060,8 @@ function ckbShow(on){
     const d=y0[i]-x.getBoundingClientRect().top;
     if(Math.abs(d)>1)S.kbAnim.push(x.animate([{transform:T(Math.round(d)+"px")},{transform:"none"}],o));
   });
+  /* the chips stepped aside for the strip; they come back in place, softly */
+  if(!on&&snipsEl&&snipsEl.offsetParent)S.kbAnim.push(snipsEl.animate([{opacity:0},{opacity:1}],o));
   requestAnimationFrame(()=>{reveal(caretLine());say();});
 }
 function afterKb(){ if(S.ckb){reveal(caretLine());revealX();} say(); }
@@ -885,5 +1134,7 @@ window.pyUnstash=function(id,r){
 
 /* for test/python.js, and nothing else */
 window.CC_PY={state:S,check,kb(k,vh){S.fake=k>0;kbSet(k,vh);},snips:()=>{S.snipSig="";snips();},
-  type(text){ta.value=text;ta.setSelectionRange(text.length,text.length);changed(true);}};
+  type(text){ta.value=text;ta.setSelectionRange(text.length,text.length);changed(true);},
+  /* what the strip over the keys offers now (test/python.js) */
+  sg(){SG.sig="";sgSync();return {mode:S.ckb?SG.mode:"",list:S.ckb?SG.list.map(s=>s.code):[]};}};
 })();
