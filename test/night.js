@@ -229,6 +229,8 @@ async function boot(b, locale) {
     out.list = $('questList').textContent;
     out.firstIsBuilt = !!document.querySelector('#questList .nt-rep > .nt-built:first-child');
     out.badge = $('pwBtn').classList.contains('badge');
+    /* both of the button's pseudo-elements once drew a dot, side by side (v278) */
+    out.dots = ['::before', '::after'].filter(p => !/^(none|normal)$/.test(getComputedStyle($('pwBtn'), p).content)).length;
     out.n = v.n;
     const go = document.querySelector('#questList .nt-go');
     go.click();
@@ -245,6 +247,7 @@ async function boot(b, locale) {
   ck('the report opens on its own, with a greeting', M.sheet && !M.cele && /Good morning|Welcome back/.test(M.title), M);
   ck('what went up overnight is the first thing in it', M.firstIsBuilt && /Built overnight/.test(M.list) && M.n === 2, M);
   ck('the 🏝️ button carries a dot until it is read', M.badge && !M.badgeAfter, M);
+  ck('and it is one dot, not two', M.dots === 1, M.dots);
   ck('"Collect it all" goes back to the world, and the building\'s card follows', M.closed && /BUILT|Sawmill/.test(M.after) && M.seen === 1, M);
 
   console.log('▶ the report\'s button goes to the program');
