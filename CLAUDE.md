@@ -285,6 +285,27 @@ in editor.js; the world has its ＋ seams): it is picked as it lands
 blocks." (`#selActions.auto`), and a tap on it or on the program's empty
 space lets go.
 
+**Every block a level hands out is on screen** (v275, the owner: "make the
+UI/UX more comfortable"). A level's palette used to stop at 132px and
+scroll, and on 21 of 50 levels at 440 (25 at 390) blocks were under a fold
+nobody saw — 7 of the Algorithms chapter's 15. The palette is whole now,
+as in a lesson. The board's room still counts only `LV_ROOM_PAL` of it, so
+no board got smaller for it; where the rest does not fit under the whole
+board (the Algorithms chapter and the Cyber Lab at 390, one level at 440)
+the level opens the way writing looks, board stepped back (`lvFitDesk`,
+`lvMini(true,true)` with no slide), and ▶ makes it whole as ever.
+`test/level-desk.js` §11.
+
+**A name is picked in the game, never by `prompt()`** (v275). A chip that
+names a variable (`WED_NAME` in world-editor.js: a Set's, a Read's, a
+compare's, a function's argument …) opens the same picker as a place or a
+question, in the world and in a level: the names the program already uses
+(`wedNames`), two free letters, and a field for a new one with Use, the
+green commit. A 💬 Say's words are the field alone (`text`). The name is
+cleaned the way `promptName` always cleaned it, and one pick is one undo.
+Still native: a function's parameters, the values a call catches, and the
+designer's own questions.
+
 **A level's program is written on a desk, and the board steps back while
 it is** (v259, chosen by the owner from mock-ups, "C";
 `/mnt/project-files/level-desk-sketch`). His phone (440x956) showed 3 of a
@@ -406,7 +427,10 @@ takes the list's owner and which list); a ＋ remembers WHERE as the owner's
 uid and `body`/`els`, never an array, because an undo replaces every
 array. `addBlock` takes that seam first (`wedTakeIns`) and otherwise goes
 where it always went. A 🚶 Walk To's place and an ❓ If's question open as
-pictures (`wedChoose`; a level still steps through them). The fleet is a
+pictures (`wedChoose`), in a level too since v275 — there the choices are
+the board's (`mgGoList`, `mgCondList`; "Compare numbers" only where the
+level hands out a variable, `wedLvVars`), and a new If on a board asks
+"blocked", never the world's "tree ahead". The fleet is a
 row of faces (`wedChips`, drawn once by `drawStill` and cached), ▶▶ ALL
 runs or stops every robot with a program, and the map rings where the
 Walk To being edited goes (`wedAimDraw` under the robots, `wedAimLabel`

@@ -1669,7 +1669,10 @@ const SCOPED=[
   /* the world editor: the ＋ picker's places, a face's "running" (read
      aloud only) and the ＋ robot chip; ▶▶ ALL is with #actionBar above */
   ["#wedPick",       {"tree":"עץ","rock":"סלע","home":"בית","market":"שוק","chest":"תיבה","site":"אתר בנייה",
-                      "From a variable":"לפי משתנה","When yes":"כשהתשובה כן","When no":"כשהתשובה לא"}],
+                      "From a variable":"לפי משתנה","When yes":"כשהתשובה כן","When no":"כשהתשובה לא",
+                      /* a name, picked in the game (v275) */
+                      "Which variable?":"איזה משתנה?","What should it say?":"מה הוא יגיד?",
+                      "New name":"שם חדש","Words to say":"מילים להגיד","Use":"להשתמש"}],
   /* an If's empty Else in the world: the one word on its slim row */
   [".welse",         {"Else":"אחרת"}],
   ["#robotChips",    {"running":"רץ עכשיו","robot":"רובוט"}],

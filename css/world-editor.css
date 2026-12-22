@@ -191,13 +191,13 @@ html.he #editor:not(.mg) :is(#programEl,#rulesEl) .empty .wtry-a{transform:rotat
   transform:translateY(100%);visibility:hidden;
   transition:transform var(--dur-move) var(--ease-settle),visibility 0s linear var(--dur-move);}
 #wedPick.open{transform:none;visibility:visible;transition:transform var(--dur-move) var(--ease-settle),visibility 0s;}
-#editor.mg #wedPick{display:none;}
 #wedPick .wp-head{display:flex;align-items:center;gap:10px;padding:14px 12px 10px 14px;flex:0 0 auto;}
 #wedPickIc{display:flex;align-items:center;justify-content:center;flex:0 0 auto;width:34px;height:34px;border-radius:var(--r-ctl);
   background:var(--accent);color:var(--accent-text);box-shadow:inset 0 -2.5px 0 rgba(0,0,0,.22);
   font-size:var(--fs-md);font-weight:var(--fw-bold);}
 #wedPick[data-mode="tgt"] #wedPickIc{background:var(--c-basic);color:#fff;}
 #wedPick[data-mode="cond"] #wedPickIc{background:var(--c-logic);color:#fff;}
+#wedPick:is([data-mode="name"],[data-mode="text"]) #wedPickIc{background:var(--c-vars);color:#fff;}
 #wedPickIc .ui-emoji{width:18px;height:18px;}
 #wedPickT{flex:1;min-width:0;font-size:var(--fs-lg);font-weight:var(--fw-bold);}
 #wedPickX{flex:0 0 auto;width:40px;height:40px;padding:0;border-radius:50%;border:none;background:var(--glass-hi);box-shadow:none;
@@ -247,6 +247,22 @@ html.he #wedGrid .wtile.on::after{right:auto;left:6px;}
 #wedGrid .wseg button.on{background:var(--panel3);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.3);}
 #wedGrid .wseg button[data-neg="1"].on{background:rgba(255,93,115,.3);box-shadow:inset 0 0 0 1.5px rgba(255,93,115,.6);}
 #wedGrid .wseg button:active{background:var(--glass-on);}
+/* a name (v275): the names the program uses as pills in the code's own
+   type, the free letters dashed, then a field for a new one and Use, the
+   one commit, in the green of every commit */
+#wedGrid .wnames{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;}
+#wedGrid .wname{min-width:56px;min-height:44px;padding:0 16px;border:none;border-radius:var(--r-ctl);
+  background:var(--glass-hi);box-shadow:none;color:var(--ink);
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:var(--fs-lg);font-weight:var(--fw-bold);}
+#wedGrid .wname.on{background:rgba(255,184,48,.14);box-shadow:inset 0 0 0 2px var(--accent);}
+#wedGrid .wname.free{background:none;box-shadow:inset 0 0 0 1.5px var(--hair);color:var(--ink2);font-weight:var(--fw-medium);}
+#wedGrid .wname:active{transform:scale(.95);background:var(--glass-on);}
+#wedGrid .wfield{grid-column:1/-1;display:flex;gap:8px;margin-top:6px;}
+#wedGrid .wfield input{flex:1 1 auto;min-width:0;height:48px;padding:0 14px;border:none;border-radius:var(--r-ctl);
+  background:rgba(0,0,0,.24);box-shadow:inset 0 0 0 1px var(--hair);color:var(--ink);}
+#wedGrid .wfield.code input:not(:placeholder-shown){font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}
+#wedGrid .wfield input:focus{outline:none;box-shadow:inset 0 0 0 2px var(--accent);}
+#wedGrid .wfield .wuse{flex:0 0 auto;min-width:88px;height:48px;}
 /* the choices are in order of use, and a Hebrew reader starts on the
    right: the grids fill from there, the way the program reads */
 html.he #wedGrid,html.he #wedPickBody #palette{direction:rtl;text-align:right;}

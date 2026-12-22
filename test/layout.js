@@ -193,7 +193,11 @@ const ck=(n,ok,d)=>{ok?pass++:fail++; console.log((ok?'  ✅ ':'  ❌ ')+n+(ok?'
        and that row has to be the one against the bottom edge. */
     const sab = await pg.evaluate(()=>{
       const ed=$('editor'), e=ed.getBoundingClientRect();
-      const rows=[...ed.children].filter(c=>c.getBoundingClientRect().height>0);
+      /* rows are what stands in the sheet's flow: the picker an If's
+         question or a name opens over it (#wedPick, a level's too since
+         v275) is an overlay, hidden until asked */
+      const rows=[...ed.children].filter(c=>{ const cs=getComputedStyle(c);
+        return c.getBoundingClientRect().height>0&&cs.visibility!=='hidden'&&cs.position!=='absolute'&&cs.position!=='fixed'; });
       const last=rows[rows.length-1];
       const pad=c=>parseFloat(getComputedStyle(c).paddingBottom)||0;
       return { lastRow:last.id||last.className,

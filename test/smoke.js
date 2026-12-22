@@ -2128,8 +2128,11 @@ async function ev(expr) {
     window.prompt=(q,d)=>{asked++;return "n";};
     if(chip)chip.click();
     window.prompt=oldPrompt;
-    out.promptedOnce=(asked===1);
-    out.repeatStayedClean=!r.program[0].vals;
+    // v275: asked once, in the game's own name picker (world-editor.js), never by prompt()
+    out.promptedOnce=(asked===0&&typeof wedPickIsOpen==="function"&&wedPickIsOpen()&&document.getElementById("wedPick").dataset.mode==="name");
+    const nb=[...document.querySelectorAll('#wedGrid .wname')].find(x=>x.textContent==="k"||x.classList.contains("free"));
+    const pickN=nb?nb.textContent:null; if(nb)nb.click();
+    out.repeatStayedClean=!r.program[0].vals&&r.program[0].src===pickN;
     r.program=[]; renderProgram();
     return JSON.stringify(out);
   }catch(e){return JSON.stringify({ERR:e.message+" @ "+(e.stack||"").split("\\n")[1]});} })()`);
@@ -4579,7 +4582,9 @@ async function ev(expr) {
     selBlock=null; renderProgram();
     const hasRmode = $('programEl').innerHTML.indexOf('data-p="rmode"')>=0; // repeat-by-variable toggle shown
     const condBtn=[...document.querySelectorAll('#programEl .blk[data-uid="102"] .pbtn')].find(x=>x.dataset.p==='cond');
-    let clicked=false; if(condBtn){condBtn.click();clicked=true;} // cycle the if condition once past the last preset
+    // v275: the question opens as pictures (world-editor.js); "Compare numbers" is one of them here
+    let clicked=false; if(condBtn){condBtn.click();clicked=true;}
+    const cmp=document.querySelector('#wedGrid .wtile[data-v="cmp"]'); if(cmp)cmp.click();
     const isCmp = typeof (byUid(r.program,102).cond)==='object'; // → variable comparison {var,op,val}
     const out={hasRmode,clicked,isCmp};
     mgExit(false);

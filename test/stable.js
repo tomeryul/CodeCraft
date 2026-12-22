@@ -80,7 +80,10 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     const lv = PUZZLE_PACKS.find(p => p.id === 'algo').stages[0];   // a run fills the text under it
     const p = JSON.parse(JSON.stringify(lv)); p.id = 'stable_b';
     mgEnter(p); await wait(700);
-    const size = () => { const r = $('mgCanvas').getBoundingClientRect(); return Math.round(r.width) + 'x' + Math.round(r.height); };
+    /* the canvas's fitted size: a level that opens with the board stepped
+       back (v275, a small phone) is drawn smaller by a transform, and ▶
+       makes it whole — that is not the board being refitted */
+    const size = () => { const c = $('mgCanvas'); return c.offsetWidth + 'x' + c.offsetHeight; };
     const before = size(), readBefore = $('mgRead').scrollHeight;
     applyProg(mgRobot, lv.sol); renderProgram(); mgRun();
     for (let i = 0; i < 300 && mgState && mgState.running; i++) await wait(40);

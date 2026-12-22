@@ -99,8 +99,8 @@ function wedPickAt(owner,which,i,el){
    are the same palette as before. In "tgt" and "cond" it is a grid of
    pictures for one block's choice. */
 let wedMode=null, wedFor=null, wedFresh=false;
-const WED_TITLE={blocks:"Add a block",tgt:"Where to?",cond:"Which question?"};
-const WED_IC={blocks:"＋",tgt:"🚶",cond:"❓"};
+const WED_TITLE={blocks:"Add a block",tgt:"Where to?",cond:"Which question?",name:"Which variable?",text:"What should it say?"};
+const WED_IC={blocks:"＋",tgt:"🚶",cond:"❓",name:"📦",text:"💬"};
 function wedPickIsOpen(){ const p=$("wedPick"); return !!(p&&p.classList.contains("open")); }
 function wedPickOpen(mode,b,fresh){
   const p=$("wedPick"); if(!p)return;
@@ -110,6 +110,7 @@ function wedPickOpen(mode,b,fresh){
   p.dataset.mode=mode;
   const grid=$("wedGrid");
   if(mode==="blocks"){ grid.innerHTML=""; if($("palette").parentNode!==$("wedPickBody"))renderPalette(); }
+  else if(mode==="name"||mode==="text")wedFillName(mode,b);
   else wedFillGrid(mode,b);
   $("wedPickBody").scrollTop=0;
   p.classList.add("open");
@@ -141,6 +142,9 @@ function wedKeepInView(b){
 function wedPickClose(){
   const p=$("wedPick");
   if(p)p.classList.remove("open");
+  /* a name half typed: the phone's keyboard goes with the picker */
+  const f=$("wedNameIn"); if(f&&document.activeElement===f)f.blur();
+  wedNameAt=null;
   $("editor").classList.remove("wpick");
   wedIns=null; wedFor=null; wedMode=null; wedFresh=false;
   document.querySelectorAll(WED_ON).forEach(x=>x.classList.remove("on"));
@@ -152,20 +156,35 @@ function wedSplitEm(s){
   const m=WED_EM_TAIL.exec(String(s));
   return m?{em:m[2],t:m[1]}:{em:"",t:String(s)};
 }
+/* A level asks the same two questions with the same pictures (v275): it
+   used to step a chip to the next place or question on every tap, so the
+   fifth of six took four taps past the one you wanted. On a board the
+   choices are the board's — the places its author allowed (mgGoList), the
+   sensors that can come true on it (mgCondList) — and "Compare numbers"
+   only where the level hands out a variable to compare. */
+const WED_VARS=["setVar","changeVar","countLoop","read"];
+function wedLvVars(b){
+  if(b&&typeof b.cond==="object")return true;
+  const p=mgState&&mgState.proj, allow=(p&&p.allowed)||(typeof CHALLENGE_BLOCKS!=="undefined"?CHALLENGE_BLOCKS:[]);
+  return allow.some(t=>WED_VARS.indexOf(t)>=0);
+}
 function wedFillGrid(mode,b){
   const grid=$("wedGrid"); grid.innerHTML="";
+  const lv=!wedOn();
   let opts=[];
   if(mode==="tgt"){
-    const L=typeof villageTargets==="function"?villageTargets():TARGETS;
+    const L=lv?(typeof mgGoList==="function"?mgGoList(mgState.proj):BOARD_TARGETS)
+      :(typeof villageTargets==="function"?villageTargets():TARGETS);
     opts=L.map(v=>({v,em:TGT_EM[v]||"❓",t:v,on:!b.src&&b.opt===v}));
     /* "wherever a variable says" is one more place, not a 📦 switch on
        every Walk To (the block keeps its 🗺️ way back while it is one) */
-    if(typeof unlocks!=="undefined"&&unlocks.vars)
+    if(!lv&&typeof unlocks!=="undefined"&&unlocks.vars)
       opts.push({v:WED_VAR,em:"📦",t:"From a variable",on:!!b.src});
   }else if(mode==="cond"){
     const base=condBase(b.cond);
-    opts=CONDS.map(v=>{const s=wedSplitEm(COND_LBL[v]);return {v,em:s.em,t:s.t,on:base===v};});
-    if(typeof unlocks!=="undefined"&&unlocks.vars)
+    const L=lv&&typeof mgCondList==="function"?mgCondList():CONDS;
+    opts=L.map(v=>{const s=wedSplitEm(COND_LBL[v]);return {v,em:s.em,t:s.t,on:base===v};});
+    if(lv?wedLvVars(b):(typeof unlocks!=="undefined"&&unlocks.vars))
       opts.push({v:"cmp",em:"📦",t:"Compare numbers",on:typeof b.cond==="object"});
     /* is / is not: the block shows only "not", so the switch is here, over
        the questions — the answer the If waits for */
@@ -219,7 +238,7 @@ function wedChooseVal(v){
   if(!b)return;
   if(!fresh)pushUndo();
   if(mode==="tgt"&&v===WED_VAR){ b.src=b.src||"what"; }
-  else if(mode==="tgt"){ b.opt=v; b.src=null; wedAimUid=b.uid; }
+  else if(mode==="tgt"){ b.opt=v; b.src=null; if(wedOn())wedAimUid=b.uid; }
   else if(mode==="cond"){
     if(v==="cmp"){ if(typeof b.cond!=="object")b.cond={var:"x",op:">",val:3}; }
     else b.cond=(condNeg(b.cond)?"!":"")+v;
@@ -228,12 +247,121 @@ function wedChooseVal(v){
   programChanged();
 }
 /* a chip on a block was tapped: the place and the question open as
-   pictures instead of stepping to the next one */
+   pictures instead of stepping to the next one — in the world and, since
+   v275, in a level too */
 function wedChoose(b,p){
-  if(!wedOn())return false;
-  if(p==="tgt"&&(b.t==="goNear"||b.t==="faceNearest")){ wedAimUid=b.uid; wedPickOpen("tgt",b,false); return true; }
+  if(p==="tgt"&&(b.t==="goNear"||b.t==="faceNearest")){ if(wedOn())wedAimUid=b.uid; wedPickOpen("tgt",b,false); return true; }
   if(p==="cond"&&(b.t==="if"||b.t==="whileLoop")){ wedPickOpen("cond",b,false); return true; }
   return false;
+}
+/* ---------------- a name, picked in the game (v275) ----------------
+   A variable's name was asked by the phone's own dialog (prompt()): a grey
+   box over the game that knew nothing of the program. Now it is this
+   picker: the names the program already uses, a couple of free letters,
+   and a field for a new one. What a 💬 Say says is the field alone. */
+const WED_NAME={vname:1,nname:1,cvar:1,crname:1,tsrc:1,rname:1,aname:1,vvar:1,vtxt:1};
+const WED_FREE=["x","y","n","i","a","b","c"];
+let wedNameAt=null;   // which of the block's names: its chip and, in a list, its place
+function wedNameGet(b,p,i){
+  if(p==="vname")return b.name;
+  if(p==="nname")return b.n&&b.n.name;
+  if(p==="cvar")return b.cond&&b.cond.var;
+  if(p==="crname")return b.cond&&b.cond.val&&b.cond.val.name;
+  if(p==="tsrc")return b.src;
+  if(p==="rname")return b.t==="ret"?(retVals(b)[i]||{}).name:b.src;
+  if(p==="aname")return ((b.args||[])[i]||{}).name;
+  if(p==="vvar")return b.val&&b.val.name;
+  if(p==="vtxt")return b.val&&b.val.s;
+}
+function wedNameSet(b,p,i,v){
+  if(p==="vname")b.name=v;
+  else if(p==="nname")b.n={k:"var",name:v};
+  else if(p==="cvar")b.cond.var=v;
+  else if(p==="crname")b.cond.val={k:"var",name:v};
+  else if(p==="tsrc")b.src=v;
+  else if(p==="rname"&&b.t==="ret"){
+    b.vals=retVals(b).map(x=>Object.assign({},x)); delete b.val;
+    if(!b.vals[i])b.vals[i]={k:"var",name:v}; else b.vals[i].name=v;
+  }
+  else if(p==="rname")b.src=v;
+  else if(p==="aname"){ b.args=b.args||[]; if(!b.args[i])b.args[i]={k:"var",name:v}; else b.args[i].name=v; }
+  else if(p==="vvar")b.val.name=v;
+  else if(p==="vtxt")b.val.s=v;
+}
+/* every name the robot's program and its functions use, in order of use */
+function wedNames(){
+  const out=[], add=n=>{ if(typeof n==="string"&&/^\w{1,10}$/.test(n)&&out.indexOf(n)<0)out.push(n); };
+  const r=typeof R==="function"?R():null; if(!r)return out;
+  const isVar=v=>v&&typeof v==="object"&&v.k==="var";
+  const walk=l=>{ for(const b of l||[]){
+    if(b.t==="setVar"||b.t==="changeVar"||b.t==="countLoop"||b.t==="read")add(b.name);
+    const c=b.cond; if(c&&typeof c==="object"){ add(c.var); if(isVar(c.val))add(c.val.name); }
+    if(isVar(b.n))add(b.n.name);
+    if(isVar(b.val))add(b.val.name);
+    if(b.src&&b.t!=="read")add(b.src);
+    (b.args||[]).forEach(a=>{ if(isVar(a))add(a.name); });
+    if(b.t==="ret")retVals(b).forEach(v=>{ if(isVar(v))add(v.name); });
+    if(b.t==="call")callOuts(b).forEach(add);
+    walk(b.body); walk(b.els);
+  }};
+  walk(r.program);
+  for(const id of ROUTINE_IDS){ const f=routineOf(r,id); (f.params||[]).forEach(add); walk(f.body); }
+  return out;
+}
+function wedFillName(mode,b){
+  const grid=$("wedGrid"), at=wedNameAt||{p:"vname",i:0}; grid.innerHTML="";
+  const cur=String(wedNameGet(b,at.p,at.i)==null?"":wedNameGet(b,at.p,at.i));
+  if(mode==="name"){
+    const used=wedNames(), free=WED_FREE.filter(v=>used.indexOf(v)<0).slice(0,used.length?2:4);
+    const row=document.createElement("div"); row.className="wnames";
+    for(const v of used.concat(free)){
+      const o=document.createElement("button"), on=v===cur;
+      o.type="button"; o.className="wname mono"+(on?" on":"")+(used.indexOf(v)<0?" free":"");
+      o.setAttribute("translate","no"); o.setAttribute("aria-pressed",on?"true":"false");
+      o.textContent=v; o.addEventListener("click",()=>wedNameUse(v));
+      row.appendChild(o);
+    }
+    grid.appendChild(row);
+  }
+  /* a new one: the code's letters, so a field in the code's type (ltr) */
+  const f=document.createElement("form"); f.className="wfield"+(mode==="name"?" code":"");
+  const lbl=mode==="name"?"New name":"Words to say";
+  f.innerHTML='<input id="wedNameIn" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">'+
+    '<button type="submit" class="wuse">Use</button>';
+  const inp=f.firstChild;
+  inp.maxLength=mode==="name"?10:30;
+  inp.placeholder=lbl; inp.setAttribute("aria-label",lbl);
+  /* a name is the code's letters, left to right; its "New name" reads the
+     page's way until there is one */
+  inp.dir="auto";
+  if(mode==="text")inp.value=cur;
+  f.addEventListener("submit",e=>{
+    e.preventDefault();
+    const v=mode==="name"?wedNameClean(inp.value):inp.value.slice(0,30);
+    if(mode==="name"&&!v){ inp.focus(); return; }
+    wedNameUse(v);
+  });
+  grid.appendChild(f);
+}
+function wedNameClean(v){ return String(v||"").trim().replace(/\W+/g,"_").slice(0,10); }
+function wedNameUse(v){
+  const b=wedFor!=null?byUid(curList(),wedFor):null, at=wedNameAt, mode=wedMode;
+  wedPickClose();
+  if(!b||!at)return;
+  if(String(wedNameGet(b,at.p,at.i)==null?"":wedNameGet(b,at.p,at.i))===v)return;
+  pushUndo();
+  wedNameSet(b,at.p,at.i,v);
+  if(typeof ccFeel==="function")ccFeel("snap");
+  programChanged();
+}
+/* a name chip was tapped: in the world and in a level alike */
+function wedName(b,p,el){
+  if(!WED_NAME[p])return false;
+  if(p==="cvar"&&!(b.cond&&typeof b.cond==="object"))return false;
+  if(p==="vtxt"&&!(b.val&&b.val.k==="str"))return false;
+  wedNameAt={p,i:+(el&&el.dataset&&el.dataset.i)||0};
+  wedPickOpen(p==="vtxt"?"text":"name",b,false);
+  return true;
 }
 /* after a block went in: a block that cannot do anything until its choice
    is made asks for it straight away, in the same picker */
@@ -245,13 +373,14 @@ function wedAdded(b){
   if(b.t==="if"||b.t==="whileLoop"){ wedPickOpen("cond",b,true); return; }
   wedPickClose();
 }
-/* a tap anywhere else puts it away; a ＋ or a block's place or question
-   opens it again for that one, so those are left to their own click */
+/* a tap anywhere else puts it away; a ＋ or a block's place, question or
+   name opens it again for that one, so those are left to their own click */
+const WED_KEEP="#wedPick,.wplus,.wadd,"+["tgt","cond"].concat(Object.keys(WED_NAME)).map(p=>'.pbtn[data-p="'+p+'"]').join(",");
 document.addEventListener("pointerdown",e=>{
   if(!wedPickIsOpen())return;
   const t=e.target;
   if(!t||!t.closest)return;
-  if(t.closest("#wedPick,.wplus,.wadd,.pbtn[data-p=\"tgt\"],.pbtn[data-p=\"cond\"]"))return;
+  if(t.closest(WED_KEEP))return;
   wedPickClose();
 },true);
 document.addEventListener("keydown",e=>{
@@ -259,10 +388,13 @@ document.addEventListener("keydown",e=>{
 });
 (function(){
   const x=$("wedPickX"); if(x)x.addEventListener("click",()=>wedPickClose());
-  /* the editor closing, or a level opening in it, takes the picker along */
+  /* the editor closing, or a level opening or closing in it, takes the
+     picker along (a level has its own since v275) */
   const ed=$("editor"); if(!ed)return;
+  let mg=ed.classList.contains("mg");
   new MutationObserver(()=>{
-    if(wedPickIsOpen()&&(!ed.classList.contains("open")||ed.classList.contains("mg")))wedPickClose();
+    const m=ed.classList.contains("mg"), flip=m!==mg; mg=m;
+    if(wedPickIsOpen()&&(!ed.classList.contains("open")||flip))wedPickClose();
     if(!ed.classList.contains("open"))wedAimUid=null;
   }).observe(ed,{attributes:true,attributeFilter:["class"]});
 })();

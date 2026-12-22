@@ -234,7 +234,9 @@ const tapPal = (pg, t) => pg.evaluate(t => document.querySelector('#palette .pbl
     await pg.evaluate(() => { const rows = [...document.querySelectorAll('#programEl > .blk')]; rows[3].click(); });
     await wait(500);
     const S = await look(pg);
-    ck('with a block picked, 5 of 9 blocks show whole (v258: none)', S.mini && S.whole >= 5, [S.mini, S.whole, S.blocks]);
+    /* v275: the palette is whole now — its third row, with the ❓ If, was
+       under a fold here — and that row is the program's: 4 of 9, was 5 */
+    ck('with a block picked, 4 of 9 blocks show whole (v258: none)', S.mini && S.whole >= 4, [S.mini, S.whole, S.blocks]);
     ck('the menu is on the screen', S.sel && S.sel.l >= 0 && S.sel.r <= 390, S.sel);
     ck('no page errors', errs.length === 0, errs);
     await b.close();
@@ -349,6 +351,35 @@ const tapPal = (pg, t) => pg.evaluate(t => document.querySelector('#palette .pbl
     ck('a tap in the code steps the board back', PY.mini, PY);
     ck('and no pointer at a 🐍 tab that is not there', PY.nudge !== 'Tap 🐍 Python', PY);
     ck('no page errors', errs.length === 0, errs);
+    await b.close();
+  }
+
+  console.log('▶ 11. every block a level hands out is on screen (v275)');
+  for (const [w, h] of [[390, 844], [440, 956]]) {
+    const { b, pg, errs } = await open({ w, h });
+    const P = await pg.evaluate(async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      const cut = () => { const p = $('palette'), bk = $('blocksTab'), bar = $('actionBar');
+        const end = Math.min(bk.getBoundingClientRect().bottom, bar.getBoundingClientRect().top);
+        return [...p.querySelectorAll('.pblk')].filter(e => e.getBoundingClientRect().bottom > end + 1).map(e => e.dataset.t); };
+      const out = {};
+      const go = async (name, f) => { if (mgState) mgExit(false); await wait(200); f(); await wait(700);
+        out[name] = { n: $('palette').querySelectorAll('.pblk').length, cut: cut(), mini: $('editor').classList.contains('lv-mini') }; };
+      await go('algo1', () => packEnter(PUZZLE_PACKS.find(p => p.id === 'algo'), 0));
+      /* a level that opened stepped back is whole to watch a run */
+      if (out.algo1.mini) { addBlock('move'); await wait(100); mgRun(); await wait(300); out.algo1.runWhole = !$('editor').classList.contains('lv-mini'); mgStop && mgStop(); }
+      await go('gap4', () => packEnter(PUZZLE_PACKS.find(p => p.id === 'gap'), 3));
+      await go('cyber1', () => CC_CYBER.enter(CC_CYBER.levels[0]));
+      await go('tower5', () => t3Enter(TOWER_LEVELS[4]));
+      if (mgState) mgExit(false);
+      return out;
+    });
+    for (const k of Object.keys(P))
+      ck(w + 'px, ' + k + ': all ' + P[k].n + ' blocks on screen as it opens', P[k].n > 0 && P[k].cut.length === 0, P[k]);
+    if (w === 390) ck('390px: fifteen blocks under the whole board do not fit, so Algorithms opens stepped back, and ▶ makes the board whole',
+      P.algo1.mini && P.algo1.runWhole, P.algo1);
+    else ck('440px: the board is whole as every level opens', !P.algo1.mini && !P.cyber1.mini && !P.gap4.mini && !P.tower5.mini, P);
+    ck(w + 'px: no page errors', errs.length === 0, errs);
     await b.close();
   }
 

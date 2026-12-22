@@ -93,9 +93,12 @@ body:has(#editor.acad.open) #topbar{visibility:hidden;}
    program for its Python, and a strip under the board (the variables, a
    bug level's way back, what each input cost) that scrolls. */
 #editor.acad-lv #boardTab{overflow-y:auto;overscroll-behavior:contain;}
-/* a level can hand out fifteen blocks (the Algorithms chapter): two rows
-   and the top of a third show, and the rest scroll (LV_PAL, academy.js) */
-#editor.acad-lv #palette{max-height:132px;overflow-y:auto;overscroll-behavior:contain;}
+/* a level can hand out fifteen blocks (the Algorithms chapter), and every
+   one is on screen, as in a lesson: the palette is whole (v275). It used to
+   stop at two rows and a bit and scroll, and Say, If and Call were under a
+   fold nobody saw. Where the whole palette and a program box do not fit
+   under the whole board, the level opens with the board stepped back
+   (lvFitDesk, academy.js). */
 #editor.acad-lv #mgSay{min-height:64px;margin-top:0;padding:8px 8px 8px 14px;}
 #editor.acad-lv #mgSay #mgSayMain{font-size:var(--fs-md);line-height:1.3;}
 /* a level's words fold at three lines (the Cyber Lab's run to eight), and

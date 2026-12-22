@@ -165,7 +165,8 @@ function newBlock(t){
   const b={t,uid:uid()};
   if(t==="repeat"){b.n=3;b.body=[];}
   if(t==="forever"){b.body=[];}
-  if(t==="if"){b.cond="treeAhead";b.body=[];b.els=[];}
+  /* on a board, a question the board can answer (a tree is a world thing) */
+  if(t==="if"){b.cond=(typeof mgState!=="undefined"&&mgState)?"blocked":"treeAhead";b.body=[];b.els=[];}
   if(t==="whileLoop"){b.cond=(typeof mgState!=="undefined"&&mgState)?"brickHere":"treeAhead";b.body=[];}
   if(t==="read"){b.name="x";b.src="here";b.opt="wood";}
   if(t==="call"){b.fn="A";b.args=[];b.outs=[];}
