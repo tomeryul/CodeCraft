@@ -143,7 +143,6 @@ function programChanged(){
   }
   if(r.running){stopRobot(r);toast("⏹ "+r.name+" stopped — program changed");}
   renderProgram();renderPy();saveSoon();updateUndoBtns();
-  if(!tut.done&&tut.step===2&&r.program.length>=2)tutSet(3);
 }
 let lastAdded=null, lastTapDel={uid:0,t:0};
 function addBlock(t){
@@ -250,6 +249,8 @@ function emptyMain(r){
       tr.appendChild(c);
     });
     d.appendChild(tr);
+    /* a robot that joined a team: do what another one does (firststeps.js) */
+    const same=typeof fsSameBtn==="function"?fsSameBtn():null; if(same)d.appendChild(same);
   }
   return d.outerHTML;
 }
@@ -264,7 +265,7 @@ function renderProgram(){
   }else renderList(curList(),root);
   updateSelUI();
   if(window.hintMarkSync)hintMarkSync();   // 💡 "show me" marks the block a hint is about
-  if(typeof tutRepoint==="function")tutRepoint();   // the coach's pulse, onto the new ＋
+  if(typeof fsSync==="function")fsSync();           // 👣 the step over the program, and its pulse onto the new ＋
   if(typeof rulesSync==="function")rulesSync();     // 📜 the same program as rules (rules.js)
 }
 /* `owner`/`which` name the list being drawn — the block it belongs to and

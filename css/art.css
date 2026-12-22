@@ -59,7 +59,7 @@
 #ccCele{background:radial-gradient(75% 46% at 50% 36%,#7552d6,#34227a 48%,#160e36);}
 .cc-halo{width:220px;height:176px;margin:0 auto 10px;}
 .cc-halo::before{display:none;}
-.cc-bot{position:absolute;inset:0;width:220px;height:176px;display:block;}
+.cc-bot{position:absolute;inset:-28px 0 0;width:220px;height:204px;display:block;}   /* 28 of headroom: extras.js party() */
 .cc-rays{position:absolute;left:50%;top:52%;width:560px;height:560px;margin:-280px 0 0 -280px;border-radius:50%;pointer-events:none;
   background:repeating-conic-gradient(rgba(255,224,130,.12) 0 11deg,rgba(255,224,130,0) 11deg 24deg);
   -webkit-mask-image:radial-gradient(circle,#000 8%,rgba(0,0,0,.5) 34%,transparent 66%);

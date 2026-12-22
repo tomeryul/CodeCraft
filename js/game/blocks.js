@@ -152,8 +152,8 @@ const READ_LBL={here:"number under me 🟧",ahead:"number ahead ⬆️",held:"nu
    puzzle — keeps working untouched. */
 const CATS=[
   {id:"basic",name:"Basics",types:["goNear","collect","chop","mine","scoop","drop","build","rest","wait"],lock:null},
-  {id:"loops",name:"Loops",types:["repeat","forever","whileLoop"],lock:"loops",need:"Collect 5 resources to unlock 🔁 loops!"},
-  {id:"logic",name:"Logic",types:["if"],lock:"logic",need:"Sell something at the market 🏪 to unlock ❓ logic!"},
+  {id:"loops",name:"Loops",types:["repeat","forever","whileLoop"],lock:"loops",need:"Sell something at the market 🏪 to unlock 🔁 loops!"},
+  {id:"logic",name:"Logic",types:["if"],lock:"logic",need:"Run your program in a 🔁 loop to unlock ❓ If!"},
   {id:"smart",name:"Smart",types:["faceNearest","goHome","sellAll","bankAll"],lock:"smart",need:"Finish 🚶 Errands on the 🏝️ Island Path to unlock 🧭 smart blocks!"},
   {id:"vars",name:"Memory",types:["setVar","changeVar","countLoop","read","say"],lock:"vars",need:"Finish 🧠 Algorithms on the 🏝️ Island Path to unlock memory & variables!"},
   {id:"funcs",name:"Functions",types:["call","ret"],lock:"vars",need:"Finish 🧠 Algorithms on the 🏝️ Island Path to unlock 🔧 functions!"},

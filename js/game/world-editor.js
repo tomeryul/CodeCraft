@@ -59,10 +59,15 @@ function wedGap(owner,which,i,end){
     bt.className="wadd"+(root?"":" in");
     if(root)bt.id="wedAdd";
     bt.innerHTML='<span class="wa-plus" aria-hidden="true">＋</span><span class="wa-t">'+(root?"Add a block":"Add inside")+'</span>';
+    bt.dataset.at=wedAt(owner,which,i);
     bt.addEventListener("click",e=>{e.stopPropagation();wedPickAt(owner,which,i,bt);});
-    return bt;
+    const take=root?null:wedScoops(owner,which);
+    if(!take)return bt;
+    take.appendChild(bt);
+    return take;
   }
   const g=document.createElement("div");g.className="wgap";
+  g.dataset.at=wedAt(owner,which,i);
   const bt=document.createElement("button");
   bt.type="button";bt.className="wplus";
   bt.setAttribute("aria-label","Add a block here");
@@ -70,6 +75,51 @@ function wedGap(owner,which,i,end){
   bt.addEventListener("click",e=>{e.stopPropagation();wedPickAt(owner,which,i,g);});
   g.appendChild(bt);
   return g;
+}
+/* where a seam is, in words the DOM can keep: owner's uid, which list, place */
+const wedAt=(owner,which,i)=>(owner==null?":":owner+":"+(which||"body"))+":"+i;
+/* An empty loop or ❓ If offers the blocks next to it: "Put the 4 blocks
+   above inside". A child writes the four blocks that work and THEN is given
+   ♾️ Forever, and the only way to get them into it was to drag them in one
+   by one (or write them again). A tap does it, and undo takes it back.
+   A loop asks for what is above it first, an ❓ If for what is below it:
+   the question goes in front of what depends on it. Another loop is where
+   the run of blocks ends. */
+const WED_LOOPS={repeat:1,forever:1,whileLoop:1,countLoop:1};
+function wedRun(b,below){
+  const f=findList(curList(),b); if(!f)return null;
+  let a=f.i, z=f.i;
+  if(below){ a=f.i+1; z=a; while(z<f.list.length&&!WED_LOOPS[f.list[z].t])z++; }
+  else while(a>0&&!WED_LOOPS[f.list[a-1].t])a--;
+  return z>a?{list:f.list,from:a,to:z}:null;
+}
+function wedScoops(owner,which){
+  const b=byUid(curList(),owner);
+  if(!b||which==="els"||!(b.body&&!b.body.length))return null;
+  const box=document.createElement("div"); box.className="wtake";
+  for(const below of b.t==="if"?[true,false]:[false,true]){
+    const run=wedRun(b,below); if(!run)continue;
+    const n=run.to-run.from, bt=document.createElement("button");
+    bt.type="button"; bt.className="wscoop"+(below?" up":""); bt.dataset.o=b.uid;
+    bt.innerHTML='<i class="ws-a" aria-hidden="true"></i><span></span>';
+    bt.lastChild.textContent=n===1?(below?"Put the block below inside":"Put the block above inside")
+      :"Put the "+n+" blocks "+(below?"below":"above")+" inside";
+    bt.addEventListener("click",e=>{e.stopPropagation();wedScoop(b.uid,below);});
+    box.appendChild(bt);
+  }
+  return box.firstChild?box:null;
+}
+function wedScoop(uid,below){
+  const b=byUid(curList(),uid); if(!b)return;
+  const run=wedRun(b,below); if(!run)return;
+  pushUndo();
+  b.body.push(...run.list.splice(run.from,run.to-run.from));
+  selBlock=null;elseSel=null;
+  if(typeof ccFeel==="function")ccFeel("snap");
+  if(typeof sfx==="function")sfx("snap");
+  programChanged();
+  /* the loop with its blocks in it, from the top: it is what was just made */
+  wedReveal(document.querySelector('#programEl .blk[data-uid="'+uid+'"]'),true);
 }
 /* An ❓ If whose Else is empty: one slim row under it, in the If's purple,
    that opens the picker for the Else. Once a block is in it, the Else is
@@ -117,9 +167,9 @@ function wedPickOpen(mode,b,fresh){
   $("editor").classList.add("wpick");
   wedKeepInView(b);
   if(typeof sfx==="function")sfx("open");
-  /* the world coach's step 2 pointed at ＋; inside the picker it points at
-     🚶 Walk To, the first block the journey asks for */
-  if(typeof tutRepoint==="function")tutRepoint();
+  /* 👣 the step's pulse was on a ＋; in here it is on the block, the place
+     or the question the step asks for (firststeps.js fsTarget) */
+  if(typeof fsSync==="function")fsSync();
 }
 /* the ＋ that was pressed (or the block being asked about) stays in view
    above the picker: the program gets the picker's height as room at its
@@ -139,6 +189,18 @@ function wedKeepInView(b){
   const over=r.bottom-(top-14);
   if(over>0)wrap.scrollTop+=Math.min(over,Math.max(0,r.top-wr.top-8));
 }
+/* A row of the program, or a block in the picker, brought into sight with
+   some of what stands round it (`top`: to the top of the list, for a loop
+   that has just taken its blocks in). Nothing moves when it is in sight
+   already: a list that scrolls by itself is a jump. */
+function wedReveal(el,top){
+  const box=el&&el.closest("#wedPickBody,#programWrap"); if(!box)return;
+  const r=el.getBoundingClientRect(), w=box.getBoundingClientRect(), pad=top?10:Math.min(48,Math.max(8,(w.height-r.height)/3));
+  const d=top||r.top<w.top+pad?r.top-w.top-pad:r.bottom>w.bottom-pad?r.bottom-w.bottom+pad:0;
+  if(Math.abs(d)<2)return;
+  let still=false; try{still=matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(_){}
+  box.scrollBy({top:d,behavior:still?"auto":"smooth"});
+}
 function wedPickClose(){
   const p=$("wedPick");
   if(p)p.classList.remove("open");
@@ -148,7 +210,7 @@ function wedPickClose(){
   $("editor").classList.remove("wpick");
   wedIns=null; wedFor=null; wedMode=null; wedFresh=false;
   document.querySelectorAll(WED_ON).forEach(x=>x.classList.remove("on"));
-  if(typeof tutRepoint==="function")tutRepoint();
+  if(typeof fsSync==="function")fsSync();
 }
 /* a label that ends in its emoji ("bag full 🎒") as a picture and a word */
 const WED_EM_TAIL=/^(.*?)\s*((?:\p{Extended_Pictographic}|️|‍)+)\s*$/u;

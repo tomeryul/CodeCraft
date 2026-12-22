@@ -57,10 +57,13 @@ function renderOrders(){
        '<button type="button" class="ord-go ord-code" id="ordToCode">🧩 Open the code editor</button></div>';
   }else{
     const late=(o.until-now)<45000;
+    /* the first order (economy.js, `calm`) has no clock, and no lecture on
+       pipelines: what it asks for, what it pays, how to bring it */
     h+='<div class="ord-card">'+
-       '<div class="ord-top"><span class="ord-shape">'+(o.shape==="bulk"?"⛓ Bulk":"⇉ Spread")+'</span>'+
+       '<div class="ord-top"><span class="ord-shape">'+(o.calm?"Your first order":o.shape==="bulk"?"⛓ Bulk":"⇉ Spread")+'</span>'+
        '<span class="spacer"></span>'+
-       '<span class="ord-clk'+(late?" late":"")+'">⏱ <span class="ord-t">'+mktClock(o.until)+'</span></span></div>';
+       (o.calm?'<span class="ord-clk">No clock on this one</span>'
+         :'<span class="ord-clk'+(late?" late":"")+'">⏱ <span class="ord-t">'+mktClock(o.until)+'</span></span>')+'</div>';
     for(const k in o.need){
       const got=o.got[k]||0, need=o.need[k], done=got>=need;
       h+='<div class="ord-row'+(done?" done":"")+'">'+
@@ -72,7 +75,7 @@ function renderOrders(){
     /* one sentence, no <b> in it: the bold word cut it into three pieces,
        and "Deliver by" alone was translated as a deadline */
     h+='<div class="ord-how">Deliver by selling at the 🏪 market — whatever you sell counts towards the order automatically.</div>';
-    h+='<div class="ord-tip">'+ordAdvice(o)+'</div>';
+    if(!o.calm)h+='<div class="ord-tip">'+ordAdvice(o)+'</div>';
     h+='<button class="ord-go" id="ordCode">🧩 Open the code editor</button>';
     h+='</div>';
   }
@@ -86,7 +89,7 @@ function renderOrders(){
      button and ended on its replacement was no click at all — half of all
      600ms presses on "Open the code editor" did nothing. Rewrite when
      something other than the clock changed; tick the clock in place. */
-  const t=o?mktClock(o.until):"";
+  const t=o&&!o.calm?mktClock(o.until):"";
   const shape=t?h.split('"ord-t">'+t+"<").join('"ord-t"><'):h;
   if(el._shape===shape){
     const c=el.querySelector(".ord-t"); if(c&&c.textContent!==t)c.textContent=t;
@@ -105,7 +108,6 @@ function renderOrders(){
     $("editor").classList.add("open");
     if(typeof setTab==="function")setTab("blocks");
     if(typeof renderProgram==="function"){renderProgram();renderPy();}
-    toast("🚶 Walk To the resource → gather → 🚶 Walk To 🏪 → ⤵️ Drop.");
   });
 }
 

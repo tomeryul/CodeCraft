@@ -42,54 +42,66 @@ function jProjects(find,page){
   jGoto(()=>{if(typeof hubPage==="function")hubPage(page||"builds");
     else{renderProjects();$("projects").classList.add("open");}},find);
 }
-function jEditor(tip){
+/* what to write is in the editor itself, on the strip over the program
+   (firststeps.js): it used to be a toast, gone before the second block */
+function jEditor(){
   jGoto(()=>{$("editor").classList.add("open");if(typeof setTab==="function")setTab("blocks");
+    if(typeof tut!=="undefined"&&tut.step===1)tutFinish();
     if(typeof renderProgram==="function"){renderProgram();renderPy();}});
-  if(tip)setTimeout(()=>toast(tip),420);
 }
 const jCard=re=>()=>[...document.querySelectorAll("#projList .pcard, #projList .t3card")]
   .find(c=>c.offsetParent&&re.test(c.textContent));   // on screen: an Academy lesson is also called "First Steps"
 
 /* ---------------- the spine ----------------
    Ordered so each step is the smallest next thing that is possible, and
-   so the thing it teaches is what the NEXT step needs. Six steps, all in
-   the world, then the Robot Village (village.js). */
+   so the thing it teaches is what the NEXT step needs. Seven steps, the
+   last six in the world, then the Robot Village (village.js).
+
+   A step is done by what HAPPENS in the world, not by what the program
+   looks like: "with a loop" was done by an empty 🔁 dropped into the
+   program, so the child never saw the robot go round by itself — the one
+   thing the game is about — and was sent to save 100 coins with a robot
+   that stopped after every log (v280, js/game/firststeps.js). */
 const JOURNEY=[
   {id:"academy", em:"🎓", title:"Finish the Starter Academy",
    hint:"Six short lessons, and you know the blocks.",
-   where:"Projects ▸ Starter Academy",
    done:()=>typeof academyComplete==="function"&&academyComplete(),
    prog:()=>typeof academyCoreDone==="function"?[academyCoreDone(),ACADEMY_CORE]:null,
    go:()=>{if(typeof academyStart==="function")academyStart();}},
 
   {id:"chop", em:"🪓", title:"Send your robot for wood",
    hint:"🚶 Walk To 🌳, then 🪓 Chop",
-   where:"the 🧩 Code button",
    done:()=>totals.collected>=1,
-   go:()=>jEditor("🚶 Walk To 🌳, then 🪓 Chop, then ▶ Run.")},
+   go:()=>jEditor()},
 
   {id:"sell", em:"🏪", title:"Sell what you gathered",
    hint:"Add 🚶 Walk To 🏪, then ⤵️ Drop",
-   where:"the 🧩 Code button",
    done:()=>totals.earned>=1,
-   go:()=>jEditor("Add 🚶 Walk To 🏪 then ⤵️ Drop at the end of your program.")},
+   go:()=>jEditor()},
 
   {id:"loop", em:"🔁", title:"Do it again — with a loop",
-   hint:"Put your blocks inside a 🔁 Repeat",
-   where:"the 🧩 Code button",
-   done:()=>typeof hasLoop==="function"&&robots.some(r=>hasLoop(r.program)),
-   go:()=>jEditor("Tap 🔁 Repeat, then tap the blocks that go inside it.")},
+   hint:"Put your blocks inside ♾️ Forever",
+   done:()=>(totals.laps|0)>=1,
+   go:()=>jEditor()},
+
+  /* measured (six worlds, 2026-12-22): the loop above brings one log a trip
+     and earns 16 🪙 a minute; the same loop that sells only when the bag is
+     full earns half as much again, and it is the first real use of ❓ If */
+  {id:"full", em:"🎒", title:"Bring a whole bag",
+   hint:"❓ If the 🎒 bag is full, only then sell",
+   done:()=>(totals.bags|0)>=1,
+   go:()=>jEditor()},
 
   {id:"robot2", em:"🤖", title:"Hire a second robot",
    hint:"100 🪙 in the shop. Two work at once.",
-   where:"the 🛒 Shop",
    done:()=>robots.length>=2,
+   prog:()=>coins<100?[Math.max(0,Math.floor(coins)),100]:null,
    go:()=>{if(typeof openShop==="function")openShop();}},
 
   {id:"order", em:"📋", title:"Fill an order at the market",
-   hint:"Deliver it before the clock runs out.",
-   where:"the 📋 board — tap the ⏱ chip up top",
+   hint:"Sell the market what it asks for.",
    done:()=>(player.orders|0)>=1,
+   chips:()=>typeof orderChips==="function"?orderChips():"",
    go:()=>{$("editor").classList.remove("open");$("projects").classList.remove("open");
      if(typeof ordersOpen==="function")ordersOpen();
      else{$("ticker").classList.add("open");if(typeof renderMarket==="function")renderMarket();}}},
@@ -164,14 +176,18 @@ function journeyCheck(){
      the way to the world on it): a second cheer for the same thing landed
      over the world while the coach was pointing at Code */
   if(n===1&&last.id==="academy"){ if(typeof saveSoon==="function")saveSoon(); return true; }
-  const next=journeyStep();
-  if(typeof confetti==="function")confetti();
-  if(typeof sfx==="function"){sfx("done");}
-  /* what was done, and only that: the next step is on the journey bar,
-     which is on screen at the same moment — saying it twice is the toast
-     and the bar competing for the same line (design-audit bug 5) */
-  bigToast("✅ "+(n>1?n+" steps done — ":"")+last.title+
-    (next?"":"  —  that's the whole journey! 🏆"));
+  /* What was done, said once, and where the player is looking: on the strip
+     over the program if it is open (fsCheer), else as a toast. The next step
+     is on the bar already. The first sale, a new robot and a filled order
+     each have a card of their own, so no toast for those. */
+  const own={sell:1,robot2:1,order:1}[last.id];
+  if(last.id==="sell"&&typeof fsFirstSale==="function")fsFirstSale();
+  else if(!own){
+    if(typeof confetti==="function")confetti();
+    if(typeof sfx==="function")sfx("done");
+    if(!(typeof fsCheer==="function"&&fsCheer(last)))bigToast("✅ "+last.title);
+  }
+  if(typeof checkUnlocks==="function")checkUnlocks();   // the loop step brings ❓ If
   if(typeof saveSoon==="function")saveSoon();
   return true;
 }
@@ -205,7 +221,6 @@ $("journey").addEventListener("click",e=>{
   if(!e.target.closest(".j-btn"))return;
   const s=journeyNext(); if(!s)return;
   if(typeof sfx==="function")sfx("tap");
-  if(s.where)toast(s.em+" "+s.where);
   try{s.go();}catch(_){}
 });
 

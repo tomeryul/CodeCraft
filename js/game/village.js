@@ -303,7 +303,11 @@ function villageCheck(){
     if(typeof ccFeel==="function")ccFeel("success");
     if(window.CC_EXTRAS)CC_EXTRAS.celebrate(st.em,done?"VILLAGE COMPLETE!":"BUILT!",st.name,
       '<span>'+st.perk+'</span>'+(typeof powerGiftHTML==="function"?powerGiftHTML(st.id):""),
-      done?"Hooray! 🎉":"Nice! 🎉",{onClose:why=>{if(why==="cta"&&!done)villageCardOpen();}});
+      done?"Hooray! 🎉":"Nice! 🎉",{onClose:why=>{
+        if(why!=="cta"||done)return;
+        if($("editor").classList.contains("open")&&typeof navHome==="function")navHome();
+        villageCardOpen();
+      }});
     else bigToast("🎉 "+st.name+" — "+st.perk);
   });
   villageLive(true);
@@ -316,6 +320,9 @@ let villageCeleQ=[];
 function villageCele(overnight,key,run){
   const wait=overnight&&typeof nightPending==="function"&&nightPending();
   if(wait)villageCeleQ.push([key,run]);
+  /* the first one was being counted over the program (firststeps.js fsSite):
+     the player is watching there, so it is said there */
+  else if(villageState().n===1&&typeof fsCard==="function")fsCard(key,run);
   else whenCalm(key,run,Infinity,true);
 }
 function villageCeleFlush(){
@@ -344,8 +351,6 @@ function villageStep(){
   return {id:"village",em:ready?"🌙":st.em,title:ready?"Goes up at 4 a.m.: "+st.name:st.title,
     hint:ready?"Everything is here. The builders put it up at 4 a.m.: come back in the morning to see it standing.":
       short?"Everything is here — it just needs "+st.robots+" robots.":st.hint,
-    /* no "where" toast: the tap answers it by opening the card at the site */
-    where:"",
     prog:()=>villageProg(st),
     /* the card in the world says WHAT, not "23/70" of everything at once */
     chips:()=>villageChips(villageState().n),
@@ -453,7 +458,9 @@ function villageCode(){
   $("editor").classList.add("open");
   if(typeof setTab==="function")setTab("blocks");
   if(typeof renderProgram==="function"){renderProgram();renderPy();}
-  toast("Add 🚶 Walk To 🏗️ then ⤵️ Drop at the end of your program.");
+  /* the first building is on the strip over the program, step by step
+     (firststeps.js fsSite) */
+  if(villageState().n)toast("Add 🚶 Walk To 🏗️ then ⤵️ Drop at the end of your program.");
 }
 
 /* ---------------- the page ----------------
@@ -776,9 +783,17 @@ function villageTick(){
     if(typeof journeyStep!=="function"||journeyStep()!==null)return;
     v.open=1;vFor=player;
     villageSync();
-    if(typeof worldNews==="function")
-      worldNews("🏘️ A new goal: the Robot Village! Your robots build it, one building at a time.",true,Infinity);
     if(typeof saveSoon==="function")saveSoon();
+    /* the goal of everything after this, so it is a card and not a line that
+       passes: it came as a small toast under the card of the first order,
+       and the bar at the bottom changed by itself */
+    if(typeof fsCard==="function"&&window.CC_EXTRAS)fsCard("village:open",()=>{
+      if(typeof confetti==="function")confetti();
+      if(typeof sfx==="function")sfx("level");
+      CC_EXTRAS.celebrate("🏘️","A NEW GOAL","The Robot Village",
+        '<span>Six buildings, one after another. Your robots bring what each one needs, and every building opens a new part of the game.</span>',
+        "Show me where",{onClose:why=>{ if(why==="cta"){ if(typeof navHome==="function")navHome(); villageCardOpen(); } }});
+    });
     return;
   }
   if(vFor!==player){vFor=player;villageSync();}

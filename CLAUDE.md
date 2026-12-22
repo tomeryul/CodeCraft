@@ -213,11 +213,14 @@ A new game is quiet on purpose (topic 7): the market sleeps — no orders,
 events, news or ticker — until the Academy is graduated or level 3
 (`marketAwake()` in `js/game/economy.js`), and day one's gift is the
 starting purse, not a card. A test that needs the market in a fresh game
-sets `player.fresh = false` first. Since v256 the first ORDER waits longer,
+sets `player.fresh = false` first (and `totals.earned` above 0 for the 📈,
+which comes with the first coins). Since v256 the first ORDER waits longer,
 for the journey's order step (`orderWaits()`: robot 2 hired, or an order
 ever filled), so a graduate's first minutes have no clock on them; a test
-that needs an order sooner claims the journey up to `robot2`. Graduating is
-cheered once, by the Academy's last card — `journeyCheck` claims the
+that needs an order sooner claims the journey up to `robot2`. Until that
+order is FILLED (`mktNews()`, v280) prices stand still at their plain ones
+and nothing is said of rushes, seams, nights or what is wanted. Graduating
+is cheered once, by the Academy's last card — `journeyCheck` claims the
 academy step without a second card.
 
 The world works quietly (v256, "18 messages in two minutes" with four
@@ -230,8 +233,61 @@ big card, and none from a night.
 **A new player is pointed at the next tap** — the lesson nudge in
 `tutorial.js` (`nudgeTarget`: first block → ▶; at once in lessons 1–2,
 after 7s idle otherwise; the Blocks-tab step is only for a level that still
-has tabs), and the world coach (`tutSet`) starts when the Academy ends.
-Opening a lesson must clear the last one's pointer. `test/onboarding.js`.
+has tabs), and the world coach (`tutSet`), one line about the 🧩 Code button,
+when the Academy ends. Opening a lesson must clear the last one's pointer.
+`test/onboarding.js`. From the editor on, the world's own steps point:
+
+## 👣 A new player's first hour in the world
+
+Walked tap by tap as a new player (v280, `js/game/firststeps.js`,
+`css/firststeps.css`, `test/first-world.js`). What was wrong with it, so it
+does not come back: one Chop gave nothing (a tree takes three swings), every
+step was a toast gone in two seconds, "with a loop" was done by an EMPTY
+loop, and **the first order could not be filled** — by the program the game
+teaches, 0 of 9 in six new worlds; by the best one, 5 of 9 — while it was the
+step that opens the village, which opens most of the game.
+
+**One 🪓 ⛏️ ✋ block brings the whole tree down** (`r.again` in `tickRobot`):
+the swings, the ticks and the battery are what they were, the block is done
+when the node is. A program from before that asks for the swings one by one
+(`Repeat 3 {Chop}`) passes over the ones already made at no cost (`r.fell`,
+`fellAhead`), so no saved program is a tick slower.
+
+**The journey is seven steps, each done by what HAPPENS**, never by what the
+program looks like: a log in the bag, a coin, a loop's second round
+(`totals.laps`, `lapStart` in `interpreter.js`), a whole bag sold
+(`totals.bags`), a second robot, an order. A block arrives at the step that
+asks for it, on a card that says what it is for: loops with the first sale,
+❓ If once a loop has gone round (`checkUnlocks`, `fsFirstSale`, `fsLogic`).
+
+**The step stands in the editor** (`#fsGoal`, over the program, on the row of
+undo): what to do, the blocks it takes, a ✓ on each that is in, and ONE pulse
+(`.fs-next`) on the next thing to tap wherever that is by now — the seam's ＋,
+the block in the picker, the place, "Put the 4 blocks above inside", ▶. It
+reads the program (`fsReads`), so any way that works is right, and one that
+cannot work says why on the block that is wrong. It is advice: it never
+writes the program without a tap and never locks anything. A new pulse is
+scrolled into sight once (`wedReveal`). It goes on through the shop, the
+first order and the village's first building, then never shows again.
+**`test/first-world.js` is a player who taps nothing but the pulse**, with
+real taps in both languages, from an empty program to that building: a new
+step, or a control moved from under one, has to keep it walking.
+
+**An empty loop or ❓ If offers the blocks beside it** (`wedScoops`): one tap
+puts them in, one undo takes them out. **A new robot says it has no program**
+(`fsWelcome`) and offers the one that works. Both are for everybody, not only
+for beginners.
+
+**An order asks for what this player can bring** (`orderSize`, `mktPool`): the
+first is two bags of what they already sell with no clock (`calm`), the next
+one small, and each filled asks for a little more, each run out a little
+less. A minute's rest after the first, two and a half before any news: the
+village opens there. Measure a change to these with the taught program, not
+with the best one.
+
+A card about any of this goes through `fsCard`: over the world, or over its
+editor when the player is watching there and picks nothing (`fsFree`). While
+the first steps last 🧩 Code opens on 🧩 Blocks (`fsEarly`), not on 📜 Rules.
 
 ## 🎓 An Academy lesson is one screen
 
@@ -450,7 +506,8 @@ a tile in the place picker, not a 📦 on every Walk To.
 v248, chosen by the owner from mock-ups: "the rules ARE the editor"). A
 third tab, world only, and the one the world's editor opens on once there
 is a program (`rulesDefaultTab`; a player who picks 🧩 Blocks by hand is
-left there, `rulesPref`). It says the program as "when … → do …" — the
+left there, `rulesPref`; one still on the first steps too, `fsEarly`). It
+says the program as "when … → do …" — the
 top-level loops are sections, a row of plain blocks is "Always", an If is
 "When", an Else holding only an If is "Otherwise, when", an If whose whole
 body is an If is "When A and B", repeats are ×n, and blocks after a ♾️ are marked as never
@@ -574,14 +631,15 @@ Region 2 on opens with a village building (`ISL_GATE`: gap←camp,
 keys←sawmill, machine←charger, errands←forge, bugs←factory, algo←hall),
 and three regions TEACH the world a category (`ISL_TEACH`: The Machine →
 🤝 team, Errands → 🧭 smart, Algorithms → 🧠 vars; `islTaught` in
-`checkUnlocks`, a card from `islLearned`). Loops and If still come from
+`checkUnlocks`, a card from `islLearned`). Loops and If come from
 the world, since Academy lesson 6 already teaches If. A save keeps a
 region it already played (`islStarted`). 🗺️'s art is a grid, so the path
 is 🏝️ everywhere.
 
 **Today's three stops** (`js/game/today.js`): a stop is a first solve or a
 new star (`todayStop(key)`, from `stars.js` and `mgSuccess`), counted once
-a day. The 🏝️ button at the top of the right column shows n/3 and a dot
+a day. The 🏝️ button at the top of the right column (`pwShown`: once a robot
+has gone round on its own, a stop is done, or on day two) shows n/3 and a dot
 while a report or the weekly chest waits (`pwSync`). The third opens a
 card ("See you tomorrow" / "Keep going"). Five days of three in a week
 (Sunday to Saturday) open the weekly chest once; a missed day costs
@@ -592,7 +650,7 @@ Camp → Build Projects, Sawmill → Create, Charging Station → Cyber Lab,
 Forge → Tower, Factory → Python, Town Hall → Community. A shut tile stays
 on the menu, quiet, naming its building, and `hubPage` asks the same
 question, so no other door gets in. A mode this save already played stays
-open (`powerKept`). The journey is six steps in the world, then the
+open (`powerKept`). The journey is seven steps, then the
 village; when a building opens a mode, the bar says "try it" once
 (`powerTryStep`). The building's card says what it opens: the mode, the
 next region and the night's new hours (`powerGiftHTML`).

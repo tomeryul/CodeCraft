@@ -45,7 +45,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 
     await pg.evaluate(async () => {
       document.querySelectorAll('#ccCele').forEach(e => e.remove()); HELD.length = 0; navHome();
-      player.fresh = false; player.level = 21; coins = 56284;
+      player.fresh = false; player.level = 21; coins = 56284; totals.earned = 56284;
       const r = R(); r.cap = 112; for (const i in r.inv) r.inv[i] = 0; r.inv.wood = 47; r.energy = 73;
       marketReady(); market.order = { need: { wood: 5 }, got: {}, until: now + 130000, reward: 50, shape: 'spread' };
       for (let i = 0; i < 5; i++) noteEarning(47.4);

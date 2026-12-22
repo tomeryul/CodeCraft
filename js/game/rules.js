@@ -522,13 +522,18 @@ document.addEventListener("click",()=>{
   const id=rlRtTap; rlRtTap=null; rulesRoutineTab(id);
 });
 /* the world's editor opens on the rules once there is a program to say as
-   rules; a player who went to 🧩 Blocks by hand is left there */
-let rulesPref="rules";
+   rules; a player who went to 🧩 Blocks by hand is left there. A new player
+   is still putting the first program together block by block (firststeps.js):
+   for them it opens on 🧩 Blocks, where the step stands. It used to turn
+   into this page the second time it was opened, with nobody having said
+   what a rule is. */
+let rulesPref=null;                       // "blocks" or "rules": the tab chosen by hand
 function rulesDefaultTab(){
   if(typeof mgState!=="undefined"&&mgState)return;
   const on=document.querySelector("#tabs button.on"), cur=on&&on.dataset.tab;
   if(cur!=="blocks"&&cur!=="rules")return;
-  const want=(R().program&&R().program.length)?rulesPref:"blocks";
+  const early=typeof fsEarly==="function"&&fsEarly();
+  const want=(R().program&&R().program.length)?(rulesPref||(early?"blocks":"rules")):"blocks";
   if(want!==cur)setTab(want);
 }
 /* the rule holding the block that is running now */

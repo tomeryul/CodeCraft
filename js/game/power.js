@@ -203,13 +203,16 @@ function powerGiftHTML(id){
 /* ---------------- the button at the top ----------------
    The raised button at the top of the right-hand column (css/hud.css):
    today's stops, 0/3 to 3/3 (today.js), and a tap opens the Today sheet.
-   It comes when it first matters — the Academy done — so the first lesson
-   has nothing on it. A dot when something waits: the night's report, or
-   the week's chest. */
+   It comes when it first matters: a robot goes round on its own (the
+   night shift needs one), a stop is done, or it is the second day — so
+   neither the first lesson nor the first program in the world has a button
+   beside it that nobody has explained. A dot when something waits: the
+   night's report, or the week's chest. */
 function pwShown(){
   const p=powerState();
   if(p.seen)return true;
-  const on=typeof marketAwake==="function"?marketAwake():true;
+  const awake=typeof marketAwake==="function"?marketAwake():true;
+  const on=awake&&((totals.laps|0)>0||(player.days|0)>1||(typeof todayStops==="function"&&todayStops()>0));
   if(on)p.seen=1;
   return on;
 }
@@ -320,7 +323,7 @@ function powerTryStep(){
       if(p.tried[m]||powerKept(m))continue;
       if(m==="community"&&typeof ageOk==="function"&&!ageOk())continue;
       const T=PW_TRY[m], M=PW_MODES[m];
-      return {id:"try-"+m,em:M.em,title:T.title,hint:T.hint,where:"",
+      return {id:"try-"+m,em:M.em,title:T.title,hint:T.hint,
         go:()=>{
           p.tried[m]=1;
           if(typeof saveSoon==="function")saveSoon();

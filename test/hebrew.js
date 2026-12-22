@@ -205,7 +205,7 @@ async function boot(pg,he){
     host.style.position='absolute'; host.style.left='-9999px';
     document.body.appendChild(host);
     await new Promise(r=>setTimeout(r,60));
-    host.innerHTML='<small>\ud83d\udeb6 Walk To \ud83c\udf33, then \ud83e\ude93 Chop, then \u25b6 Run.</small>';
+    host.innerHTML='<small>\ud83d\udeb6 Walk To \ud83c\udf33, then \ud83e\ude93 Chop</small>';
     await new Promise(r=>setTimeout(r,300));
     return { text:host.textContent,
              icons:[...host.querySelectorAll('.ui-emoji')].map(e=>e.getAttribute('data-e')) };
@@ -213,7 +213,7 @@ async function boot(pg,he){
   ck('a sentence with icons in its middle is translated',
      HEB.test(icons.text) && !/Walk To|Chop/.test(icons.text), icons);
   ck('and keeps every icon it points at',
-     ['\ud83d\udeb6','\ud83c\udf33','\ud83e\ude93','\u25b6'].every(e=>icons.icons.includes(e)), icons);
+     ['\ud83d\udeb6','\ud83c\udf33','\ud83e\ude93'].every(e=>icons.icons.includes(e)), icons);
 
   /* confirm() and prompt() draw outside the page, so the observer never
      saw them: every dialog came up in English, the warning about the name

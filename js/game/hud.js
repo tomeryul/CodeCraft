@@ -220,7 +220,7 @@ $("codeBtn").addEventListener("click",()=>{
   $("editor").classList.add("open");
   if(typeof rulesDefaultTab==="function")rulesDefaultTab();   // 📜 rules first, once there is a program (rules.js)
   renderProgram();renderPy();updateUndoBtns();
-  if(!tut.done&&tut.step===1)tutSet(2);
+  if(tut.step===1)tutFinish();
 });
 $("edClose").addEventListener("click",()=>{
   if(mgState)mgExit(false);

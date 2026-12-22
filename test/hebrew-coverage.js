@@ -27,6 +27,10 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
    carry). Anything else in Latin letters is a missing translation. */
 const OK = /^(CodeCraft|Byte|Robo|Python|AI|2D|3D|HTML|CSS|px|English|kid|example|com|margin|border|padding|content|hat|div|span|class|id|builder|v\d+|x\d+)$/;
 
+/* a player's first program, `prog`, open in the world's editor */
+const FIRST = prog => `player.journey={claimed:{academy:1}};player.village={};player.orders=0;robots.length=1;selRobot=0;stopRobot(robots[0]);` +
+  `robots[0].program=${prog};reUid(robots[0].program);$('editor').classList.add('open');setTab('blocks');renderProgram();fsSync()`;
+
 const PAGES = [
   ['the world', 'navHome()'],
   ['the menu', 'hubOpen()'],
@@ -41,7 +45,7 @@ const PAGES = [
   ['the shop', 'openShop()'], ['style', 'styleOpen()'], ['settings', 'openSettings()'],
   ['orders', 'ordersOpen()'], ['quests', "renderQuests();$('quests').classList.add('open')"],
   ['my functions', 'openFuncLib()'], ['the design guide', 'openGuide()'], ['Byte', "$('mentor').classList.add('open')"],
-  ['the market panel', "navHome();$('ticker').classList.add('open');renderMarket()"],
+  ['the market panel', "navHome();totals.earned=Math.max(1,totals.earned);$('ticker').classList.add('open');renderMarket()"],
   ['the editor', "$('editor').classList.add('open');setTab('blocks');renderProgram()"],
   /* the Python tab is an editor now, with words of its own round the code:
      empty, with a mistake in it (the message has code in it, in <code>), and
@@ -74,6 +78,14 @@ const PAGES = [
   ['the send card, copied', "window.confirm=()=>true;mgEnterCreator();const p=mgState.proj;p.cells=[[2,1]];p.name='מבוך';mgState.solved=true;mgCreatorUI();navigator.clipboard.writeText=()=>Promise.resolve();shareFromCreator();setTimeout(()=>document.querySelector('#shareCard .sh-go').click(),300)"],
   ['a level from a friend', "ccShare.link({pack:true,name:'שלושה',diff:1,stages:[0,1,2].map(i=>({maxBlocks:5,gw:6,gh:4,start:{x:0,y:1,dir:1},cells:[[2+i,1]],initial:[],tiles:[]}))}).then(u=>{location.hash=u.split('#')[1];})"],
   ['my challenges, with friends', "window.confirm=()=>true;mgEnterCreator();const p=mgState.proj;p.cells=[[2,1]];p.name='מבוך';mgState.solved=true;saveMyChallenge();mgExit(false);Promise.all([ccShare.link({name:'של חבר',diff:1,maxBlocks:5,gw:6,gh:4,start:{x:0,y:1,dir:1},cells:[[2,1]],initial:[],tiles:[]}),ccShare.link({pack:true,name:'שלושה',diff:1,stages:[0,1].map(i=>({maxBlocks:5,gw:6,gh:4,start:{x:0,y:1,dir:1},cells:[[2+i,1]],initial:[],tiles:[]}))})]).then(L=>Promise.all(L.map(u=>ccShare.decode(u.split('#lv=')[1])))).then(F=>{player.friendLevels=F;hubOpen();hubPage('mine');})"],
+  /* 👣 a new player's first steps in the world (firststeps.js). test/first-world.js
+     walks the way itself, cards included; here is what that walk does not meet */
+  ...[['a walk forgotten', "[{t:'chop'},{t:'goNear',opt:'tree'}]"], ['the wrong tool', "[{t:'goNear',opt:'tree'},{t:'mine'}]"],
+    ['the wrong place', "[{t:'goNear',opt:'rock'},{t:'chop'}]"], ['the bucket at a tree', "[{t:'goNear',opt:'tree'},{t:'scoop'}]"]]
+    .map(([k, prog]) => ['the first step, ' + k, `totals={collected:0,earned:0,laps:0,bags:0};${FIRST(prog)}`]),
+  ['blocks above and below an empty loop', `totals={collected:9,earned:9,laps:0,bags:0};unlocks.loops=true;${FIRST("[{t:'goNear',opt:'tree'},{t:'chop'},{t:'forever',body:[]},{t:'drop'}]")}`],
+  ['an empty robot beside a working one', `totals={collected:9,earned:9,laps:1,bags:1};${FIRST("[]")};robots.push(makeRobot(homePos.x+2,homePos.y+1));robots[1].program=[{t:'chop'}];reUid(robots[1].program);renderProgram()`],
+  ['the first order', "player.orders=0;player.sold={wood:9};market.order=null;newOrder();ordersOpen()"],
 ];
 
 (async () => {

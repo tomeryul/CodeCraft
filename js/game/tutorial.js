@@ -1,53 +1,30 @@
 "use strict";
-/* ---------------- tutorial ---------------- */
+/* ---------------- the world's coach ----------------
+   One line and one pulse, once in a life: where the program is written. It
+   was three steps, and the last ended with "🎉 You're a programmer now!" at
+   the first ▶, before the first log and whatever the program did. From the
+   editor on, the step on the strip over the program is the guide, for as
+   long as it takes (firststeps.js).
+   Each line is ONE text node: a <b> welded into the sentence split it into
+   fragments no Hebrew entry could match. */
 let tutTarget=null;
-/* Each line of the coach is ONE text node: a <b> welded into the sentence
-   split it into fragments no Hebrew entry could match, and "program" stayed
-   English in the middle of a Hebrew line. Step 2 names the same blocks the
-   journey card does — 🚶 Walk To 🌳, then 🪓 Chop — not a second recipe. */
 function tutSet(step){
   if(step>0&&mgState)step=0; // never let the onboarding coach cover a challenge
   tut.step=step;
   if(tutTarget){tutTarget.classList.remove("tut-pulse");tutTarget=null;}
   const coach=$("coach");
-  coach.classList.remove("hi");
   if(step===1){
-    coach.innerHTML='<span>👋 Your robot only moves when you program it!</span><small>Step 1 of 3 — tap the 🧩 Code button</small>';
+    coach.innerHTML='<span>👋 Your robot only moves when you program it!</span><small>Tap 🧩 Code to write its program.</small>';
     tutTarget=$("codeBtn");
-  }else if(step===2){
-    coach.innerHTML='<span>🚶 Walk To 🌳, then 🪓 Chop!</span><small>Step 2 of 3 — tap ＋ to add a block</small>';
-    coach.classList.add("hi");
-    tutTarget=tutStep2Target();
-  }else if(step===3){
-    coach.innerHTML='<span>🚀 Press ▶ Run and watch your robot!</span><small>Step 3 of 3</small>';
-    coach.classList.add("hi");
-    tutTarget=$("runBtn");
+    tutTarget.classList.add("tut-pulse");
   }
-  if(step>=1&&step<=3){coach.classList.add("show");if(tutTarget)tutTarget.classList.add("tut-pulse");}
-  else coach.classList.remove("show");
+  coach.classList.toggle("show",step===1);
 }
-/* Step 2's pulse follows the hand. In the world the palette opens from ＋
-   (world-editor.js): ＋ first, then 🚶 Walk To inside the picker, then the
-   🌳 among the places — and back to ＋ for the 🪓 Chop. The program is
-   redrawn after every block, so the ＋ it pointed at is a new element. */
-function tutStep2Target(){
-  const pick=typeof wedPickIsOpen==="function"&&wedPickIsOpen();
-  if(!mgState&&pick&&typeof wedMode!=="undefined"&&wedMode==="tgt")
-    return $("wedGrid").querySelector('.wtile[data-v="tree"]')||$("wedGrid").querySelector(".wtile");
-  if(!mgState&&!pick&&$("wedAdd"))return $("wedAdd");
-  return $("palette").querySelector(".pblk");
-}
-function tutRepoint(){
-  if(tut.done||tut.step!==2)return;
-  const t=tutStep2Target();
-  if(t===tutTarget)return;
-  if(tutTarget)tutTarget.classList.remove("tut-pulse");
-  tutTarget=t; if(t)t.classList.add("tut-pulse");
-}
+/* the editor was opened (hud.js, the journey card) or a program was run:
+   the way in is known */
 function tutFinish(){
   if(tut.done)return;
   tut.done=true;tutSet(0);
-  setTimeout(()=>bigToast("🎉 You're a programmer now! Collect 🌳, sell at the 🏪, and unlock new powers!"),900);
   saveSoon();
 }
 

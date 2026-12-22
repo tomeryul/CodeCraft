@@ -1,4 +1,4 @@
-const CACHE = "codecraft-v279";
+const CACHE = "codecraft-v280";
 const ASSETS = [
   "./",
   "./index.html",
@@ -22,6 +22,7 @@ const ASSETS = [
   "./css/share.css",
   "./css/stars.css",
   "./css/world-editor.css",
+  "./css/firststeps.css",
   "./css/academy.css",
   "./css/power.css",
   "./css/daily.css",
@@ -66,6 +67,7 @@ const ASSETS = [
   "./js/game/sound.js",
   "./js/game/music.js",
   "./js/game/journey.js",
+  "./js/game/firststeps.js",
   "./js/game/village.js",
   "./js/game/power.js",
   "./js/game/today.js",

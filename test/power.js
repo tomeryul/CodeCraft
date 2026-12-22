@@ -55,7 +55,7 @@ async function boot(b, locale) {
   ck('the 🏝️ button waits until the Academy is done (the first lesson has nothing on it)', fresh.btnHidden, fresh);
   ck('the robots\' battery is 🔋', fresh.battery.indexOf('🔋') >= 0 || fresh.battery === '', fresh);
   ck('every mode a building opens is shut on day one', Object.values(fresh.open).every(v => v === false), fresh);
-  ck('the journey is six steps, all in the world', fresh.steps.join(',') === 'academy,chop,sell,loop,robot2,order', fresh);
+  ck('the journey is seven steps, all in the world after the Academy', fresh.steps.join(',') === 'academy,chop,sell,loop,full,robot2,order', fresh);
   ck('today\'s stops and the path wait for the Academy too', fresh.todayOn === false && fresh.path && fresh.path.why === 'academy', fresh);
 
   await pg.evaluate(() => {
@@ -74,6 +74,10 @@ async function boot(b, locale) {
     powerTicket('pack_maze_1', () => went++);
     out.went = went; out.cost = powerCost('pack_algo_6');
     out.dlg = !!$('pwDlg');
+    /* v280: not beside the first program. It comes when a robot goes round on
+       its own (the night shift needs one), a stop is done, or on day two */
+    pwSync(); out.early = $('pwBtn').hidden;
+    totals.laps = 1; pwSync();
     out.btn = $('pwBtn').hidden === false && $('pwEl').textContent;
     out.icon = $('pwBtn').querySelector('.sk').textContent;
     /* the clothes maker opens with no card in the way */
@@ -83,7 +87,7 @@ async function boot(b, locale) {
     return out;
   });
   ck('a new level opens at once, every time, with no card', free.went === 2 && free.cost === 0 && !free.dlg, free);
-  ck('the button up top counts today\'s stops, 0/3', free.btn === '0/3', free);
+  ck('the button up top waits until there is something to say, then counts today\'s stops, 0/3', free.early && free.btn === '0/3', free);
   ck('a new piece of clothing is free too', free.maker, free);
 
   console.log('▶ a mode still shut');
@@ -123,7 +127,7 @@ async function boot(b, locale) {
     const out = {};
     window.ccBuildNow = 1;                       // this section is about what a building opens
     totals.collected = Math.max(3, totals.collected); totals.earned = Math.max(40, totals.earned);
-    robots[0].program = [{ t: 'forever', uid: 'f', body: [{ t: 'collect', uid: 'c' }] }];
+    totals.laps = 1; totals.bags = 1;            // a loop that ran, a whole bag sold (journey.js)
     while (robots.length < 2) robots.push(makeRobot(homePos.x + 1, homePos.y + 1));
     player.orders = 1;
     journeyCheck(); updateHud(); await w(100);
@@ -145,7 +149,7 @@ async function boot(b, locale) {
     navHome();
     return out;
   });
-  ck('the journey\'s six steps open the village', vil.villageOpen && vil.step0 === 'village', vil);
+  ck('the journey\'s seven steps open the village', vil.villageOpen && vil.step0 === 'village', vil);
   ck('the Builders\' Camp opens Build Projects and makes the night 8 hours', vil.builds && vil.hours === 8, vil);
   ck('what it opened is the next step on the bar, once', vil.step1 === 'try-builds' && vil.page === 'builds' && vil.step2 === 'village', vil);
   ck('the building\'s card says what it opens: the mode, the next region, the night',

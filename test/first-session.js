@@ -88,7 +88,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     !O1.promisesSoon && O1.saysWhen, O1);
   ck('and its button goes where the market opens — the Academy', O1.wentToLesson === true, O1);
 
-  console.log('▶ graduation wakes the world');
+  console.log('▶ graduation wakes the world, one thing at a time');
   const G = await pg.evaluate(async () => {
     const wait = ms => new Promise(r => setTimeout(r, ms));
     const m = marketReady();
@@ -104,10 +104,21 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
        orderWaits) — a graduate's first minutes have no clock on them */
     m.orderNext = 1; marketTick(); renderMarket(); await wait(300);
     out.heldForJourney = !m.order;
-    Object.assign(journeyState().claimed, { academy: 1, chop: 1, sell: 1, loop: 1, robot2: 1 });
+    /* v280: a player who sold nothing yet has nothing to price, so no 📈; and
+       there is no news of rushes, seams or prices before an order was filled.
+       Nine things were said in four minutes, over the first program. */
+    const ticker = () => getComputedStyle($('ticker')).display !== 'none';
+    out.tickerBefore = ticker();
+    totals.earned = 2; player.sold = { wood: 1 };
+    for (let i = 0; i < 60; i++) { m.eventAt = 1; m.wantAt = 1; marketTick(); }
+    renderMarket(); await wait(1200);
+    out.ticker = ticker(); out.event = !!m.event;
+    out.news = __seen.filter(s => /📋|📈|📣|🌙|💎/.test(s));
+    Object.assign(journeyState().claimed, { academy: 1, chop: 1, sell: 1, loop: 1, full: 1, robot2: 1 });
     m.orderNext = 1; marketTick(); renderMarket(); await wait(1500);
-    Object.assign(out, { order: !!m.order, ticker: getComputedStyle($('ticker')).display !== 'none',
-      told: __seen.some(s => /order/i.test(s)), fresh: player.fresh });
+    Object.assign(out, { order: m.order && { need: m.order.need, calm: !!m.order.calm },
+      chip: ($('ticker').querySelector('.tk-ord') || {}).textContent,
+      told: __seen.filter(s => /order/i.test(s)), fresh: player.fresh });
     // and it stays awake, whatever happens to the academy record
     player.academy = {}; out.stays = marketAwake();
     return out;
@@ -115,8 +126,11 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ck('waking is quiet: the market\'s clocks start then, nothing fires at once',
     G.quietWake && G.wantIn > 5000 && G.eventIn > 5000, G);
   ck('the first order waits for its step of the journey, not graduation', G.heldForJourney === true, G);
-  ck('then the first order arrives, and the ticker with it', G.order && G.ticker, G);
-  ck('and the player hears about it, in the world', G.told === true, G);
+  ck('the 📈 comes with the first coins, not before', G.tickerBefore === false && G.ticker === true, G);
+  ck('no rush, no seam, no "most wanted" before the first order is filled', !G.event && G.news.length === 0, G);
+  ck('then the first order arrives: wood, two bags of it, and no clock', G.order && G.order.calm && G.order.need.wood === 16 &&
+    Object.keys(G.order.need).length === 1 && /0\/16/.test(G.chip || '') && !/:/.test(G.chip || ''), G);
+  ck('and is asked for by the journey\'s step on the bar, not by a second message', G.told.length === 0, G);
   ck('once awake it stays awake', G.fresh === false && G.stays === true, G);
 
   console.log('▶ the daily gift starts on day two');
