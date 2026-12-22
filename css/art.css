@@ -6,27 +6,31 @@
    is behind it, and nothing animates but a transform.
    ===================================================================== */
 
-/* ---- the menu's tiles: a place, with its name on it ---- */
-.hub-tile.ht-art{position:relative;overflow:hidden;min-height:108px;padding:10px 12px;justify-content:flex-end;
-  background:#2c2257;border-color:rgba(255,255,255,.14);isolation:isolate;
-  box-shadow:0 3px 0 rgba(10,6,30,.35);}
-.ht-pic{position:absolute;inset:0;width:100%;height:100%;z-index:-2;display:block;}
-/* the name is read on the tile's own dark, which rises out of the picture */
-.hub-tile.ht-art::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
-  background:linear-gradient(180deg,rgba(33,24,68,0) 46%,rgba(33,24,68,.78) 68%,#211844 86%);
-  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.28);border-radius:inherit;}
-.hub-tile.ht-art .ht-name{margin-top:0;color:#fff;text-shadow:0 1px 3px rgba(20,12,50,.8);}
-.hub-tile.ht-art .ht-foot{margin-top:0;padding-top:3px;width:100%;}
-.hub-tile.ht-art .ht-tag{color:#c9bff0;}
-.hub-tile.ht-art:active{background:#2c2257;}
+/* ---- the menu's tiles: a window on a place, and its name under it ----
+   v271 wrote the name over the foot of the picture, on a scrim: every robot
+   had words across its legs, and a tile said four things. Now nothing is
+   written on a picture (v272). It keeps its own frame, and under it is one
+   line: the name, and how far in you are. What kind of thing it is
+   (.ht-tag) the picture shows; VoiceOver still reads it. */
+.hub-tile.ht-art{position:relative;overflow:hidden;min-height:0;padding:0;
+  flex-flow:row wrap;align-items:center;align-content:flex-start;gap:0;
+  background:var(--glass-hi);border-color:rgba(255,255,255,.12);box-shadow:none;}
+.ht-pic{flex:0 0 100%;width:100%;height:auto;aspect-ratio:5/2;display:block;}
+.hub-tile.ht-art .ht-name{flex:1 1 0;min-width:0;margin:0;padding:9px 0 10px 12px;color:#fff;}
+.hub-tile.ht-art .ht-foot{flex:0 0 auto;margin:0;padding:0 12px 0 8px;align-items:center;}
+.hub-tile.ht-art .ht-tag{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+.hub-tile.ht-art:active{background:var(--glass-on);}
 /* one that a building has not opened yet: the same place, before the light is on */
-.hub-tile.ht-art.pw-shut{border-style:solid;border-color:var(--hair);}
-.hub-tile.ht-art.pw-shut .ht-pic{filter:grayscale(.85) brightness(.5);}
-.hub-tile.ht-art.pw-shut .ht-name{opacity:.8;}
+.hub-tile.ht-art.pw-shut{border-style:solid;border-color:var(--hair);background:rgba(255,255,255,.03);}
+.hub-tile.ht-art.pw-shut .ht-pic{filter:saturate(.3) brightness(.5);}
+.hub-tile.ht-art.pw-shut .ht-name{opacity:.72;}
+
+/* the narrowest phones had them one to a row, for the tagline's sake: with
+   the picture on its own that was one picture to a screen */
 @media (max-width:359px){
-  .hub-tile.ht-art{flex-direction:column;align-items:flex-start;gap:0;}
-  .hub-tile.ht-art .ht-name{flex:0 0 auto;}
-  .hub-tile.ht-art .ht-tag{display:inline;}
+  .hub-grid:has(>.ht-art){grid-template-columns:1fr 1fr;gap:8px;}
+  .hub-tile.ht-art .ht-name{padding-left:9px;}
+  .hub-tile.ht-art .ht-foot{padding:0 9px 0 4px;}
 }
 
 /* ---- the title screen ---- */
@@ -57,14 +61,17 @@
 .cc-halo::before{display:none;}
 .cc-bot{position:absolute;inset:0;width:220px;height:176px;display:block;}
 .cc-rays{position:absolute;left:50%;top:52%;width:560px;height:560px;margin:-280px 0 0 -280px;border-radius:50%;pointer-events:none;
-  background:repeating-conic-gradient(rgba(255,224,130,.2) 0 11deg,rgba(255,224,130,0) 11deg 24deg);
+  background:repeating-conic-gradient(rgba(255,224,130,.12) 0 11deg,rgba(255,224,130,0) 11deg 24deg);
   -webkit-mask-image:radial-gradient(circle,#000 8%,rgba(0,0,0,.5) 34%,transparent 66%);
   mask-image:radial-gradient(circle,#000 8%,rgba(0,0,0,.5) 34%,transparent 66%);
   animation:haloSpin 60s linear infinite;}
-.cc-ic{position:absolute;right:14px;bottom:4px;width:62px;height:62px;font-size:30px;
+.cc-ic[hidden]{display:none;}
+.cc-ic{position:absolute;right:2px;bottom:0;width:56px;height:56px;font-size:28px;
   background:radial-gradient(circle at 36% 26%,#6a53c4,#2f2360);border:3px solid #ffd257;
   box-shadow:0 5px 14px rgba(14,6,44,.5),inset 0 1.5px 0 rgba(255,255,255,.3);}
-.cc-title{text-shadow:none;}
+.cc-title{text-shadow:none;letter-spacing:0;}
+.cc-kick{letter-spacing:.04em;}
+:root[lang="he"] .cc-kick{letter-spacing:0;}
 
 /* ---- behind a level: the evening sky its island floats in ---- */
 #editor.acad #boardTab{
@@ -75,6 +82,11 @@
   /* and on behind the desk's round corners */
   box-shadow:0 20px 0 #6a59b3;}
 #editor.acad #mgSay{box-shadow:0 6px 16px rgba(18,8,54,.32);}
+
+/* the Tower's camera row: quiet, on the sky itself — no box round it, and no
+   tag to say that a tower is 3D */
+#editor.acad #boardTab #t3Bar{width:100%;max-width:420px;margin-top:6px;padding:0 2px;background:none;border:0;}
+#editor.acad #boardTab #t3Bar .t3tag{display:none;}
 
 /* ---- the Island Path: land painted under the road ---- */
 #projList .isl-reg{background:linear-gradient(180deg,#4db8e6,#2f93d6 40%,#2479bf);}
@@ -93,6 +105,14 @@
   box-shadow:inset 0 1.5px 0 rgba(255,255,255,.2),inset 0 -2px 0 rgba(12,6,40,.28);}
 .shopitem .em.em-bot{width:66px;height:66px;border-radius:14px;overflow:hidden;background:none;box-shadow:0 2px 0 rgba(10,6,30,.4);}
 .shopitem .em.em-bot canvas{width:66px;height:66px;}
+
+/* A list of levels is names. Every row carried two lines of its level's
+   words, cut off with "…", and the robot says them all the moment the level
+   opens; only the next one to play still says what it is, in full enough
+   to want (v272). */
+.pcard.lvl-row:not(.hot) .pdesc{display:none;}
+.pcard.lvl-row.hot .pdesc{-webkit-line-clamp:3;}
+.pcard.lvl-row:not(.hot){align-items:center !important;}
 
 /* ---- the stage a robot is dressed on ---- */
 #styleBody .st-prev{border-color:rgba(255,255,255,.14);

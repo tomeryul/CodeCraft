@@ -96,8 +96,9 @@
 .pw-gv .ui-emoji{width:16px;height:16px;}
 /* inside a building's own "What it gives" row and the built list it is
    lines under the perk, not a second box */
-.vn-gift .pw-gift,.vil-built .pw-gift{margin-top:6px;padding:0;background:none;border:0;gap:3px;}
-.vn-gift .pw-gk,.vil-built .pw-gk{flex-basis:58px;}
+.vn-gift .pw-gift,.vil-built .pw-gift{flex-flow:row wrap;margin-top:4px;padding:0;background:none;border:0;gap:6px;}
+.vn-gift .pw-gl,.vil-built .pw-gl{gap:6px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.07);}
+.vn-gift .pw-gk,.vil-built .pw-gk{flex:0 0 auto;letter-spacing:0;text-transform:none;font-weight:var(--fw-medium);}
 
 /* ---------------- a mode that is still shut ----------------
    On the Play tab the tile stays where it is, quiet, with the building

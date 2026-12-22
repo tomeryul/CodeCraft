@@ -164,7 +164,9 @@ function editor(){
   const edFits=el=>{
     if(el.classList.contains("two"))return el.scrollHeight<=el.clientHeight+1;
     const r=document.createRange(); r.selectNodeContents(el);
-    return r.getBoundingClientRect().width<=el.clientWidth+1;
+    /* to the fraction: a fifth of a pixel over is enough for the "…", and a
+       whole pixel of grace cut "הרמפה הארוכה" to "הרמפה הארו…" (v272) */
+    return r.getBoundingClientRect().width<=el.getBoundingClientRect().width+.03;
   };
   window.edFits=edFits;
   /* the one header has to say where you are: the challenge's title when

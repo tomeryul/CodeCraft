@@ -95,6 +95,7 @@ const SEA_RAMP=[[41,[52,152,217]],[37,[57,158,219]],[33,[62,164,221]],[29,[68,17
    this only stops eighty of them in a row from being one flat sheet.
    And where the flowers grow: they come in drifts, not one to a tile. */
 let toneN=null, bloomN=null;
+const BED=.73;
 function makeTone(){
   const r=mulberry32((seed^0x70e5)|0);
   const a=noiseFn(r,9), b=noiseFn(r,4), c=noiseFn(r,7), d=noiseFn(r,3);
@@ -362,7 +363,7 @@ function waterMarks(g,a,b,c,d,ox,oy){
   for(let y=b;y<=d;y++)for(let x=a;x<=c;x++){
     if(lv(x,y)!==0)continue;
     const h1=tileHash(x*5+3,y*3+1), h2=tileHash(x*3+7,y*7+2);
-    if(h1>.62)continue;
+    if(h1>.34)continue;
     const px=x*T-ox+h2*26, py=y*T-oy+8+h1*44, w=12+h2*16;
     g.strokeStyle=h2<.3?"rgba(20,92,160,.13)":"rgba(255,255,255,.11)";g.lineWidth=2.6;
     g.beginPath();g.moveTo(px,py);g.quadraticCurveTo(px+w*.25,py-3.4,px+w*.5,py);g.quadraticCurveTo(px+w*.75,py+3.4,px+w,py);g.stroke();
@@ -372,7 +373,7 @@ function sandMarks(g,x,y,px,py){
   const h1=tileHash(x,y), h2=tileHash(x*3+1,y), h3=tileHash(x,y*5+2), h4=tileHash(x*7+2,y*3+5);
   /* the wind's ripples, a shade each way */
   g.lineCap="round";g.lineWidth=1.6;
-  if(h4<.55){
+  if(h4<.3){
     const ry=py+8+h2*30, rx=px+4+h3*12, w=20+h1*10;
     g.strokeStyle="rgba(176,140,74,.2)";
     g.beginPath();g.moveTo(rx,ry);g.quadraticCurveTo(rx+w*.3,ry-3,rx+w*.55,ry);g.quadraticCurveTo(rx+w*.8,ry+2.6,rx+w,ry-.6);g.stroke();
@@ -380,21 +381,21 @@ function sandMarks(g,x,y,px,py){
     g.beginPath();g.moveTo(rx+1,ry+2);g.quadraticCurveTo(rx+w*.3,ry-1,rx+w*.55,ry+2);g.quadraticCurveTo(rx+w*.8,ry+4.6,rx+w-1,ry+1.4);g.stroke();
   }
   g.fillStyle=INK.sandSpeck;
-  dot(g,px+h1*T,py+h2*T,1.6);dot(g,px+h3*T,py+h1*T,1.3);dot(g,px+h4*T,py+h3*T,1);
+  if(h2<.36){dot(g,px+h1*T,py+h2*T,1.6);dot(g,px+h3*T,py+h1*T,1.3);}
   const cx=px+13+h2*22, cy=py+13+h3*22;
-  if(h4>.93){                              // a starfish
+  if(h4>.975){                             // a starfish
     g.save();g.translate(cx,cy);g.rotate(h1*6);
     g.fillStyle="rgba(120,84,30,.22)";star5(g,.8,1.4,5.4);g.fill();
     g.fillStyle="#ff9270";star5(g,0,0,5.2);g.fill();
     g.fillStyle="#ffd0b4";g.beginPath();for(let i=0;i<5;i++){const k=i*1.2566-1.57;g.moveTo(Math.cos(k)*2.3+.6,Math.sin(k)*2.3);g.arc(Math.cos(k)*2.3,Math.sin(k)*2.3,.6,0,7);}g.fill();
     g.restore();
-  }else if(h4>.86){                        // a shell
+  }else if(h4>.945){                       // a shell
     g.fillStyle="rgba(120,84,30,.22)";g.beginPath();g.ellipse(cx+1,cy+2.2,4.2,2,0,0,7);g.fill();
     g.fillStyle=h1<.5?"#fff3ea":"#ffd9dc";
     g.beginPath();g.moveTo(cx-4,cy+.6);g.quadraticCurveTo(cx-4,cy-4.4,cx,cy-4.4);g.quadraticCurveTo(cx+4,cy-4.4,cx+4,cy+.6);g.lineTo(cx,cy+2.6);g.closePath();g.fill();
     g.strokeStyle="rgba(190,120,110,.5)";g.lineWidth=.8;g.beginPath();
     for(const k of [-2,0,2]){g.moveTo(cx,cy+2.2);g.lineTo(cx+k*1.1,cy-3.4);}g.stroke();
-  }else if(h4>.76)pebble(g,cx,cy,2.6+h1*1.4,"#d2c3a2","#f0e6cb");
+  }else if(h4>.9)pebble(g,cx,cy,2.6+h1*1.4,"#d2c3a2","#f0e6cb");
 }
 function dot(g,x,y,r){g.beginPath();g.arc(x,y,r,0,7);g.fill();}
 function star5(g,x,y,r){
@@ -462,7 +463,7 @@ function paintTile(g,x,y,px,py){
     g.fillRect(px,py,T+1,T+1);
     /* here and there a slab of the bedrock shows, lit along its top and
        shaded along its foot; no two alike, and most tiles have none */
-    if(h2<.42){
+    if(h2<.2){
       const n=5+(h1*2|0), cx=px+15+h3*18, cy=py+15+h4*18, r=8+h1*6;
       const P=[];for(let i=0;i<n;i++){const k=i/n*6.283+h3*2, q=r*(.72+.4*tileHash(x*9+i,y*5+i*3));P.push([cx+Math.cos(k)*q*1.25,cy+Math.sin(k)*q*.7]);}
       g.lineCap="round";g.lineJoin="round";
@@ -473,18 +474,16 @@ function paintTile(g,x,y,px,py){
       g.strokeStyle="rgba(255,255,255,.3)";g.lineWidth=1.2;g.beginPath();
       let on=false;P.concat([P[0]]).forEach((p,i,A)=>{const up=i&&(p[1]+A[i-1][1])/2<cy-1;if(up){if(!on)g.moveTo(A[i-1][0],A[i-1][1]);g.lineTo(p[0],p[1]);}on=up;});
       g.stroke();
-    }else if(h2>.8){                       // a crack
+    }else if(h2>.9){                       // a crack
       g.strokeStyle="rgba(70,72,96,.3)";g.lineWidth=1.3;g.lineCap="round";g.lineJoin="round";
       const qx=px+10+h1*22, qy=py+8+h3*10;
       g.beginPath();g.moveTo(qx,qy);g.lineTo(qx+5-h4*4,qy+7);g.lineTo(qx+3+h4*5,qy+14);g.lineTo(qx+8+h1*5,qy+20);g.stroke();
       g.beginPath();g.moveTo(qx+4-h4*3,qy+7.6);g.lineTo(qx-3,qy+12);g.stroke();
     }
-    g.fillStyle="rgba(60,60,75,.24)";
-    dot(g,px+h1*T,py+h2*T,1.8);dot(g,px+h3*T,py+h1*T,1.3);
-    if(h4>.84){                            // moss, where the wet stays
+    if(h4>.93){                            // moss, where the wet stays
       g.fillStyle="rgba(112,168,72,.6)";
       g.beginPath();g.ellipse(px+12+h2*22,py+34,7,3.6,.2,0,7);g.ellipse(px+18+h2*22,py+32,4.4,2.6,0,0,7);g.fill();
-    }else if(h4<.12)pebble(g,px+12+h3*24,py+36,2.8+h1*1.6,"#8d8fa2","#c9ccda");
+    }else if(h4<.07)pebble(g,px+12+h3*24,py+36,2.8+h1*1.6,"#8d8fa2","#c9ccda");
     return;
   }
   g.fillStyle=GRASS[(x*31+y*17)%3];
@@ -496,22 +495,19 @@ function paintTile(g,x,y,px,py){
     g.fillStyle=v>0?"rgba(236,240,96,"+Math.min(.13,v*.42).toFixed(3)+")":"rgba(20,120,84,"+Math.min(.12,-v*.4).toFixed(3)+")";
     g.fillRect(px,py,T+1,T+1);
   }
-  /* short blades, a tuft on every other tile, clover and flowers in drifts */
-  g.fillStyle="rgba(38,96,24,.26)";
-  g.fillRect(px+h1*(T-6)+2,py+h2*(T-8)+2,1.8,4.6);
-  g.fillRect(px+h3*(T-6)+2,py+h1*(T-8)+2,1.8,3.8);
-  g.fillStyle="rgba(214,246,150,.42)";
-  g.fillRect(px+h4*(T-6)+2,py+h3*(T-8)+2,1.8,4.2);
-  if(h4<.5)tuft(g,px+8+h2*30,py+14+h1*28,.8+h3*.35,(h1-.5)*3);
-  if(h3>.8)tuft(g,px+8+h1*30,py+12+h4*30,.7+h2*.3,(h2-.5)*3);
+  /* MOST TILES ARE BARE (v272). v271 put blades and a tuft on nearly every
+     one and scattered flowers between them, and the meadow was the busiest
+     thing on the screen. A tuft on one tile in six; the flowers in a few
+     beds, close together, with clean grass between one bed and the next. */
   const f=bloomN(x,y);
-  if(f>.6){
-    const n=f>.72?3:h2<.4?2:1, col=PETALS[Math.floor(tileHash((x>>2)+91,(y>>2)+17)*PETALS.length)];
+  if(h4<.17&&f<=BED)tuft(g,px+8+h2*30,py+14+h1*28,.85+h3*.35,(h1-.5)*3);
+  if(f>BED){
+    const n=f>BED+.05?4:2, col=PETALS[Math.floor(tileHash((x>>2)+91,(y>>2)+17)*PETALS.length)];
     for(let i=0;i<n;i++){
       const u=tileHash(x*11+i*5,y*13+i), w=tileHash(x*17+i,y*7+i*3);
       bloom(g,px+7+u*34,py+7+w*34,u<.2?"#ffffff":col,1.5+w*.6);
     }
-  }else if(f<.3&&h2>.72)pebble(g,px+10+h1*28,py+12+h3*26,2.2+h4*1.2,"#a5a99a","#dfe2d2");
+  }else if(h2>.975)pebble(g,px+10+h1*28,py+12+h3*26,2.2+h4*1.2,"#a5a99a","#dfe2d2");
 }
 /* One tier, standing on the one below it: first the shade it throws on
    the lower ground, then the face it stands on, then its top, lifted. */
@@ -641,12 +637,8 @@ function rise(g,t,a,b,c,d,ox,oy){
 function turf(g,x,y,h){
   const h1=h(x,y), h2=h(x*3+1,y), h3=h(x,y*5+2), h4=h(x*7+2,y*3+5);
   g.fillStyle=GRASS[(x*31+y*17)%3];g.fillRect(0,0,T+1,T+1);
-  g.fillStyle="rgba(38,96,24,.26)";
-  g.fillRect(h1*(T-6)+2,h2*(T-8)+2,1.8,4.6);g.fillRect(h3*(T-6)+2,h1*(T-8)+2,1.8,3.8);
-  g.fillStyle="rgba(214,246,150,.42)";g.fillRect(h4*(T-6)+2,h3*(T-8)+2,1.8,4.2);
-  if(h4<.55)tuft(g,8+h2*30,16+h1*26,.8+h3*.3,(h1-.5)*3);
-  if(h2>.88)bloom(g,9+h1*30,9+h3*30,h3<.5?"#ffffff":"#ffe066",1.5);
-  else if(h2<.07)pebble(g,10+h1*28,12+h3*26,2.2,"#a5a99a","#dfe2d2");
+  if(h4<.2)tuft(g,8+h2*30,16+h1*26,.85+h3*.3,(h1-.5)*3);
+  else if(h2>.95)bloom(g,9+h1*30,9+h3*30,h3<.5?"#ffffff":"#ffe066",1.5);
 }
 
 /* ---------------- the foam ----------------

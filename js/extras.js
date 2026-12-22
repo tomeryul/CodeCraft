@@ -35,8 +35,13 @@ function celebrate(icon,kicker,title,desc,cta,opts){
   }
   const old=document.getElementById("ccCele"); if(old)old.remove();
   const o=document.createElement("div");o.id="ccCele";
+  /* A win is the robot, its stars and Next. The badge says WHAT was given
+     (a power, a gift, an order), so it is only on a card that gives
+     something: on a level's it was the level's own icon over the robot's
+     arm, and Bridge It's was a black hole in a gold ring. */
+  const won=typeof mgState!=="undefined"&&!!mgState;
   o.innerHTML='<div class="cc-card"><div class="cc-halo"><i class="cc-rays" aria-hidden="true"></i>'+
-    '<canvas class="cc-bot" aria-hidden="true"></canvas><div class="cc-ic">'+icon+'</div></div>'+
+    '<canvas class="cc-bot" aria-hidden="true"></canvas><div class="cc-ic"'+(won?' hidden':'')+'>'+icon+'</div></div>'+
     '<div class="cc-kick">'+kicker+'</div><div class="cc-title">'+title+'</div>'+
     '<div class="cc-desc">'+desc+'</div><button class="cc-cta">'+(cta||"Let\u2019s try it! 🚀")+'</button>'+
     (opts.alt?'<button class="cc-alt">'+opts.alt+'</button>':'')+'</div>';

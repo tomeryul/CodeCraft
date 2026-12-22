@@ -298,17 +298,17 @@ function powerCard(el){
    or once something in that mode is played — the village is still the
    long goal, this is only the door that just opened. */
 const PW_TRY={
-  builds   :{title:"Try a Build Project",hint:"Your Builders' Camp opened Build Projects. What you build joins your world.",
+  builds   :{title:"Try a Build Project",hint:"What you build joins your world.",
              go:()=>hubPage("builds")},
-  create   :{title:"Design your first level",hint:"Your Sawmill opened the Create tab. Draw a board, solve it, share it.",
+  create   :{title:"Design your first level",hint:"Draw a board, solve it, share it.",
              go:()=>hubOpen("create")},
-  cyber    :{title:"Open the Cyber Lab",hint:"Your Charging Station opened it: locks, codes and notes that lie.",
+  cyber    :{title:"Open the Cyber Lab",hint:"Locks, codes and notes that lie.",
              go:()=>hubPage("cyber")},
-  tower    :{title:"Build upwards in Tower Mode",hint:"Your Forge opened it: the board gets a third dimension.",
+  tower    :{title:"Build upwards in Tower Mode",hint:"The board gets a third dimension.",
              go:()=>hubPage("tower")},
-  python   :{title:"Type real Python",hint:"Your Robot Factory opened the Python lessons. No blocks, just code.",
+  python   :{title:"Type real Python",hint:"No blocks, just code.",
              go:()=>hubPage("python")},
-  community:{title:"Play levels by other players",hint:"Your Town Hall opened the Community. Try one, or publish yours.",
+  community:{title:"Play levels by other players",hint:"Try one, or publish yours.",
              go:()=>hubPage("community")}
 };
 function powerTryStep(){
