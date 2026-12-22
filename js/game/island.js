@@ -274,12 +274,12 @@ function islToVillage(){
 }
 function islTap(p,i){
   if(islPlayable(p,i)){
-    if(typeof sfx==="function")sfx(620,.035);
+    if(typeof sfx==="function")sfx("tap");
     $("projects").classList.remove("open");
     packEnter(p,i);
     return;
   }
-  if(typeof sfx==="function")sfx(220,.05);
+  if(typeof sfx==="function")sfx("locked");
   const shut=islShut(p);
   if(shut&&shut.why==="build"&&typeof pwOpen==="function"){
     pwOpen(c=>{
@@ -316,7 +316,7 @@ function islLearned(ab){
   const from=Object.keys(ISL_TEACH).find(id=>ISL_TEACH[id]===ab), p=from&&puzzlePack(from);
   whenCalm("learned:"+ab,()=>{
     if(typeof confetti==="function")confetti();
-    if(typeof sfx==="function"){sfx(660,.1);sfx(880,.1,.12);sfx(1320,.14,.24);}
+    if(typeof sfx==="function"){sfx("level");}
     const chips=A.types.map(t=>{const D=DEFS[t]||{ic:"",lbl:t};
       return '<span class="isl-blk" style="background:var(--c-'+A.cat+')"><span>'+D.ic+'</span> <span>'+D.lbl+'</span></span>';}).join("");
     const desc='<span>'+A.line+'</span><span class="isl-blks">'+chips+'</span>'+

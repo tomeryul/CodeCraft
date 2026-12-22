@@ -204,28 +204,29 @@ window.CCAct=function(st,b){
   const rb=st.robot;
   /* a jammed keypad is waiting for you to stop hammering it, so the block
      that does nothing is the block that clears it */
-  if(b.t==="wait"&&rb&&rb.jam){ rb.jam=0; rb.strikes=0; sfx(520,.05); }
+  if(b.t==="wait"&&rb&&rb.jam){ rb.jam=0; rb.strikes=0; sfx("on"); }
   if(b.t!=="tryCode")return false;
   /* two objects, and they are not the same one: st.robot is where the
      robot IS — its tiles, its bricks, its keypads — and mgRobot is the
      program that moves it, which is where a variable lives. */
   const L=lockAhead(rb);
   const n=Number(resolveVal(mgRobot,b.val))||0;
-  if(rb.jam){ sfx(150,.12); return true; }        // still locked out: not even a try
+  if(rb.jam){ sfx("jam"); return true; }        // still locked out: not even a try
   rb.tries=(rb.tries|0)+1;
-  if(!L){ sfx(180,.05); return true; }            // nothing to punch into
+  if(!L){ sfx("miss"); return true; }            // nothing to punch into
   if(rb.cracked.has(L.k)){ return true; }         // already open
   if((L.t.a|0)===n){
     rb.cracked.add(L.k); rb.strikes=0;
-    sfx(880,.06);sfx(1240,.07,.06);
+    sfx("crack");
     return true;
   }
-  sfx(200,.05);
+  /* a wrong guess is a key press, not a telling-off: guessing is the method */
+  sfx("beep");
   /* strikes is what turns "ten guesses is nothing" into "ten guesses costs
      you something". A level that does not set it behaves exactly as the
      first four do, so the lesson arrives in one place and stays there. */
   const max=st.proj.strikes|0;
-  if(max>0&&++rb.strikes>=max){ rb.strikes=0; rb.jam=1; sfx(140,.16); }
+  if(max>0&&++rb.strikes>=max){ rb.strikes=0; rb.jam=1; sfx("jam"); }
   return true;
 };
 

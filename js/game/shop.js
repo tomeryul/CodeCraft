@@ -1,8 +1,8 @@
 "use strict";
 /* ---------------- unlocks ---------------- */
 function checkUnlocks(){
-  if(!unlocks.loops&&totals.collected>=5){unlocks.loops=true;bigToast("🔁 LOOPS UNLOCKED! Repeat & Forever blocks are yours!");confetti();sfx(660,.1);sfx(880,.1,.12);sfx(1100,.12,.24);renderPalette();}
-  if(!unlocks.logic&&totals.earned>=1){unlocks.logic=true;bigToast("❓ LOGIC UNLOCKED! Your robots can now make decisions with If!");confetti();sfx(660,.1);sfx(880,.1,.12);sfx(1100,.12,.24);renderPalette();}
+  if(!unlocks.loops&&totals.collected>=5){unlocks.loops=true;bigToast("🔁 LOOPS UNLOCKED! Repeat & Forever blocks are yours!");confetti();sfx("level");renderPalette();}
+  if(!unlocks.logic&&totals.earned>=1){unlocks.logic=true;bigToast("❓ LOGIC UNLOCKED! Your robots can now make decisions with If!");confetti();sfx("level");renderPalette();}
   /* 🗺️ the rest come from the Island Path (island.js): a region finished
      teaches the robots in the world, with a card of its own */
   if(typeof islTaught!=="function")return;
@@ -64,7 +64,7 @@ function renderShop(){
     {em:"🚀",b:"Speed Boost — 80 🪙",s:esc(r.name)+" runs code 25% faster. (x"+r.speed.toFixed(2)+" now, max x2)",
      can:coins>=80&&r.speed<2,fn(){coins-=80;r.speed=Math.min(2,r.speed*1.25);toast("🚀 "+r.name+" is faster!");}},
     {em:"🏦",b:"Sell the Bank — +"+stashSum+" 🪙",go:"Sell",s:"Bank: "+RES.wood.em+stash.wood+" "+RES.stone.em+stash.stone+" "+RES.iron.em+stash.iron+" "+RES.crystal.em+stash.crystal+(stash.water?" "+RES.water.em+stash.water:"")+" — or keep it and let robots 🔨 Build from it!",
-     can:stashSum>0,fn(){coins+=stashSum;totals.earned+=stashSum;stash={wood:0,stone:0,iron:0,crystal:0,water:0};toast("💰 Bank sold for "+stashSum+" 🪙");sfx(880,.1);checkUnlocks();}},
+     can:stashSum>0,fn(){coins+=stashSum;totals.earned+=stashSum;stash={wood:0,stone:0,iron:0,crystal:0,water:0};toast("💰 Bank sold for "+stashSum+" 🪙");sfxCoins(null,stashSum);checkUnlocks();}},
   ]);
   el.innerHTML="";
   for(const it of items){
@@ -77,7 +77,7 @@ function renderShop(){
        not read back off the label — in Hebrew the label is "קנה", and every
        buy button in the Hebrew shop came out grey */
     btn.dataset.buy="1";
-    btn.addEventListener("click",()=>{it.fn();updateHud();updateChips();renderShop();saveSoon();});
+    btn.addEventListener("click",()=>{if(!it.go)sfx("save");it.fn();updateHud();updateChips();renderShop();saveSoon();});
     d.appendChild(btn);el.appendChild(d);
   }
   /* Style is its own sheet now. Three slots of sixteen pieces never fitted
@@ -148,7 +148,7 @@ function styleOpen(){
   styleSel=Math.max(0,Math.min(robots.length-1,selRobot));
   renderStyle();
   $("style").classList.add("open");
-  if(typeof sfx==="function")sfx(560,.04);
+  if(typeof sfx==="function")sfx("open");
   stylePlay();
 }
 function styleClose(){ $("style").classList.remove("open"); }
@@ -298,7 +298,7 @@ function renderStyle(){
         if(mine&&cur===val){makerOpen(kind,val);return;}
         if(r[kind]!==val&&val!==null&&typeof todayEv==="function")todayEv("dress");   // 📜 today.js
         r[kind]=val;saveSoon();renderStyle();
-        if(typeof sfx==="function")sfx(700,.05);
+        if(typeof sfx==="function")sfx("snap");
       });
       row.appendChild(b);
     };

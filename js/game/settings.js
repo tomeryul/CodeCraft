@@ -31,11 +31,11 @@ function renderSettings(){
   const el=$("settingsList"); if(!el)return;
   el.innerHTML="";
 
-  settingsRow(el,muted?"🔇":"🔊","Sound","Blips, dings and celebrations.",
+  settingsRow(el,muted?"🔇":"🔊","Sound","Tools, coins and your robot's own voice.",
     muted?"Turn on":"Turn off",()=>{
       muted=!muted;
-      if(muted&&typeof musicStop==="function")musicStop();
-      else if(!muted&&!musicOff&&typeof musicStart==="function")musicStart();
+      if(muted){musicStop();setTimeout(()=>{if(muted)CC_SOUND.sleep();},400);}
+      else{CC_SOUND.wake();sfx("on");if(!musicOff)musicStart();}
       saveSoon(); renderSettings();
     });
 
@@ -43,7 +43,7 @@ function renderSettings(){
      players want the blips that tell them the robot did something and not
      a loop underneath them. */
   settingsRow(el,musicOff?"🔇":"🎵","Music",
-    "A theme for the world, another for challenges.",
+    "A tune for the world, one for levels, birds and waves.",
     musicOff?"Turn on":"Turn off",()=>{
       musicOff=!musicOff;
       if(musicOff){if(typeof musicStop==="function")musicStop();}

@@ -46,7 +46,9 @@ js/
     challenges.js   Build-project mini-games + Supabase online layer + community challenges
     shop.js         Unlock checks + the shop
     mentor.js       Byte, the keyword AI mentor
-    fx.js           Toasts + Web Audio sfx
+    sound.js        🔊 Every sound by name, made in code (no audio files); the one AudioContext
+    music.js        The two looping themes, on sound.js's instruments; keeps time with a running program
+    fx.js           Toasts, and news that waits for a calm moment
     tutorial.js     3-step onboarding coach
     hud.js          Top-bar HUD, fab/run wiring, challenge-creator controls
     input.js        Camera, pan/pinch/tap, object move/delete menu

@@ -65,7 +65,7 @@ function openDeleteAccount(){
   $("delMsg").textContent="";
   delBusy=false;
   $("delacc").classList.add("open");
-  sfx(420,.04);
+  sfx("open");
 }
 function closeDeleteAccount(){
   if(delBusy)return;                  // never yank the sheet mid-delete
@@ -89,7 +89,7 @@ function delTap(){
     b.textContent="Tap again to delete forever";
     $("delMsg").textContent="Still fine to change your mind.";
     clearTimeout(delArmT); delArmT=setTimeout(()=>{delDisarm();$("delMsg").textContent="";},5000);
-    sfx(300,.05);
+    sfx("tap");
     return;
   }
   doDeleteAccount();

@@ -124,7 +124,7 @@ function updateUndoBtns(){
   $("undoBtn").style.opacity=(r.hist&&r.hist.length)?"1":".35";
   $("redoBtn").style.opacity=(r.redoS&&r.redoS.length)?"1":".35";
 }
-$("undoBtn").addEventListener("click",doUndo);
+$("undoBtn").addEventListener("click",()=>{if((R().hist||[]).length)sfx("undo");doUndo();});
 /* in a level a tap on the program's empty space lets go of the selection,
    so a loop that took the last blocks lets the next one land after it */
 $("programWrap").addEventListener("click",e=>{
@@ -132,7 +132,7 @@ $("programWrap").addEventListener("click",e=>{
   if(e.target.closest(".blk,button,input,select,.wgap"))return;
   selBlock=null;elseSel=null;renderProgram();
 });
-$("redoBtn").addEventListener("click",doRedo);
+$("redoBtn").addEventListener("click",()=>{if((R().redoS||[]).length)sfx("undo");doRedo();});
 function programChanged(){
   const r=R();
   if(mgState){
@@ -166,8 +166,8 @@ function addBlock(t){
      its middle, where the − sits. A tap on the loop again, or on the empty
      program, lets go (and the world has its ＋ seams instead) */
   if(!at&&b.body&&typeof mgState!=="undefined"&&mgState){selBlock=b;elseSel=null;selAuto=b.uid;}
-  sfx(440,.04);
   programChanged();
+  CC_SOUND.blockSound(b);             // its click, and the note it will have when it runs
   if(typeof wedAdded==="function")wedAdded(b);
 }
 // tabs for the main program and each routine, with a dot on whichever is running
@@ -198,7 +198,7 @@ function renderRoutineTabs(){
     '<button class="rtab rlib" data-lib="1" title="My saved functions">📚</button>';
   el.querySelectorAll(".rtab[data-rt]").forEach(b=>b.addEventListener("click",()=>{
     edTarget=b.dataset.rt; selBlock=null; elseSel=null;
-    sfx(520,.03); renderProgram(); renderPy(); updateSelUI();
+    sfx("tap"); renderProgram(); renderPy(); updateSelUI();
   }));
   const pb=el.querySelector("[data-params]");
   if(pb)pb.addEventListener("click",()=>editParams(edTarget));
@@ -214,7 +214,7 @@ function editParams(id){
   if(t===null)return;
   pushUndo();
   f.params=t.split(",").map(x=>x.trim().replace(/\W+/g,"_").slice(0,10)).filter(Boolean).slice(0,4);
-  sfx(560,.04); programChanged();
+  sfx("tap"); programChanged();
 }
 /* What to write, when nothing is written yet. In the world that is a
    recipe from the blocks the world uses; in a challenge those blocks are
@@ -486,7 +486,7 @@ function renderList(list,parent,owner,which,rng){
         const f=findList(curList(),b);
         if(f)f.list.splice(f.i,1);
         if(selBlock===b)selBlock=null;
-        sfx(300,.05);
+        sfx("gone");
         programChanged();
         e.stopPropagation();return;
       }

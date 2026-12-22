@@ -69,7 +69,7 @@ function skillUpSay(){
   const line=ks.map(k=>SKILL_DEFS[k].em+" "+skillUps[k]).join(" · ");
   for(const k of ks)delete skillUps[k];
   skillUpLast=Date.now();
-  sfx(700,.06);
+  sfx("good");
   toast("🏅 Skills up: "+line);
 }
 const key=(x,y)=>y*W+x;

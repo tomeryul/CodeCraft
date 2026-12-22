@@ -362,9 +362,9 @@ const HE={
 /* ---- settings ---- */
 "Sound, your name, and what happens to your world.":
   "צליל, השם שלך, ומה קורה לעולם שלך.",
-"Sound":"צליל","Blips, dings and celebrations.":"ציוצים, צלילים וחגיגות.",
+"Sound":"צליל","Tools, coins and your robot's own voice.":"כלים, מטבעות והקול של הרובוט.",
 "Music":"מוזיקה",
-"A theme for the world, another for challenges.":"נעימה לעולם, ואחרת לאתגרים.",
+"A tune for the world, one for levels, birds and waves.":"מנגינה לעולם, מנגינה לשלבים, ציפורים וגלים.",
 "Language":"שפה",
 /* "English · עברית" needs no entry: it is already in both languages, and a
    string the dictionary does not know is left exactly as it is. As an entry

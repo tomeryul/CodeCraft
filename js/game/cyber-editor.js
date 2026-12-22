@@ -139,7 +139,7 @@ function setMode(on){
   mgSeed(rb,p);
   renderPalette();renderProgram();renderPy();updateUndoBtns();mgUpdateCount();
   mgCreatorUI();mgDraw();
-  sfx(on?680:420,.05);
+  sfx(on?"on":"off");
 }
 window.cyDesign=()=>{mgEnterCreator();setMode(true);};
 
@@ -184,7 +184,7 @@ function chrome(){
     const p=mgState.proj;
     const t=prompt("What should the player read when the level opens?",p.desc2||"");
     if(t===null)return;
-    p.desc2=t.slice(0,240);sfx(560,.04);ui();
+    p.desc2=t.slice(0,240);sfx("tap");ui();
   });
   bar.appendChild(hint);
 
@@ -196,7 +196,7 @@ function chrome(){
     const v=prompt("Number for this tile (0–9999):",String(mgState.tileNum|0));
     if(v===null)return;
     mgState.tileNum=Math.max(0,Math.min(9999,parseInt(v,10)||0));
-    sfx(560,.03);mgCreatorUI();
+    sfx("tap");mgCreatorUI();
   });
 }
 function strikeRow(p){
@@ -209,7 +209,7 @@ function strikeRow(p){
     c.title=s?("Jams after "+s+" wrong code"+(s>1?"s":"")+" — ⏱ Wait clears it")
              :"Wrong codes cost nothing";
     c.addEventListener("click",()=>{
-      p.strikes=s;mgState.solved=false;sfx(520,.03);mgCreatorUI();mgDraw();
+      p.strikes=s;mgState.solved=false;sfx("tap");mgCreatorUI();mgDraw();
     });
     el.appendChild(c);
   }
@@ -293,7 +293,7 @@ window.mgToolsUI=function(){
     const em=document.createElement("span");em.className="tl-em";em.textContent=t.em;
     const lb=document.createElement("span");lb.className="tl-lb";lb.textContent=t.lbl;
     b.appendChild(em);b.appendChild(lb);
-    b.addEventListener("click",()=>{mgState.paintMode=t.id;sfx(560,.03);mgCreatorUI();});
+    b.addEventListener("click",()=>{mgState.paintMode=t.id;sfx("tap");mgCreatorUI();});
     el.appendChild(b);
   }
   tipLine();
@@ -329,7 +329,7 @@ window.mgPaintTile=function(x,y){
     const had=p.goal&&p.goal[0]===x&&p.goal[1]===y;
     p.goal=had?null:[x,y];
     mgState.solved=false;mgState.caseBase=null;
-    sfx(500,.03);mgDraw();mgCreatorUI();
+    sfx("paint");mgDraw();mgCreatorUI();
     return;
   }
   _mgPaintTile(x,y);
@@ -377,8 +377,8 @@ function levelFrom(p){
 }
 function gate(p){
   const v=check(p);
-  if(v.errs.length){toast("⚠️ "+v.errs[0]);sfx(200,.06);return false;}
-  if(!mgState.solved){toast("▶ First prove it: write a program and run it, then 💾 Save opens up.");sfx(200,.06);return false;}
+  if(v.errs.length){toast("⚠️ "+v.errs[0]);sfx("no");return false;}
+  if(!mgState.solved){toast("▶ First prove it: write a program and run it, then 💾 Save opens up.");sfx("no");return false;}
   return true;
 }
 const _saveMy=window.saveMyChallenge;
@@ -396,7 +396,7 @@ window.saveMyChallenge=function(){
   if(i>=0)player.myChallenges[i]=entry; else player.myChallenges.push(entry);
   saveNow();
   toast(i>=0?"✅ Updated “"+p.name+"”":"💾 Saved “"+p.name+"” to My Challenges!");
-  sfx(760,.06);sfx(1040,.06,.08);
+  sfx("save");
 };
 
 /* a saved Cyber level plays as itself, wherever it was tapped from */
@@ -467,11 +467,13 @@ window.publishChallenge=async function(){
       await sbRest("challenges?id=eq."+encodeURIComponent(mgState.publishId),{method:"PATCH",
         headers:Object.assign(sbHeaders(true),{Prefer:"return=minimal"}),
         body:JSON.stringify(Object.assign({updated_at:new Date().toISOString()},body))});
+      sfx("done");
       if(window.CC_EXTRAS)CC_EXTRAS.celebrate("🔐","UPDATED!",p.name+" is updated!","Your Cyber level is live for everyone who plays it!","Nice! 🎉");
       else bigToast("🔐 Updated “"+p.name+"”!");
     }else{
       await sbRest("challenges",{method:"POST",headers:Object.assign(sbHeaders(true),{Prefer:"return=minimal"}),
         body:JSON.stringify(body)});
+      sfx("level");
       if(window.CC_EXTRAS)CC_EXTRAS.celebrate("🔐","PUBLISHED!",p.name+" is live!","Players everywhere can now try to crack your keypad!","Awesome! 🎉");
       else bigToast("🔐 Published “"+p.name+"”!");
     }

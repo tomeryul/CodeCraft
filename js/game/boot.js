@@ -41,7 +41,7 @@ $("qClose").addEventListener("click",()=>$("quests").classList.remove("open"));
     const v=b.dataset.l, was=lang;
     langSet(v);                     // remembered from now on, even when it is the same
     mark();
-    if(v!==was){ sfx(660,.05); if(v==="en")location.reload(); }
+    if(v!==was){ sfx("on"); if(v==="en")location.reload(); }
   });
 })();
 
@@ -51,7 +51,7 @@ function startGame(){
   if(started)return;
   $("splash").classList.add("hide");
   started=true;
-  sfx(660,.08);sfx(880,.08,.1);
+  sfx("start");
   if(isNew)say("👋 Hi! I'm Byte, your coding mentor. Let's run through a few quick lessons at the Academy — then the whole open world is yours! 🦉",false);
   /* a link from a friend (share.js) opens their level first; the lesson or
      the coach would land on top of it, so they wait (Later starts the

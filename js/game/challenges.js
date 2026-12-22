@@ -815,12 +815,12 @@ function mgGoPick(host){
     c.appendChild(em);c.appendChild(w);
     c.addEventListener("click",()=>{
       if(on.has(k)){
-        if(on.size<2){toast("🚶 Walk To needs somewhere to go — leave at least one.");sfx(200,.05);return;}
+        if(on.size<2){toast("🚶 Walk To needs somewhere to go — leave at least one.");sfx("no");return;}
         on.delete(k);
       }else on.add(k);
       p.goTargets=MG_GO.filter(x=>on.has(x));
       mgState.solved=false;
-      sfx(520,.03);
+      sfx("tap");
       renderProgram();mgCreatorUI();
     });
     chips.appendChild(c);
@@ -851,7 +851,7 @@ function mgBlocksUI(){
     if(give&&t==="goNear"&&!(p.goTargets&&p.goTargets.length))p.goTargets=mgGoDefault(p);
     p.allowed=list.filter(k=>have.has(k)||lock[k]);
     mgState.solved=false;
-    sfx(520,.03);
+    sfx("tap");
     renderPalette();mgUpdateCount();mgCreatorUI();mgDraw();
   },set.tips&&set.tips());
   if(set.after)set.after(host);
@@ -934,7 +934,7 @@ function mgSecToggle(id){
   el.classList.toggle("shut",!!MG_SHUT[id]);
   const h=el.querySelector(".ds-head");
   if(h)h.setAttribute("aria-expanded",MG_SHUT[id]?"false":"true");
-  if(typeof sfx==="function")sfx(MG_SHUT[id]?430:520,.03);
+  if(typeof sfx==="function")sfx(MG_SHUT[id]?"off":"on");
 }
 window.mgSecToggle=mgSecToggle;
 
@@ -1275,7 +1275,7 @@ function mgToolsUI(){
     const em=document.createElement("span");em.className="tl-em";em.textContent=t.em;
     const lb=document.createElement("span");lb.className="tl-lb";lb.textContent=t.lbl;
     b.appendChild(em);b.appendChild(lb);
-    b.addEventListener("click",()=>{mgState.paintMode=t.id;sfx(560,.03);mgCreatorUI();});
+    b.addEventListener("click",()=>{mgState.paintMode=t.id;sfx("tap");mgCreatorUI();});
     el.appendChild(b);
   }
   const t=list.find(x=>x.id===cur);
@@ -1444,7 +1444,7 @@ function mgEditStage(i){
   mgLoadSolution(sol);
   renderPalette();renderProgram();renderPy();updateUndoBtns();mgUpdateCount();
   toast("✏️ Editing Level "+(i+1)+" — your solution is loaded; tweak it, run ▶ to prove it, then ➕ Update level.");
-  sfx(520,.04);mgCreatorUI();mgDraw();
+  sfx("open");mgCreatorUI();mgDraw();
 }
 function mgDeleteStage(i){
   if(!mgState||!mgState.creator)return;
@@ -1452,7 +1452,7 @@ function mgDeleteStage(i){
   if(!confirm("Delete Level "+(i+1)+"?"))return;
   st.splice(i,1);
   if(mgState.editIndex!=null){ if(i===mgState.editIndex)mgState.editIndex=null; else if(i<mgState.editIndex)mgState.editIndex--; }
-  sfx(300,.05);toast("🗑 Level removed.");
+  sfx("gone");toast("🗑 Level removed.");
   mgCreatorUI();mgDraw();
 }
 /* ---------------- authored inputs: one program, several boards ----------------
@@ -1532,13 +1532,13 @@ function mgNewCase(){
   p.cases=p.cases||[];
   if(!p.cases.length&&!mgHasDesign(p)){
     toast("🖌️ Draw a board first — the first ➕ turns it into input 1 and hands you a blank one for input 2.");
-    sfx(200,.06);return;}
+    sfx("no");return;}
   mgSyncCase();
   const cur=mgState.caseEdit;
   if(cur!=null&&caseEmpty(p.cases[cur])){
-    toast("✏️ Input "+(cur+1)+" is still blank — draw it before starting another.");sfx(200,.06);return;}
+    toast("✏️ Input "+(cur+1)+" is still blank — draw it before starting another.");sfx("no");return;}
   if(!p.cases.length)p.cases.push(boardOf(p));   // the board so far becomes input 1
-  if(p.cases.length>=8){toast("🔢 Eight inputs is the maximum.");sfx(200,.06);return;}
+  if(p.cases.length>=8){toast("🔢 Eight inputs is the maximum.");sfx("no");return;}
   // A blank board: no blueprint, no terrain, no blocks. The robot keeps its
   // current corner so it doesn't jump around between inputs.
   p.cases.push({initial:[],cells:[],tiles:[],start:JSON.parse(JSON.stringify(p.start))});
@@ -1548,7 +1548,7 @@ function mgNewCase(){
   mgState.solved=false;mgState.caseBase=null;
   mgReset();mgCreatorUI();mgDraw();
   toast("➕ Input "+p.cases.length+" — blank board. Draw its blueprint and place its blocks; everything you do now belongs to this input.");
-  sfx(660,.05);
+  sfx("snap");
 }
 var mgAddCase=mgNewCase; // the ⚙️ panel's button
 // put an input on the board. Whatever the author changes from here belongs to it.
@@ -1562,7 +1562,7 @@ function mgLoadCase(i){
   mgState.solved=false;
   mgReset();mgCreatorUI();mgDraw();
   toast("✏️ Input "+(i+1)+" is on the board — everything you change now belongs to it.");
-  sfx(520,.04);
+  sfx("tap");
 }
 function mgDeleteCase(i){
   if(!mgState||!mgState.creator)return;
@@ -1580,7 +1580,7 @@ function mgDeleteCase(i){
   }
   mgState.solved=false;mgState.caseBase=null;
   mgReset();
-  sfx(300,.05);toast("🗑 Input removed.");mgCreatorUI();mgDraw();
+  sfx("gone");toast("🗑 Input removed.");mgCreatorUI();mgDraw();
 }
 // 🙈 a hidden input is never shown to the player — they cannot study it while
 // writing, which is the only way to be sure they generalised instead of guessed
@@ -1589,7 +1589,7 @@ function mgToggleCaseHidden(i){
   const cs=mgState.proj.cases||[];
   if(i<0||i>=cs.length)return;
   cs[i].hidden=!cs[i].hidden;
-  sfx(560,.04);toast(cs[i].hidden?"🙈 Input "+(i+1)+" is now a secret test.":"👁 Input "+(i+1)+" is visible again.");
+  sfx(cs[i].hidden?"off":"on");toast(cs[i].hidden?"🙈 Input "+(i+1)+" is now a secret test.":"👁 Input "+(i+1)+" is visible again.");
   mgCreatorUI();
 }
 function renderMgCaseEdit(){
@@ -1636,11 +1636,11 @@ function mgTogglePreset(){
   else{
     const R2=robotRoutines(mgRobot);
     const n=ROUTINE_IDS.reduce((a,id)=>a+countBlocks(routineOf(mgRobot,id).body),0);
-    if(!n){toast("🔧 Write something in routine A or B first — that is what players will be given.");sfx(200,.06);return;}
+    if(!n){toast("🔧 Write something in routine A or B first — that is what players will be given.");sfx("no");return;}
     p.preset={main:[],routines:JSON.parse(JSON.stringify(R2))};
     toast("🎁 Players will open this challenge with your routines ("+n+" blocks) already written.");
   }
-  sfx(600,.05);mgCreatorUI();
+  sfx("on");mgCreatorUI();
 }
 // a self-contained snapshot of the current creator design (one level of a pack)
 /* The board a level OPENS on. With inputs it must mirror input 1: `cases` are
@@ -1667,8 +1667,8 @@ function snapshotStage(p){
 function mgAddStage(){
   if(!mgState||!mgState.creator)return;
   const p=mgState.proj;
-  if(!mgHasDesign(p)){toast("🖌️ Design this level first — paint tiles or 🔢 place blocks.");sfx(200,.06);return;}
-  if(!mgState.solved){toast("▶ First prove this level is solvable — write a program and run it, then it can be added!");sfx(200,.06);return;}
+  if(!mgHasDesign(p)){toast("🖌️ Design this level first — paint tiles or 🔢 place blocks.");sfx("no");return;}
+  if(!mgState.solved){toast("▶ First prove this level is solvable — write a program and run it, then it can be added!");sfx("no");return;}
   mgState.stages=mgState.stages||[];
   if(mgState.editIndex!=null&&mgState.editIndex<mgState.stages.length){ // replace the level in place
     const idx=mgState.editIndex;
@@ -1695,7 +1695,7 @@ function mgAddStage(){
   if(mgRobot){mgRobot.program=[];mgRobot.routines={A:{params:[],body:[]},B:{params:[],body:[]}};}
   edTarget="main";
   renderProgram();mgUpdateCount();
-  sfx(680,.05);sfx(880,.05,.08);
+  sfx("save");
   mgCreatorUI(); mgDraw();
 }
 // step out of "editing level N" without touching it: the board clears and ➕ goes
@@ -1713,7 +1713,7 @@ function mgCancelEdit(){
   if(mgRobot){mgRobot.program=[];mgRobot.routines={A:{params:[],body:[]},B:{params:[],body:[]}};}
   edTarget="main";
   toast("✖ Left level "+was+" as it was — designing a new level now.");
-  sfx(420,.05);
+  sfx("back");
   renderProgram();mgUpdateCount();mgCreatorUI();mgDraw();
 }
 /* ---------------- creator: painting the board ----------------
@@ -1776,7 +1776,7 @@ function mgPaintTile(x,y){
   st.solved=false;      // design changed — must re-prove (re-locks Save/Publish)
   st.caseBase=null;     // ...and any board snapshot taken by a previous run is now void
   mgSyncCase();         // the board IS an input — the stroke belongs to it
-  sfx(500,.03);mgDraw();mgCreatorUI();
+  sfx("paint");mgDraw();mgCreatorUI();
 }
 // Would a tile of this type block the robot on an empty board? Answered with a
 // COMPLETE probe state — a gate's solid() calls platesPressed, which iterates
@@ -1831,7 +1831,7 @@ async function publishChallenge(){
   // what it lets through is what reporting is for.
   if(typeof nameOk==="function"){
     const bad=nameOk(p.name);
-    if(bad){toast("\u270F\uFE0F "+bad);sfx(200,.06);return;}
+    if(bad){toast("\u270F\uFE0F "+bad);sfx("no");return;}
   }
   if(typeof askNick==="function"&&!askNick()){toast("\u270F\uFE0F Pick a name to publish under first.");return;}
   mgSyncCase();               // the live board belongs to an input — put it there first
@@ -1866,10 +1866,12 @@ async function publishChallenge(){
       await sbRest("challenges?id=eq."+encodeURIComponent(mgState.publishId),{method:"PATCH",
         headers:Object.assign(sbHeaders(true),{Prefer:"return=minimal"}),
         body:JSON.stringify(Object.assign({updated_at:new Date().toISOString()},body))});
+      sfx("done");
       if(window.CC_EXTRAS)CC_EXTRAS.celebrate("🌍","UPDATED!",p.name+" is updated!","Your changes are live for everyone who plays it!","Nice! 🎉");
       else bigToast("🌍 Updated “"+p.name+"”!");
     }else{
       await sbRest("challenges",{method:"POST",headers:Object.assign(sbHeaders(true),{Prefer:"return=minimal"}),body:JSON.stringify(body)});
+      sfx("level");
       if(window.CC_EXTRAS)CC_EXTRAS.celebrate("🌍","PUBLISHED!",p.name+" is live!","Players everywhere can now try to solve your challenge!","Awesome! 🎉");
     }
     mgExit(true);
@@ -1887,7 +1889,7 @@ function saveMyChallenge(){
   // Save unlocks only once a level is proven solvable: the current design must be
   // solved to be saved/included; a pack of already-proven banked levels can save
   // even with the current canvas empty.
-  if(curHas&&!mgState.solved){toast("▶ First prove it's solvable — write a program and run it, then 💾 Save opens up!");sfx(200,.06);return;}
+  if(curHas&&!mgState.solved){toast("▶ First prove it's solvable — write a program and run it, then 💾 Save opens up!");sfx("no");return;}
   if(!curHas&&!banked.length){toast("🖌️ Design a level and solve it first, then Save it!");return;}
   player.myChallenges=player.myChallenges||[];
   const editId=mgState.editingId||null;
@@ -1906,7 +1908,7 @@ function saveMyChallenge(){
       if(typeof todayEv==="function")todayEv("design");   // 📜 today's tasks (today.js)
     }
     saveNow();
-    toast((editId?"✅ Updated ":doneMsg)); sfx(760,.06);
+    toast((editId?"✅ Updated ":doneMsg)); sfx("save");
   };
   // multi-level pack: one or more banked levels (+ the current one if it has content)
   if(banked.length){
@@ -1916,7 +1918,6 @@ function saveMyChallenge(){
       id:"my_"+Date.now(), mine:true, pack:true, em:"🎬", name:p.name, diff,
       stages, desc:stages.length+" levels · "+["","Easy","Medium","Hard"][diff]+" — your multi-level minigame!"}));
     commit(pack,"🎬 Saved “"+p.name+"” — "+stages.length+" levels!");
-    sfx(1040,.06,.08);
     return;
   }
   // single challenge — proven solvable above
@@ -1949,7 +1950,7 @@ function packEnter(pack,i){
 }
 function packStageSolved(){
   const c=mgState.packCtx, next=c.i+1;
-  confetti();sfx(760,.08);sfx(1040,.09,.09);
+  confetti();sfx("win");
   /* ⭐ a chapter level's stars head its card (stars.js) */
   const stars=typeof starsAward==="function"?starsCard(starsAward()):"";
   if(next<c.total){
@@ -2010,8 +2011,8 @@ function mgWalkable(st,x,y){
    disagree about where a robot is allowed to go. */
 function mgMoveAhead(st,rb){
   const nx=rb.x+DX[rb.dir],ny=rb.y+DY[rb.dir];
-  if(window.CC_TILES&&!CC_TILES.canLeave(rb,rb.x,rb.y,rb.dir)){sfx(180,.05);return false;}
-  if(!mgWalkable(st,nx,ny)){sfx(180,.05);return false;}   // a wall, a shut door, the edge
+  if(window.CC_TILES&&!CC_TILES.canLeave(rb,rb.x,rb.y,rb.dir)){if(!st.sim)sfx("bump",{at:.1});return false;}
+  if(!mgWalkable(st,nx,ny)){if(!st.sim)sfx("bump",{at:.1});return false;}   // a wall, a shut door, the edge
   rb.x=nx;rb.y=ny;
   // the tile may relocate the robot (portals) or hand it something (keys)
   if(window.CC_TILES){
@@ -2122,7 +2123,7 @@ function mgWalkTick(st,b,fr){
   /* only where this level lets it go — a program from somewhere else can
      carry a destination this level's author did not hand out */
   let plan=mgGoList(st.proj).indexOf(b.opt)>=0?mgGoPlan(st,b.opt,w.goal):null;
-  if(!plan){st.walk=null;sfx(180,.05);return false;}
+  if(!plan){st.walk=null;if(!st.sim)sfx("bump",{at:.1});return false;}
   w.goal=plan.goal;
   if(plan.steps.length){
     rb.dir=plan.steps[0];
@@ -2489,7 +2490,7 @@ function mgRun(){
   $("mgCost").innerHTML="";
   mgApplyCase(mgState.cases[0]);
   mgStartCase(false);
-  sfx(520,.06);updateChips();updateFab();
+  sfx("run");updateChips();updateFab();
 }
 function mgStop(){
   if(!mgState)return;
@@ -2616,6 +2617,7 @@ function mgTick(){
     mgRobot.curUid=b.uid;
     const rb=st.robot;
     // what the board was, so the look can tell a step from a bump
+    let snd=null;                          // what this action sounds like (mgSound)
     const was={x:rb.x,y:rb.y,z:rb.z||0,held:rb.held,items:rb.items?rb.items.size:0,trees:rb.trees?rb.trees.size:0};
     // 3D levels handle their own actions before anything falls through
     // to the flat-board rules. Answers false off 3D levels, and no-ops when the
@@ -2626,28 +2628,28 @@ function mgTick(){
     else if(b.t==="move")mgMoveAhead(st,rb);
     // 🚶 Walk To takes one tile a tick, so the same block stays current
     // until it arrives
-    else if(b.t==="goNear"&&mgWalkTick(st,b,fr)){mgRec(st,b,was);mgLookAct(st,b.t,was);mgDraw();mgVarsUI();return;}
+    else if(b.t==="goNear"&&mgWalkTick(st,b,fr)){mgRec(st,b,was);mgLookAct(st,b.t,was);mgSound(st,b,null);mgDraw();mgVarsUI();return;}
     else if(b.t==="turnL")rb.dir=(rb.dir+3)%4;
     else if(b.t==="turnR")rb.dir=(rb.dir+1)%4;
-    else if(b.t==="build"){const kk=rb.x+"_"+rb.y;if(!rb.bricks.has(kk)){rb.bricks.add(kk);rb.brickNo[kk]=rb.nextNo++;}sfx(430,.03);}
+    else if(b.t==="build"){const kk=rb.x+"_"+rb.y;if(!rb.bricks.has(kk)){rb.bricks.add(kk);rb.brickNo[kk]=rb.nextNo++;snd="brick";}else snd="miss";}
     else if(b.t==="pickUp"){const kk=rb.x+"_"+rb.y;
-      if(rb.held==null&&rb.bricks.has(kk)){rb.held=rb.brickNo[kk]!=null?rb.brickNo[kk]:rb.nextNo++;rb.bricks.delete(kk);delete rb.brickNo[kk];sfx(560,.03);}
-      else sfx(200,.05);}
+      if(rb.held==null&&rb.bricks.has(kk)){rb.held=rb.brickNo[kk]!=null?rb.brickNo[kk]:rb.nextNo++;rb.bricks.delete(kk);delete rb.brickNo[kk];snd="lift";}
+      else snd="miss";}
     else if(b.t==="drop"){const kk=rb.x+"_"+rb.y, ka=(rb.x+DX[rb.dir])+"_"+(rb.y+DY[rb.dir]);
       // a pit straight ahead takes priority: dropping into the gap bridges it,
       // which is the only way across (the robot can't stand on an open pit).
       if(rb.held!=null&&window.CC_TILES&&CC_TILES.openPit(rb,ka)){
-        rb.bricks.add(ka);rb.brickNo[ka]=rb.held;rb.held=null;sfx(300,.07);}
-      else if(rb.held!=null&&!rb.bricks.has(kk)){rb.bricks.add(kk);rb.brickNo[kk]=rb.held;rb.held=null;sfx(400,.03);}
-      else sfx(200,.05);}
+        rb.bricks.add(ka);rb.brickNo[ka]=rb.held;rb.held=null;snd="fill";}
+      else if(rb.held!=null&&!rb.bricks.has(kk)){rb.bricks.add(kk);rb.brickNo[kk]=rb.held;rb.held=null;snd="brick";}
+      else snd="miss";}
     else if(b.t==="chop"){ // fell a tree on the tile the robot stands on, else the one it faces
       const kk=rb.x+"_"+rb.y, ka=(rb.x+DX[rb.dir])+"_"+(rb.y+DY[rb.dir]);
       const hit=rb.trees&&(rb.trees.has(kk)?kk:rb.trees.has(ka)?ka:null);
-      if(hit){rb.trees.delete(hit);sfx(300,.05);}else sfx(200,.04);}
+      if(hit){rb.trees.delete(hit);snd="chop";}else snd="miss";}
     else if(b.t==="collect"){ // gather a gem on the current tile, else the one ahead
       const kk=rb.x+"_"+rb.y, ka=(rb.x+DX[rb.dir])+"_"+(rb.y+DY[rb.dir]);
       const hit=rb.items&&(rb.items.has(kk)?kk:rb.items.has(ka)?ka:null);
-      if(hit){rb.items.delete(hit);sfx(660,.05);}else sfx(200,.04);}
+      if(hit){rb.items.delete(hit);snd="get";}else snd="miss";}
     else if(b.t==="read")mgRobot.vars[b.name]=mgReadSrc(st,b.src);
     else if(b.t==="setVar")mgRobot.vars[b.name]=resolveVal(mgRobot,b.val);
     else if(b.t==="changeVar")mgRobot.vars[b.name]=(Number(mgRobot.vars[b.name])||0)+changeBy(mgRobot,b);
@@ -2658,7 +2660,7 @@ function mgTick(){
     // one action, one step on the time machine's track — taken before the
     // goal is judged, so the step that wins a level is on it too
     mgRec(st,b,was);
-    mgLookAct(st,b.t,was);
+    mgLookAct(st,b.t,was);mgSound(st,b,snd);
     mgDraw();mgVarsUI();
     // A ♾️ Forever program never runs out of blocks, so the goal can't be checked
     // when the stack empties — check it after every action instead. This is also
@@ -2829,7 +2831,7 @@ function mgFinish(){
     bigToast("🧪 Passed "+passed+"/"+total+" — failed on "+on+". One program has to solve them all!");
     if(!(typeof acadMiss==="function"&&acadMiss(st)))toast(st.failMsg);
   }else if(!(typeof acadMiss==="function"&&acadMiss(st)))toast(st.failMsg);   // a lesson's robot says it instead
-  sfx(220,.12);
+  sfx("lose");
   if(typeof ccFeel==="function")ccFeel("error");
   if(window.hintFailed)hintFailed();   // 💡 after a second miss, the hint says it is there
 }
@@ -2882,7 +2884,7 @@ function mgSuccess(){
     // creator proved their level is solvable — this UNLOCKS Save / Add level /
     // Publish. We never auto-publish; the player chooses what to do next.
     mgState.solved=true;
-    sfx(880,.1);confetti();
+    sfx("win");confetti();
     const banked=(mgState.stages&&mgState.stages.length)||0;
     bigToast("✅ Solvable! Now 💾 Save"+(mgState.editIndex!=null?" or ➕ Update level":" or ➕ Add level")+(sbReady()&&banked===0?" or 🌍 Publish":"")+".");
     mgCreatorUI(); // refresh button states (Save / Add / Publish now available)
@@ -3035,7 +3037,25 @@ function mgLookReplay(st,t,prev){
   st.tickMs=keep[0];st.fast=keep[1];st.stepping=keep[2];st.hold=keep[3];
 }
 // the run is over: a jump for joy, or a shrug
+/* What an action sounds like: the block's own note at once (sound.js, "a
+   program is a tune"), and the thing it did — a block set down, a tree
+   felled — half way to the moment its clip makes contact, because on a
+   board the thing itself changes on the tick and the hands get there later.
+   The tune keeps time with the first step and every one after it. */
+function mgSound(st,b,snd){
+  if(st.sim)return;
+  const A=mgLk&&mgLk.anim, c=A&&window.CC_RIG&&CC_RIG.anim[A.clip], ev=c&&c.ev&&c.ev.find(e=>CONTACT[e[1]]);
+  const at=ev?A.dur*ev[0]*.0005:0, rb=st.robot;
+  if(snd)sfx(snd,{at,n:snd==="get"&&rb.items?8-rb.items.size:null});
+  if(snd==="chop")sfx("fell",{at:at+.05,gain:.7});
+  if(b.t==="say")sfx("talk",{at:.05});
+  const first=st.steps===1;
+  if(first)CC_SOUND.runStart(mgRobot);
+  CC_SOUND.stepNote(mgRobot,b.uid,b.t,st.tickMs);
+  if(!st.stepping)CC_MUSIC.follow(st.tickMs||340,first);
+}
 function mgLookEnd(won){
+  sfx(won?"yay":"aww",{at:won?.26:0});
   const L=mgLook();if(!L)return;
   L.anim={clip:won?"celebrate":"oops",t0:mgClock(),dur:won?2000:1600,turn:1};
 }

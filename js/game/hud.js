@@ -112,12 +112,12 @@ function updateFab(){
    (pyHold in pyedit.js) — never skipped past to run the older blocks */
 const runHeld=()=>typeof pyHold==="function"&&pyHold();
 $("fabRun").addEventListener("click",()=>{
-  if(mgState){ if(mgState.running)mgStop(); else if(!runHeld())mgRun(); return; }
+  if(mgState){ if(mgState.running){sfx("off");mgStop();} else if(!runHeld())mgRun(); return; }
   const r=R();
-  if(r.running)stopRobot(r); else if(!runHeld())startRobot(r);
+  if(r.running){sfx("off");stopRobot(r);} else if(!runHeld())startRobot(r);
 });
 $("runBtn").addEventListener("click",()=>{if(runHeld())return;if(mgState)mgRun();else startRobot(R());});
-$("stopBtn").addEventListener("click",()=>{if(mgState)mgStop();else stopRobot(R());});
+$("stopBtn").addEventListener("click",()=>{sfx("off");if(mgState)mgStop();else stopRobot(R());});
 $("mgStepBtn").addEventListener("click",()=>{if(!(mgState&&mgState.running)&&runHeld())return;mgStep();});
 $("mgSpeedBtn").addEventListener("click",()=>mgSpeedCycle());
 $("mgResetBtn").addEventListener("click",()=>{
@@ -130,7 +130,7 @@ $("mgResetBtn").addEventListener("click",()=>{
 $("mgExitBtn").addEventListener("click",()=>mgExit(true));
 /* ⚙️ used to fold a panel open above the board. That panel IS the Design
    tab now, so the button goes there instead of toggling anything. */
-$("mgSetup").addEventListener("click",()=>{setTab("design");sfx(520,.03);});
+$("mgSetup").addEventListener("click",()=>{setTab("design");sfx("tap");});
 /* The goal folds at three lines. It was silently clamped, so a Tower
    level's instructions simply did not exist as far as a player could tell.
    The button appears only when something is actually folded away. */
@@ -164,7 +164,7 @@ $("funcLibClose").addEventListener("click",()=>closeFuncLib());
 $("mgBrickDec").addEventListener("click",()=>mgStepArg(-1));
 $("mgBrickInc").addEventListener("click",()=>mgStepArg(1));
 $("mgSave").addEventListener("click",()=>saveMyChallenge());
-$("mgDiff").addEventListener("click",()=>{if(mgState&&mgState.creator){const d=mgState.proj;d.diff=((d.diff||1)%3)+1;mgCreatorUI();sfx(520,.03);}});
+$("mgDiff").addEventListener("click",()=>{if(mgState&&mgState.creator){const d=mgState.proj;d.diff=((d.diff||1)%3)+1;mgCreatorUI();sfx("tap");}});
 $("mgAddStage").addEventListener("click",()=>mgAddStage());
 $("mgAddCase").addEventListener("click",()=>mgAddCase());
 $("mgPreset").addEventListener("click",()=>mgTogglePreset());
@@ -231,7 +231,7 @@ $("edMax").addEventListener("click",()=>{
   (window.ccSizeFlip||(f=>f()))(()=>{ on=$("editor").classList.toggle("max"); });
   sheetFull=on; saveSoon();
   $("edMax").title=on?"Shrink editor":"Expand editor";
-  sfx(on?620:460,.05);
+  sfx(on?"on":"off");
   /* Every sheet's size control routes through this button now, so the tip
      has to check that the thing it describes is actually on screen. */
   const blocksShown=$("blocksTab")?$("blocksTab").offsetParent!==null:true;

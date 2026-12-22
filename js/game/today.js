@@ -123,7 +123,7 @@ function weekChest(){
   if(typeof confetti==="function")confetti();
   if(typeof coinFlash==="function")coinFlash();
   if(typeof ccFeel==="function")ccFeel("success");
-  if(typeof sfx==="function"){sfx(660,.1);sfx(880,.1,.12);sfx(1320,.14,.24);}
+  if(typeof sfx==="function"){sfx("level");}
   if(typeof updateHud==="function")updateHud();
   if(typeof pwSync==="function")pwSync();
   if(typeof saveSoon==="function")saveSoon();
@@ -154,6 +154,7 @@ function todayDone(){
     c.appendChild(bs);
   },"Today's 3 stops: done!");
   if(typeof confetti==="function")confetti();
+  sfx("done");
   if(typeof ccFeel==="function")ccFeel("success");
 }
 

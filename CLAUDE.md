@@ -1071,6 +1071,53 @@ missing stands at the end of the resource's own line, what the building gives
 is under a hairline as chips, and the Code | Build | Run row steps aside for
 the card (`body:has(#vilCard.open)`) so the two are never stacked.
 
+## 🔊 Sound
+
+Since v279 (the owner: "improve the sound of the game") a sound is a NAME for
+what happened — `sfx("chop")`, `sfx("coin")`, `sfx("no")` — never a pitch and
+a length. It was one triangle beep at a hundred and ninety heights, so an
+axe, a coin and a refusal all said the same thing. `js/game/sound.js` holds
+the table (`S`), the instruments and the one `AudioContext`;
+`js/game/music.js` the two themes, played on the same instruments.
+`test/sound.js`, `test/music.js`.
+
+**There is no audio file and none is to be added.** A sound is a recipe
+(`ring`, `hiss`, `glide`, `speak`), made once into a buffer the first time it
+is needed (a few ms) and cheap after that. The palette: wood, tin and small
+bells, played by hand — no synth, no buzz. **One key**: anything with a pitch
+is on C D E G A, which fits under both themes. Up is yes, down is no, two low
+knocks is "not that". What is heard a hundred times has several `takes`.
+
+**Loudness is a class, not a number** (`loud:` → `LOUD`): the recipe is
+levelled to it by what a phone's speaker can play (over 300Hz, its loudest
+twentieth of a second). What repeats is quiet, what is rare is loud. Nobody
+can hear a suite, so it reads the samples: silence, clipping, a click at the
+end, a wrong note, a sound louder than its kind.
+
+**A program is a tune.** On a board every action block has a note of its own
+by where it stands (`TUNE`, `noteOf`), plays it as it runs, and clicks into
+the program with it. So a 🔁 Repeat is heard as the same few notes again, and
+four Moves copied by hand are four different ones. The focus theme's tempo is
+the board's (two sixteenths = one 340ms step); `CC_MUSIC.follow` puts beat one
+under the first step, drops the melody and brings the drums in. `mgSound` in
+`challenges.js` is where it all happens and it asks `st.sim` first — a new
+sound in the interpreter needs the same, or a hint will play it.
+
+**Who is heard.** `sfxIf(r,name)` is a robot in the world: only the one the
+player is with (`all:true` for a sale, softer from the others), from where it
+stands on the screen, softer under a page and SILENT in a level (`where`). A
+robot has a voice (`voice:1`, higher or lower by `kind`): hello, a full bag, no
+battery, done. News from the world goes through `worldNews(t,big,ttl,snd)`, so
+its sound waits for the calm moment with its words. Waves near water, birds by
+day and crickets at night belong to the Music switch, not to Sound's.
+
+**An iPhone takes the sound away and does not always give it back** — a call,
+Siri, the lock button. The context's state is then "interrupted", or
+"running" over a dead speaker. So it is put to sleep when the game is hidden
+and woken when it returns (`back`, also from `appStateChange` in the app), and
+any touch wakes one that is not running. Do not open a second context, and do
+not count voices by `onended`.
+
 ## The robot
 
 `js/game/robot-rig.js` draws every robot in the game — the world, the

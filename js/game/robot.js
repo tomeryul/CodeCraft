@@ -46,15 +46,23 @@ function robotMoment(r,type,o){
   const t=typeof performance!=="undefined"?performance.now():Date.now();
   if(r.anim&&r.anim.keep&&t<r.anim.until)return;
   r.anim=Object.assign({type,t0:t},o||{});
+  if(MOMENT_VOICE[type])sfxIf(r,MOMENT_VOICE[type]);
 }
+/* and what it says about it, in its own voice (sound.js) */
+const MOMENT_VOICE={stuff:"full",slump:"tired",done:"ta",oops:"aww",startle:"bip"};
 // a moment that is not cut short by the next action: `ms` long
 function robotKeep(r,type,ms){
   const t=typeof performance!=="undefined"?performance.now():Date.now();
   robotMoment(r,type,{keep:true,until:t+ms});
 }
-/* tapped by the player: a robot with nothing to do turns and waves. One at
-   work just carries on — the ring says it is chosen */
-function robotHello(r){ if(r&&!r.running)robotKeep(r,"hello",1600); }
+/* tapped by the player: a robot with nothing to do turns, waves and says
+   hello, each kind at its own pitch. One at work just answers and carries
+   on — the ring says it is chosen */
+function robotHello(r){
+  if(!r)return;
+  sfx(r.running?"bip":"hello",{kind:r.kind});
+  if(!r.running)robotKeep(r,"hello",1600);
+}
 /* a level up: the ones standing about jump for joy, the ones at work throw
    their arms up and keep walking */
 function robotsCheer(){
@@ -125,12 +133,12 @@ function nodeGhost(k,o,ms){ if(ms>0)nodeGhosts.set(k,{o,until:performance.now()+
 function nodeShowAt(k,ms){ if(ms>0)nodeHidden.set(k,performance.now()+ms); }
 // hit a resource node ahead; harvest only when its HP reaches 0 (so gathering needs repetition/loops)
 function hitNode(r,a,k,o){
-  if(bagCount(r)>=r.cap){r.blocked=true;sfxIf(r,150,.05);mentorFlag("bagFull");robotMoment(r,"stuff");return;}
+  if(bagCount(r)>=r.cap){r.blocked=true;mentorFlag("bagFull");robotMoment(r,"stuff");return;}
   if(!useEnergy(r,5))return;
   if(o.hp===undefined)o.hp=NODE_HP[o.type]||1;
   o.hp--;
   const tree=o.type==="tree";
-  const hit=()=>{r.pop=1;burst(a.x,a.y,tree?"leaf":o.type==="crystal"?"sparkle":"stone");sfxIf(r,tree?300:210,.04);};
+  const hit=()=>{r.pop=1;burst(a.x,a.y,tree?"leaf":o.type==="crystal"?"sparkle":"stone");sfxIf(r,tree?"chop":o.type==="crystal"?"gem":"mine");};
   if(o.hp>0){atContact(r,()=>{hit();addPop(a.x,a.y,tree?"🪓":"⛏️");});return;}
   const got=NODE_YIELD[o.type];
   objects.delete(k);
@@ -145,16 +153,18 @@ function hitNode(r,a,k,o){
   nodeGhost(k,o,atContact(r,()=>{
     hit();addPop(a.x,a.y,"+1 "+RES[got].em);
     if(lucky)addPop(a.x,a.y,"✨ +1 "+RES[got].em);
-    sfxIf(r,660,.06);
+    /* the last swing: down it comes, and into the bag */
+    if(o.type!=="crystal")sfxIf(r,tree?"fell":"crumble",{at:.05});
+    sfxIf(r,"get",{n:bagCount(r)-1,at:tree?.62:.4});
   }));
   checkUnlocks();
 }
 function scoopWater(r,a,k){
-  if(bagCount(r)>=r.cap){r.blocked=true;sfxIf(r,150,.05);mentorFlag("bagFull");robotMoment(r,"stuff");return;}
+  if(bagCount(r)>=r.cap){r.blocked=true;mentorFlag("bagFull");robotMoment(r,"stuff");return;}
   if(!inB(a.x,a.y)||terrain[k]!==T_WATER||(objects.get(k)&&objects.get(k).type==="bridge")){r.blocked=true;return;}
   if(!useEnergy(r,4))return;
   r.inv.water=(r.inv.water||0)+1;totals.collected++;
-  atContact(r,()=>{r.pop=1;addPop(a.x,a.y,"+1 💧");burst(a.x,a.y,"sparkle");sfxIf(r,720,.05);});
+  atContact(r,()=>{r.pop=1;addPop(a.x,a.y,"+1 💧");burst(a.x,a.y,"sparkle");sfxIf(r,"splash");sfxIf(r,"get",{n:bagCount(r)-1,at:.3});});
   addXP(1);qProg("collect","water");skillXP("agility",1);checkUnlocks();
 }
 let mgRobot=null, mgState=null; // active build-project challenge; editor targets mgRobot while set

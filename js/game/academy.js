@@ -413,7 +413,7 @@ function lvBtns(){
     b.addEventListener("click",()=>{
       const on=!$("editor").classList.contains("lv-py");
       setTab(on?"python":"blocks");
-      sfx(on?620:460,.04);
+      sfx(on?"on":"off");
     });
     btns.insertBefore(b,btns.firstChild);
   }
@@ -604,7 +604,7 @@ function academySolved(proj){
   const first=!player.academy[proj.id];
   player.academy[proj.id]=1;
   if(first&&proj.xp)addXP(proj.xp);
-  confetti();sfx(760,.08);sfx(1040,.09,.09);
+  confetti();sfx("win");
   const i=academyIndex(proj.id), next=TUTS[i+1];
   saveNow();
   // Finishing lesson 6 is graduation: the world opens. The advanced four are

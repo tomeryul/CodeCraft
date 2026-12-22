@@ -395,7 +395,7 @@ function rulesOpenRule(card){
   if(edTarget!==tgt){ edTarget=tgt; renderRoutineTabs(); }
   rulesOpenK={tgt,at,uids:new Set(card.dataset.uids.split(",").map(Number))};
   selBlock=null; elseSel=null; rulesFresh=true;
-  if(typeof sfx==="function")sfx(560,.03);
+  if(typeof sfx==="function")sfx("tap");
   renderProgram(); updateSelUI();
   const open=$("rulesEl").querySelector(".rl.open");
   if(open&&open.scrollIntoView)open.scrollIntoView({block:"nearest"});
@@ -403,7 +403,7 @@ function rulesOpenRule(card){
 function rulesClose(){
   rulesOpenK=null; selBlock=null; elseSel=null;
   if(typeof wedPickIsOpen==="function"&&wedPickIsOpen())wedPickClose();
-  if(typeof sfx==="function")sfx(460,.03);
+  if(typeof sfx==="function")sfx("back");
   renderProgram(); updateSelUI();
 }
 /* ＋ New rule: an "Otherwise, when …" at the end of the last section that
@@ -433,7 +433,7 @@ function rulesAdd(){
   lastAdded=nb.uid;
   rulesOpenK={tgt:"main",at:nb.uid,uids:new Set([nb.uid])};
   selBlock=null; elseSel=null; rulesFresh=true;
-  if(typeof sfx==="function")sfx(440,.04);
+  if(typeof sfx==="function")sfx("snap");
   programChanged();
   if(!rulesShown())setTab("rules");
   if(typeof wedPickOpen==="function")wedPickOpen("cond",nb,true);
@@ -464,7 +464,7 @@ function rulesDelete(rule){
     }
   }
   rulesOpenK=null; selBlock=null; elseSel=null;
-  if(typeof sfx==="function")sfx(300,.05);
+  if(typeof sfx==="function")sfx("gone");
   programChanged();
 }
 /* a comparison's numbers are stepped in 🧩 Blocks: go there, on its block */

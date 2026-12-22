@@ -75,7 +75,7 @@ function startRobot(r){
   if(mgState){mgRun();return;}
   if(!r.program.length){toast("🧩 "+r.name+" has no program yet! Open the Code editor.");return;}
   r.frames=[{blocks:r.program,i:0,reps:1}];r.running=true;r.wait=0;r.path=null;r.blocked=false;
-  sfx(520,.06);updateChips();updateFab();
+  sfx("run");updateChips();updateFab();
   if(!tut.done&&tut.step>0)tutFinish();
   if(hasLoop(r.program))qProg("loop");
   if(robots.filter(x=>x.running).length>=2)qProg("duo");
@@ -93,6 +93,7 @@ function tickRobot(r){
       // so once 🚶 Walk To became the way you travel, "Walk 150 steps" could never
       // finish and the distance stat froze.
       totals.dist=(totals.dist||0)+1;qProg("walk");skillXP("agility",1);
+      robotFoot(r);
       if(Math.random()<.25)burst(r.x,r.y,"dust");
     }else{r.path=null;r.blocked=true;robotMoment(r,"bump");}
     // On arrival, turn to FACE what we walked here for. Without this the robot
@@ -162,6 +163,9 @@ function tickRobot(r){
     r.curUid=b.uid; doAction(r,b); fr.i++; return;
   }
 }
+/* a soft foot on the ground, from the two that have feet; tracks, wheels
+   and wings say nothing */
+function robotFoot(r){ if(!r.kind||r.kind==="robo"||r.kind==="timber")sfxIf(r,"foot",{at:.12}); }
 function faceTo(r,x,y){
   if(x>r.x)r.dir=1;else if(x<r.x)r.dir=3;else if(y>r.y)r.dir=2;else if(y<r.y)r.dir=0;
 }
@@ -187,11 +191,12 @@ function doAction(r,b){
       if(canWalk(a.x,a.y,r)){
         r.x=a.x;r.y=a.y;
         totals.dist=(totals.dist||0)+1;qProg("walk");skillXP("agility",1);
+        robotFoot(r);
         if(Math.random()<.4)burst(r.x,r.y,"dust");
       }
       /* what it walked into decides what it does: the edge of the world is
          an invisible wall it bonks, water is an edge it nearly falls off */
-      else{r.blocked=true;sfxIf(r,150,.05);
+      else{r.blocked=true;sfxIf(r,terrain[k]===T_WATER?"splash":"bump",{at:.12});
         robotMoment(r,!inB(a.x,a.y)?"edge":terrain[k]===T_WATER?"teeter":"bump");}
       break;
     case "turnL": r.dir=(r.dir+3)%4; break;
@@ -205,7 +210,7 @@ function doAction(r,b){
       r.energy=Math.min(MAX_ENERGY,(r.energy||0)+30*n);
       r.wait=n*REST_TICKS-1;r.tired=false;
       if(r.anim&&r.anim.type==="rest"&&!r.anim.keep)r.anim.ms=robotStepMs(r)*n*REST_TICKS*.97;
-      if(sfxIf)sfxIf(r,420,.05);
+      sfxIf(r,"nap");
       break;}
     case "collect":{
       // generic gather: dropped items, treasure, chop trees, mine rocks/ore, scoop water
@@ -213,7 +218,7 @@ function doAction(r,b){
         objects.delete(k);
         const c2=30+Math.floor(Math.random()*40);
         coins+=c2;addXP(20);qProg("gift");updateHud();
-        nodeGhost(k,o,atContact(r,()=>{addPop(a.x,a.y,"🎁 +"+c2+" 🪙");burst(a.x,a.y,"coin");coinFlash();r.pop=1;sfxIf(r,880,.1);}));
+        nodeGhost(k,o,atContact(r,()=>{addPop(a.x,a.y,"🎁 +"+c2+" 🪙");burst(a.x,a.y,"coin");coinFlash();r.pop=1;sfxIf(r,"gift");}));
         break;
       }
       if(o&&o.type==="item"){
@@ -221,7 +226,7 @@ function doAction(r,b){
         const space=r.cap-bagCount(r), take=Math.min(space,o.n);
         r.inv[o.item]+=take;o.n-=take;
         totals.collected+=take;addXP(take);qProg("collect",o.item);
-        const ms=atContact(r,()=>{r.pop=1;addPop(a.x,a.y,"+"+take+" "+RES[o.item].em);sfxIf(r,660,.06);});
+        const ms=atContact(r,()=>{r.pop=1;addPop(a.x,a.y,"+"+take+" "+RES[o.item].em);sfxIf(r,"get",{n:bagCount(r)-1});});
         if(o.n<=0){objects.delete(k);nodeGhost(k,o,ms);}
         break;
       }
@@ -230,16 +235,16 @@ function doAction(r,b){
       r.blocked=true;break;}
     case "chop":{
       if(o&&o.type==="tree"&&o.stage===2)hitNode(r,a,k,o);
-      else{r.blocked=true;sfxIf(r,150,.05);}
+      else{r.blocked=true;sfxIf(r,"miss");}
       break;}
     case "mine":{
       if(o&&(o.type==="rock"||o.type==="iron"||o.type==="crystal"))hitNode(r,a,k,o);
-      else{r.blocked=true;sfxIf(r,150,.05);}
+      else{r.blocked=true;sfxIf(r,"miss");}
       break;}
     case "scoop": scoopWater(r,a,k); break;
     case "drop":{
       if(o&&o.type==="chest"){ for(const res in r.inv){stash[res]=(stash[res]||0)+r.inv[res];r.inv[res]=0;} updateHud();
-        atContact(r,()=>{r.pop=1;addPop(r.x,r.y,"🏦");sfxIf(r,500,.06);}); break;}
+        atContact(r,()=>{r.pop=1;addPop(r.x,r.y,"🏦");sfxIf(r,"bank");}); break;}
       if(o&&o.type==="market"){ sellInv(r); break;}
       /* the village's build site takes what the next building still needs */
       if(o&&o.type==="site"){ if(typeof villageDrop==="function")villageDrop(r,a.x,a.y); else r.blocked=true; break;}
@@ -250,8 +255,8 @@ function doAction(r,b){
       /* put down on the grass it lies there ITEM_LIFE_MS, then is gone
          (loop.js): a program whose Walk To missed the chest used to cover
          the map, a log at a time, and every log took a tree's place */
-      if(!o){objects.set(k,{type:"item",item:it,n:1,until:now+ITEM_LIFE_MS});r.inv[it]--;nodeShowAt(k,atContact(r,()=>{}));}
-      else if(o.type==="item"&&o.item===it){o.n++;o.until=now+ITEM_LIFE_MS;r.inv[it]--;}
+      if(!o){objects.set(k,{type:"item",item:it,n:1,until:now+ITEM_LIFE_MS});r.inv[it]--;nodeShowAt(k,atContact(r,()=>{sfxIf(r,"drop");}));}
+      else if(o.type==="item"&&o.item===it){o.n++;o.until=now+ITEM_LIFE_MS;r.inv[it]--;atContact(r,()=>{sfxIf(r,"drop");});}
       else r.blocked=true;
       break;}
     case "build":{
@@ -270,7 +275,7 @@ function doAction(r,b){
       if(!r.blocked){
         r.energy-=bcost;r.tired=false;
         if(fromBank>0)addPop(a.x,a.y,"🏦 from bank");
-        sfxIf(r,420,.07);r.pop=1;addXP(5);qProg("build",b.opt);skillXP("build",5);
+        atContact(r,()=>{sfxIf(r,b.opt==="sapling"?"leaf":"build");});r.pop=1;addXP(5);qProg("build",b.opt);skillXP("build",5);
         burst(a.x,a.y,b.opt==="sapling"?"leaf":"stone");
         if(Math.random()<skills.build.lvl*.05){
           // building skill perk: materials refunded
@@ -290,15 +295,15 @@ function doAction(r,b){
     case "claim":{
       // call the tile ahead so the rest of the fleet's Face Nearest skips it
       if(k<0){r.blocked=true;break;}
-      if(claimedByOther(r,k)){r.blocked=true;sfxIf(r,180,.05);break;}
-      setClaim(r,k);r.pop=1;sfxIf(r,700,.04);
+      if(claimedByOther(r,k)){r.blocked=true;sfxIf(r,"miss");break;}
+      setClaim(r,k);r.pop=1;sfxIf(r,"flag");
       break;}
     case "broadcast":{
       // pin the spot ahead to a channel, together with how full my bag is, so a
       // scout can tell the haulers where the good stuff is
       if(k<0){r.blocked=true;break;}
       radioPost(b.opt||"tree",a.x,a.y,robotIndex(r),bagCount(r));
-      r.pop=1;addPop(r.x,r.y,"📡 "+(RADIO_EM[b.opt]||"")); sfxIf(r,880,.05);
+      r.pop=1;addPop(r.x,r.y,"📡 "+(RADIO_EM[b.opt]||"")); sfxIf(r,"radio");
       break;}
     case "give":{
       // Pass everything to a robot standing next to me — the one I'm facing first,
@@ -307,7 +312,7 @@ function doAction(r,b){
       // world there is no way to aim, so proximity is the whole requirement.
       let mate=robots.find(x=>x!==r&&x.x===a.x&&x.y===a.y);
       if(!mate)mate=robots.find(x=>x!==r&&Math.abs(x.x-r.x)+Math.abs(x.y-r.y)===1);
-      if(!mate){r.blocked=true;sfxIf(r,180,.05);break;}
+      if(!mate){r.blocked=true;sfxIf(r,"miss");break;}
       let moved=0;
       for(const res in r.inv){
         const space=Math.max(0,mate.cap-bagCount(mate));
@@ -316,11 +321,11 @@ function doAction(r,b){
         if(take<=0)continue;
         mate.inv[res]+=take;r.inv[res]-=take;moved+=take;
       }
-      if(!moved){r.blocked=true;sfxIf(r,180,.05);break;}
+      if(!moved){r.blocked=true;sfxIf(r,"miss");break;}
       r.pop=1;mate.pop=1;
       addPop(mate.x,mate.y,"📦 +"+moved);
       burst(mate.x,mate.y,"sparkle");
-      sfxIf(r,720,.05);updateHud();
+      sfxIf(r,"give");updateHud();
       break;}
     case "goTo":{
       // walk to whatever the team last pinned on this channel. Nothing pinned (or
@@ -363,7 +368,7 @@ function doAction(r,b){
     case "bankAll":{
       let moved=0;
       for(const res in r.inv){stash[res]=(stash[res]||0)+r.inv[res];moved+=r.inv[res];r.inv[res]=0;}
-      if(moved>0){r.pop=1;addPop(r.x,r.y,"🏦 +"+moved);sfxIf(r,520,.06);updateHud();}
+      if(moved>0){r.pop=1;addPop(r.x,r.y,"🏦 +"+moved);sfxIf(r,"bank");updateHud();}
       else r.blocked=true;
       break;}
     case "setVar": r.vars[b.name]=resolveVal(r,b.val); break;
@@ -402,7 +407,7 @@ function sellInv(r){
     coins+=sum;totals.earned+=sum;robotMoment(r,"sell");
     if(typeof noteEarning==="function")noteEarning(sum);
     queueSaleToast(sum);addXP(Math.ceil(sum/2));qProg("earn",null,sum);
-    atContact(r,()=>{addPop(r.x,r.y,"+"+sum+" 🪙");burst(r.x,r.y,"coin");r.pop=1;coinFlash();sfx(880,.09);sfx(1100,.09,.1);});
+    atContact(r,()=>{addPop(r.x,r.y,"+"+sum+" 🪙");burst(r.x,r.y,"coin");r.pop=1;coinFlash();sfxCoins(r,sum);});
     checkUnlocks();updateHud();
   }
 }

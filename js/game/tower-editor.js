@@ -123,7 +123,7 @@ function paint(x,y,long){
     const next=ph?(ph>=MAXH?0:ph+1):g+1;
     setH(p.plan,x,y,next);
   }
-  sync(); sfx(500,.03); ui(); mgDraw();
+  sync(); sfx("paint"); ui(); mgDraw();
 }
 
 /* tap vs hold, in capture phase so hud.js's flat-board dispatcher never
@@ -144,7 +144,7 @@ function paint(x,y,long){
     tile=hit(e); if(!tile)return;
     sx=e.clientX;sy=e.clientY;held=false;moved=false;
     clearTimeout(timer);
-    timer=setTimeout(()=>{held=true;sfx(300,.05);paint(tile.x,tile.y,true);},460);
+    timer=setTimeout(()=>{held=true;sfx("lift");paint(tile.x,tile.y,true);},460);
   },true);
   cv.addEventListener("pointermove",e=>{
     if(!tile)return;
@@ -327,7 +327,7 @@ function setMode(on){
   }
   renderPalette();renderProgram();renderPy();updateUndoBtns();mgUpdateCount();
   mgCreatorUI();mgDraw();
-  sfx(on?680:420,.05);
+  sfx(on?"on":"off");
 }
 
 /* ---------------- the injected chrome ---------------- */
@@ -397,7 +397,7 @@ function chrome(){
     const v=e.currentTarget.dataset.v;
     if(mgState.t3view===v)return;
     mgState.t3view=v;
-    sfx(560,.03);ui();mgDraw();
+    sfx("tap");ui();mgDraw();
   });
   $("t3EdRotL").addEventListener("click",()=>{if(window.t3Cam)t3Cam.rot(-1);});
   $("t3EdRotR").addEventListener("click",()=>{if(window.t3Cam)t3Cam.rot(1);});
@@ -424,7 +424,7 @@ function chrome(){
     const p=mgState.proj;
     const t=prompt("What should the player read when the level opens?",p.desc3||"");
     if(t===null)return;
-    p.desc3=t.slice(0,240);sfx(560,.04);ui();
+    p.desc3=t.slice(0,240);sfx("tap");ui();
   });
   bar.appendChild(hint);
 }
@@ -525,7 +525,7 @@ window.mgToolsUI=function(){
     const em=document.createElement("span");em.className="tl-em";em.textContent=t.em;
     const lb=document.createElement("span");lb.className="tl-lb";lb.textContent=t.sh||t.lbl;
     b.appendChild(em);b.appendChild(lb);
-    b.addEventListener("click",()=>{mgState.paintMode=t.id;sfx(560,.03);mgCreatorUI();});
+    b.addEventListener("click",()=>{mgState.paintMode=t.id;sfx("tap");mgCreatorUI();});
     el.appendChild(b);
   }
   /* No Tower tool carries a number, so ui() below takes the stepper out
@@ -584,8 +584,8 @@ function levelFrom(p){
 }
 function gate(p){
   const v=check(p);
-  if(v.errs.length){toast("⚠️ "+v.errs[0]);sfx(200,.06);return false;}
-  if(!mgState.solved){toast("▶ First prove it: write a program and run it, then 💾 Save opens up.");sfx(200,.06);return false;}
+  if(v.errs.length){toast("⚠️ "+v.errs[0]);sfx("no");return false;}
+  if(!mgState.solved){toast("▶ First prove it: write a program and run it, then 💾 Save opens up.");sfx("no");return false;}
   return true;
 }
 const _saveMy=window.saveMyChallenge;
@@ -602,7 +602,7 @@ window.saveMyChallenge=function(){
   if(i>=0)player.myChallenges[i]=entry; else player.myChallenges.push(entry);
   saveNow();
   toast(i>=0?"✅ Updated “"+p.name+"”":"💾 Saved “"+p.name+"” to My Challenges!");
-  sfx(760,.06);sfx(1040,.06,.08);
+  sfx("save");
 };
 
 // a saved Tower level plays through t3Enter, wherever it was tapped from
@@ -666,11 +666,13 @@ window.publishChallenge=async function(){
       await sbRest("challenges?id=eq."+encodeURIComponent(mgState.publishId),{method:"PATCH",
         headers:Object.assign(sbHeaders(true),{Prefer:"return=minimal"}),
         body:JSON.stringify(Object.assign({updated_at:new Date().toISOString()},body))});
+      sfx("done");
       if(window.CC_EXTRAS)CC_EXTRAS.celebrate("🧊","UPDATED!",p.name+" is updated!","Your Tower level is live for everyone who plays it!","Nice! 🎉");
       else bigToast("🧊 Updated “"+p.name+"”!");
     }else{
       await sbRest("challenges",{method:"POST",headers:Object.assign(sbHeaders(true),{Prefer:"return=minimal"}),
         body:JSON.stringify(body)});
+      sfx("level");
       if(window.CC_EXTRAS)CC_EXTRAS.celebrate("🧊","PUBLISHED!",p.name+" is live!","Players everywhere can now climb your tower!","Awesome! 🎉");
       else bigToast("🧊 Published “"+p.name+"”!");
     }

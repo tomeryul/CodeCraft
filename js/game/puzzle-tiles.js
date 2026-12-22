@@ -35,7 +35,7 @@
     key:{em:"🔑",lbl:"Key",arg:"colour",
       tip:"The robot picks it up just by walking over it, and keeps it. It opens every 🚪 door of the same colour — set the colour below.",
       solid:()=>false,
-      enter:(st,rs,k,t)=>{rs.keys.add(t.a);rs.tiles.delete(k);sfx(880,.05);sfx(1180,.05,.06);}},
+      enter:(st,rs,k,t)=>{rs.keys.add(t.a);rs.tiles.delete(k);sfx("key",{at:.18});}},
     door:{em:"🚪",lbl:"Door",arg:"colour",
       tip:"Shut until the robot is carrying a 🔑 key of the same colour. Once it is open it stays open.",
       solid:(rs,k,t)=>!rs.keys.has(t.a),
@@ -48,7 +48,7 @@
       solid:()=>false,
       enter:(st,rs,k,t)=>{
         for(const [k2,t2] of rs.tiles)
-          if(k2!==k&&t2.t==="portal"&&t2.a===t.a){sfx(700,.05);sfx(1000,.06,.05);return k2;}
+          if(k2!==k&&t2.t==="portal"&&t2.a===t.a){sfx("portal");return k2;}
       }},
     // A plate is held down by the robot standing on it OR by a block left on it.
     // Both matter: standing on it teaches "I can't be in two places at once",
