@@ -68,7 +68,7 @@ const ck=(n,ok,d)=>{ok?pass++:fail++; console.log((ok?'  ✅ ':'  ❌ ')+n+(ok?'
   const failed = await pg.evaluate(()=>({msg:$('delMsg').textContent, save:!!localStorage.getItem(SAVE_KEY),
     auth:!!localStorage.getItem(SB_AUTH_KEY), disabled:$('delGo').disabled}));
   ck('a failed delete keeps the local save', failed.save===true, failed);
-  ck('a failed delete explains itself and re-enables', /network is down/.test(failed.msg) && !failed.disabled, failed);
+  ck('a failed delete explains itself, in our words, and re-enables', /Couldn't reach the server/.test(failed.msg) && !/network is down/.test(failed.msg) && !failed.disabled, failed);
 
   // success path
   await pg.evaluate(()=>{ window.__calls=[]; window.sbRest=async(p)=>{ window.__calls.push(p); return null; };

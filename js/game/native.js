@@ -94,6 +94,8 @@ async function nativeRestore(){
 function nativeBack(){
   const gate=$("agegate");
   if(gate&&gate.classList.contains("open"))return true;
+  /* the "game got stuck" card (oops.js) is over everything: Back is its Not now */
+  if(CC_ERR.isOpen()){CC_ERR.close();return true;}
   /* the 📤 card (share.js) sits over everything below it: Back shuts it */
   if(typeof shareCardOpen==="function"&&shareCardOpen()){shareCloseCard();return true;}
   /* ⚡ the energy cards (power.js) are dialogs over everything: Back shuts them */

@@ -707,7 +707,7 @@ const HE={
 "Pick a longer password: 6 or more characters.":"בחר סיסמה ארוכה יותר: 6 תווים או יותר.",
 "Too many tries. Wait a minute and try again.":"יותר מדי ניסיונות. חכה דקה ונסה שוב.",
 "Couldn't reach the server. Check the internet and try again.":"אין חיבור לשרת. בדוק את האינטרנט ונסה שוב.",
-"Something went wrong.":"משהו השתבש.",
+"Something went wrong. Try again in a little while.":"משהו השתבש. נסה שוב עוד מעט.",
 "Sign-up isn't open right now. Try again later.":"ההרשמה סגורה כרגע. נסה שוב מאוחר יותר.",
 "Creating account…":"יוצר חשבון…","Welcome back!":"ברוך שובך!",
 "Account created!":"החשבון נוצר!","Solved your challenge!":"פתרת את האתגר שלך!",

@@ -134,6 +134,10 @@ function renderSplashAuth(){
     requestAnimationFrame(()=>requestAnimationFrame(nativeSplashHide));
 });
 $("playBtn").addEventListener("click",()=>enterGame(true));
+/* From here the child can play. A script that broke before this line is a
+   game that never started, and oops.js says so; one that breaks after it
+   (the picture behind the splash, say) is not worth stopping anyone. */
+CC_ERR.booted=true;
 
 /* The picture behind it (scene-art.js): painted once for this screen, with
    its hilltop under the robot's feet wherever the layout has put them —

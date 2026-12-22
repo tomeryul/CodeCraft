@@ -2,9 +2,7 @@
 /* =====================================================================
    CodeCraft — open-world programming game. Single file, no dependencies.
    ===================================================================== */
-window.addEventListener("error", e => {
-  try { document.title = "JSERR: " + e.message; toast("⚠️ " + e.message); } catch (_) {}
-});
+/* a fault in the game's own code is oops.js's, the first script on the page */
 
 /* ---------------- utils ---------------- */
 const $ = id => document.getElementById(id);

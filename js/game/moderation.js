@@ -146,7 +146,7 @@ async function sendReport(row,reason){
     saveNow();
     bigToast("🚩 Thanks — that's reported and hidden from you. Three reports takes it down for everyone.");
     await loadCommunity();
-  }catch(e){toast("⚠️ Could not send the report: "+e.message);}
+  }catch(e){toast("⚠️ Could not send the report: "+sbSay(e));}
 }
 function wasReported(id){return (player.reported||[]).indexOf(id)>=0;}
 

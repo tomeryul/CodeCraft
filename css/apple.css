@@ -244,11 +244,11 @@ b,strong{font-weight:var(--fw-bold);}
 }
 /* primary */
 .cc-cta,#askrow button,#askSend,.del-actions #delCancel,#mkSaveBtn,
-#pwDlg .pw-go,#shareCard .sh-go,#questList .nt-go,#wedGrid .wfield .wuse{
+#pwDlg .pw-go,#shareCard .sh-go,#oops .oo-go,#questList .nt-go,#wedGrid .wfield .wuse{
   background:var(--btn-primary) !important;color:var(--btn-primary-ink) !important;
   border:none !important;box-shadow:none !important;font-weight:var(--fw-bold) !important;
 }
-.cc-cta,.del-actions #delCancel,#pwDlg .pw-go,#shareCard .sh-go,#questList .nt-go,#wedGrid .wfield .wuse{ border-radius:999px !important;min-height:48px; }
+.cc-cta,.del-actions #delCancel,#pwDlg .pw-go,#shareCard .sh-go,#oops .oo-go,#questList .nt-go,#wedGrid .wfield .wuse{ border-radius:999px !important;min-height:48px; }
 /* the sign-in pair are two equal choices on a screen whose one job is Play */
 #splashAuth .authbtn.go{ background:var(--glass-hi) !important;border:1px solid var(--hair) !important;color:var(--ink) !important; }
 /* play circle only for ▶ — every other badge is the quiet circle */

@@ -99,7 +99,7 @@ const HELD=[];
 let heldT=0;
 function calmNow(){
   if(typeof mgState!=="undefined"&&mgState)return false;            // in a level
-  if(document.querySelector(".sheet.open,#shopWrap.open,#agegate.open,#ccCele"))return false;
+  if(document.querySelector("#oops,.sheet.open,#shopWrap.open,#agegate.open,#ccCele"))return false;
   const sp=$("splash"); if(sp&&!sp.classList.contains("hide"))return false;
   return true;
 }

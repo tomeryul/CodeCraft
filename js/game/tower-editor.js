@@ -675,7 +675,7 @@ window.publishChallenge=async function(){
       else bigToast("🧊 Published “"+p.name+"”!");
     }
     mgExit(true);
-  }catch(e){toast("⚠️ Publish failed: "+e.message);}
+  }catch(e){toast("⚠️ Publish failed: "+sbSay(e));}
 };
 
 // a published Tower level arrives as a one-stage pack
