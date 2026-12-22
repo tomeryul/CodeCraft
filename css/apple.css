@@ -128,6 +128,9 @@ b,strong{font-weight:var(--fw-bold);}
     background-color:var(--panel,#241c46) !important;
   }
   .me-card{background-image:none !important;}
+  /* what the painted look (art.css) lays text over: solid, and no picture behind it */
+  #agegate{background:rgb(38,27,86) !important;}
+  .hub-tile.ht-art::after{background:linear-gradient(180deg,rgba(33,24,68,0) 50%,#211844 50%) !important;}
   /* the win card's veil: solid, so no level text reads through the card */
   #ccCele{background:rgb(16,10,38) !important;}
   #fabRun{background-image:none !important;background-color:#3ca85a !important;}

@@ -68,9 +68,9 @@ const TIER_HILLS=[0,0,10,22,34,34];
    tier heights */
 const SHADE=[.5,.95,.45];
 const INK={
-  deep:"#3f9fd8", shallow1:"#4eabe0", shallow2:"#66bfe8",
-  wet:"#dcc68a", sandSpeck:"rgba(150,120,60,.3)",
-  soil:"#b27d48", soilLow:"#9a693a", turf:"#5fa83a",
+  deep:"#2f93d6",
+  wet:"#dcc288", sandSpeck:"rgba(150,120,60,.3)",
+  soil:"#b27d48", soilLow:"#9a693a", turf:"#5aa636", turfLow:"#478c2c",
   stone:"#84849a", stoneLow:"#6f6f86",
   shade:"rgba(54,38,14,.17)",
   /* one sun, high in the north-west: a face is lit from above, its foot
@@ -80,6 +80,27 @@ const INK={
   stoneLine:"rgba(52,52,70,.5)", stoneDark:"#5c5c72", stoneTop:"#9d9db2"
 };
 
+/* The water from the shore out: [how far off the coast this colour still
+   reaches, the colour]. It is painted from the far end in, each a stroke of
+   the land's own outline twice that wide, so every step is a true distance
+   from the coast and the twelve together read as one slope from a turquoise
+   lagoon to the deep. Two flat bands and a round-cornered patch of "deep"
+   used to stand here, and a small lake looked like a stain with a lid. */
+const SEA_RAMP=[[41,[52,152,217]],[37,[57,158,219]],[33,[62,164,221]],[29,[68,171,223]],[25,[75,178,225]],
+  [21,[83,186,227]],[17,[93,195,229]],[13.5,[106,204,231]],[10,[122,213,233]],[7,[142,222,235]],[4,[168,231,238]]];
+
+/* The tone of the meadow: broad soft patches, warmer where the grass is
+   dry and deeper where it is lush, laid over the three greens as a whisper.
+   Low and slow on purpose — the tiles are still what a child counts, and
+   this only stops eighty of them in a row from being one flat sheet.
+   And where the flowers grow: they come in drifts, not one to a tile. */
+let toneN=null, bloomN=null;
+function makeTone(){
+  const r=mulberry32((seed^0x70e5)|0);
+  const a=noiseFn(r,9), b=noiseFn(r,4), c=noiseFn(r,7), d=noiseFn(r,3);
+  toneN=(x,y)=>.65*a(x,y)+.35*b(x,y)-.5;
+  bloomN=(x,y)=>.6*c(x,y)+.4*d(x,y);
+}
 /* how high a tile stands: 0 water, 1 sand, 2 grass, 3 rock. Off the map is sea. */
 function lv(x,y){return (x<0||y<0||x>=W||y>=H)?0:terrain[key(x,y)];}
 const atLeast=[null,(x,y)=>lv(x,y)>=1,(x,y)=>lv(x,y)>=2,(x,y)=>lv(x,y)>=3];
@@ -297,38 +318,31 @@ function bakeBox(g,X0,Y0,NX,NY){
   let kinds=0;
   for(let y=b;y<=d;y++)for(let x=a;x<=c;x++)kinds|=1<<lv(x,y);
 
-  /* ---- level 0: water, in three depths ----
-     Shallow everywhere, then open water painted over it: the tiles with
-     water all round them, grown by 18px, so the deep starts 30px off a
-     coast. It is built from the deep side on purpose. Growing the LAND's
-     outline instead gives the same band but leaves the deep with a square
-     corner in every bay; grown from here, a bay's corner is a 33px curve,
-     and the big inward radius (30) keeps a curve round a headland too. */
-  if(kinds===1){g.fillStyle=INK.deep;g.fillRect(0,0,SW,SH);return;}
+  /* ---- level 0: water ----
+     The deep everywhere, then the slope up to the shore (SEA_RAMP): the
+     coast's own outline stroked from the widest to the narrowest. The
+     outline is taken from two tiles further out than the box, because the
+     widest stroke reaches nearly a tile. */
+  if(kinds===1){g.fillStyle=INK.deep;g.fillRect(0,0,SW,SH);waterMarks(g,a,b,c,d,ox,oy);return;}
   if(kinds&1){
-    g.fillStyle=INK.shallow1;g.fillRect(0,0,SW,SH);
-    /* grown by stroking its outline: a fat stroke along the coastline only */
-    const far=edge(deep,a,b,c,d,ox,oy,0,R,30);
-    if(far){g.strokeStyle=INK.deep;g.lineWidth=36;g.stroke(far);}
-    terrace(g,deep,a,b,c,d,ox,oy,0,R,30,INK.deep,(x,y,px,py)=>{g.fillStyle=INK.deep;g.fillRect(px,py,T+1,T+1);});
+    g.fillStyle=INK.deep;g.fillRect(0,0,SW,SH);
+    const shore=edge(atLeast[1],a-1,b-1,c+1,d+1,ox,oy,0);
+    if(shore)for(const [r,q] of SEA_RAMP){g.strokeStyle="rgb("+q+")";g.lineWidth=r*2;g.stroke(shore);}
+    waterMarks(g,a,b,c,d,ox,oy);
   }
-  /* and a lighter band right against the shore: the land's outline, fatter.
-     (No outline at all means no coast in sight: land from edge to edge.) */
-  const shore=edge(atLeast[1],a,b,c,d,ox,oy,0);
-  if(shore){g.strokeStyle=INK.shallow2;g.lineWidth=24;g.stroke(shore);}
 
   /* ---- level 1: everything that is not water ---- */
   terrace(g,atLeast[1],a,b,c,d,ox,oy,0,R,RC,SANDC,(x,y,px,py)=>{
     g.fillStyle=SANDC;g.fillRect(px,py,T+1,T+1);
-    if(lv(x,y)!==1)return;
-    const h1=tileHash(x,y), h2=tileHash(x*3+1,y), h3=tileHash(x,y*5+2);
-    g.fillStyle=INK.sandSpeck;
-    g.beginPath();g.arc(px+h1*T,py+h2*T,1.6,0,7);g.arc(px+h3*T,py+h1*T,1.3,0,7);g.fill();
+    if(lv(x,y)===1)sandMarks(g,x,y,px,py);
   });
   /* wet sand: a band just inside the shoreline. Its own line, drawn 3.75px
      in from the coast and 7.5 wide, so it needs no clipping — clipped to
      the terrace's edge tiles it lost its curve wherever a bay turned a
-     corner, because the tile in that corner is not an edge tile. */
+     corner, because the tile in that corner is not an edge tile. A second,
+     paler and wider, under it: the reach of the last wave, drying. */
+  const damp=edge(atLeast[1],a,b,c,d,ox,oy,-7);
+  if(damp){g.strokeStyle="rgba(214,186,124,.42)";g.lineWidth=12;g.stroke(damp);}
   const wet=edge(atLeast[1],a,b,c,d,ox,oy,-3.75);
   if(wet){g.strokeStyle=INK.wet;g.lineWidth=7.5;g.stroke(wet);}
 
@@ -337,25 +351,167 @@ function bakeBox(g,X0,Y0,NX,NY){
   for(let y=b;y<=d;y++)for(let x=a;x<=c;x++){const t=tier(x,y);if(t>most)most=t;}
   for(let t=2;t<=most;t++)rise(g,t,a,b,c,d,ox,oy);
 }
+/* ---------------- what lies on the ground ----------------
+   All of it is baked with the ground, so it costs a frame nothing, and all
+   of it comes from the tile's own hash, so a world looks the same on every
+   phone. None of it is a thing: nothing here can be picked, walked into or
+   counted, and it stays small and low so it never reads as one. */
+/* open water: long soft folds of light, and a darker one here and there */
+function waterMarks(g,a,b,c,d,ox,oy){
+  g.lineCap="round";
+  for(let y=b;y<=d;y++)for(let x=a;x<=c;x++){
+    if(lv(x,y)!==0)continue;
+    const h1=tileHash(x*5+3,y*3+1), h2=tileHash(x*3+7,y*7+2);
+    if(h1>.62)continue;
+    const px=x*T-ox+h2*26, py=y*T-oy+8+h1*44, w=12+h2*16;
+    g.strokeStyle=h2<.3?"rgba(20,92,160,.13)":"rgba(255,255,255,.11)";g.lineWidth=2.6;
+    g.beginPath();g.moveTo(px,py);g.quadraticCurveTo(px+w*.25,py-3.4,px+w*.5,py);g.quadraticCurveTo(px+w*.75,py+3.4,px+w,py);g.stroke();
+  }
+}
+function sandMarks(g,x,y,px,py){
+  const h1=tileHash(x,y), h2=tileHash(x*3+1,y), h3=tileHash(x,y*5+2), h4=tileHash(x*7+2,y*3+5);
+  /* the wind's ripples, a shade each way */
+  g.lineCap="round";g.lineWidth=1.6;
+  if(h4<.55){
+    const ry=py+8+h2*30, rx=px+4+h3*12, w=20+h1*10;
+    g.strokeStyle="rgba(176,140,74,.2)";
+    g.beginPath();g.moveTo(rx,ry);g.quadraticCurveTo(rx+w*.3,ry-3,rx+w*.55,ry);g.quadraticCurveTo(rx+w*.8,ry+2.6,rx+w,ry-.6);g.stroke();
+    g.strokeStyle="rgba(255,248,222,.5)";
+    g.beginPath();g.moveTo(rx+1,ry+2);g.quadraticCurveTo(rx+w*.3,ry-1,rx+w*.55,ry+2);g.quadraticCurveTo(rx+w*.8,ry+4.6,rx+w-1,ry+1.4);g.stroke();
+  }
+  g.fillStyle=INK.sandSpeck;
+  dot(g,px+h1*T,py+h2*T,1.6);dot(g,px+h3*T,py+h1*T,1.3);dot(g,px+h4*T,py+h3*T,1);
+  const cx=px+13+h2*22, cy=py+13+h3*22;
+  if(h4>.93){                              // a starfish
+    g.save();g.translate(cx,cy);g.rotate(h1*6);
+    g.fillStyle="rgba(120,84,30,.22)";star5(g,.8,1.4,5.4);g.fill();
+    g.fillStyle="#ff9270";star5(g,0,0,5.2);g.fill();
+    g.fillStyle="#ffd0b4";g.beginPath();for(let i=0;i<5;i++){const k=i*1.2566-1.57;g.moveTo(Math.cos(k)*2.3+.6,Math.sin(k)*2.3);g.arc(Math.cos(k)*2.3,Math.sin(k)*2.3,.6,0,7);}g.fill();
+    g.restore();
+  }else if(h4>.86){                        // a shell
+    g.fillStyle="rgba(120,84,30,.22)";g.beginPath();g.ellipse(cx+1,cy+2.2,4.2,2,0,0,7);g.fill();
+    g.fillStyle=h1<.5?"#fff3ea":"#ffd9dc";
+    g.beginPath();g.moveTo(cx-4,cy+.6);g.quadraticCurveTo(cx-4,cy-4.4,cx,cy-4.4);g.quadraticCurveTo(cx+4,cy-4.4,cx+4,cy+.6);g.lineTo(cx,cy+2.6);g.closePath();g.fill();
+    g.strokeStyle="rgba(190,120,110,.5)";g.lineWidth=.8;g.beginPath();
+    for(const k of [-2,0,2]){g.moveTo(cx,cy+2.2);g.lineTo(cx+k*1.1,cy-3.4);}g.stroke();
+  }else if(h4>.76)pebble(g,cx,cy,2.6+h1*1.4,"#d2c3a2","#f0e6cb");
+}
+function dot(g,x,y,r){g.beginPath();g.arc(x,y,r,0,7);g.fill();}
+function star5(g,x,y,r){
+  g.beginPath();
+  for(let i=0;i<10;i++){const k=i*.62832-1.5708,q=i&1?r*.46:r;i?g.lineTo(x+Math.cos(k)*q,y+Math.sin(k)*q):g.moveTo(x+Math.cos(k)*q,y+Math.sin(k)*q);}
+  g.closePath();
+}
+function pebble(g,x,y,r,c,hi){
+  g.fillStyle="rgba(40,34,20,.2)";g.beginPath();g.ellipse(x+r*.35,y+r*.5,r*1.1,r*.6,0,0,7);g.fill();
+  g.fillStyle=c;g.beginPath();g.ellipse(x,y,r,r*.74,-.2,0,7);g.fill();
+  g.fillStyle=hi;g.beginPath();g.ellipse(x-r*.26,y-r*.26,r*.48,r*.26,-.3,0,7);g.fill();
+}
+/* a tuft: three blades from one foot, the middle one lit */
+function tuft(g,x,y,k,lean){
+  g.lineCap="round";
+  g.strokeStyle="rgba(44,112,30,.5)";g.lineWidth=1.7*k;
+  g.beginPath();
+  g.moveTo(x-1.4*k,y);g.quadraticCurveTo(x-2.4*k,y-3*k,x-4.6*k+lean,y-4.6*k);
+  g.moveTo(x+1.4*k,y);g.quadraticCurveTo(x+2.4*k,y-3*k,x+4.4*k+lean,y-4.2*k);
+  g.stroke();
+  g.strokeStyle="rgba(196,238,130,.75)";g.lineWidth=1.6*k;
+  g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+.2*k,y-4*k,x+lean*1.2,y-6.8*k);g.stroke();
+}
+const PETALS=["#ffffff","#ffffff","#ffe066","#ff9ec4","#c9b4ff"];
+function bloom(g,x,y,c,r){
+  g.fillStyle="rgba(34,90,24,.3)";g.beginPath();g.ellipse(x+.8,y+1.6,r*1.5,r*.8,0,0,7);g.fill();
+  g.fillStyle=c;g.beginPath();
+  for(let i=0;i<5;i++){const k=i*1.2566-1.57,qx=x+Math.cos(k)*r,qy=y+Math.sin(k)*r;g.moveTo(qx+r*.72,qy);g.arc(qx,qy,r*.72,0,7);}
+  g.fill();
+  g.fillStyle=c==="#ffe066"?"#e8902c":"#ffc93c";g.beginPath();g.arc(x,y,r*.6,0,7);g.fill();
+}
+/* The path worn between the chest, the front door and the market: the first
+   thing the world says about how it is used. The three never move and the
+   meadow round them is always level grass (world.js), so it is baked into
+   the ground like everything else here. Thin enough that the grid still
+   shows through it. */
+function homePath(g,ox,oy){
+  const hx=homePos.x*T-ox, hy=homePos.y*T-oy;
+  if(hx+4*T<0||hy+3*T<0||hx-3*T>CHUNK*T+T||hy-2*T>CHUNK*T+T)return;
+  g.save();g.lineCap="round";g.lineJoin="round";
+  const way=()=>{
+    g.beginPath();g.moveTo(hx-1.5*T,hy+.98*T);
+    g.bezierCurveTo(hx-.9*T,hy+1.5*T,hx-.1*T,hy+1.36*T,hx+.5*T,hy+1.42*T);
+    g.bezierCurveTo(hx+1.2*T,hy+1.5*T,hx+1.9*T,hy+1.5*T,hx+2.5*T,hy+.98*T);
+    g.moveTo(hx+.5*T,hy+.96*T);g.lineTo(hx+.5*T,hy+1.42*T);
+  };
+  g.strokeStyle="rgba(92,120,40,.3)";g.lineWidth=27;way();g.stroke();
+  g.strokeStyle="rgba(205,170,112,.62)";g.lineWidth=22;way();g.stroke();
+  g.strokeStyle="rgba(233,206,150,.55)";g.lineWidth=12;way();g.stroke();
+  /* grass creeping in at its edges, and the stones feet have turned up */
+  for(let i=0;i<15;i++){
+    const u=i/14, x=hx-1.5*T+u*4*T, y=hy+(1+.44*Math.sin(Math.PI*Math.min(1,Math.max(0,u*1.02))))*T;
+    const h=tileHash(i*7+1,5), k=tileHash(i*3+2,9);
+    if(i%3===0)tuft(g,x,y+(h<.5?-9:14),.8+k*.3,(k-.5)*3);
+    else pebble(g,x+k*8-4,y+(h-.5)*13,1.7+k*1.5,"#c0a378","#eedfbd");
+  }
+  g.restore();
+}
 /* what a tile's top is painted with: the grid a child counts on, the same
-   three greens or greys tile by tile */
+   three greens or greys tile by tile, and what grows on it */
 function paintTile(g,x,y,px,py){
-  const l=lv(x,y), h1=tileHash(x,y), h2=tileHash(x*3+1,y), h3=tileHash(x,y*5+2);
+  const l=lv(x,y), h1=tileHash(x,y), h2=tileHash(x*3+1,y), h3=tileHash(x,y*5+2), h4=tileHash(x*7+2,y*3+5);
   if(l===3){
     g.fillStyle=ROCKC[(x*31+y*17)%3];
     g.fillRect(px,py,T+1,T+1);
-    g.fillStyle="rgba(60,60,75,.3)";
-    g.beginPath();g.arc(px+h1*T,py+h2*T,2.2,0,7);g.arc(px+h3*T,py+h1*T,1.6,0,7);g.fill();
-    g.fillStyle="rgba(255,255,255,.14)";
-    g.fillRect(px+h2*(T-8),py+h3*(T-8),4,2);
+    /* here and there a slab of the bedrock shows, lit along its top and
+       shaded along its foot; no two alike, and most tiles have none */
+    if(h2<.42){
+      const n=5+(h1*2|0), cx=px+15+h3*18, cy=py+15+h4*18, r=8+h1*6;
+      const P=[];for(let i=0;i<n;i++){const k=i/n*6.283+h3*2, q=r*(.72+.4*tileHash(x*9+i,y*5+i*3));P.push([cx+Math.cos(k)*q*1.25,cy+Math.sin(k)*q*.7]);}
+      g.lineCap="round";g.lineJoin="round";
+      g.beginPath();P.forEach((p,i)=>i?g.lineTo(p[0],p[1]+1.6):g.moveTo(p[0],p[1]+1.6));g.closePath();
+      g.fillStyle="rgba(66,68,92,.24)";g.fill();
+      g.beginPath();P.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();
+      g.fillStyle=h4<.5?"#bdbdc9":"#b2b2c0";g.fill();
+      g.strokeStyle="rgba(255,255,255,.3)";g.lineWidth=1.2;g.beginPath();
+      let on=false;P.concat([P[0]]).forEach((p,i,A)=>{const up=i&&(p[1]+A[i-1][1])/2<cy-1;if(up){if(!on)g.moveTo(A[i-1][0],A[i-1][1]);g.lineTo(p[0],p[1]);}on=up;});
+      g.stroke();
+    }else if(h2>.8){                       // a crack
+      g.strokeStyle="rgba(70,72,96,.3)";g.lineWidth=1.3;g.lineCap="round";g.lineJoin="round";
+      const qx=px+10+h1*22, qy=py+8+h3*10;
+      g.beginPath();g.moveTo(qx,qy);g.lineTo(qx+5-h4*4,qy+7);g.lineTo(qx+3+h4*5,qy+14);g.lineTo(qx+8+h1*5,qy+20);g.stroke();
+      g.beginPath();g.moveTo(qx+4-h4*3,qy+7.6);g.lineTo(qx-3,qy+12);g.stroke();
+    }
+    g.fillStyle="rgba(60,60,75,.24)";
+    dot(g,px+h1*T,py+h2*T,1.8);dot(g,px+h3*T,py+h1*T,1.3);
+    if(h4>.84){                            // moss, where the wet stays
+      g.fillStyle="rgba(112,168,72,.6)";
+      g.beginPath();g.ellipse(px+12+h2*22,py+34,7,3.6,.2,0,7);g.ellipse(px+18+h2*22,py+32,4.4,2.6,0,0,7);g.fill();
+    }else if(h4<.12)pebble(g,px+12+h3*24,py+36,2.8+h1*1.6,"#8d8fa2","#c9ccda");
     return;
   }
   g.fillStyle=GRASS[(x*31+y*17)%3];
   g.fillRect(px,py,T+1,T+1);
-  g.fillStyle="rgba(38,96,24,.28)";
-  g.fillRect(px+h1*(T-6)+2,py+h2*(T-8)+2,2,5);
-  g.fillRect(px+h3*(T-6)+2,py+h1*(T-8)+2,2,4);
-  if(h2<.12){g.fillStyle="rgba(255,255,255,.5)";g.fillRect(px+h3*(T-8)+3,py+h2*(T-8)+3,3,3);}
+  if(!toneN)makeTone();
+  /* the patch it is in, corner by corner so it runs on into the next tile */
+  const v=toneN(x,y);
+  if(Math.abs(v)>.02){
+    g.fillStyle=v>0?"rgba(236,240,96,"+Math.min(.13,v*.42).toFixed(3)+")":"rgba(20,120,84,"+Math.min(.12,-v*.4).toFixed(3)+")";
+    g.fillRect(px,py,T+1,T+1);
+  }
+  /* short blades, a tuft on every other tile, clover and flowers in drifts */
+  g.fillStyle="rgba(38,96,24,.26)";
+  g.fillRect(px+h1*(T-6)+2,py+h2*(T-8)+2,1.8,4.6);
+  g.fillRect(px+h3*(T-6)+2,py+h1*(T-8)+2,1.8,3.8);
+  g.fillStyle="rgba(214,246,150,.42)";
+  g.fillRect(px+h4*(T-6)+2,py+h3*(T-8)+2,1.8,4.2);
+  if(h4<.5)tuft(g,px+8+h2*30,py+14+h1*28,.8+h3*.35,(h1-.5)*3);
+  if(h3>.8)tuft(g,px+8+h1*30,py+12+h4*30,.7+h2*.3,(h2-.5)*3);
+  const f=bloomN(x,y);
+  if(f>.6){
+    const n=f>.72?3:h2<.4?2:1, col=PETALS[Math.floor(tileHash((x>>2)+91,(y>>2)+17)*PETALS.length)];
+    for(let i=0;i<n;i++){
+      const u=tileHash(x*11+i*5,y*13+i), w=tileHash(x*17+i,y*7+i*3);
+      bloom(g,px+7+u*34,py+7+w*34,u<.2?"#ffffff":col,1.5+w*.6);
+    }
+  }else if(f<.3&&h2>.72)pebble(g,px+10+h1*28,py+12+h3*26,2.2+h4*1.2,"#a5a99a","#dfe2d2");
 }
 /* One tier, standing on the one below it: first the shade it throws on
    the lower ground, then the face it stands on, then its top, lifted. */
@@ -445,14 +601,52 @@ function rise(g,t,a,b,c,d,ox,oy){
   /* 3. the top, lifted */
   g.save();g.translate(0,-hi);
   terrace(g,inside,a,b,c,d,ox,oy,0,R,RC,(x,y)=>rocky(x,y)?ROCKC[0]:GRASS[0],(x,y,px,py)=>paintTile(g,x,y,px,py),HANG);
+  if(t===2)homePath(g,ox,oy);
   /* its edges in the sun: lit where it faces north and west, a darker rim
      where it ends above its face, so it reads as a thing with an edge and
      not a colour that stops */
   const litE=edge(inside,a,b,c,d,ox,oy,-1.4,R,RC,0b1001,HANG&&1.2);
   if(litE){g.strokeStyle=INK.lit;g.lineWidth=2.4;g.stroke(litE);}
   const dark=edge(inside,a,b,c,d,ox,oy,-1.2,R,RC,0b0010,HANG&&1.3);
-  if(dark){g.strokeStyle=t===2?INK.turf:"rgba(30,36,40,.3)";g.lineWidth=2.6;g.stroke(dark);}
+  if(dark){g.strokeStyle=t<4?INK.turf:"rgba(30,36,40,.3)";g.lineWidth=2.6;g.stroke(dark);}
+  /* the turf hangs over its bank in tongues of its own green, longer and
+     shorter, so the edge is grass and not a ruled line. Never by a corner:
+     where the face ends square (HANG) the last few pixels stay bare. */
+  if(t<4){
+    const lip=new Path2D();let anyL=false;
+    for(let y=b;y<=d;y++)for(let x=a;x<=c;x++){
+      if(!inside(x,y)||inside(x,y+1)||rocky(x,y))continue;
+      const px=x*T-ox, py=y*T-oy+T-.6;
+      const x0=px+(inside(x-1,y)&&!inside(x-1,y+1)?0:9), x1=px+T-(inside(x+1,y)&&!inside(x+1,y+1)?0:9);
+      for(let i=0,q=x0;q<x1-2;i++){
+        const h=tileHash(x*19+i*3,y*23+i), w=Math.min(x1-q,4.6+h*4.2), l=1.6+tileHash(x*5+i,y*29+i*7)*3.6;
+        anyL=true;
+        lip.moveTo(q,py-1.4);lip.lineTo(q+w,py-1.4);lip.lineTo(q+w,py);
+        lip.quadraticCurveTo(q+w*.92,py+l,q+w*.5,py+l);lip.quadraticCurveTo(q+w*.08,py+l,q,py);lip.closePath();
+        q+=w;
+      }
+    }
+    if(anyL){
+      g.save();g.translate(0,1.3);g.fillStyle="rgba(52,34,12,.3)";g.fill(lip);g.restore();
+      g.fillStyle=INK.turf;g.fill(lip);
+    }
+  }
   g.restore();
+}
+
+/* One tile of a level's board: the same grass as the world's, without the
+   patches of tone — a board is counted harder than a map, so its greens
+   are the bare three. `h(x,y)` is the board's own hash: a level looks the
+   same whatever the world's seed. Drawn at 48 to the tile; the caller scales. */
+function turf(g,x,y,h){
+  const h1=h(x,y), h2=h(x*3+1,y), h3=h(x,y*5+2), h4=h(x*7+2,y*3+5);
+  g.fillStyle=GRASS[(x*31+y*17)%3];g.fillRect(0,0,T+1,T+1);
+  g.fillStyle="rgba(38,96,24,.26)";
+  g.fillRect(h1*(T-6)+2,h2*(T-8)+2,1.8,4.6);g.fillRect(h3*(T-6)+2,h1*(T-8)+2,1.8,3.8);
+  g.fillStyle="rgba(214,246,150,.42)";g.fillRect(h4*(T-6)+2,h3*(T-8)+2,1.8,4.2);
+  if(h4<.55)tuft(g,8+h2*30,16+h1*26,.8+h3*.3,(h1-.5)*3);
+  if(h2>.88)bloom(g,9+h1*30,9+h3*30,h3<.5?"#ffffff":"#ffe066",1.5);
+  else if(h2<.07)pebble(g,10+h1*28,12+h3*26,2.2,"#a5a99a","#dfe2d2");
 }
 
 /* ---------------- the foam ----------------
@@ -498,7 +692,7 @@ function calm(){
   return calmIs;
 }
 
-window.CC_LAND={bake,bakeBox,foam,level:lv,tier,lift,hills:true,SEA:INK.deep,reset(){coasts.clear();tiers=null;},
+window.CC_LAND={turf,bake,bakeBox,foam,calm,level:lv,tier,lift,hills:true,SEA:INK.deep,reset(){coasts.clear();tiers=null;toneN=bloomN=null;},
   /* for the suite: the shapes themselves */
   _area:area,_edge:edge,R,RC,TIER_H,TIER_HILLS};
 })();

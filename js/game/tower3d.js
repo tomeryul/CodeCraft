@@ -27,8 +27,8 @@ const T3={};
    (render.js) and the robot is ROBOT_COLORS[0], the same colour the 2D
    challenge board hands drawBoardRobot. Read at runtime where the game's
    files are present; the literals are the standalone-preview fallback. */
-const SKY0="#cfeaff", SKY1="#eaf7ff";
-const GRASS=["#79c34e","#71ba47","#7fc957"];
+const SKY0="#58b4f0", SKY1="#d9f3ff";
+const GRASS=["#80cf56","#73c04a","#88d65e"];
 // top-face colours; the face shading below walks them down to the ramp's
 // dark end (#b9793c on plan, #e23b57 off it) all by itself
 const BRICK="#e6bd7d", BRICK_OK="#e6bd7d", BRICK_BAD="#ff8fa0";
@@ -133,6 +133,8 @@ function cube(g,P,x,y,z,col,opt){
   const line="rgba(90,58,20,.34)";
   for(const s of faces)
     if(area(s.q)*P.front>0)poly(g,s.q,shade(col,FACE[s.k]),opt.line||line,1);
+  /* the light catches the top's edge */
+  poly(g,t.map((q,i)=>{const o=t[(i+2)%4];return {x:q.x+(o.x-q.x)*.035,y:q.y+(o.y-q.y)*.035};}),null,"rgba(255,255,255,.42)",1.2);
   // stud — the one detail that says "toy brick" from any angle
   if(opt.stud!==false){
     const c0=P(x+.5,y+.5,z+1), r=Math.max(1.5,unit(P,x+.5,y+.5,z+1)*.17);
@@ -147,7 +149,7 @@ function ghost(g,P,x,y,z,t){
   const p=(dx,dy,dz)=>P(x+dx,y+dy,z+dz);
   const t4=[p(0,0,1),p(1,0,1),p(1,1,1),p(0,1,1)];
   const b4=[p(0,0,0),p(1,0,0),p(1,1,0),p(0,1,0)];
-  poly(g,t4,"rgba(255,214,140,.30)",null);
+  poly(g,t4,"rgba(255,196,92,.42)",null);
   g.setLineDash([5,4]);g.lineDashOffset=-t/70;
   g.strokeStyle="rgba(233,140,32,.95)";g.lineWidth=1.5;
   poly(g,t4,null,"rgba(233,140,32,.95)",1.5);
@@ -281,6 +283,31 @@ T3.render=function(g,W,H,sc,cam){
   const sky=g.createLinearGradient(0,0,0,H);
   sky.addColorStop(0,SKY0);sky.addColorStop(1,SKY1);
   g.fillStyle=sky;g.fillRect(0,0,W,H);
+  /* the sun is in the top left, as it is over the world, and a few clouds
+     stand still behind the board: still, because the camera turns */
+  const sun=g.createRadialGradient(W*.14,0,0,W*.14,0,W*.62);
+  sun.addColorStop(0,"rgba(255,250,214,.75)");sun.addColorStop(1,"rgba(255,250,214,0)");
+  g.fillStyle=sun;g.fillRect(0,0,W,H);
+  const cu=W/320;
+  for(const [cx,cy,cs,ca] of [[.8,.17,1.15,.8],[.18,.34,.8,.6],[.92,.62,.9,.5],[.08,.8,1.2,.55],[.55,.95,1.5,.5]]){
+    g.fillStyle="rgba(255,255,255,"+ca+")";g.beginPath();
+    for(const [ox,oy,r] of [[-22,3,9],[-8,-4,14],[9,-1,11],[22,4,8]]){const X=W*cx+ox*cs*cu,Y=H*cy+oy*cs*cu;g.moveTo(X+r*cs*cu,Y);g.arc(X,Y,r*cs*cu,0,7);}
+    g.rect(W*cx-22*cs*cu,H*cy+1*cs*cu,44*cs*cu,10.5*cs*cu);
+    g.fill();
+  }
+
+  /* the board is a piece of the ground lifted into that sky: a lip of turf
+     over a cut of soil, on the sides that look at the camera */
+  const B0=[[0,0],[sc.gw,0],[sc.gw,sc.gh],[0,sc.gh]];
+  for(let i=0;i<4;i++){
+    const a=B0[i], b=B0[(i+1)%4], w=(z0,z1)=>[P(a[0],a[1],z0),P(b[0],b[1],z0),P(b[0],b[1],z1),P(a[0],a[1],z1)];
+    if(area(w(-.6,0))*P.front<=0)continue;
+    const m=i%2?.9:1, hi=w(-.6,0), so=g.createLinearGradient(0,Math.min(hi[2].y,hi[3].y),0,Math.max(hi[0].y,hi[1].y));
+    so.addColorStop(0,shade("#b98352",m));so.addColorStop(1,shade("#7d5130",m));
+    poly(g,hi,so,null);
+    poly(g,w(-.36,-.29),"rgba(60,34,14,.2)",null);
+    poly(g,w(-.14,0),shade("#5fa83a",m),null);
+  }
 
   /* --- ground plate: every tile at its terrain height, back to front.
      Drawing the terrain as its own low slab (rather than as cubes)
@@ -298,7 +325,8 @@ T3.render=function(g,W,H,sc,cam){
   for(const tl of tiles){
     if(tl.z!==0)continue;                    // a hole, or rock drawn below
     const q=[P(tl.x,tl.y,0),P(tl.x+1,tl.y,0),P(tl.x+1,tl.y+1,0),P(tl.x,tl.y+1,0)];
-    poly(g,q,GRASS[(tl.x*31+tl.y*17)%3],"rgba(40,90,30,.16)",1);
+    const c=(tl.x+tl.y)&1?GRASS[1]:GRASS[0];
+    poly(g,q,c,c,.8);                        // its own colour round it, or the sky shows in the seams
   }
   // holes — a real sunken pit: floor, then the far walls painted over the near
   // ones (a concave shape is the reverse sort of a convex one)

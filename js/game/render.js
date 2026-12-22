@@ -20,13 +20,87 @@ function sprite(ch,size){
 }
 
 /* ---------------- render ---------------- */
-const GRASS=["#79c34e","#71ba47","#7fc957"],SANDC="#ecd9a0",ROCKC=["#a9a9b4","#b3b3be","#9f9faa"],WATERC=["#3f9fd8","#48a8e0"];
+const GRASS=["#79c34e","#71ba47","#7fc957"],SANDC="#ecd9a0",ROCKC=["#a9a9b4","#b3b3be","#9f9faa"],WATERC=["#2f93d6","#2f93d6"];
 const OBJ_EM={rock:"🪨",iron:"⛓️",crystal:"💎",home:"🏠",market:"🏪",chest:"📦",bridge:"🌉",flower:"🌼",gift:"🎁",site:"🏗️"};
 let now=0, lastDtSec=0.016;
-/* the shade under what stands on a tile: [dx, dy, rx, ry, alpha] from the
-   tile's centre, in world px */
-const CAST={tree:[9,19,19,8,.2],sprout:[4,18,9,4,.14],rock:[6,15,17,7,.2],iron:[6,15,17,7,.2],crystal:[6,15,15,6,.18],
-  home:[8,18,24,8,.2],market:[8,18,24,8,.2],chest:[5,16,16,6,.18],proj:[9,20,27,9,.2],flower:[3,17,6,3,.12],gift:[4,17,12,4,.16]};
+/* What stands on a tile, as a picture: its name in js/sprites.js, how wide
+   it is drawn, and where its feet are (a fraction of the tile down). A
+   grown tree is the one thing taller than its tile. Its crown reaches a
+   third of the way over the tile behind it, which is what makes a stand of
+   them a wood and not a grid of stickers — and no further, so what is
+   behind a tree can still be seen and counted. */
+const TREE_W=TILE*1.02, TREE_FOOT=.9;
+/* Which tree: a picture, never a rule — every one is a 🌳 to a program and
+   gives the same wood. Pines keep to the rock, palms to the beach, and the
+   rest is one wood of round crowns with an apple tree or a blossom here and
+   there. Worked out once per tile. */
+const treeLook=new Map();
+function treeKind(x,y){
+  const k=key(x,y);let n=treeLook.get(k);
+  if(n)return n;
+  let rock=0,sand=0;
+  for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){
+    const tx=x+i,ty=y+j;if(tx<0||ty<0||tx>=W||ty>=H)continue;
+    const tr=terrain[key(tx,ty)];if(tr===T_ROCKY)rock++;else if(tr===T_SAND)sand++;
+  }
+  const h=tileHash(x*13+5,y*7+11);
+  n=rock&&h<.62?"pine":sand&&h<.6?"palm":h>.94?"treeP":h>.86?"treeB":"treeA";
+  treeLook.set(k,n);
+  return n;
+}
+/* the long shade of whatever has a picture: [picture, width, height, feet] */
+const CAST={tree:1,sprout:.7,rock:1,iron:1,crystal:.7,home:1,market:1,chest:.9,gift:.7,flower:.5,site:.9,vill:1};
+/* how wide each is drawn and where its feet are, in tiles. A house is
+   bigger than a robot; it stands on its own tile and rises over the one
+   behind, like a tree. */
+const STAND={tree:[.9,.87],rock:[1,.86],iron:[1.02,.86],crystal:[1.04,.86],home:[1.46,.95],market:[1.36,.95],chest:[1,.87],
+  gift:[.86,.84],flower:[.84,.86],site:[1.24,.92],vill:[1.5,.95]};
+const FEET=.9;                 // in every square picture the ground is this far down it
+const standOf=type=>STAND[type]||[.88,.86];
+const casts=new Map();
+/* lay the shade of the picture `name` down from its feet at (fx,fy) */
+function castShade(name,w,h,foot,fx,fy,a){
+  if(!name||!window.CC_SPRITES||!CC_SPRITES.shade)return;
+  const k=name+"@"+Math.round(w);let c=casts.get(k);
+  if(!c)casts.set(k,c=CC_SPRITES.shade(name,w,h,foot));
+  const was=ctx.globalAlpha;
+  ctx.globalAlpha=was*.3*a;
+  ctx.drawImage(c,fx-c.bx,fy-c.by,c.lw,c.lh);
+  ctx.globalAlpha=was;
+}
+/* a picture standing on tile (x,y), `type` for its size; no shade when it
+   is only being put back in front of something */
+function standPic(ch,type,x,y,bare){
+  const [wt,ft]=standOf(type), w=wt*TILE, fx=(x+.5)*TILE, fy=(y+ft)*TILE, sp=sprite(ch,w);
+  if(!bare)castShade(CC_SPRITES.name(ch),w,w,FEET,fx,fy,CAST[type]||.6);
+  ctx.drawImage(sp,fx-sp.lw/2,fy-w*(FEET-.5)-sp.lw/2,sp.lw,sp.lw);
+}
+const talls=new Map();
+function tallPic(n){let c=talls.get(n);if(!c)talls.set(n,c=CC_SPRITES.tall(n,TREE_W));return c;}
+/* a grown tree, with the wind in it: it sways from its foot */
+function treePic(x,y,t,bare){
+  const n=treeKind(x,y), c=tallPic(n);if(!c)return;
+  const k=.92+.16*tileHash(x*5+2,y*9+4), fx=(x+.5)*TILE+(tileHash(x*3+8,y*5+1)-.5)*6, fy=(y+TREE_FOOT)*TILE;
+  const w=c.lw*k, h=c.lh*k;
+  if(!bare)castShade(n,TREE_W,TREE_W*4/3,60/64,fx,fy,CAST.tree);
+  ctx.save();ctx.translate(fx,fy);
+  ctx.rotate(Math.sin(t/900+(x*13+y*7)%6.28)*(n==="pine"?.016:n==="palm"?.045:.028));
+  ctx.drawImage(c,-w/2,-h*60/64,w,h);
+  ctx.restore();
+}
+/* lamps and chimneys: where in its picture a building is lit, as shares of
+   its width from the middle and up from its feet; then how far the light
+   reaches, in tiles, and how strong */
+const LIT={home:[[-.21,.3,.55,.8],[.2,.3,.55,.8],[0,.16,.5,.6]],market:[[-.12,.32,.8,.85],[.24,.26,.45,.6]],
+  vcamp:[[0,.2,.9,.9]],vsawmill:[[0,.28,.7,.7]],vcharger:[[0,.45,.9,.9,"120,230,255"]],vforge:[[0,.2,.95,1,"255,150,70"]],
+  vfactory:[[-.14,.24,.7,.8],[.18,.24,.7,.8]],vhall:[[-.2,.26,.55,.8],[.2,.26,.55,.8],[0,.6,.5,.7]]};
+const SMOKES={home:[.2,.84],vforge:[.2,.86],vfactory:[.26,.86]};
+function lightUp(n,type,x,y){
+  if(!window.CC_AIR)return;
+  const L=liftOf(x,y), [wt,ft]=standOf(type), w=wt*TILE, fx=(x+.5)*TILE, fy=(y+ft)*TILE-L, S=CC_AIR.seen;
+  for(const q of LIT[n]||[])S.lamps.push([fx+q[0]*w,fy-q[1]*w,q[2]*TILE,q[3],q[4]]);
+  const m=SMOKES[n];if(m)S.smoke.push([fx+m[0]*w,fy-m[1]*w]);
+}
 /* The ground, kept in pieces. A chunk is 16x16 tiles drawn once into a
    canvas of its own (js/game/terrain.js draws it) and then only copied to
    the screen. Three things keep that from ever being felt:
@@ -74,7 +148,7 @@ function getChunk(cx,cy){
   return c;
 }
 /* a new seed is a new landscape: nothing drawn for the old one is true */
-function terrainReset(){chunks.clear();seaStrips.clear();CC_LAND.reset();}
+function terrainReset(){chunks.clear();seaStrips.clear();treeLook.clear();CC_LAND.reset();}
 /* The sea goes on past the map. The camera can look half a screen beyond
    its edge, and that used to be a flat blue of its own, darker than any
    water on the map, with the edge of the world a ruled line across it.
@@ -163,9 +237,32 @@ function drawGround(x0,y0,x1,y1){
     if(window.requestIdleCallback)requestIdleCallback(go,{timeout:400});else setTimeout(go,60);
   }
 }
-/* drifting clouds */
-const clouds=Array.from({length:6},(_,i)=>({
-  x:(i*1319)%(W*TILE),y:((i*761)%(H*TILE)),s:.7+(i%3)*.35,v:6+(i%4)*3}));
+/* drifting clouds (air.js draws them) */
+const clouds=Array.from({length:7},(_,i)=>({
+  x:(i*1319)%(W*TILE),y:((i*761)%(H*TILE)),s:.8+(i%3)*.35,v:6+(i%4)*3}));
+/* The seven tiles by seven round the house: a line of pale stones on the
+   grid's own lines, and a post with a pennant at each corner. It used to
+   be a dashed yellow frame that marched, over the sand and the rocks. */
+function homeFence(x0,y0,x1,y1){
+  const ax=homePos.x-3, ay=homePos.y-3;
+  if(ax>x1+1||ay>y1+1||ax+7<x0||ay+7<y0)return;
+  const L=liftOf(homePos.x,homePos.y);
+  ctx.save();ctx.translate(ax*TILE,ay*TILE-L);
+  ctx.lineCap="round";
+  ctx.setLineDash([.1,TILE/4]);
+  ctx.strokeStyle="rgba(40,84,24,.28)";ctx.lineWidth=5;ctx.strokeRect(.8,1.4,7*TILE,7*TILE);
+  ctx.strokeStyle="rgba(255,247,214,.9)";ctx.lineWidth=4;ctx.strokeRect(0,0,7*TILE,7*TILE);
+  ctx.setLineDash([]);
+  for(const [px,py] of [[0,0],[7,0],[0,7],[7,7]]){
+    const x=px*TILE,y=py*TILE;
+    ctx.fillStyle="rgba(24,48,12,.24)";ctx.beginPath();ctx.ellipse(x+5,y+3,8,2.6,.3,0,7);ctx.fill();
+    ctx.strokeStyle="#8a5a30";ctx.lineWidth=3.4;ctx.beginPath();ctx.moveTo(x,y+2);ctx.lineTo(x,y-19);ctx.stroke();
+    ctx.strokeStyle="#c58a52";ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x-.9,y+1);ctx.lineTo(x-.9,y-19);ctx.stroke();
+    ctx.fillStyle="#f5a623";ctx.beginPath();ctx.moveTo(x+1.2,y-19.5);ctx.lineTo(x+14,y-14.6);ctx.lineTo(x+1.2,y-9.6);ctx.closePath();ctx.fill();
+    ctx.fillStyle="#ffc94f";ctx.beginPath();ctx.moveTo(x+1.2,y-19.5);ctx.lineTo(x+14,y-14.6);ctx.lineTo(x+1.2,y-14.6);ctx.closePath();ctx.fill();
+  }
+  ctx.restore();
+}
 function draw(t){
   const w=VW,h=VH;
   ctx.setTransform(DPR,0,0,DPR,0,0);
@@ -194,24 +291,16 @@ function draw(t){
   const cx0=Math.floor(x0/CHUNK),cx1=Math.floor(x1/CHUNK),cy0=Math.floor(y0/CHUNK),cy1=Math.floor(y1/CHUNK);
   drawGround(x0,y0,x1,y1);
   drawSeaRing(sx0,sy0,sx1,sy1);
-  // animated water: ripples in open water, and on the sea past the map
-  for(let y=sy0;y<=sy1;y++)for(let x=sx0;x<=sx1;x++){
-    if(x>=0&&y>=0&&x<W&&y<H&&terrain[key(x,y)]!==T_WATER)continue;
-    const wx=x*TILE,wy=y*TILE;
-    const ph=Math.sin(t/750+x*1.4+y*.8);
-    ctx.globalAlpha=.10+.07*ph;
-    ctx.fillStyle="#cfeaff";
-    ctx.fillRect(wx+7,wy+TILE*(.35+.15*Math.sin(t/950+x)),TILE-14,3);
-    ctx.globalAlpha=1;
-  }
+  // what is in view, in world px: [left, top, right, bottom]
+  const view=[cam.x-w/2/cam.scale,cam.y-h/2/cam.scale,cam.x+w/2/cam.scale,cam.y+h/2/cam.scale];
+  const air=window.CC_AIR&&CC_AIR.on?CC_AIR:null, hr=air?air.hour(simTime):{night:0,gold:0};
+  if(air)air.clear();
+  // the light on open water, and on the sea past the map
+  if(air)air.water(ctx,sx0,sy0,sx1,sy1,t);
   /* foam: two rings off every coast, following its curve (it was a straight
      white bar along the north and west side of each water tile) */
   CC_LAND.foam(ctx,cx0,cy0,cx1,cy1,t);
-  // home territory: animated dashed border
-  ctx.strokeStyle="rgba(255,214,107,.55)";ctx.lineWidth=3;
-  ctx.setLineDash([12,8]);ctx.lineDashOffset=-t/40;
-  ctx.strokeRect((homePos.x-3.5)*TILE,(homePos.y-3.5)*TILE-liftOf(homePos.x,homePos.y),7*TILE,7*TILE);
-  ctx.setLineDash([]);
+  homeFence(x0,y0,x1,y1);
   /* What stands on the map, row by row from the back. A row's paths and
      floors, then what stands on it, then the lip of any terrace in the row
      in front that stands higher: its lifted top covers the bottom of this
@@ -285,11 +374,12 @@ function draw(t){
     ctx.restore();
     return clip;
   }
-  function drawObj(o,x,y){
+  function drawObj(o,x,y,bare){
     // the Robot Village: its build site and its buildings (village.js)
-    if(o.type==="site"||o.type==="vill"){if(typeof villageDraw==="function")villageDraw(o,x,y,t,es);return;}
+    if(o.type==="site"||o.type==="vill"){if(typeof villageDraw==="function")villageDraw(o,x,y,t,es,bare);return;}
+    if(o.type==="tree"&&o.stage>=2){treePic(x,y,t,bare);return;}
     let ch=null,sz=es;
-    if(o.type==="tree")ch=o.stage===0?"🌱":o.stage===1?"🌿":"🌳";
+    if(o.type==="tree")ch=o.stage===0?"🌱":"🌿";
     else if(o.type==="item"){ch=RES[o.item].em;sz=es*.6;}
     else if(o.type==="proj"){ch=o.em;sz=es*1.2;}
     else if(o.type==="decor"){ // player-placed build-mode piece
@@ -301,39 +391,49 @@ function draw(t){
       ch=o.em;
     }
     else ch=OBJ_EM[o.type];
-    if(o.type==="home"||o.type==="market")sz=es*1.12;
-    /* what stands throws a shade south-east, the way the land does: the sun
-       is high in the north-west (terrain.js) */
-    const sh=CAST[o.type==="tree"&&o.stage!==2?"sprout":o.type];
-    if(sh){
-      ctx.fillStyle="rgba(30,36,12,"+sh[4]+")";
-      ctx.beginPath();ctx.ellipse((x+.5)*TILE+sh[0],(y+.5)*TILE+sh[1],sh[2],sh[3],.3,0,7);ctx.fill();
-    }
     if(ch){
-      const sp=sprite(ch,sz);
-      if(o.type==="tree"||o.type==="flower"){
-        // wind sway, pivoting at the trunk base
-        const sw=Math.sin(t/900+(x*13+y*7)%6.28)*.05;
-        ctx.save();
-        ctx.translate((x+.5)*TILE,(y+.92)*TILE);
-        ctx.rotate(sw);
-        ctx.drawImage(sp,-sp.lw/2,-sp.lw+TILE*.14,sp.lw,sp.lw);
+      if(o.type==="item"||o.type==="proj"||o.type==="decor"){
+        const sp=sprite(ch,sz), up=o.type==="item"?Math.sin(t/420+x*2+y)*1.4:0;
+        if(!bare)castShade(CC_SPRITES.name(ch),sz,sz,FEET,(x+.5)*TILE,(y+.5)*TILE+sz*(FEET-.5),.7);
+        ctx.drawImage(sp,(x+.5)*TILE-sp.lw/2,(y+.5)*TILE-sp.lw/2+up,sp.lw,sp.lw);
+      }else if(o.type==="flower"||o.type==="tree"){
+        // wind sway, pivoting at the foot
+        const fx=(x+.5)*TILE, fy=(y+standOf(o.type)[1])*TILE;
+        ctx.save();ctx.translate(fx,fy);ctx.rotate(Math.sin(t/900+(x*13+y*7)%6.28)*.05);ctx.translate(-fx,-fy);
+        standPic(ch,o.type,x,y,bare);
         ctx.restore();
+        if(air&&o.type==="flower")air.seen.flowers.push([x,y,liftOf(x,y)]);
       }else if(o.type==="gift"){
         const bob2=Math.sin(t/400+x)*2.5;
-        ctx.drawImage(sp,(x+.5)*TILE-sp.lw/2,(y+.5)*TILE-sp.lw/2+bob2,sp.lw,sp.lw);
+        ctx.save();ctx.translate(0,bob2);standPic(ch,"gift",x,y,bare);ctx.restore();
         ctx.globalAlpha=.35+.25*Math.sin(t/300+y);
         const gl=sprite("✨",TILE*.4);
         ctx.drawImage(gl,(x+.85)*TILE-gl.lw/2,(y+.1)*TILE,gl.lw,gl.lw);
         ctx.globalAlpha=1;
       }else{
-        ctx.drawImage(sp,(x+.5)*TILE-sp.lw/2,(y+.5)*TILE-sp.lw/2,sp.lw,sp.lw);
+        standPic(ch,o.type,x,y,bare);
+        if(air&&!bare){
+          if(o.type==="home"||o.type==="market")lightUp(o.type,o.type,x,y);
+          else if(o.type==="crystal")air.seen.lamps.push([(x+.5)*TILE,(y+.5)*TILE-liftOf(x,y),TILE*.75,.55,"150,190,255"]);
+        }
       }
       if(o.type==="crystal"&&Math.random()<.02)burst(x,y,"sparkle");
       if(o.type==="item"&&o.n>1){
         ctx.fillStyle="#fff";ctx.font="bold 11px sans-serif";ctx.textAlign="center";
         ctx.fillText("x"+o.n,(x+.5)*TILE+10,(y+.5)*TILE+12);
       }
+    }
+  }
+  /* A tree or a house on the row in front rises over the robot behind it:
+     put back over its feet, without its shade. */
+  function tallFront(r){
+    const fy=Math.round(r.ry)+1;if(fy>=H)return;
+    for(let x=Math.floor(r.rx);x<=Math.ceil(r.rx);x++){
+      const o=x>=0&&x<W?objects.get(key(x,fy)):null;
+      if(!o||!(o.type==="home"||o.type==="market"||o.type==="vill"||(o.type==="tree"&&o.stage>=2)))continue;
+      const L=liftOf(x,fy);if(L)ctx.translate(0,-L);
+      drawObj(o,x,fy,true);
+      if(L)ctx.translate(0,L);
     }
   }
   // roof layer — drawn above walls so buildings read as solid structures
@@ -369,6 +469,7 @@ function draw(t){
        feet at gy (CC_RIG.FOOT): rs is one rig unit in world px, hy is just
        above the antenna (or the hat) */
     const rs=TILE*CC_RIG.UNIT, gy=cy+TILE*CC_RIG.FOOT, hy0=gy-CC_RIG.tallOf(r.kind,r.hat)*rs;
+    if(air&&hr.night>.02)air.seen.lamps.push([cx,hy0+TILE*.1,TILE*.42,.7,"120,255,214"],[cx,cy+TILE*.05,TILE*.6,.3,"190,220,255"]);
     if(i===selRobot){
       ctx.save();
       const k=Math.sin(t/250);
@@ -411,6 +512,7 @@ function draw(t){
       look.noShadow=true;B.draw(ctx,P,cx+B.st.nx,gy+B.st.ny,rs,look);
       ctx.restore();
     }
+    tallFront(r);
     /* what floats over the head — the name, a speech bubble, a badge — rides
        up with a jump, or the jump hides behind its own name tag */
     const hy=hy0-Math.max(0,P.lift||0)*rs;
@@ -495,33 +597,18 @@ function draw(t){
     ctx.beginPath();ctx.arc(p.x,p.y,p.s,0,7);ctx.fill();
   }
   ctx.globalAlpha=1;
-  // drifting clouds + shadows
-  for(const c of clouds){
-    c.x+=c.v*lastDtSec;
-    if(c.x>W*TILE+300)c.x=-300;
-    if(c.x+260<cam.x-w/cam.scale||c.x-260>cam.x+w/cam.scale)continue;
-    ctx.fillStyle="rgba(0,0,0,.06)";
-    ctx.beginPath();ctx.ellipse(c.x+26,c.y+34,90*c.s,26*c.s,0,0,7);ctx.fill();
-    ctx.fillStyle="rgba(255,255,255,.4)";
-    ctx.beginPath();
-    ctx.ellipse(c.x,c.y,70*c.s,22*c.s,0,0,7);
-    ctx.ellipse(c.x-46*c.s,c.y+7,42*c.s,16*c.s,0,0,7);
-    ctx.ellipse(c.x+50*c.s,c.y+6,46*c.s,17*c.s,0,0,7);
-    ctx.fill();
-  }
-  // gentle day cycle + fireflies at dusk
-  const ph2=(simTime%180000)/180000;
-  const dusk=Math.max(0,-Math.sin(ph2*6.283));
-  if(dusk>.05){
-    for(let i=0;i<10;i++){
-      const fxp=tileHash(i*7+3,i*13+1), fyp=tileHash(i*11+5,i*3+9);
-      const fwx=(x0+fxp*(x1-x0))*TILE, fwy=(y0+fyp*(y1-y0))*TILE;
-      const fl=.5+.5*Math.sin(t/300+i*2.1);
-      ctx.globalAlpha=dusk*.5*fl;
-      ctx.fillStyle="#ffe9a0";
-      ctx.beginPath();ctx.arc(fwx+Math.sin(t/800+i)*14,fwy+Math.cos(t/1000+i)*10,2.4,0,7);ctx.fill();
-    }
-    ctx.globalAlpha=1;
+  /* the air over it all: the clouds' shade, what flies, then the light of
+     the hour with the lamps lit in it, and from high up the clouds (air.js) */
+  if(air){
+    air.cloudMove(clouds,lastDtSec);
+    air.cloudShades(ctx,clouds,view,hr.night);
+    air.butterflies(ctx,t,hr.night);
+    air.smoke(ctx,t);
+    air.gulls(ctx,view,t,lastDtSec,hr.night);
+    const m=ctx.getTransform();
+    ctx.setTransform(DPR,0,0,DPR,0,0);air.light(ctx,w,h,hr);ctx.setTransform(m);
+    air.lamps(ctx,t,hr.night,view);
+    air.cloudTops(ctx,clouds,view,cam.scale,hr.night);
   }
   // floating reward popups
   for(let i=pops.length-1;i>=0;i--){
@@ -544,11 +631,8 @@ function draw(t){
     }
     ctx.globalAlpha=1;
   }
-  // screen-space: day tint + confetti
+  // screen-space: confetti
   ctx.setTransform(DPR,0,0,DPR,0,0);
-  const warm=Math.max(0,Math.sin(ph2*6.283));
-  if(warm>.05){ctx.fillStyle="rgba(255,150,60,"+(warm*.06).toFixed(3)+")";ctx.fillRect(0,0,w,h);}
-  if(dusk>.05){ctx.fillStyle="rgba(50,50,140,"+(dusk*.08).toFixed(3)+")";ctx.fillRect(0,0,w,h);}
   for(let i=fx.length-1;i>=0;i--){
     const p=fx[i];p.t+=lastDtSec;
     if(p.t>=p.life){fx.splice(i,1);continue;}
@@ -813,19 +897,24 @@ function drawBoardBrick(g,px,py,cell,onPlan,no){
      hit it first. Too small to see is too small to draw. */
   if(s<2)return;
   const rad=Math.min(Math.max(4,cell*.15),s/2);
-  const grd=g.createLinearGradient(0,y,0,y+s);
-  grd.addColorStop(0,onPlan?"#e6bd7d":"#ff8fa0");grd.addColorStop(1,onPlan?"#b9793c":"#e23b57");
-  g.fillStyle="rgba(0,0,0,.18)";g.beginPath();g.ellipse(px+cell/2,y+s-2,s*.42,s*.12,0,0,7);g.fill();
-  g.fillStyle=grd;rr(g,x,y,s,s,rad);g.fill();
-  g.save();rr(g,x,y,s,s,rad);g.clip();
-  g.fillStyle="rgba(0,0,0,.25)";g.fillRect(x,y+s-Math.max(3,s*.16),s,Math.max(3,s*.16));
-  g.fillStyle="rgba(255,255,255,.4)";rr(g,x+3,y+3,s-6,Math.max(3,s*.11),2);g.fill();
-  g.strokeStyle="rgba(0,0,0,.12)";g.lineWidth=1.4;g.beginPath();g.moveTo(x,y+s*.5);g.lineTo(x+s,y+s*.5);g.stroke();
+  /* a block of wood with a top and a front, the way everything here is seen */
+  const C=onPlan?["#f3cf93","#dfae69","#c48646","#935a28"]:["#ffb0bc","#ff8094","#e2476a","#a8203f"];
+  const fh=s*.3;
+  g.fillStyle="rgba(24,34,10,.26)";g.beginPath();g.ellipse(px+cell/2+s*.09,y+s-1,s*.5,s*.13,.12,0,7);g.fill();
+  const grd=g.createLinearGradient(0,y+s-fh,0,y+s);
+  grd.addColorStop(0,C[2]);grd.addColorStop(1,C[3]);
+  g.fillStyle=grd;rr(g,x,y+rad*.4,s,s-rad*.4,rad);g.fill();
+  const top=g.createLinearGradient(x,y,x+s*.6,y+s);
+  top.addColorStop(0,C[0]);top.addColorStop(1,C[1]);
+  g.save();rr(g,x,y,s,s-fh,rad*.9);g.fillStyle=top;g.fill();g.clip();
+  g.strokeStyle=onPlan?"rgba(146,92,38,.3)":"rgba(150,20,50,.24)";g.lineWidth=Math.max(1,s*.03);g.beginPath();
+  g.moveTo(x,y+s*.24);g.bezierCurveTo(x+s*.3,y+s*.17,x+s*.6,y+s*.31,x+s,y+s*.22);
+  g.moveTo(x,y+s*.48);g.bezierCurveTo(x+s*.35,y+s*.42,x+s*.65,y+s*.55,x+s,y+s*.47);g.stroke();
+  g.fillStyle="rgba(255,255,255,.5)";g.fillRect(x,y,s,Math.max(1.4,s*.045));
   g.restore();
-  g.strokeStyle=onPlan?"rgba(120,70,25,.5)":"rgba(150,25,45,.5)";g.lineWidth=1.6;rr(g,x,y,s,s,rad);g.stroke();
   if(no!=null){
     g.font="900 "+Math.floor(cell*0.4)+"px Fredoka,sans-serif";g.textAlign="center";g.textBaseline="middle";
-    g.lineWidth=3;g.strokeStyle="rgba(0,0,0,.32)";g.strokeText(no,px+cell/2,y+s/2+1);
-    g.fillStyle="#fff";g.fillText(no,px+cell/2,y+s/2+1);
+    g.lineWidth=3;g.strokeStyle="rgba(0,0,0,.32)";g.strokeText(no,px+cell/2,y+(s-fh)/2+1);
+    g.fillStyle="#fff";g.fillText(no,px+cell/2,y+(s-fh)/2+1);
   }
 }

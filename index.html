@@ -43,12 +43,15 @@
   <link rel="stylesheet" href="./css/academy.css">
   <link rel="stylesheet" href="./css/power.css">
   <link rel="stylesheet" href="./css/daily.css">
+  <link rel="stylesheet" href="./css/art.css">
   <!-- last on purpose: the motion + material house rules answer for
        everything above them. See css/apple.css and CLAUDE.md. -->
   <link rel="stylesheet" href="./css/apple.css">
 </head>
 <body>
 <canvas id="game"></canvas>
+<!-- the sun over the world (css/art.css); air.js dims it at night -->
+<div id="sunlight" aria-hidden="true"></div>
 
 <div id="topbar">
   <!-- css/hud.css: one row. The level is a gold medallion (#lvlChip, a
@@ -460,15 +463,12 @@
 
 <!-- ============ SPLASH ============ -->
 <div id="splash">
-  <span class="floaty" style="left:8%;animation-duration:11s;animation-delay:0s">🧩</span>
-  <span class="floaty" style="left:22%;animation-duration:14s;animation-delay:3s">💎</span>
-  <span class="floaty" style="left:38%;animation-duration:12s;animation-delay:6s">🌳</span>
-  <span class="floaty" style="left:55%;animation-duration:16s;animation-delay:1s">⭐</span>
-  <span class="floaty" style="left:72%;animation-duration:13s;animation-delay:4s">🤖</span>
-  <span class="floaty" style="left:86%;animation-duration:15s;animation-delay:7s">🪙</span>
-  <div class="bot"><canvas id="splashBot" aria-hidden="true"></canvas></div>
+  <!-- the evening over the island (scene-art.js), and two clouds that drift across it -->
+  <canvas id="splashArt" aria-hidden="true"></canvas>
+  <i class="sp-cloud a" aria-hidden="true"></i><i class="sp-cloud b" aria-hidden="true"></i>
   <h1>CodeCraft</h1>
   <div class="tag">Program robots. Build your world.</div>
+  <div class="bot"><canvas id="splashBot" aria-hidden="true"></canvas></div>
   <!-- Play first. Signing in is optional and saves your world to an account,
        so it sits BELOW the button, not between the pitch and the game. -->
   <button id="playBtn">▶ Play</button>
@@ -533,6 +533,7 @@
 <script src="./js/game/wear-tutor.js"></script>
 <script src="./js/game/robot-rig.js"></script>
 <script src="./js/game/terrain.js"></script>
+<script src="./js/game/air.js"></script>
 <script src="./js/game/render.js"></script>
 <script src="./js/game/loop.js"></script>
 <script src="./js/game/moderation.js"></script>
@@ -546,6 +547,7 @@
 <script src="./js/game/island.js"></script>
 <script src="./js/game/qr.js"></script>
 <script src="./js/game/share.js"></script>
+<script src="./js/game/scene-art.js"></script>
 <script src="./js/game/hub.js"></script>
 <script src="./js/game/settings.js"></script>
 <script src="./js/game/nav.js"></script>

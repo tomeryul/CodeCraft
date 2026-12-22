@@ -35,7 +35,8 @@ function celebrate(icon,kicker,title,desc,cta,opts){
   }
   const old=document.getElementById("ccCele"); if(old)old.remove();
   const o=document.createElement("div");o.id="ccCele";
-  o.innerHTML='<div class="cc-card"><div class="cc-halo"><div class="cc-ic">'+icon+'</div></div>'+
+  o.innerHTML='<div class="cc-card"><div class="cc-halo"><i class="cc-rays" aria-hidden="true"></i>'+
+    '<canvas class="cc-bot" aria-hidden="true"></canvas><div class="cc-ic">'+icon+'</div></div>'+
     '<div class="cc-kick">'+kicker+'</div><div class="cc-title">'+title+'</div>'+
     '<div class="cc-desc">'+desc+'</div><button class="cc-cta">'+(cta||"Let\u2019s try it! 🚀")+'</button>'+
     (opts.alt?'<button class="cc-alt">'+opts.alt+'</button>':'')+'</div>';
@@ -49,6 +50,7 @@ function celebrate(icon,kicker,title,desc,cta,opts){
     o.appendChild(s);
   }
   document.body.appendChild(o);
+  party(o);
   let done=false;
   const close=why=>{
     if(done)return; done=true;
@@ -58,6 +60,38 @@ function celebrate(icon,kicker,title,desc,cta,opts){
   o.querySelector(".cc-cta").addEventListener("click",()=>close("cta"));
   const alt=o.querySelector(".cc-alt"); if(alt)alt.addEventListener("click",()=>close("alt"));
   o.addEventListener("click",e=>{if(e.target===o)close("away");});
+}
+/* The robot is who did it, so the robot is who celebrates: the player's
+   own, dressed as they dressed it, on a small green hill in the light. It
+   is drawn for as long as the card is up and not a frame longer; with
+   "reduce motion" on it is one still picture. */
+function party(o){
+  const cv=o.querySelector(".cc-bot"), R=window.CC_RIG;
+  if(!cv||!R)return;
+  let r=null;try{r=robots[selRobot]||robots[0];}catch(_){}
+  const W=220,H=176,d=Math.min(2.5,window.devicePixelRatio||1);
+  cv.width=W*d;cv.height=H*d;
+  const g=cv.getContext("2d"), t0=performance.now();
+  let still=false;try{still=matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(_){}
+  const col=r&&typeof safeColor==="function"?safeColor(r.color):"#ffb830";
+  const wear=r?{hat:r.hat,outfit:r.outfit,shoes:r.shoes}:{};
+  const kind=(typeof mgState!=="undefined"&&mgState)?"robo":(r&&r.kind)||"robo";
+  const draw=t=>{
+    g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);
+    let s=g.createLinearGradient(0,134,0,H-1);s.addColorStop(0,"#8fdc55");s.addColorStop(.5,"#58a943");s.addColorStop(1,"rgba(60,130,60,0)");
+    g.fillStyle=s;g.beginPath();g.ellipse(W/2,155,94,21,0,0,7);g.fill();
+    g.fillStyle="rgba(230,255,170,.6)";g.beginPath();g.ellipse(W/2-18,140,44,4.4,-.06,0,7);g.fill();
+    /* a cheer, then a breath, then again */
+    const c=t%3400, P=still?R.pose("wave",.5,600,{fs:0}):c<2000?R.pose("celebrate",c/2000,t,{fs:0}):R.pose("idle",0,t,{fs:0});
+    if(c>=2000||still)P.expr="happy";
+    R.drawStill(g,W/2,148,1.28,.3,col,P,{t,kind,wear,glow:false});
+  };
+  const frame=now=>{
+    if(!o.isConnected||o.classList.contains("out"))return;
+    draw(now-t0);
+    if(!still)requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
 }
 /* intercepts bigToast text; returns true if it showed an overlay instead */
 function maybeCelebrate(t){

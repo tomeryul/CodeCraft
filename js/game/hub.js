@@ -55,54 +55,54 @@ const PAGES={
    that was missing everywhere. */
 const GROUPS=[
   {name:"Play",tab:"play",tiles:[
-    {em:"🎓",name:"Academy",tag:"lessons",page:"academy",
+    {em:"🎓",art:"academy",name:"Academy",tag:"lessons",page:"academy",
      meta:()=>num(()=>academyDoneCount()+"/"+TUTS.length)},
     /* the lessons you type (pytrack.js): beside the Academy, the lessons you drag */
-    {em:"🐍",name:"Python",tag:"real code",page:"python",mode:"python",
+    {em:"🐍",art:"python",name:"Python",tag:"real code",page:"python",mode:"python",
      meta:()=>num(()=>pyTrackDone()+"/"+PY_TRACK.length)},
     /* the chapters as one road (island.js): the stops walked so far */
-    {em:"🏝️",name:"Island Path",tag:"3 a day",page:"puzzles",
+    {em:"🏝️",art:"puzzles",name:"Island Path",tag:"3 a day",page:"puzzles",
      meta:()=>num(()=>islMeta())},
     /* `mode`: a building of the village opens it (power.js PW_GATE). Until
        then the tile stays, quiet, and says which building — a tap explains
        instead of opening it. */
-    {em:"🏗️",name:"Build Projects",tag:"2D",page:"builds",mode:"builds",
+    {em:"🏗️",art:"builds",name:"Build Projects",tag:"2D",page:"builds",mode:"builds",
      meta:()=>num(()=>PROJECTS.filter(p=>player.projects[p.id]).length+"/"+PROJECTS.length)},
-    {em:"🔐",name:"Cyber Lab",tag:"security",page:"cyber",mode:"cyber",
+    {em:"🔐",art:"cyber",name:"Cyber Lab",tag:"security",page:"cyber",mode:"cyber",
      meta:()=>{const L=(window.CC_CYBER&&CC_CYBER.levels)||[];
        return L.length?(L.filter(l=>player.projects[l.id]).length+"/"+L.length):null;}},
-    {em:"🧊",name:"Tower Mode",tag:"3D",page:"tower",mode:"tower",
+    {em:"🧊",art:"tower",name:"Tower Mode",tag:"3D",page:"tower",mode:"tower",
      meta:()=>num(()=>TOWER_LEVELS.filter(l=>player.projects[l.id]).length+"/"+TOWER_LEVELS.length)},
-    {em:"🌍",name:"Community",tag:"2D + 3D",page:"community",mode:"community",
+    {em:"🌍",art:"community",name:"Community",tag:"2D + 3D",page:"community",mode:"community",
      show:()=>!has("ageOk")||ageOk()}
   ]},
   {name:"Create",tab:"create",tiles:[
     /* same rule as the Projects card: the creator resumes, so say so */
     /* a function, not a string: GROUPS is built once at load, so a fixed
        label here would answer "is there a draft?" before there ever is one */
-    {em:"✏️",name:()=>(window.mgHasDraft&&mgHasDraft())?"Continue my challenge":"New challenge",
+    {em:"✏️",art:"newlevel",name:()=>(window.mgHasDraft&&mgHasDraft())?"Continue my challenge":"New challenge",
      tag:"2D",mode:"create",go:()=>{hubClose();
        if(window.mgHasDraft&&mgHasDraft())mgResumeDraft(); else mgEnterCreator();}},
     /* opens the designer in 3D, the same as the Tower page's "Design a level"
        card — it opened the Tower page itself, so it and "Tower Mode" went to
        the same place */
-    {em:"📐",name:"New tower level",tag:"3D",mode:["create","tower"],go:()=>{hubClose();mgEnterCreator();if(window.t3SetMode)t3SetMode(true);}},
-    {em:"🛠️",name:"My Challenges",tag:"yours",page:"mine",mode:"create",
+    {em:"📐",art:"newtower",name:"New tower level",tag:"3D",mode:["create","tower"],go:()=>{hubClose();mgEnterCreator();if(window.t3SetMode)t3SetMode(true);}},
+    {em:"🛠️",art:"mine",name:"My Challenges",tag:"yours",page:"mine",mode:"create",
      meta:()=>num(()=>((player.myChallenges||[]).length||null)+"")},
-    {em:"📚",name:"My Functions",tag:"reusable",go:()=>{hubClose();openFuncLib();}},
-    {em:"📘",name:"How to design",tag:"guide",mode:"create",go:()=>{hubClose();openGuide();}}
+    {em:"📚",art:"functions",name:"My Functions",tag:"reusable",go:()=>{hubClose();openFuncLib();}},
+    {em:"📘",art:"guide",name:"How to design",tag:"guide",mode:"create",go:()=>{hubClose();openGuide();}}
   ]},
   {name:"Your world",tab:"me",tiles:[
-    {em:"🏘️",name:"Robot Village",tag:"the big goal",page:"village",
+    {em:"🏘️",art:"village",name:"Robot Village",tag:"the big goal",page:"village",
      meta:()=>num(()=>villageMeta())},
-    {em:"🛒",name:"Shop",tag:"robots & upgrades",go:()=>{hubClose();openShop();}},
-    {em:"🎩",name:"Style",tag:"dress your robots",go:()=>{hubClose();styleOpen();}},
-    {em:"⚙️",name:"Settings",tag:"sound & world",go:()=>{hubClose();openSettings();}},
+    {em:"🛒",art:"shop",name:"Shop",tag:"robots & upgrades",go:()=>{hubClose();openShop();}},
+    {em:"🎩",art:"style",name:"Style",tag:"dress your robots",go:()=>{hubClose();styleOpen();}},
+    {em:"⚙️",art:"settings",name:"Settings",tag:"sound & world",go:()=>{hubClose();openSettings();}},
     /* Market Orders and Quests were tiles here too. Both have a button of
        their own at the top of the world — the 📋 order and the ⚡ energy
        sheet, where today's tasks are — so the menu kept a second door to
        each (game-app-design §2, one way to each place). */
-    {em:"👤",name:"Account & save",tag:"sign in · export",page:"account"}
+    {em:"👤",art:"account",name:"Account & save",tag:"sign in · export",page:"account"}
   ]}
 ];
 
@@ -259,13 +259,18 @@ function hubRender(){
       el.appendChild(h);
     }
     const grid=document.createElement("div");grid.className="hub-grid";
+    const arts=[];
     for(const t of tiles){
       const shut=shutOf(t), gate=shut&&has("powerGateOf")?powerGateOf(shut):null;
       const m=shut?null:(t.meta?t.meta():null);
       const nm=(typeof t.name==="function")?t.name():t.name;
       const b=document.createElement("button");b.className="hub-tile"+(gate?" pw-shut":"");b.type="button";
       b.style.setProperty("--i",String(tileN++));  // its place in the stagger, see apple.css
-      b.innerHTML='<span class="ht-em">'+t.em+'</span>'+
+      /* the place itself, painted (scene-art.js), with its name over the foot
+         of the picture; a tile without a picture keeps its icon */
+      const art=t.art&&window.CC_SCENE&&CC_SCENE.has(t.art);
+      if(art)b.classList.add("ht-art");
+      b.innerHTML=(art?'<canvas class="ht-pic" aria-hidden="true"></canvas>':'<span class="ht-em">'+t.em+'</span>')+
         '<span class="ht-name">'+esc(nm)+'</span>'+
         (gate?'<span class="ht-foot"><i class="ht-tag">opens with</i><i class="ht-n">'+
             '<span aria-hidden="true">'+gate.em+'</span><span class="pw-vis">'+esc(gate.name)+'</span></i></span>':
@@ -277,8 +282,14 @@ function hubRender(){
         if(t.go)t.go(); else hubPage(t.page);
       });
       grid.appendChild(b);
+      if(art)arts.push([b.firstChild,t.art]);
     }
     el.appendChild(grid);
+    /* one width for all of them, read once: a tile is a tile */
+    if(arts.length){
+      const w=Math.max(120,arts[0][0].parentNode.clientWidth||170), h=Math.max(92,arts[0][0].parentNode.clientHeight||100);
+      for(const [c,n] of arts)CC_SCENE.paint(c,n,w,h);
+    }
   }
 }
 

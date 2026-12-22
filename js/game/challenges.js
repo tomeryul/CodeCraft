@@ -3126,6 +3126,36 @@ function mgSlab(cv,on){
   cv._slab=on;cv.classList.toggle("slab",on);
   cv._edgeH=null;           // the slab has no border; mgCanvasSize reads it again
 }
+/* The flag a level ends at: a pole in the turf and a cloth the wind is in.
+   (cx,cy) is the middle of its tile. */
+function mgFlag(g,cx,cy,cell,t){
+  const u=cell/48, x=cx-8*u, foot=cy+16*u, top=cy-19*u;
+  g.save();g.lineCap="round";
+  g.fillStyle="rgba(24,40,10,.24)";g.beginPath();g.ellipse(x+7*u,foot+.5*u,11*u,3.2*u,.2,0,7);g.fill();
+  g.fillStyle="#8d6a3e";g.beginPath();g.ellipse(x,foot,4.6*u,2.2*u,0,0,7);g.fill();
+  const pg=g.createLinearGradient(x-1.6*u,0,x+1.8*u,0);
+  pg.addColorStop(0,"#fff6e2");pg.addColorStop(.5,"#e3c89a");pg.addColorStop(1,"#a97e48");
+  g.strokeStyle=pg;g.lineWidth=3.2*u;g.beginPath();g.moveTo(x,foot);g.lineTo(x,top);g.stroke();
+  g.fillStyle="#ffd257";g.beginPath();g.arc(x,top-1*u,2.7*u,0,7);g.fill();
+  /* the cloth, in five strips so its folds can be lit and shaded */
+  const L=24*u, H=15*u, N=8, w=i=>Math.sin(t/260-i*.95)*(i/N)*2.6*u, calm=window.CC_LAND&&CC_LAND.calm();
+  const yy=i=>calm?Math.sin(i*.8)*(i/N)*1.6*u:w(i);
+  g.beginPath();g.moveTo(x+1.4*u,top+1.5*u);
+  for(let i=1;i<=N;i++)g.lineTo(x+1.4*u+L*i/N,top+1.5*u+yy(i)+H*.1*i/N);
+  g.lineTo(x+1.4*u+L*.78,top+1.5*u+H*.55+yy(N*.78));
+  for(let i=N;i>=0;i--)g.lineTo(x+1.4*u+L*i/N,top+1.5*u+H+yy(i)-H*.1*i/N);
+  g.closePath();
+  const fg=g.createLinearGradient(0,top,0,top+H*1.1);
+  fg.addColorStop(0,"#ff8595");fg.addColorStop(.5,"#ff5470");fg.addColorStop(1,"#d92f52");
+  g.fillStyle=fg;g.fill();
+  g.save();g.clip();
+  for(let i=0;i<N;i++){const k=calm?Math.sin(i*.8):Math.cos(t/260-i*.95);
+    g.fillStyle=k>0?"rgba(255,255,255,"+(k*.2).toFixed(3)+")":"rgba(110,0,40,"+(-k*.2).toFixed(3)+")";
+    g.fillRect(x+1.4*u+L*i/N,top-6*u,L/N+.6,H+14*u);}
+  g.restore();g.restore();
+}
+/* the ground of the board on screen, kept (mgDraw) */
+const mgTurf={k:"",c:null};
 function mgDraw(){
   if(!mgState||mgState.sim||!mgState.robot)return;   // a state with no board yet has nothing to draw
   if($("boardTab").style.display==="none")return; // board hidden — nothing to draw
@@ -3143,17 +3173,20 @@ function mgDraw(){
   const bp=new Set((p.cells||[]).map(c=>c[0]+"_"+c[1]));
   const GR=(typeof GRASS!=="undefined")?GRASS:["#79c34e","#71ba47","#7fc957"];
   const T=(typeof now!=="undefined"?now:Date.now());
-  // ---- HD grass, matching the open world (base tone + specks + flecks) ----
-  for(let y=0;y<p.gh;y++)for(let x=0;x<p.gw;x++){
-    const px=x*cell,py=y*cell;
-    g.fillStyle=GR[(x*31+y*17)%3];
-    g.fillRect(px,py,cell+1,cell+1);
-    const h1=mgHash(x,y),h2=mgHash(x*3+1,y),h3=mgHash(x,y*5+2);
-    g.fillStyle="rgba(38,96,24,.28)";
-    g.fillRect(px+h1*(cell-6)+2,py+h2*(cell-8)+2,2,5);
-    g.fillRect(px+h3*(cell-6)+2,py+h1*(cell-8)+2,2,4);
-    if(h2<.14){g.fillStyle="rgba(255,255,255,.5)";g.fillRect(px+h3*(cell-8)+3,py+h2*(cell-8)+3,3,3);}
+  /* ---- the ground, the open world's own grass (CC_LAND.turf). It never
+     changes while a level is open, so it is drawn once and copied ---- */
+  const gk=p.gw+"x"+p.gh+"@"+cell+"*"+dpr;
+  if(mgTurf.k!==gk){
+    const c=mgTurf.c||(mgTurf.c=document.createElement("canvas"));
+    c.width=Math.round(CW*dpr);c.height=Math.round(CH*dpr);
+    const q=c.getContext("2d");
+    for(let y=0;y<p.gh;y++)for(let x=0;x<p.gw;x++){
+      q.setTransform(dpr*cell/48,0,0,dpr*cell/48,x*cell*dpr,y*cell*dpr);
+      CC_LAND.turf(q,x,y,mgHash);
+    }
+    mgTurf.k=gk;
   }
+  g.drawImage(mgTurf.c,0,0,CW,CH);
   /* The board is a piece of the world's ground, lifted out: the same greens
      with nothing laid over them (it had a dark vignette, which the world
      never had, and the two grasses did not match), light along the edge
@@ -3168,8 +3201,9 @@ function mgDraw(){
   for(const c of (p.cells||[])){
     const k2=c[0]+"_"+c[1]; if(st.robot.bricks.has(k2))continue;
     const px=c[0]*cell,py=c[1]*cell;
-    g.fillStyle="rgba(255,214,107,.12)";rr(g,px+4,py+4,cell-8,cell-8,cell*.16);g.fill();
-    g.strokeStyle="rgba(255,214,107,.9)";g.lineWidth=2;g.setLineDash([6,5]);g.lineDashOffset=-T/60;
+    g.fillStyle="rgba(255,226,140,.24)";rr(g,px+4,py+4,cell-8,cell-8,cell*.16);g.fill();
+    g.strokeStyle="rgba(96,66,8,.28)";g.lineWidth=2;rr(g,px+4,py+5.2,cell-8,cell-8,cell*.16);g.stroke();
+    g.strokeStyle="#ffe08a";g.lineWidth=2.2;g.setLineDash([6,5]);g.lineDashOffset=-T/60;
     rr(g,px+4,py+4,cell-8,cell-8,cell*.16);g.stroke();g.setLineDash([]);g.lineDashOffset=0;
   }
   // ---- placed bricks (HD toy-bevel, like world builds) ----
@@ -3191,18 +3225,22 @@ function mgDraw(){
   }
   // ---- Academy props via HD emoji sprites (goal flag, trees, gems) ----
   const spr=(ch,gx,gy,frac,bob)=>{const s=sprite(ch,cell*frac);g.drawImage(s,gx*cell+cell/2-s.lw/2,gy*cell+cell/2-s.lw/2+(bob||0),s.lw,s.lw);};
+  /* the shade each throws, south-east like everything in the world */
+  const shade=(gx,gy,w,a)=>{const x=(gx+.5)*cell,y=(gy+1)*cell-cell*.13;
+    g.fillStyle="rgba(24,40,10,"+a+")";g.beginPath();g.ellipse(x+cell*.13,y,cell*w,cell*w*.34,.24,0,7);g.fill();};
   if(p.goal&&p.goalType==="reach"){
     const gx=p.goal[0],gy=p.goal[1],ccx=gx*cell+cell/2,ccy=gy*cell+cell/2;
-    const rg=g.createRadialGradient(ccx,ccy,2,ccx,ccy,cell*.5);
-    rg.addColorStop(0,"rgba(255,214,107,.5)");rg.addColorStop(1,"rgba(255,214,107,0)");
-    g.fillStyle=rg;g.fillRect(gx*cell,gy*cell,cell,cell);
-    spr("🚩",gx,gy,.72,Math.sin(T/400)*1.5);
+    const rg=g.createRadialGradient(ccx,ccy,2,ccx,ccy,cell*.62);
+    rg.addColorStop(0,"rgba(255,236,150,.85)");rg.addColorStop(.6,"rgba(255,226,120,.3)");rg.addColorStop(1,"rgba(255,226,120,0)");
+    g.fillStyle=rg;g.fillRect(gx*cell-cell*.12,gy*cell-cell*.12,cell*1.24,cell*1.24);
+    /* a ring that opens out from the flag: "here" */
+    const q=(T%2200)/2200;
+    if(!(window.CC_LAND&&CC_LAND.calm())){g.strokeStyle="rgba(255,240,170,"+(.7*(1-q)).toFixed(3)+")";g.lineWidth=2.4;
+      g.beginPath();g.ellipse(ccx,ccy+cell*.3,cell*(.12+.36*q),cell*(.05+.15*q),0,0,7);g.stroke();}
+    mgFlag(g,ccx,ccy,cell,T);
   }
-  if(st.robot.trees)for(const k of st.robot.trees){const q=k.split("_");
-    // little shadow + gentle wind sway, like world trees
-    g.fillStyle="rgba(0,0,0,.14)";g.beginPath();g.ellipse((+q[0])*cell+cell/2,(+q[1]+1)*cell-cell*.14,cell*.28,cell*.08,0,0,7);g.fill();
-    spr("🌳",+q[0],+q[1],.86,Math.sin(T/900+(+q[0]*3))*0);}
-  if(st.robot.items)for(const k of st.robot.items){const q=k.split("_");spr("💎",+q[0],+q[1],.6,Math.sin(T/300+(+q[0]))*2);}
+  if(st.robot.trees)for(const k of st.robot.trees){const q=k.split("_");shade(+q[0],+q[1],.36,.22);spr("🌳",+q[0],+q[1],.98,-cell*.05);}
+  if(st.robot.items)for(const k of st.robot.items){const q=k.split("_");shade(+q[0],+q[1],.2,.22);spr("💎",+q[0],+q[1],.66,Math.sin(T/300+(+q[0]))*2-cell*.04);}
   // ---- robot — the open-world look ----
   const rb=st.robot;
   /* the board robot wears what the player's own robot wears, so a hat you

@@ -41,9 +41,18 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     window.__hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
     window.__near = (a, b, t) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) <= (t == null ? 6 : t);
     window.__watery = c => c[2] > c[0] + 40 && c[2] > 180;
-    /* a tile carries a blade of grass or a speck here and there: its tone is
-       what two of three samples agree on */
-    window.__tone = (x, y, want, spots) => spots.filter(o => __near(__at(x * TILE + o[0], y * TILE + o[1] - CC_LAND.lift(x, y)), want, 4)).length >= 2;
+    /* a tile carries tufts, a flower or a speck here and there (v271): its
+       tone is what most of a spread of samples agree on, read where the tile
+       is drawn (its top stands lifted by its tier's height) */
+    const SPOTS = []; for (const oy of [6, 13, 20, 27, 34, 41]) for (const ox of [5, 14, 24, 34, 43]) SPOTS.push([ox, oy]);
+    window.__own = (x, y, rows) => {
+      const got = SPOTS.filter(o => !rows || (o[1] >= rows[0] && o[1] <= rows[1])).map(o => __at(x * TILE + o[0], y * TILE + o[1] - CC_LAND.lift(x, y)));
+      let best = null, n = 0;
+      for (const c of got) { const k = got.filter(d => __near(c, d, 6)).length; if (k > n) { n = k; best = c; } }
+      return { c: best, share: n / got.length };
+    };
+    /* the greens: a meadow leans a little lighter or deeper from place to place, so a green is near one of the three, never exactly it */
+    window.__green = (x, y, rows) => { const o = __own(x, y, rows), w = __hex(GRASS[(x * 31 + y * 17) % 3]); return o.share > .5 && __near(o.c, w, 48) && o.c[1] > o.c[0] + 30 && o.c[1] > o.c[2] + 50; };
     /* a tile with nothing higher or lower anywhere round it: no face, no shade, no lip reaches it */
     window.__calm = (x, y) => { const t = CC_LAND.tier(x, y); for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (CC_LAND.tier(x + dx, y + dy) !== t) return false; return true; };
     /* every tile that fits a description, well inside the map */
@@ -53,19 +62,28 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   console.log('▶ the grid a child counts on is untouched');
   const G = await pg.evaluate(() => {
     const inner = __find((x, y) => __lv(x, y) === 2 && __calm(x, y)).slice(0, 400);
-    let wrong = 0;
-    /* five spots, three to agree: a tile has two blades of grass on it, and one tile in four hundred had both under the samples.
-       Read where the tile is drawn: its top stands lifted by its tier's height. */
-    window.__tone = (x, y, want, spots) => spots.filter(o => __near(__at(x * TILE + o[0], y * TILE + o[1] - CC_LAND.lift(x, y)), want, 4)).length * 2 > spots.length;
-    for (const [x, y] of inner) if (!__tone(x, y, __hex(GRASS[(x * 31 + y * 17) % 3]), [[5, 5], [43, 6], [24, 44], [12, 30], [36, 20]])) wrong++;
+    let wrong = 0, pairs = 0, flat = 0;
+    const lum = c => c[0] + c[1] + c[2];
+    for (const [x, y] of inner) {
+      if (!__green(x, y)) { wrong++; continue; }
+      /* what is counted is the EDGE between two tiles: the one that is the lighter green is the lighter, and by enough to see */
+      if (__lv(x + 1, y) !== 2 || !__calm(x + 1, y)) continue;
+      const wa = lum(__hex(GRASS[(x * 31 + y * 17) % 3])), wb = lum(__hex(GRASS[((x + 1) * 31 + y * 17) % 3]));
+      if (Math.abs(wa - wb) < 12) continue;
+      pairs++;
+      const d = lum(__own(x, y).c) - lum(__own(x + 1, y).c);
+      if (Math.sign(d) !== Math.sign(wa - wb) || Math.abs(d) < 8) flat++;
+    }
     const rock = __find((x, y) => __lv(x, y) === 3 && __calm(x, y)).slice(0, 200);
     let wrongR = 0;
     for (const [x, y] of rock) {
-      if (!__tone(x, y, __hex(ROCKC[(x * 31 + y * 17) % 3]), [[5, 5], [43, 5], [24, 44]])) wrongR++;
+      const o = __own(x, y);
+      if (o.share < .4 || !__near(o.c, __hex(ROCKC[(x * 31 + y * 17) % 3]), 24)) wrongR++;
     }
-    return { grass: inner.length, wrong, rock: rock.length, wrongR };
+    return { grass: inner.length, wrong, pairs, flat, rock: rock.length, wrongR };
   });
   ck('every grass tile inside the plateau is still its own one of the three greens (' + G.grass + ' tiles)', G.grass > 200 && G.wrong === 0, G);
+  ck('and the edge between two of them can be seen, so the tiles can be counted (' + G.pairs + ' edges)', G.pairs > 100 && G.flat === 0, G);
   ck('and every rock tile its own grey', G.rock > 50 && G.wrongR === 0, G);
 
   console.log('▶ a coast is a curve, not a staircase');
@@ -102,15 +120,15 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     out.banks = banks.length;
     /* the face shows under the lifted top, down to where the sand begins: its foot is soil */
     out.face = banks.filter(([x, y]) => isAny(__at(x * TILE + 24, y * TILE + 46), [soil, soilLow])).length;
-    out.top = banks.filter(([x, y]) => __tone(x, y, __hex(GRASS[(x * 31 + y * 17) % 3]), [[8, 26], [24, 28], [40, 26]])).length;
+    out.top = banks.filter(([x, y]) => __green(x, y, [13, 34])).length;
     /* the top is the tile whole, lifted: its own green from its first row to its last */
     const open = banks.filter(([x, y]) => [-1, 0, 1].every(d => CC_LAND.tier(x + d, y - 1) <= 2));   // nothing higher behind it to shade it
     out.open = open.length;
-    out.whole = open.filter(([x, y]) => __tone(x, y, __hex(GRASS[(x * 31 + y * 17) % 3]), [[8, 6], [24, 40], [40, 6]])).length;
+    out.whole = open.filter(([x, y]) => __green(x, y, [6, 13]) && __green(x, y, [27, 34])).length;
     /* the north side of a plateau shows no face: you are looking down on it */
     const norths = __find((x, y) => CC_LAND.tier(x, y) === 2 && __lv(x, y - 1) === 1 && CC_LAND.tier(x - 1, y) === 2 && CC_LAND.tier(x + 1, y) === 2);
     out.norths = norths.length;
-    out.flat = norths.filter(([x, y]) => __tone(x, y, __hex(GRASS[(x * 31 + y * 17) % 3]), [[8, 6], [24, 7], [40, 6]])).length;
+    out.flat = norths.filter(([x, y]) => __green(x, y, [6, 13])).length;
     /* rock above the ground south of it stands on stone, all the way down */
     const crags = __find((x, y) => __lv(x, y) === 3 && CC_LAND.tier(x, y + 1) < CC_LAND.tier(x, y) && __lv(x - 1, y) === 3 && __lv(x + 1, y) === 3 && CC_LAND.tier(x - 1, y) === CC_LAND.tier(x, y) && CC_LAND.tier(x + 1, y) === CC_LAND.tier(x, y));
     out.crags = crags.length;
@@ -218,9 +236,9 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   const E = await pg.evaluate(async () => {
     const out = {};
     const wait = ms => new Promise(r => setTimeout(r, ms));
-    /* one still frame: no tint of the hour, no clouds, the robots far away */
+    /* one still frame: no light of the hour, no clouds, the robots far away */
     for (const r of robots) { r.x = r.rx = 40; r.y = r.ry = 40; }
-    clouds.forEach(c => { c.y = -1e5; });
+    CC_AIR.on = false;
     const st = simTime; simTime = 0;
     follow = false; camAim = null; cam.scale = 1; cam.x = W * TILE * .5; cam.y = H * TILE;
     draw(performance.now());
@@ -232,7 +250,9 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     /* the tiles across the view */
     const xs = []; for (let x = 0; x < W; x++) if ((x * TILE - cam.x) * cam.scale + VW / 2 >= 0 && ((x + 1) * TILE - cam.x) * cam.scale + VW / 2 <= VW) xs.push(x);
     out.across = xs.length;
-    out.sameDeep = __near(sea, __hex('#3f9fd8'), 0);
+    /* the map's own open water, read off the ground itself */
+    const o = __find((x, y) => { for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (__lv(x + dx, y + dy) !== 0) return false; return true; })[0];
+    out.sameDeep = __near(sea, __at(o[0] * TILE + 24, o[1] * TILE + 24), 4);
     /* open sea three tiles past the edge: the map's own deep water (beside a ripple, not on one) */
     const far = [];
     for (const x of xs) far.push(px(x * TILE + 3, (H + 3) * TILE + 30));
@@ -243,10 +263,12 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     const lum = c => c[0] + c[1] + c[2];
     out.shallow = beach.filter(x => { const c = px(x * TILE + 3, H * TILE + 6); return __watery(c) && lum(c) > lum(sea) + 30; }).length;
     out.deepOff = beach.filter(x => __near(px(x * TILE + 3, H * TILE + 44), sea, 8)).length;
-    /* and the sea has its ripples too */
-    let rip = 0;
-    for (const x of xs) for (let i = 0; i < TILE; i += 2) { const c = px(x * TILE + 24, (H + 3) * TILE + i); if (lum(c) > lum(sea) + 5) { rip++; break; } }
-    out.rip = rip;
+    /* and the sea has its glints too: the same water over the same view, the air on and off */
+    const strip = () => { const y0 = Math.round((((H + 2) * TILE - cam.y) * cam.scale + VH / 2) * DPR); return ctx.getImageData(0, y0, ctx.canvas.width, Math.round(TILE * 3 * DPR)).data; };
+    const flat = strip(); CC_AIR.on = true; clouds.forEach(c => { c.y = -1e5; });
+    draw(performance.now()); const lit = strip(); let rip = 0;
+    for (let i = 0; i < flat.length; i += 4) if (lum([lit[i], lit[i + 1], lit[i + 2]]) > lum([flat[i], flat[i + 1], flat[i + 2]]) + 30) rip++;
+    out.rip = rip; CC_AIR.on = false;
     /* the strips past the edge are small and kept: one row of tiles each */
     out.strips = seaStrips.size;
     out.thin = [...seaStrips.values()].every(c => Math.min(c.width, c.height) === TILE * 2);
@@ -255,7 +277,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   });
   ck('past the map is the map\'s own deep water, not a blue of its own', E.sameDeep && E.far === E.farN, E);
   ck('a beach at the edge has its shallows past it, then the deep (' + E.beach + ' tiles of beach)', E.beach > 3 && E.shallow === E.beach && E.deepOff === E.beach, E);
-  ck('the sea past the map ripples like the water on it', E.across >= 6 && E.rip === E.across, E);
+  ck('the sea past the map glints like the water on it', E.across >= 6 && E.rip > 200, E);
   ck('what is baked for it is a ring one tile wide, not whole chunks', E.strips >= 1 && E.thin, E);
 
   console.log('▶ hills: the seed\'s own height, few and broad, and every step gentle');
@@ -306,12 +328,12 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 
   console.log('▶ water has depth');
   const Wt = await pg.evaluate(() => {
-    const deep = __hex('#3f9fd8');
+    const deep = __hex(CC_LAND.SEA);
     const out = {};
     /* open water: water all round, two tiles deep */
     const open = __find((x, y) => { for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (__lv(x + dx, y + dy) !== 0) return false; return true; }).slice(0, 150);
     out.open = open.length;
-    out.deep = open.filter(([x, y]) => __near(__at(x * TILE + 24, y * TILE + 24), deep, 4)).length;
+    out.deep = open.filter(([x, y]) => { const o = __own(x, y); return o.share > .6 && __near(o.c, deep, 6); }).length;   // a fold of light is painted on some
     /* a water tile with land straight north of it: lighter against the shore, darker further out */
     const shore = __find((x, y) => __lv(x, y) === 0 && __lv(x, y - 1) >= 1 && __lv(x - 1, y) === 0 && __lv(x + 1, y) === 0 && __lv(x, y + 1) === 0 && __lv(x - 1, y - 1) >= 1 && __lv(x + 1, y - 1) >= 1);
     out.shore = shore.length;
@@ -320,11 +342,11 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     /* sand is darker where it is wet: right at the water, against a few pixels up the beach */
     const beach = __find((x, y) => __lv(x, y) === 1 && __lv(x, y + 1) === 0 && __lv(x - 1, y) >= 1 && __lv(x + 1, y) >= 1);
     out.beach = beach.length;
-    out.wet = beach.filter(([x, y]) => lum(__at(x * TILE + 24, y * TILE + 45)) < lum(__at(x * TILE + 24, y * TILE + 34)) - 15).length;
+    out.wet = beach.filter(([x, y]) => [12, 24, 36].filter(o => lum(__at(x * TILE + o, y * TILE + 45)) < lum(__at(x * TILE + o, y * TILE + 34)) - 15).length >= 2).length;
     return out;
   });
   ck('open water is the deep blue (' + Wt.open + ' tiles)', Wt.open > 30 && Wt.deep === Wt.open, Wt);
-  ck('against a shore it steps down in two lighter bands (' + Wt.shore + ' tiles)', Wt.shore > 5 && Wt.steps === Wt.shore, Wt);
+  ck('against a shore it is light and runs down to the deep (' + Wt.shore + ' tiles)', Wt.shore > 5 && Wt.steps === Wt.shore, Wt);
   ck('and the sand is darker where it is wet', Wt.beach > 3 && Wt.wet === Wt.beach, Wt);
 
   console.log('▶ one step at a time');

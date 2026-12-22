@@ -142,52 +142,90 @@
     g.lineTo(x,y+a);     if(a)g.arcTo(x,y,x+a,y,a);
     g.closePath();
   }
-  // nb = {n,e,s,w} — true where the masonry continues into the next cell
+  /* A wall is a thing with a top and a front. Looked at the way the world is,
+     from the south and above: its top is pale stone in the sun, and where
+     nothing stands south of it the front shows, coursed, darker toward its
+     foot. The top is the wall's height up the tile, never past it — a tile
+     is still a tile. nb = {n,e,s,w}: true where the masonry goes on. */
+  const FACE=.4;
   function drawWall(g,px,py,cell,nb){
     nb=nb||{};
-    const m=Math.max(1,cell*.03), rad=Math.max(3,cell*.16);
-    const x=px+(nb.w?0:m), y=py+(nb.n?0:m);
-    const w=cell-(nb.w?0:m)-(nb.e?0:m), h=cell-(nb.n?0:m)-(nb.s?0:m);
-    const r=[(nb.n||nb.w)?0:rad,(nb.n||nb.e)?0:rad,(nb.s||nb.e)?0:rad,(nb.s||nb.w)?0:rad];
-    const grd=g.createLinearGradient(0,y,0,y+h);
-    grd.addColorStop(0,"#9aa2ad");grd.addColorStop(.55,"#79828e");grd.addColorStop(1,"#5b6470");
-    if(!nb.s){g.fillStyle="rgba(0,0,0,.22)";path4(g,x+1.5,y+3,w,h,r);g.fill();}
-    g.fillStyle=grd;path4(g,x,y,w,h,r);g.fill();
-    g.save();path4(g,x,y,w,h,r);g.clip();
-    // three courses of stone; the joint offset is derived from the cell's grid
-    // position so neighbouring cells stagger instead of repeating identically
-    const rows=3, rh=h/rows, gx=Math.round(px/cell), gy=Math.round(py/cell);
-    g.strokeStyle="rgba(30,36,44,.42)";g.lineWidth=Math.max(1,cell*.03);g.lineCap="butt";
-    for(let i=1;i<rows;i++){g.beginPath();g.moveTo(x,y+i*rh);g.lineTo(x+w,y+i*rh);g.stroke();}
-    for(let i=0;i<rows;i++){
-      const odd=((i+gy*rows+gx)&1);
-      const j1=px+(odd?cell*.5:cell*.02), j2=j1+cell*.5;
-      if(j1>x+1&&j1<x+w-1){g.beginPath();g.moveTo(j1,y+i*rh);g.lineTo(j1,y+(i+1)*rh);g.stroke();}
-      if(j2>x+1&&j2<x+w-1){g.beginPath();g.moveTo(j2,y+i*rh);g.lineTo(j2,y+(i+1)*rh);g.stroke();}
+    const m=Math.max(1,cell*.03), rad=Math.max(3,cell*.15);
+    const x=px+(nb.w?0:m), y=py+(nb.n?0:m), w=cell-(nb.w?0:m)-(nb.e?0:m), h=cell-(nb.n?0:m)-(nb.s?0:m);
+    const gx=Math.round(px/cell), gy=Math.round(py/cell), fh=nb.s?0:h*FACE, th=h-fh;
+    const lr=nb.s||nb.w?0:rad*.7, rr2=nb.s||nb.e?0:rad*.7;
+    g.save();
+    if(fh){
+      const yf=y+th-rad*.6, H=fh+rad*.6;
+      path4(g,x,yf,w,H,[0,0,rr2,lr]);
+      const fg=g.createLinearGradient(0,y+th,0,y+h);
+      fg.addColorStop(0,"#8c93a6");fg.addColorStop(.6,"#737a90");fg.addColorStop(1,"#565c74");
+      g.fillStyle=fg;g.fill();
+      g.save();g.clip();
+      /* two courses, each stone a shade of its own; the joints come from the
+         cell's place on the board, so neighbours never repeat */
+      const ch=fh/2;
+      for(let r=0;r<2;r++)for(let i=-1;i<3;i++){
+        const off=((r+gy+gx)&1)?.25:0, bx=px+(i*.5+off)*cell, n=((gx*7+gy*13+r*5+i*3)&3);
+        g.fillStyle=n===0?"rgba(255,255,255,.1)":n===1?"rgba(20,24,50,.1)":"rgba(255,255,255,.03)";
+        rr(g,bx+cell*.02,y+th+r*ch+cell*.025,cell*.46,ch-cell*.04,cell*.04);g.fill();
+      }
+      g.strokeStyle="rgba(38,42,66,.36)";g.lineWidth=Math.max(1,cell*.026);g.beginPath();
+      g.moveTo(x,y+th+ch);g.lineTo(x+w,y+th+ch);
+      for(let r=0;r<2;r++)for(let i=0;i<3;i++){const jx=px+(i*.5+(((r+gy+gx)&1)?.25:0))*cell;if(jx>x+2&&jx<x+w-2){g.moveTo(jx,y+th+r*ch);g.lineTo(jx,y+th+(r+1)*ch);}}
+      g.stroke();
+      const sg=g.createLinearGradient(0,y+th,0,y+th+fh*.4);    // the shade under the coping
+      sg.addColorStop(0,"rgba(24,26,52,.42)");sg.addColorStop(1,"rgba(24,26,52,0)");
+      g.fillStyle=sg;g.fillRect(x,y+th,w,fh*.4);
+      g.restore();
     }
-    if(!nb.n){g.fillStyle="rgba(255,255,255,.3)";g.fillRect(x,y,w,Math.max(2,cell*.08));}
-    if(!nb.s){g.fillStyle="rgba(0,0,0,.26)";g.fillRect(x,y+h-Math.max(2,cell*.13),w,Math.max(2,cell*.13));}
+    /* the top */
+    const a=(nb.n||nb.w)?0:rad, b=(nb.n||nb.e)?0:rad, c=(nb.s||nb.e)?0:rad*.55, d=(nb.s||nb.w)?0:rad*.55;
+    path4(g,x,y,w,th,[a,b,c,d]);
+    g.fillStyle=((gx+gy)&1)?"#c9cedb":"#c2c7d6";g.fill();
+    g.clip();
+    g.fillStyle="rgba(255,255,255,.34)";
+    if(!nb.n)g.fillRect(x,y,w,Math.max(1.6,cell*.05));
+    if(!nb.w)g.fillRect(x,y,Math.max(1.6,cell*.045),th);
+    g.fillStyle="rgba(60,66,96,.2)";
+    if(!nb.s)g.fillRect(x,y+th-Math.max(1.6,cell*.045),w,Math.max(1.6,cell*.045));
+    if(!nb.e)g.fillRect(x+w-Math.max(1.4,cell*.04),y,Math.max(1.4,cell*.04),th);
+    /* one flagstone's edge and a fleck or two: worn, not blank */
+    const k=((gx*37+gy*61)%17)/17;
+    g.strokeStyle="rgba(84,90,122,.24)";g.lineWidth=Math.max(1,cell*.022);g.beginPath();
+    if(k<.5){g.moveTo(px+cell*(.3+k*.6),y);g.lineTo(px+cell*(.3+k*.6),y+th);}
+    else{g.moveTo(x,y+th*k);g.lineTo(x+w,y+th*k);}
+    g.stroke();
+    g.fillStyle="rgba(84,90,122,.22)";g.beginPath();g.ellipse(px+cell*(.2+k*.5),y+th*.62,cell*.05,cell*.03,0,0,7);g.fill();
+    if(k>.72){g.fillStyle="rgba(116,176,74,.7)";g.beginPath();g.ellipse(px+cell*.2,y+th-cell*.03,cell*.13,cell*.05,0,0,7);g.fill();}
     g.restore();
-    g.strokeStyle="rgba(35,42,52,.5)";g.lineWidth=1.4;path4(g,x,y,w,h,r);g.stroke();
   }
+  /* A hole in the turf: the far side of it shows its soil, the near side is
+     under the edge you are looking over, and it goes down into the dark. */
   function drawPit(g,px,py,cell,filled){
-    const m=Math.max(2,cell*0.06), x=px+m, y=py+m, s=cell-2*m, rad=Math.max(4,cell*.2);
+    const m=Math.max(2,cell*0.06), x=px+m, y=py+m, s=cell-2*m, rad=Math.max(4,cell*.24);
     if(filled){
       // filled in — just a soft rim so you can still see it WAS a gap
-      g.strokeStyle="rgba(40,30,20,.4)";g.lineWidth=Math.max(2,cell*.05);
+      g.strokeStyle="rgba(70,44,18,.45)";g.lineWidth=Math.max(2,cell*.05);
       g.setLineDash([]);rr(g,x,y,s,s,rad);g.stroke();
       return;
     }
-    const cx=px+cell/2, cy=py+cell/2;
-    const rg=g.createRadialGradient(cx,cy-s*.06,s*.08,cx,cy,s*.58);
-    rg.addColorStop(0,"#0a0d12");rg.addColorStop(.72,"#181f29");rg.addColorStop(1,"#2b3542");
-    g.fillStyle=rg;rr(g,x,y,s,s,rad);g.fill();
-    g.save();rr(g,x,y,s,s,rad);g.clip();
-    // light catches the near (bottom) lip, the far lip stays dark
-    g.fillStyle="rgba(255,255,255,.16)";g.fillRect(x,y+s-Math.max(2,s*.1),s,Math.max(2,s*.1));
-    g.fillStyle="rgba(0,0,0,.4)";g.fillRect(x,y,s,Math.max(2,s*.12));
+    g.save();
+    g.fillStyle="rgba(214,246,150,.5)";rr(g,x-1,y+1.8,s+2,s+1,rad);g.fill();    // the lit near lip
+    rr(g,x,y,s,s,rad);g.fillStyle="#120d16";g.fill();g.clip();
+    const sg=g.createLinearGradient(0,y,0,y+s*.62);
+    sg.addColorStop(0,"#b27d48");sg.addColorStop(.28,"#8d6033");sg.addColorStop(.62,"#4a3020");sg.addColorStop(1,"#120d16");
+    g.fillStyle=sg;g.beginPath();g.moveTo(x,y);g.lineTo(x+s,y);g.lineTo(x+s,y+s*.5);
+    g.quadraticCurveTo(x+s*.5,y+s*.74,x,y+s*.5);g.closePath();g.fill();
+    g.strokeStyle="rgba(60,36,14,.4)";g.lineWidth=Math.max(1,cell*.025);g.beginPath();
+    g.moveTo(x,y+s*.2);g.quadraticCurveTo(x+s*.5,y+s*.27,x+s,y+s*.19);g.stroke();
+    g.fillStyle="#cf9c62";
+    for(const [a,b,r] of [[.22,.13,.035],[.66,.11,.045],[.46,.31,.03],[.83,.3,.03]]){g.beginPath();g.ellipse(x+s*a,y+s*b,s*r*1.3,s*r,0,0,7);g.fill();}
+    g.fillStyle="#5aa636";                                    // turf hanging over the far edge
+    g.beginPath();g.moveTo(x,y);
+    for(let i=0;i<6;i++)g.quadraticCurveTo(x+s*(i+.5)/6,y+s*(i&1?.1:.15),x+s*(i+1)/6,y+s*.03);
+    g.lineTo(x+s,y);g.closePath();g.fill();
     g.restore();
-    g.strokeStyle="rgba(20,26,34,.7)";g.lineWidth=1.6;rr(g,x,y,s,s,rad);g.stroke();
   }
   const colOf=i=>COL[(i-1+COL.length)%COL.length]||COL[0];
   // the colour's number, top-left, so key/door and plate/gate pairings still
@@ -202,7 +240,10 @@
   function drawKey(g,px,py,cell,colIdx){
     const c=colOf(colIdx), cx=px+cell/2, cy=py+cell/2, u=cell/100;
     g.save();
-    g.fillStyle="rgba(0,0,0,.18)";g.beginPath();g.arc(cx,cy,cell*.4,0,7);g.fill();
+    g.fillStyle="rgba(24,40,10,.26)";g.beginPath();g.ellipse(cx+cell*.05,cy+cell*.3,cell*.26,cell*.08,.2,0,7);g.fill();
+    const hg=g.createRadialGradient(cx,cy,1,cx,cy,cell*.46);
+    hg.addColorStop(0,"rgba(255,255,255,.5)");hg.addColorStop(1,"rgba(255,255,255,0)");
+    g.fillStyle=hg;g.fillRect(px,py,cell,cell);
     g.translate(cx,cy);g.rotate(-Math.PI/4);
     g.lineCap="round";
     g.shadowColor=c;g.shadowBlur=cell*.18;
@@ -213,7 +254,8 @@
     g.lineWidth=Math.max(1.6,u*7);
     g.beginPath();g.moveTo(u*21,0);g.lineTo(u*21,u*11);g.stroke(); // teeth
     g.beginPath();g.moveTo(u*30,0);g.lineTo(u*30,u*8);g.stroke();
-    g.fillStyle="rgba(0,0,0,.45)";g.beginPath();g.arc(-u*16,0,Math.max(1,u*4.5),0,7);g.fill();
+    g.strokeStyle="rgba(255,255,255,.65)";g.lineWidth=Math.max(1,u*2.4);   // the light along it
+    g.beginPath();g.arc(-u*16,0,u*12,2.6,4.6);g.moveTo(-u*2,-u*1.6);g.lineTo(u*27,-u*1.6);g.stroke();
     g.restore();
     colTag(g,px,py,cell,colIdx,c);
   }
@@ -355,6 +397,11 @@
     const joins=k=>{const t=rs.tiles.get(k);return !!(t&&(t.t==="wall"||t.t==="door"));};
     const nbOf=(gx,gy)=>({n:joins(gx+"_"+(gy-1)),e:joins((gx+1)+"_"+gy),
                           s:joins(gx+"_"+(gy+1)),w:joins((gx-1)+"_"+gy)});
+    /* the shade the masonry throws on the grass south-east of it, as one
+       shape, before any of it is drawn */
+    g.fillStyle="rgba(24,40,12,.24)";g.beginPath();
+    for(const k of rs.tiles.keys())if(joins(k)){const q=k.split("_");g.rect(+q[0]*cell+cell*.13,+q[1]*cell+cell*.2,cell,cell*.9);}
+    g.fill();
     for(const [k,t] of rs.tiles){
       const q=k.split("_"), gx=+q[0], gy=+q[1], px=gx*cell, py=gy*cell;
       const n=(t.a|0)||1;

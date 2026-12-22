@@ -135,6 +135,29 @@ function renderSplashAuth(){
 });
 $("playBtn").addEventListener("click",()=>enterGame(true));
 
+/* The picture behind it (scene-art.js): painted once for this screen, with
+   its hilltop under the robot's feet wherever the layout has put them —
+   and again only when that moves, by a turn of the phone or by the small
+   print arriving under Play. */
+(function splashArt(){
+  const sp=$("splash"), cv=$("splashArt"), bot=$("splashBot");
+  if(!sp||!cv||!bot||!window.CC_SCENE)return;
+  let was="";
+  const paint=()=>{
+    if(sp.classList.contains("hide"))return;
+    const w=sp.clientWidth, h=Math.max(sp.clientHeight,sp.scrollHeight);
+    const foot=bot.getBoundingClientRect().bottom-sp.getBoundingClientRect().top+sp.scrollTop-12*bot.clientHeight/190;
+    const k=[w,h,Math.round(foot)].join();
+    if(k===was||w<10)return;was=k;
+    cv.style.height=h+"px";
+    CC_SCENE.title(cv,w,h,foot);
+  };
+  paint();
+  if(window.ResizeObserver){const ro=new ResizeObserver(paint);ro.observe(sp);for(const id of ["splashAuth","splashStatus"])if($(id))ro.observe($(id));}
+  addEventListener("resize",paint);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(paint);
+})();
+
 /* The splash's robot is the game's own, drawn by the rig and waving hello.
    The CSS mascot it replaces was the old robot, so the first thing a
    player saw was a robot they would never meet. It is drawn only while
@@ -143,7 +166,7 @@ $("playBtn").addEventListener("click",()=>enterGame(true));
    has paid for animating after it was gone before (test/perf.js). */
 (function splashBot(){
   const cv=$("splashBot"); if(!cv||!window.CC_RIG)return;
-  const W=180, H=160, d=Math.min(2,window.devicePixelRatio||1);
+  const W=220, H=190, d=Math.min(2,window.devicePixelRatio||1);
   cv.width=W*d; cv.height=H*d;
   const g=cv.getContext("2d"), t0=performance.now();
   const frame=now=>{
@@ -156,7 +179,7 @@ $("playBtn").addEventListener("click",()=>enterGame(true));
       /* a wave, then a breath, over and over */
       const t=now-t0, cyc=t%3600, P=cyc<1600?CC_RIG.pose("wave",cyc/1600,t,{fs:0}):CC_RIG.pose("idle",0,t,{fs:0});
       g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);
-      CC_RIG.drawStill(g,W/2,H-14,1.5,.25,"#ffb830",P,{t});
+      CC_RIG.drawStill(g,W/2,H-12,1.72,.25,"#ffb830",P,{t});
     }
     requestAnimationFrame(frame);
   };

@@ -175,6 +175,7 @@ async function open(he) {
     window.setInterval = origSI; await wait(350);
     const w1 = $('mgCanvas').getBoundingClientRect();
     out.won = { text: $('mgStars').textContent, lit: $('mgStars').querySelectorAll('.star.on').length };
+    out.moved = [w0, w1].map(w => [w.top, w.width, w.height].map(Math.round).join());
     out.same = Math.abs(w0.width - w1.width) < 1 && Math.abs(w0.height - w1.height) < 1 && Math.abs(w0.top - w1.top) < 1;
     /* the board is fitted with the line already there: the same size as a
        fit made from scratch a moment later */

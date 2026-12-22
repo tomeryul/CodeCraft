@@ -1,0 +1,117 @@
+/* =====================================================================
+   The painted look (v271): the pictures of js/game/scene-art.js and what
+   stands behind a level. Loads just before apple.css, which still wins.
+   ---------------------------------------------------------------------
+   One sun, north-west, the same as the map's. Nothing in here blurs what
+   is behind it, and nothing animates but a transform.
+   ===================================================================== */
+
+/* ---- the menu's tiles: a place, with its name on it ---- */
+.hub-tile.ht-art{position:relative;overflow:hidden;min-height:108px;padding:10px 12px;justify-content:flex-end;
+  background:#2c2257;border-color:rgba(255,255,255,.14);isolation:isolate;
+  box-shadow:0 3px 0 rgba(10,6,30,.35);}
+.ht-pic{position:absolute;inset:0;width:100%;height:100%;z-index:-2;display:block;}
+/* the name is read on the tile's own dark, which rises out of the picture */
+.hub-tile.ht-art::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(33,24,68,0) 46%,rgba(33,24,68,.78) 68%,#211844 86%);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.28);border-radius:inherit;}
+.hub-tile.ht-art .ht-name{margin-top:0;color:#fff;text-shadow:0 1px 3px rgba(20,12,50,.8);}
+.hub-tile.ht-art .ht-foot{margin-top:0;padding-top:3px;width:100%;}
+.hub-tile.ht-art .ht-tag{color:#c9bff0;}
+.hub-tile.ht-art:active{background:#2c2257;}
+/* one that a building has not opened yet: the same place, before the light is on */
+.hub-tile.ht-art.pw-shut{border-style:solid;border-color:var(--hair);}
+.hub-tile.ht-art.pw-shut .ht-pic{filter:grayscale(.85) brightness(.5);}
+.hub-tile.ht-art.pw-shut .ht-name{opacity:.8;}
+@media (max-width:359px){
+  .hub-tile.ht-art{flex-direction:column;align-items:flex-start;gap:0;}
+  .hub-tile.ht-art .ht-name{flex:0 0 auto;}
+  .hub-tile.ht-art .ht-tag{display:inline;}
+}
+
+/* ---- the title screen ---- */
+#splash{background:#2c2468;animation:none;}
+#splashArt{position:absolute;top:0;left:0;width:100%;height:100%;z-index:0;display:block;}
+/* the name in the evening sky, the robots on their hill, Play in front of them */
+#splash{justify-content:flex-start;padding-bottom:max(calc(var(--sab) + 16px),9vh);}
+#splash h1{margin:clamp(56px,13vh,150px) 0 0;background:linear-gradient(180deg,#fff3c4 8%,#ffd257 46%,#ff9f4a 92%);
+  -webkit-background-clip:text;background-clip:text;}
+#splash .tag{color:#f3ebff;margin:4px 0 auto;padding-bottom:12px;}
+#splash .bot{animation:none;}
+#splash .bot canvas{width:220px;height:190px;margin-bottom:6px;}
+.sp-cloud{position:absolute;z-index:0;left:0;width:150px;height:46px;pointer-events:none;opacity:.5;
+  background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 46'%3E%3Cg fill='%23ffd9d2'%3E%3Cellipse cx='74' cy='34' rx='70' ry='10'/%3E%3Cellipse cx='58' cy='24' rx='30' ry='14'/%3E%3Cellipse cx='92' cy='20' rx='26' ry='16'/%3E%3C/g%3E%3C/svg%3E");
+  animation:spDrift 70s linear infinite;}
+.sp-cloud.a{top:30%;}
+.sp-cloud.b{top:40%;width:104px;height:32px;opacity:.36;animation-duration:96s;animation-delay:-52s;}
+.sp-cloud.a{animation-delay:-20s;}
+@keyframes spDrift{from{transform:translateX(-170px)}to{transform:translateX(calc(100vw + 20px))}}
+/* the age question is asked in front of the same evening: the title and
+   the button wait behind it, not showing through */
+#agegate{background:linear-gradient(180deg,rgba(38,24,94,.35),rgba(38,24,94,.8) 26%,rgba(34,22,84,.84) 70%,rgba(30,20,74,.6));}
+#agegate.open ~ #splash > :is(h1,.tag,.bot,button,#splashStatus,#splashAuth){visibility:hidden;}
+
+/* ---- the card of a win: the robot in the sun, what was won beside it ---- */
+#ccCele{background:radial-gradient(75% 46% at 50% 36%,#7552d6,#34227a 48%,#160e36);}
+.cc-halo{width:220px;height:176px;margin:0 auto 10px;}
+.cc-halo::before{display:none;}
+.cc-bot{position:absolute;inset:0;width:220px;height:176px;display:block;}
+.cc-rays{position:absolute;left:50%;top:52%;width:560px;height:560px;margin:-280px 0 0 -280px;border-radius:50%;pointer-events:none;
+  background:repeating-conic-gradient(rgba(255,224,130,.2) 0 11deg,rgba(255,224,130,0) 11deg 24deg);
+  -webkit-mask-image:radial-gradient(circle,#000 8%,rgba(0,0,0,.5) 34%,transparent 66%);
+  mask-image:radial-gradient(circle,#000 8%,rgba(0,0,0,.5) 34%,transparent 66%);
+  animation:haloSpin 60s linear infinite;}
+.cc-ic{position:absolute;right:14px;bottom:4px;width:62px;height:62px;font-size:30px;
+  background:radial-gradient(circle at 36% 26%,#6a53c4,#2f2360);border:3px solid #ffd257;
+  box-shadow:0 5px 14px rgba(14,6,44,.5),inset 0 1.5px 0 rgba(255,255,255,.3);}
+.cc-title{text-shadow:none;}
+
+/* ---- behind a level: the evening sky its island floats in ---- */
+#editor.acad #boardTab{
+  background:
+    radial-gradient(58% 46% at 50% 58%,rgba(186,160,255,.42),rgba(150,120,240,.12) 60%,rgba(150,120,240,0) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 300' preserveAspectRatio='none'%3E%3Cg fill='%23fff' opacity='.09'%3E%3Cellipse cx='40' cy='262' rx='120' ry='26'/%3E%3Cellipse cx='20' cy='242' rx='54' ry='26'/%3E%3Cellipse cx='92' cy='246' rx='40' ry='22'/%3E%3Cellipse cx='350' cy='276' rx='130' ry='24'/%3E%3Cellipse cx='330' cy='256' rx='46' ry='24'/%3E%3Cellipse cx='384' cy='250' rx='44' ry='28'/%3E%3Cellipse cx='200' cy='296' rx='170' ry='20'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='28' cy='120' r='1.1' opacity='.5'/%3E%3Ccircle cx='66' cy='176' r='.8' opacity='.4'/%3E%3Ccircle cx='362' cy='110' r='1.2' opacity='.5'/%3E%3Ccircle cx='338' cy='168' r='.8' opacity='.4'/%3E%3Ccircle cx='12' cy='60' r='.9' opacity='.4'/%3E%3Ccircle cx='378' cy='44' r='.9' opacity='.4'/%3E%3Ccircle cx='190' cy='18' r='.8' opacity='.35'/%3E%3C/g%3E%3C/svg%3E") center bottom/100% 100% no-repeat,
+    linear-gradient(180deg,#2a2058,#3d3083 46%,#5b49ac);
+  /* and on behind the desk's round corners */
+  box-shadow:0 20px 0 #6a59b3;}
+#editor.acad #mgSay{box-shadow:0 6px 16px rgba(18,8,54,.32);}
+
+/* ---- the Island Path: land painted under the road ---- */
+#projList .isl-reg{background:linear-gradient(180deg,#4db8e6,#2f93d6 40%,#2479bf);}
+#projList .isl-map.painted{background:none;box-shadow:none;}
+#projList .isl-land{position:absolute;left:-12px;top:-12px;width:calc(100% + 24px);height:calc(100% + 24px);display:block;}
+#projList .isl-sand{stroke-width:19;opacity:1;filter:none;}
+#projList .isl-stop{box-shadow:0 4px 0 rgba(20,12,50,.5),0 7px 12px rgba(20,30,40,.28);}
+#projList .isl-stop.later{background:linear-gradient(180deg,#54439a,#382a72);border-color:#a79bdc;color:#fff;}
+#projList .isl-stop.done{background:linear-gradient(180deg,#5fe07e,#2fb152);border-color:#fff;box-shadow:0 4px 0 #1f7a3a,0 7px 12px rgba(20,30,40,.28);}
+#projList .isl-stop.now{background:radial-gradient(circle at 40% 28%,#6a53c4,#2b2050);
+  box-shadow:0 0 0 7px rgba(255,226,120,.45),0 7px 0 7px rgba(150,96,10,.28);}
+#projList .isl-tag{box-shadow:0 5px 14px rgba(14,20,40,.34);}
+
+/* ---- rows: the picture's tile is a lit violet stone, not a hole ---- */
+.pcard .pico,.shopitem .em{background:linear-gradient(160deg,#5a489f,#352a6e 70%);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.2),inset 0 -2px 0 rgba(12,6,40,.28);}
+.shopitem .em.em-bot{width:66px;height:66px;border-radius:14px;overflow:hidden;background:none;box-shadow:0 2px 0 rgba(10,6,30,.4);}
+.shopitem .em.em-bot canvas{width:66px;height:66px;}
+
+/* ---- the stage a robot is dressed on ---- */
+#styleBody .st-prev{border-color:rgba(255,255,255,.14);
+  background:
+    radial-gradient(46% 11% at 50% 71%,#a084f2 0,#7a5fd6 62%,#5b43b0 64%,#5b43b0 82%,transparent 84%),
+    linear-gradient(100deg,transparent 30%,rgba(255,244,200,.12) 38%,rgba(255,244,200,.05) 52%,transparent 54%),
+    linear-gradient(-100deg,transparent 30%,rgba(255,244,200,.12) 38%,rgba(255,244,200,.05) 52%,transparent 54%),
+    linear-gradient(180deg,#5a45ae,#33277a 72%,#2b2068);}
+
+/* ---- a page: a little light falls on its top edge ---- */
+.sheet{background-image:radial-gradient(130% 240px at 50% -40px,rgba(134,104,240,.3),rgba(134,104,240,0));background-size:100% 200px;background-repeat:no-repeat;}
+.me-card{background-image:linear-gradient(120deg,#6a4fc8,#4a3796 58%,#3a2b7c);border-color:rgba(255,255,255,.2);}
+#splash .sp-priv a,#splash .sp-welcome{color:#efe6ff;}
+/* a region still shut keeps its own colours, in the shade: it is a place to
+   want, and grey said only "no" */
+#projList .isl-reg.shut .isl-map{filter:saturate(.72) brightness(.74);}
+
+/* ---- the sun over the world (air.js says how strong) ---- */
+#sunlight{position:fixed;left:0;top:0;width:100%;height:var(--vh,100lvh);pointer-events:none;
+  background:
+    radial-gradient(153% 77% at -10% -8%,rgba(255,244,190,.34) 4%,rgba(255,240,180,.15) 38%,rgba(255,240,180,0) 64%),
+    radial-gradient(77% 67% at 50% 50%,rgba(16,40,92,0) 52%,rgba(16,40,92,.24) 100%);}
