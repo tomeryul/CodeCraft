@@ -75,10 +75,21 @@ const INK={
   shade:"rgba(54,38,14,.17)",
   /* one sun, high in the north-west: a face is lit from above, its foot
      is in shadow, and a terrace throws its shade south and east */
-  cast:"rgba(40,30,12,.38)", lit:"rgba(255,255,255,.32)",
+  cast:"rgba(40,30,12,.38)", lit:"rgba(255,255,255,.32)", foot:"rgba(24,66,16,.34)",
   soilLine:"rgba(92,56,24,.45)", soilDark:"#7d5530", soilTop:"#c99560",
   stoneLine:"rgba(52,52,70,.5)", stoneDark:"#5c5c72", stoneTop:"#9d9db2"
 };
+
+/* A hill is grass on grass. In the meadow's own three greens its northern and
+   western sides were one thin light line across a lawn — "from one side it
+   looks fine, from the other it is a weird strip in the middle" (the owner,
+   v273). So its top is its own three greens, sunlit, the same step apart as
+   the meadow's (a child still counts them); the rest of what says "higher"
+   on every side of it is in rise(). */
+const HILLG=["#93d055","#8bc84d","#9bd75e"];
+/* the green a tile is painted: what anything that stands in for the ground
+   for a moment (render.js) has to ask for too */
+function green(x,y){return (tier(x,y)===3?HILLG:GRASS)[(x*31+y*17)%3];}
 
 /* The water from the shore out: [how far off the coast this colour still
    reaches, the colour]. It is painted from the far end in, each a stroke of
@@ -225,19 +236,20 @@ function area(inside,x0,y0,x1,y1,ox,oy,lift,r,rc,edgeOnly,hang){
 }
 /* The edge of that area as a line — only the sides that face lower ground,
    with the same rounding — moved `d` pixels outward (inward if negative).
+   `which` leaves out the tiles it says no to.
    Each side is its own stroke; round caps join them. With `hang`, the
    inward corners a face hangs under are square, as in area(), and a line
    stops that far short of one (half its width), so its round cap ends
    where the face ends instead of poking over the tile beside it. */
 const SIDES=[[1,0,0,-1],[0,1,1,0],[-1,0,0,1],[0,-1,-1,0]];   // along x,y · outward x,y — N,E,S,W
-function edge(inside,x0,y0,x1,y1,ox,oy,d,R,RC,sides,hang){
+function edge(inside,x0,y0,x1,y1,ox,oy,d,R,RC,sides,hang,which){
   if(R==null)R=CUT;
   if(RC==null)RC=FILL;
   if(sides==null)sides=15;              // N E S W, one bit each from the left
   const p=new Path2D();
   let any=false;
   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
-    if(!inside(x,y))continue;
+    if(!inside(x,y)||(which&&!which(x,y)))continue;
     const px=x*T-ox, py=y*T-oy;
     for(let k=0;k<4;k++){
       const ax=SIDES[k][0], ay=SIDES[k][1], qx=SIDES[k][2], qy=SIDES[k][3];
@@ -486,7 +498,7 @@ function paintTile(g,x,y,px,py){
     }else if(h4<.07)pebble(g,px+12+h3*24,py+36,2.8+h1*1.6,"#8d8fa2","#c9ccda");
     return;
   }
-  g.fillStyle=GRASS[(x*31+y*17)%3];
+  g.fillStyle=green(x,y);
   g.fillRect(px,py,T+1,T+1);
   if(!toneN)makeTone();
   /* the patch it is in, corner by corner so it runs on into the next tile */
@@ -508,6 +520,32 @@ function paintTile(g,x,y,px,py){
       bloom(g,px+7+u*34,py+7+w*34,u<.2?"#ffffff":col,1.5+w*.6);
     }
   }else if(h2>.975)pebble(g,px+10+h1*28,py+12+h3*26,2.2+h4*1.2,"#a5a99a","#dfe2d2");
+}
+/* Grass growing out over a terrace's northern, eastern and western sides:
+   short tongues, like the longer ones that hang over its southern bank.
+   Never round a corner — the rim alone turns those. */
+function fringe(inside,a,b,c,d,ox,oy,which){
+  const p=new Path2D();let any=false;
+  for(let y=b;y<=d;y++)for(let x=a;x<=c;x++){
+    if(!inside(x,y)||!which(x,y))continue;
+    const px=x*T-ox, py=y*T-oy;
+    for(const k of [0,1,3]){
+      const ax=k===0?1:0, ay=1-ax, qx=SIDES[k][2], qy=SIDES[k][3];
+      if(inside(x+qx,y+qy))continue;
+      const sx=px+(k===1?T:0), sy=py;
+      const from=inside(x-ax,y-ay)?(inside(x-ax+qx,y-ay+qy)?RC:0):R;
+      const to=T-(inside(x+ax,y+ay)?(inside(x+ax+qx,y+ay+qy)?RC:0):R);
+      const at=(u,v)=>[sx+ax*u+qx*v,sy+ay*u+qy*v];
+      for(let i=0,u=from;u<to-2;i++){
+        const h=tileHash(x*13+i*3+k,y*17+i), w=Math.min(to-u,4.4+h*4.4), l=.8+tileHash(x*7+i,y*31+i*5+k)*2.6;
+        any=true;
+        p.moveTo(...at(u,-1));p.lineTo(...at(u+w,-1));p.lineTo(...at(u+w,0));
+        p.quadraticCurveTo(...at(u+w*.92,l),...at(u+w*.5,l));p.quadraticCurveTo(...at(u+w*.08,l),...at(u,0));p.closePath();
+        u+=w;
+      }
+    }
+  }
+  return any?p:null;
 }
 /* One tier, standing on the one below it: first the shade it throws on
    the lower ground, then the face it stands on, then its top, lifted. */
@@ -538,6 +576,30 @@ function rise(g,t,a,b,c,d,ox,oy){
     g.translate(-FAR,-lo);
     g.fillStyle="#000";g.fill(sh);
     g.restore();
+  }
+  /* A hill is as green as what it stands on, so its cast shade alone left
+     its north and west with nothing: the grass at its foot is a little
+     darker all the way round, which is what tells the eye which of two
+     lawns is the lower one. */
+  const hill=t===3?(x,y)=>!rocky(x,y):null;
+  if(hill){
+    const p=new Path2D();let any=false;
+    for(let y=b;y<=d;y++)for(let x=a;x<=c;x++){
+      if(!inside(x,y)||!hill(x,y))continue;
+      const e=inside(x+1,y), s=inside(x,y+1), n=inside(x,y-1), w=inside(x-1,y);
+      if(e&&s&&n&&w)continue;
+      any=true;
+      const px=x*T-ox, py=y*T-oy;
+      rrect(p,px,py,px+T,py+T,(!n&&!w)?R:0,(!n&&!e)?R:0,(!s&&!e)?R:0,(!s&&!w)?R:0);
+    }
+    if(any){
+      const k=g.getTransform().a||1, FAR=4000;
+      g.save();
+      g.shadowColor=INK.foot;g.shadowBlur=14*k;g.shadowOffsetX=FAR*k;g.shadowOffsetY=0;
+      g.translate(-FAR,-hi);
+      g.fillStyle="#000";g.fill(p);
+      g.restore();
+    }
   }
   /* 2. the face: soil under grass, stone under rock. Lit along its top,
      layered, darker at its foot. */
@@ -596,15 +658,23 @@ function rise(g,t,a,b,c,d,ox,oy){
   }
   /* 3. the top, lifted */
   g.save();g.translate(0,-hi);
-  terrace(g,inside,a,b,c,d,ox,oy,0,R,RC,(x,y)=>rocky(x,y)?ROCKC[0]:GRASS[0],(x,y,px,py)=>paintTile(g,x,y,px,py),HANG);
+  terrace(g,inside,a,b,c,d,ox,oy,0,R,RC,(x,y)=>rocky(x,y)?ROCKC[0]:(t===3?HILLG:GRASS)[0],(x,y,px,py)=>paintTile(g,x,y,px,py),HANG);
   if(t===2)homePath(g,ox,oy);
   /* its edges in the sun: lit where it faces north and west, a darker rim
      where it ends above its face, so it reads as a thing with an edge and
      not a colour that stops */
-  const litE=edge(inside,a,b,c,d,ox,oy,-1.4,R,RC,0b1001,HANG&&1.2);
+  const litE=edge(inside,a,b,c,d,ox,oy,-1.4,R,RC,0b1001,HANG&&1.2,hill&&rocky);
   if(litE){g.strokeStyle=INK.lit;g.lineWidth=2.4;g.stroke(litE);}
   const dark=edge(inside,a,b,c,d,ox,oy,-1.2,R,RC,0b0010,HANG&&1.3);
   if(dark){g.strokeStyle=t<4?INK.turf:"rgba(30,36,40,.3)";g.lineWidth=2.6;g.stroke(dark);}
+  /* a hill's other three sides end in the same turf as its southern one: a
+     darker rim with grass growing out over it, not a pale ruled line */
+  if(hill){
+    const rim=edge(inside,a,b,c,d,ox,oy,-1.2,R,RC,0b1101,HANG&&1.3,hill);
+    if(rim){g.strokeStyle=INK.turf;g.lineWidth=2.6;g.stroke(rim);}
+    const fr=fringe(inside,a,b,c,d,ox,oy,hill);
+    if(fr){g.fillStyle=INK.turf;g.fill(fr);}
+  }
   /* the turf hangs over its bank in tongues of its own green, longer and
      shorter, so the edge is grass and not a ruled line. Never by a corner:
      where the face ends square (HANG) the last few pixels stay bare. */
@@ -684,7 +754,7 @@ function calm(){
   return calmIs;
 }
 
-window.CC_LAND={turf,bake,bakeBox,foam,calm,level:lv,tier,lift,hills:true,SEA:INK.deep,reset(){coasts.clear();tiers=null;toneN=bloomN=null;},
+window.CC_LAND={turf,green,bake,bakeBox,foam,calm,level:lv,tier,lift,hills:true,SEA:INK.deep,reset(){coasts.clear();tiers=null;toneN=bloomN=null;},
   /* for the suite: the shapes themselves */
   _area:area,_edge:edge,R,RC,TIER_H,TIER_HILLS};
 })();

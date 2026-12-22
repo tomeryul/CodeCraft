@@ -52,7 +52,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
       return { c: best, share: n / got.length };
     };
     /* the greens: a meadow leans a little lighter or deeper from place to place, so a green is near one of the three, never exactly it */
-    window.__green = (x, y, rows) => { const o = __own(x, y, rows), w = __hex(GRASS[(x * 31 + y * 17) % 3]); return o.share > .5 && __near(o.c, w, 48) && o.c[1] > o.c[0] + 30 && o.c[1] > o.c[2] + 50; };
+    window.__green = (x, y, rows) => { const o = __own(x, y, rows), w = __hex(CC_LAND.green(x, y)); return o.share > .5 && __near(o.c, w, 48) && o.c[1] > o.c[0] + 30 && o.c[1] > o.c[2] + 50; };
     /* a tile with nothing higher or lower anywhere round it: no face, no shade, no lip reaches it */
     window.__calm = (x, y) => { const t = CC_LAND.tier(x, y); for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (CC_LAND.tier(x + dx, y + dy) !== t) return false; return true; };
     /* every tile that fits a description, well inside the map */
@@ -68,7 +68,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
       if (!__green(x, y)) { wrong++; continue; }
       /* what is counted is the EDGE between two tiles: the one that is the lighter green is the lighter, and by enough to see */
       if (__lv(x + 1, y) !== 2 || !__calm(x + 1, y)) continue;
-      const wa = lum(__hex(GRASS[(x * 31 + y * 17) % 3])), wb = lum(__hex(GRASS[((x + 1) * 31 + y * 17) % 3]));
+      const wa = lum(__hex(CC_LAND.green(x, y))), wb = lum(__hex(CC_LAND.green(x + 1, y)));
       if (Math.abs(wa - wb) < 12) continue;
       pairs++;
       const d = lum(__own(x, y).c) - lum(__own(x + 1, y).c);
@@ -330,6 +330,37 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ck('no face is taller than 24px and nothing stands higher than 34px (' + HL.tallest + ', ' + HL.highest + ')', HL.tallest <= 24 && HL.highest <= 34 && HL.tallest >= 20, HL);
   ck('only where every tile round it is at least its own kind, so the land still comes down a step at a time', HL.badHill === 0 && HL.rules, HL);
   ck('never in the meadow round home, and the rules\' terrain is untouched', HL.home === 0 && HL.same, HL);
+  /* v273: a hill in the meadow's own green had a cliff on its south and, on its
+     north and west, one pale line across a lawn: "from one side it looks fine,
+     from the other it is a weird strip in the middle". Now every side says it. */
+  const HS = await pg.evaluate(() => {
+    const keep = seed, out = {}; seed = 17586; buildTerrain(); chunks.clear(); CC_LAND.reset();
+    const lum = c => c[0] + c[1] + c[2], t = CC_LAND.tier, hi = CC_LAND.lift;
+    for (const [name, ax, ay, qx, qy] of [['north', 1, 0, 0, -1], ['west', 0, 1, -1, 0], ['east', 0, 1, 1, 0], ['south', 1, 0, 0, 1]]) {
+      const o = out[name] = { n: 0, top: 0, rim: 0, pale: 0, where: null };
+      const S = __find((x, y) => t(x, y) === 3 && [-1, 0, 1].every(i => t(x + ax * i, y + ay * i) === 3 && t(x + qx + ax * i, y + qy + ay * i) === 2 && t(x + 2 * qx + ax * i, y + 2 * qy + ay * i) === 2));
+      for (const [x, y] of S) {
+        o.n++;
+        /* across the edge at its middle: from the hill's top (v < 0) to the low ground (v > 0) */
+        const ex = (x + .5 + qx / 2) * TILE, ey = (y + .5 + qy / 2) * TILE - hi(x, y), foot = qy === 1 ? 12 : 0;
+        const at = (u, v) => __at(ex + ax * u + qx * v, ey + ay * u + qy * v);
+        /* the hill's own green against the meadow's, in what the seed says each tile is */
+        const a = __own(x, y).c, b = __own(x + 2 * qx, y + 2 * qy).c;
+        if (a[0] - __hex(CC_LAND.green(x, y))[0] > -20 && a[0] - b[0] >= 8) o.top++; else o.where = o.where || [x, y, a, b];
+        const mid = (v, k) => { const L = [-16, -8, 0, 8, 16].map(u => lum(at(u, v))).sort((p, q) => p - q); return L[k == null ? 2 : k]; };
+        const in1 = mid(-9), low = mid(foot + 24);
+        let dark = 1e9, light = 0;
+        for (let v = -5; v <= 5; v++) { const m = mid(v); dark = Math.min(dark, m); light = Math.max(light, m); }
+        if (dark < Math.min(in1, low) - 20) o.rim++; else o.where = o.where || [x, y, dark, in1, low];
+        if (light > Math.max(in1, low) + 20) { o.pale++; o.where = o.where || [x, y, light, in1, low]; }
+      }
+    }
+    seed = keep; buildTerrain(); genObjects(); chunks.clear(); CC_LAND.reset();
+    return out;
+  });
+  const sides = Object.entries(HS);
+  ck('a hill is its own, sunnier green, so it is told from the meadow on every side', sides.every(([, o]) => o.n >= 8 && o.top >= o.n * .95), HS);
+  ck('and its edge is a darker rim of turf all round, never a pale line across a lawn', sides.every(([, o]) => o.rim >= o.n * .95 && o.pale === 0), HS);
 
   console.log('▶ water has depth');
   const Wt = await pg.evaluate(() => {
