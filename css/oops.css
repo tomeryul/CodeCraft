@@ -1,0 +1,38 @@
+/* =====================================================================
+   "The game got stuck" (js/game/oops.js)
+   ---------------------------------------------------------------------
+   The one card for a game that broke and stayed broken. A dialog, the
+   shape of 📤 Send to a friend: it needs an answer and has one that helps,
+   Restart, the green pill of every card (css/apple.css). It appears and
+   settles; nobody threw it. Solid fill, so reduced transparency has
+   nothing to take away.
+   It stands over everything a child can be looking at, the splash (100),
+   the age gate (120) and the language switch (130) included, because any
+   of them may be what is stuck.
+   ===================================================================== */
+#oops{position:fixed;inset:0;z-index:140;display:flex;align-items:center;justify-content:center;
+  padding:calc(var(--sat,0px) + 16px) 16px calc(var(--sab,0px) + 16px);
+  background:rgba(8,5,20,.72);opacity:0;transition:opacity var(--dur-move) var(--ease-settle);}
+#oops.on{opacity:1;}
+#oops .oo-card{width:100%;max-width:340px;max-height:100%;overflow-y:auto;
+  display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;
+  padding:18px 20px;border-radius:var(--r-sheet);color:var(--ink);
+  background:var(--panel);border:1px solid var(--hair);box-shadow:0 24px 60px rgba(0,0,0,.55);
+  transform:translateY(14px) scale(.97);transition:transform var(--dur-move) var(--ease-settle);}
+#oops.on .oo-card{transform:none;}
+#oops .oo-bot{display:block;width:150px;height:128px;}
+#oops .oo-title{font-size:var(--fs-xl);font-weight:var(--fw-bold);line-height:1.2;}
+#oops .oo-say p{margin:0;font-size:var(--fs-md);font-weight:var(--fw-regular);color:var(--ink2);line-height:1.45;}
+/* the page's own rule for this waits for <html lang="he">, which a game
+   that never started may not have reached */
+#oops[lang="he"] .oo-card *{unicode-bidi:plaintext;}
+#oops .oo-btns{display:flex;flex-direction:column;gap:8px;width:100%;margin-top:8px;}
+#oops .oo-btns button{width:100%;min-height:50px;padding:0 16px;border-radius:999px;
+  font-family:inherit;font-size:var(--fs-md);font-weight:var(--fw-bold);}
+#oops .oo-later{background:rgba(255,255,255,.08);color:var(--ink);border:1px solid var(--hair);}
+#oops .oo-btns button:active{transform:scale(.98);transition:transform var(--dur-quick) var(--ease-settle);}
+
+@media (prefers-contrast:more){
+  #oops .oo-card{border-color:rgba(255,255,255,.6);}
+  #oops{background:rgba(4,2,12,.85);}
+}

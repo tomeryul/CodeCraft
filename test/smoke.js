@@ -155,7 +155,7 @@ async function ev(expr) {
   console.log("▶ boot");
   await call("Page.navigate", { url: GAME_URL });
   await sleep(2200);
-  check("page loads without JS errors", (await ev("document.title")).indexOf("JSERR") < 0, await ev("document.title"));
+  check("page loads without JS errors", await ev("CC_ERR.list.filter(e=>e.kind==='error').length") === 0, await ev("JSON.stringify(CC_ERR.list)"));
   check("one robot exists", await ev("robots.length") === 1);
   // mark the Academy complete so the guided tutorial doesn't auto-launch over the
   // world-mechanics tests below (dedicated Academy tests drive it explicitly later)
@@ -235,7 +235,7 @@ async function ev(expr) {
   })()`);
   await call("Page.navigate", { url: GAME_URL });
   await sleep(2200);
-  check("reload has no JS errors", (await ev("document.title")).indexOf("JSERR") < 0, await ev("document.title"));
+  check("reload has no JS errors", await ev("CC_ERR.list.filter(e=>e.kind==='error').length") === 0, await ev("JSON.stringify(CC_ERR.list)"));
   check("sapling grew to full tree while away",
     await ev(`(objects.get(key(homePos.x+3,homePos.y+3))||{}).stage`) === 2,
     await ev(`JSON.stringify(objects.get(key(homePos.x+3,homePos.y+3)))`));

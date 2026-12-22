@@ -23,9 +23,10 @@
 /* A token that expired while the sheet sat open would fail the delete with
    a confusing 401, so refresh first if it is close. */
 async function sbEnsureToken(){
-  if(!sbUser)throw new Error("You're not signed in.");
+  const own=t=>Object.assign(new Error(t),{own:true});   // our words, so they are shown (sbSay)
+  if(!sbUser)throw own("You're not signed in.");
   await sbFresh();                    // challenges.js: renews, or ends a dead session
-  if(!sbUser)throw new Error("Your session expired — log in again first.");
+  if(!sbUser)throw own("Your session expired — log in again first.");
 }
 
 /* Everything this device keeps. player.blocked, player.reported and the
@@ -112,7 +113,7 @@ async function doDeleteAccount(){
     delBusy=false;
     b.disabled=false; c.disabled=false;
     delDisarm();
-    $("delMsg").textContent="⚠️ "+e.message;
+    $("delMsg").textContent="⚠️ "+sbSay(e);
   }
 }
 

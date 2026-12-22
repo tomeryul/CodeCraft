@@ -1184,6 +1184,27 @@ robot — goes in ONE pass sorted by distance from the camera's eye.
 Depth along the view axis is not enough: it ties for every brick in a
 row across the screen. `test/tower3d.js` checks all of this in pixels.
 
+## 🙈 A fault is never read out to the child
+
+Since v276 (the owner chose it) a mistake in the game's own code is written
+down, not shown (`js/game/oops.js`, `css/oops.css`, `test/oops.js`). It was a
+toast of the browser's sentence, once a frame, and "JSERR" in the tab.
+`CC_ERR.list` holds what went wrong (`error`, `promise`, and `note` for a
+failure the game caught); the browser still reports it, so `pageerror` works
+as ever, and `?dev` in the address brings the raw toast back. **Only a game
+that is stuck says anything:** the same fault five times over more than 1.5s,
+or a game whose scripts broke before `CC_ERR.booted=true` (`boot.js`, once ▶
+Play works), brings one card with Restart. "Not now" is for good. The card
+says "Your world is saved" only when it has just checked, and a game that did
+not start stops autosaving, or it would write an empty world over the child's.
+
+`oops.js` is the FIRST script and leans on no other file: its words are in it
+in both languages, and the robot and the save are asked for inside a `try`.
+**An error's own `message` never goes on screen**: a caught failure is said
+with `sbSay(e)` (`challenges.js`), which keeps the server's words in `CC_ERR`.
+An `Error` whose sentence is ours carries `own:true`. The suite reads the
+source for the old way of writing it.
+
 ## Native app
 
 The Capacitor wrapper lives on this branch now (merged forward from

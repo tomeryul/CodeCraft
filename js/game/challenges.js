@@ -67,16 +67,20 @@ function userName(u){
   const e=String((u&&u.email)||"");
   return e.endsWith("@"+USER_HOST)?e.slice(0,-USER_HOST.length-1):e;
 }
-/* Supabase's sentences are English and technical; the ones a player can
-   cause are said in the game's own words */
+/* Supabase's sentences are English and technical ("new row violates
+   row-level security policy"), so none of them is ever shown: what went
+   wrong is said in the game's own words, and the server's are kept for the
+   developer (CC_ERR, oops.js). `own` marks a sentence that is ours. */
 function sbSay(err){
+  CC_ERR.note(err);
+  if(err&&err.own)return err.message;
   const c=(err&&err.code)||"";
   if(c==="invalid_credentials")return "Wrong username or password.";
   if(c==="user_already_exists"||c==="email_exists")return "That username is taken. Try another one.";
   if(c==="weak_password")return "Pick a longer password: 6 or more characters.";
   if(c==="over_request_rate_limit"||(err&&err.status===429))return "Too many tries. Wait a minute and try again.";
   if(err&&!err.status)return "Couldn't reach the server. Check the internet and try again.";
-  return (err&&err.message)||"Something went wrong.";
+  return "Something went wrong. Try again in a little while.";
 }
 
 function sbHeaders(auth){
@@ -1869,7 +1873,7 @@ async function publishChallenge(){
       if(window.CC_EXTRAS)CC_EXTRAS.celebrate("🌍","PUBLISHED!",p.name+" is live!","Players everywhere can now try to solve your challenge!","Awesome! 🎉");
     }
     mgExit(true);
-  }catch(e){toast("⚠️ Publish failed: "+e.message);}
+  }catch(e){toast("⚠️ Publish failed: "+sbSay(e));}
 }
 // save the current creator design into the player's own library (persisted with
 // the normal save + cloud sync). Sorting designs live here since the community
