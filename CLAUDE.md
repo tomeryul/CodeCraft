@@ -861,6 +861,15 @@ each tier's southern edge is the face it stands on (soil under grass and a
 hill, natural stone under rock: a ledge drawn from world x so it runs on
 from tile to tile), and before it the shade it throws, south-east, soft (a
 `shadowBlur` of the outline drawn far off: the sun is in the north-west).
+**A hill says it is higher on every side** (v273, the owner: "from one side it
+looks fine, from the other it looks like a weird strip in the middle"). It is
+grass on grass: in the meadow's own green, its south had a cliff and its north
+and west one pale line across a lawn. So its top is `HILLG`, the three greens
+in the sun (`CC_LAND.green(x,y)` is what a tile is painted; never read `GRASS`
+for the world's ground), its edge is a darker rim with turf growing out over it
+(`fringe`), and the grass at its foot is darker all the way round (`INK.foot`).
+The pale lit rim is only for grass over sand and for rock, where the two
+sides differ in colour anyway. `test/terrain.js` reads all four sides.
 **Everything that stands on a tile is lifted with it** — `liftOf(x,y)` /
 `liftAt(rx,ry)` in `render.js` (a step is taken in the middle of the
 crossing): objects, decor, robots, animals, pops, particles (`burst`),
@@ -868,7 +877,8 @@ claims, the Walk To ring, the build card's camera. A new thing drawn at a
 tile's world position needs the same, or it floats beside its terrace.
 **Rows are drawn from the back** (`frontLip`): after a row, the band where a
 higher tile of the next row overhangs it is copied again from the kept
-chunk, so whatever stands at the foot of a cliff is behind it; a robot gets
+chunk, so whatever stands at the foot of a cliff is behind it, its shade too
+(the band is 20px deeper where something stands); a robot gets
 the same after its body, then shows through at `LIP_GHOST` (38%) so it is
 never lost. A tap goes through `screenTile` (`input.js`), which knows a
 finger on a lifted top means that tile — a test that taps the world asks it

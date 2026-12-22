@@ -193,7 +193,7 @@ function roughChunk(cx,cy,x0,y0,x1,y1){
   const ay=Math.max(y0,cy*CHUNK), by=Math.min(y1,cy*CHUNK+CHUNK-1);
   for(let y=ay;y<=by;y++)for(let x=ax;x<=bx;x++){
     const tr=terrain[key(x,y)];
-    ctx.fillStyle=tr===T_WATER?WATERC[0]:tr===T_SAND?SANDC:tr===T_GRASS?GRASS[(x*31+y*17)%3]:ROCKC[(x*31+y*17)%3];
+    ctx.fillStyle=tr===T_WATER?WATERC[0]:tr===T_SAND?SANDC:tr===T_GRASS?(window.CC_LAND?CC_LAND.green(x,y):GRASS[(x*31+y*17)%3]):ROCKC[(x*31+y*17)%3];
     ctx.fillRect(x*TILE,y*TILE,TILE+1,TILE+1);
   }
 }
@@ -355,8 +355,12 @@ function draw(t){
       const Lf=CC_LAND.lift(x,fy), Lb=base==null?CC_LAND.lift(x,y):base;
       if(Lf<=Lb+.5)continue;
       if(!clip)clip=new Path2D();
-      clip.rect(x*TILE,fy*TILE-Lf,TILE,Lf-Lb);
-      ya=Math.min(ya,fy*TILE-Lf);yb=Math.max(yb,fy*TILE-Lb);
+      /* the shade of what stands on the low ground lies on toward the
+         south-east, past the band: it does not climb the terrace in front.
+         Only the band put back left its far end lying loose on the hilltop. */
+      const cast=!again&&(objects.has(key(x,y))||(x>0&&objects.has(key(x-1,y))))?20:0;
+      clip.rect(x*TILE,fy*TILE-Lf,TILE,Lf-Lb+cast);
+      ya=Math.min(ya,fy*TILE-Lf);yb=Math.max(yb,fy*TILE-Lb+cast);
       tiles.push(x);
     }
     if(!clip)return null;
