@@ -16,9 +16,12 @@
   --py-lh:26px;            /* one line of code; pyedit.js reads this too */
   --py-pad:10px;
   --py-bg:#171230;
+  gap:8px;
+}
+/* the code's colours, here and in the suggestions over the keys */
+#pyTab,#pyKb{
   --py-ink:#cde3ff; --py-note:#8a7fb8; --py-text:#8ff0a0; --py-word:#ff9d6b;
   --py-who:#b184ff; --py-call:#5ab8ff; --py-num:#ffd66b;
-  gap:8px;
 }
 #pyBox{position:relative;flex:1 1 0;min-height:0;display:flex;overflow:hidden;
   background:var(--py-bg);border-radius:var(--r-card);}
@@ -39,7 +42,7 @@
 #pyField{position:relative;flex:1 0 auto;}
 
 /* THE rule: the copy you read and the field you type in, set identically */
-#pyTab #pyCode,#pyTab #pyEdit{
+#pyTab #pyCode,#pyTab #pyEdit,#pyTab #pyGhost{
   margin:0;border:0;box-sizing:border-box;
   padding:var(--py-pad) 10px var(--py-pad) 4px;
   font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
@@ -55,6 +58,11 @@
   resize:none;overflow:hidden;outline:none;border-radius:0;
   -webkit-appearance:none;appearance:none;
   background:transparent;color:transparent;-webkit-text-fill-color:transparent;caret-color:#fff;}
+/* the rest of the likeliest line, faint after the caret (v274): the same
+   type as the code from the rule above, placed on its line by pyedit.js */
+#pyTab #pyGhost{position:absolute;z-index:1;display:none;padding:0;width:auto;height:var(--py-lh);
+  overflow:visible;pointer-events:none;color:var(--py-ink);opacity:.34;}
+#pyTab #pyGhost.on{display:block;}
 #pyTab #pyEdit::selection{background:rgba(122,150,255,.38);}
 #pyTab #pyEdit[readonly]{caret-color:transparent;}
 /* the colours */
@@ -217,6 +225,42 @@ html.he #pyHint{direction:rtl;text-align:right;left:auto;right:16px;}
   box-shadow:0 6px 16px rgba(0,0,0,.45);pointer-events:none;}
 #pyKb .k.ch.down::after{text-transform:none;}
 #pyKb.caps .k.ch.down::after{text-transform:uppercase;}
+/* What comes next (v274): a strip of suggestions on top of the keys, where
+   a phone keeps its own. Each is the line it would write, in the editor's
+   colours, the part already typed dim and its block's colour down its
+   edge; the first is the likeliest and stands a little forward. It scrolls
+   sideways and fades at the edge when there is more. The keyboard's padding
+   above it and the gap under it are its own, so a near miss is still a
+   suggestion and never a key. With the keys up the chips step aside: the
+   strip offers the same lines, and only those that fit. */
+#pyKb .kr-sg{flex:0 0 auto;gap:6px;align-items:center;height:50px;margin:-7px -4px -7px;padding:0 0 0 4px;}
+#pyKb .kr-sg .k.ind{flex:0 0 40px;height:36px;}
+#pyKb .kr-sg .k.ind svg{width:19px;height:19px;}
+#pySg{flex:1 1 auto;min-width:0;align-self:stretch;display:flex;gap:6px;align-items:center;padding:0 8px 0 2px;
+  overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-x;overscroll-behavior-x:contain;}
+#pySg::-webkit-scrollbar{display:none;}
+#pySg.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent);
+  mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent);}
+#pyKb .sg{position:relative;flex:0 0 auto;height:36px;margin:0;padding:0 14px 0 12px;border:none;border-radius:var(--r-ctl);
+  display:flex;align-items:center;gap:7px;white-space:nowrap;font-family:inherit;color:var(--py-ink);
+  background:#2a2452;box-shadow:inset 3px 0 0 var(--cat,#6c63b4);
+  transition:transform var(--dur-quick) var(--ease-settle),background-color var(--dur-quick) var(--ease-settle);}
+/* a pill is 36 to the eye and the strip's whole height to the finger */
+#pyKb .sg::before{content:"";position:absolute;left:-3px;right:-3px;top:-7px;bottom:-7px;}
+#pyKb .sg.best{background:#3a3272;box-shadow:inset 3px 0 0 var(--cat,#6c63b4),inset 0 0 0 1px rgba(255,255,255,.12);}
+#pyKb .sg:active{transform:scale(.96);background:#4a4280;}
+#pyKb .sg .ic{display:flex;align-items:center;line-height:1;}
+#pyKb .sg code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:var(--fs-sm);font-weight:var(--fw-medium);}
+#pyKb .sg.word code{font-weight:var(--fw-bold);}
+#pyKb .sg .yk{color:var(--py-word);} #pyKb .sg .yo{color:var(--py-who);} #pyKb .sg .yf{color:var(--py-call);}
+#pyKb .sg .ys{color:var(--py-text);} #pyKb .sg .yn{color:var(--py-num);} #pyKb .sg .yc{color:var(--py-note);}
+#pyKb .sg .yp{color:var(--py-ink);}
+#pyKb .sg .d{opacity:.45;}
+/* after a finished line, the strip is the next line: it says so, quietly */
+#pyKb .sg-nl{flex:0 0 auto;display:flex;color:var(--ink2);opacity:.55;}
+#pyKb .sg-nl svg{width:18px;height:18px;display:block;}
+#editor.ckb #pySnips{display:none;}
 /* a short phone keeps the code its lines */
 @media (max-height:760px){#pyKb{--k-h:37px;gap:6px;}}
 

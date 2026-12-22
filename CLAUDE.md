@@ -724,6 +724,28 @@ iPad's, `S.hw`). Typed text goes through the field's own `input` handler
 `test/python.js`. Whether WKWebView really shows nothing for
 `inputmode="none"` is a check on the owner's iPhone.
 
+**The keys say how to go on** (v274, the owner: "autocomplete, so the player
+understands how to continue — and make it pretty"). The keys' top row is a
+strip (`.kr-sg`, `#pySg`; "what comes next" in `pyedit.js`): the line's ←| |→
+stand still at its start, since `#pySnips` steps aside while the keys are up
+(`#editor.ckb`), and the suggestions scroll beside them — each the whole line
+it would write, in the editor's colours (`#pyTab,#pyKb` share the `--py-*`
+vars), the typed part dim, its block's colour down its edge, the likeliest
+first. `sgFind` reads the caret's line: empty → how a line starts (an
+`else:` first, at the if's depth, once that if holds a line — `sgElse`);
+typed → the lines it begins, a method without its `robot.`, a word from the
+middle (`lef`), then a slip (`sgSlip`, on the method part after a right
+`robot.`), else the line closed (`sgClose`); finished → what comes next,
+marked ↵. Only `snipTypes`/`pyCtx`, the chips' own lists, so a suggestion is
+never a mistake. A tap (`sgTake`) writes through `landed`, and a line ending
+in `:` opens its body. In a 🐍 lesson (`.pyl`) an empty line offers only the
+first WORD (`robot.`, `for `) — a lesson is solved by typing. The likeliest
+line's rest is also written faint after the caret (`#pyGhost`, a `<code>` in
+the one type rule), only where it begins with exactly what was typed and only
+at the line's end (a bracket that closed itself may follow). The strip keeps
+its height empty or full; a pill is 36 to the eye and the strip's height to
+the finger (`::before`). `CC_PY.sg()` is what the suite reads.
+
 **The designer's other tabs** (v268, `#editor.mk`, codecraft-v7.css): the
 Blocks tab's palette is flat and never cut, as in a level (it was 407px in
 a 301px box); the Board tab's tool number is a Design-tab row; the Design

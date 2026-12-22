@@ -380,8 +380,9 @@ const FINE = [
     tabs: getComputedStyle($('tabs')).display, keys: getComputedStyle($('pyKeys')).display }));
   Object.assign(O, await rcs(['editor', 'pyBox', 'pySnips', 'actionBar', 'pyKb']));
   ck('a tap in the code brings up no phone keyboard, but the game\'s own keys', O.mode === 'none' && O.focus === 'pyEdit' && O.n > 40 && O.pyKb[1] === 844, O);
-  ck('the sheet does not move: the code ends above the keys, ▶ and the chips ride on them, the tab bar is under them',
-    O.editor.join() === ED0.editor.join() && O.pyBox[1] <= O.pySnips[0] && O.pySnips[1] <= O.actionBar[0] && O.actionBar[1] <= O.pyKb[0] &&
+  O.snips = await pg.evaluate(() => getComputedStyle($('pySnips')).display);
+  ck('the sheet does not move: the code ends above the keys, ▶ rides on them, the tab bar is under them (the chips step aside for the strip)',
+    O.editor.join() === ED0.editor.join() && O.pyBox[1] <= O.actionBar[0] && O.actionBar[1] <= O.pyKb[0] && O.snips === 'none' &&
     O.pyBox[1] - O.pyBox[0] >= 240 && O.tabs === 'none' && O.keys === 'none', { O, ED0 });
   /* every key is felt as it goes down (v269), the way a phone's own keys tick */
   await pg.evaluate(() => { window.__feel = []; const was = ccFeel; ccFeel = k => { window.__feel.push(k); return was(k); }; });
@@ -453,6 +454,106 @@ const FINE = [
   ck('no uncaught exceptions', errs.length === 0, errs.slice(0, 3));
   await pg.close();
 
+  // -------------------------------------------------------- 3c. what comes next (v274)
+  /* The owner: "autocomplete on the keyboard, so the player understands how
+     to go on". A strip on top of the keys offers what the line the caret is
+     on can become, and after a finished line what can come next — only what
+     this level accepts, so a suggestion is never a mistake. */
+  console.log('▶ the strip over the keys says how to go on');
+  {
+  ({ pg, errs } = await open());
+  await pg.evaluate(() => { __at('l'); $('edPy').click(); }); await wait(700);
+  await pg.evaluate(() => { CC_PY.type('# Maze 4 — program\n'); $('pyEdit').blur(); }); await wait(300);
+  await tapCode();
+  await pg.evaluate(() => { const t = $('pyEdit'), n = t.value.length; t.setSelectionRange(n, n); }); await wait(150);
+  const sg = () => pg.evaluate(() => CC_PY.sg());
+  const line = (text, at) => pg.evaluate(([text, at]) => { const t = $('pyEdit'); t.value = text; const c = at == null ? text.length : at;
+    t.setSelectionRange(c, c); t.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText' })); t.setSelectionRange(c, c);
+    return CC_PY.sg(); }, [text, at]);
+  const take = async i => { await pg.evaluate(i => document.querySelector('#pySg .sg[data-i="' + i + '"]').scrollIntoView({ inline: 'nearest', block: 'nearest' }), i);
+    await wait(60); const q = await (await pg.$('#pySg .sg[data-i=\'' + i + '\']')).boundingBox();
+    await pg.touchscreen.tap(q.x + q.width / 2, q.y + q.height / 2); await wait(120); };
+  const SG0 = await pg.evaluate(() => { const r = e => e.getBoundingClientRect(), s = $('pySg'), k = document.querySelector('#pyKb .kr-sym');
+    return { h: Math.round(r(s).height), gap: Math.round(r(k).top - r(s).bottom), chips: [...document.querySelectorAll('#pySnips .pblk[data-s]')].map(c => c.dataset.s).filter(t => t !== 'def').join(),
+      strip: [...document.querySelectorAll('#pySg .sg')].map(c => c.dataset.s).join(),
+      list: CC_PY.sg(), shown: document.querySelectorAll('#pySg .sg').length }; });
+  ck('on an empty line the strip, on top of the keys, offers how a line can start: the same lines as the chips, which step aside',
+    SG0.h >= 36 && SG0.gap >= -1 && SG0.list.mode === 'start' && SG0.list.list.length > 2 && SG0.strip === SG0.chips && SG0.shown === SG0.list.list.length, SG0);
+  await key('r'); await keys('obot.tu');
+  const TU = await pg.evaluate(() => ({ sg: CC_PY.sg(), dim: [...document.querySelectorAll('#pySg .sg.best .d')].map(e => e.textContent).join(''),
+    lbl: document.querySelector('#pySg .sg.best').getAttribute('aria-label'), first: document.querySelector('#pySg .sg').classList.contains('best') }));
+  ck('typing narrows it to the lines that begin that way, the part already typed dim, each named by its block for VoiceOver',
+    TU.sg.mode === 'line' && TU.sg.list.join() === 'robot.turn_left(),robot.turn_right()' && TU.dim === 'robot.tu' && TU.first && /Turn/.test(TU.lbl), TU);
+  /* the likeliest line is also written faint in the code, after the caret,
+     carrying on the typed letters to the pixel */
+  const GH = await pg.evaluate(() => { const g = $('pyGhost'), pre = $('pyCode'), v = $('pyEdit').value, at = v.length;
+    const w = document.createTreeWalker(pre, NodeFilter.SHOW_TEXT); let n, pos = 0, r = null;
+    while ((n = w.nextNode())) { if (pos + n.data.length >= at) { r = document.createRange(); r.setStart(n, at - pos - 1); r.setEnd(n, at - pos); break; } pos += n.data.length; }
+    const r2 = document.createRange(); r2.setStart(g.firstChild, 0); r2.setEnd(g.firstChild, 1);
+    const u = r.getBoundingClientRect(), q = r2.getBoundingClientRect();
+    return { on: g.classList.contains('on'), text: g.textContent, dx: Math.round((q.left - u.right) * 10) / 10, dy: Math.round((q.top - u.top) * 10) / 10,
+      code: g.tagName, hidden: g.getAttribute('aria-hidden') }; });
+  ck('…and the rest of the likeliest one is written faint in the code after the caret, on the same line to the pixel',
+    GH.on && GH.text === 'rn_left()' && Math.abs(GH.dx) <= 1 && Math.abs(GH.dy) <= 1 && GH.code === 'CODE' && GH.hidden === 'true', GH);
+  await pg.evaluate(() => { window.__feel = []; const was = ccFeel; ccFeel = k => { window.__feel.push(k); return was(k); }; });
+  await take(0);
+  const T1 = await pg.evaluate(() => ({ text: $('pyEdit').value, shape: __shape(mgRobot.program), focus: document.activeElement.id,
+    ckb: $('editor').classList.contains('ckb'), feel: window.__feel.slice(), sg: CC_PY.sg(), nl: !!document.querySelector('#pySg .sg-nl') }));
+  ck('a tap writes the whole line, and it is the robot\'s program at once; the code keeps the focus and the keys stay up, felt once as a key',
+    T1.text.endsWith('\nrobot.turn_left()') && T1.shape === 'turnL' && T1.focus === 'pyEdit' && T1.ckb && T1.feel.join() === 'key', T1);
+  ck('…and with the line finished, the strip says what can come next on the line under it', T1.sg.mode === 'next' && T1.nl && T1.sg.list.length > 2, T1.sg);
+  const fi = T1.sg.list.indexOf('for i in range(3):');
+  await take(fi);
+  const T2 = await pg.evaluate(() => { const t = $('pyEdit'); return { text: t.value, caret: t.value.slice(0, t.selectionStart).split('\n').pop(), sg: CC_PY.sg() }; });
+  ck('a loop taken after it goes on a new line, and opens its body: the caret waits a step in',
+    T2.text.endsWith('robot.turn_left()\nfor i in range(3):\n    ') && T2.caret === '    ' && T2.sg.mode === 'start', T2);
+  await take(T2.sg.list.indexOf('robot.move()'));
+  const T3 = await pg.evaluate(() => ({ text: $('pyEdit').value, shape: __shape(mgRobot.program) }));
+  ck('…and what goes in it is taken in one tap too', T3.text.endsWith('for i in range(3):\n    robot.move()') && T3.shape === 'turnL,repeat[move]', T3);
+  const SL = { mvoe: await line('mvoe'), rmvoe: await line('robot.mvoe'), robto: await line('robto.mo'), left: await line('lef'), close: await line('for i in range(5'),
+    no: await line('robot.c'), note: await line('# robot') };
+  ck('a slip of the finger still finds its line (mvoe, robot.mvoe, robto.mo), and a word from the middle does too (lef)',
+    SL.mvoe.list[0] === 'robot.move()' && SL.rmvoe.list[0] === 'robot.move()' && SL.robto.list[0] === 'robot.move()' && SL.left.list[0] === 'robot.turn_left()', SL);
+  SL.closeGhost = await pg.evaluate(() => { const t = $('pyEdit'); t.value = 'for i in range(5)'; t.setSelectionRange(16, 16);
+    t.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText' })); t.setSelectionRange(16, 16); CC_PY.sg();
+    return { list: CC_PY.sg().list.join(), ghost: $('pyGhost').classList.contains('on') ? $('pyGhost').textContent : '',
+      cat: document.querySelector('#pySg .sg').style.getPropertyValue('--cat') }; });
+  ck('a line of the player\'s own is offered closed (the bracket and the colon still open), in its block\'s colour, the colon faint after the bracket',
+    SL.close.list.join() === 'for i in range(5):' && SL.closeGhost.list === 'for i in range(5):' && SL.closeGhost.ghost === ':' && /loops/.test(SL.closeGhost.cat), SL);
+  ck('nothing this level keeps back is ever offered, and a note is left alone', SL.no.list.length === 0 && SL.note.list.length === 0, SL);
+  await line('for i in range(2):\nrobot.move()'); await key('in');
+  const IN1 = await pg.evaluate(() => $('pyEdit').value); await key('out');
+  const IN2 = await pg.evaluate(() => $('pyEdit').value);
+  ck('the line\'s own two moves stand at the strip\'s start, since the chips that had them step aside: in a step, and out',
+    IN1 === 'for i in range(2):\n    robot.move()' && IN2 === 'for i in range(2):\nrobot.move()', { IN1, IN2 });
+  const H0 = await pg.evaluate(() => Math.round($('pySg').getBoundingClientRect().height));
+  ck('an empty strip keeps its height, so the keys never move under the finger', H0 === SG0.h, { H0, h: SG0.h });
+  const IF = await line('if');
+  const ifLine = IF.list[0];
+  await take(0); await take(0); await key('nl');
+  const E0 = await pg.evaluate(() => CC_PY.sg());
+  ck('an if offers its else: on the line after its body, first, at the if\'s depth', E0.mode === 'start' && E0.list[0] === 'else:', E0);
+  await take(0); await take(0);
+  const E1 = await pg.evaluate(() => ({ text: $('pyEdit').value, shape: __shape(mgRobot.program), sg: CC_PY.sg() }));
+  const GO = await pg.evaluate(() => $('pyGhost').classList.contains('on'));
+  ck('the faint line is only ever on a line being typed: a finished one has none', !GO, GO);
+  ck('…and taking it writes else: under the if and opens its body', E1.text === ifLine + '\n    robot.move()\nelse:\n    robot.move()' &&
+    E1.shape === 'if[move]{move}' && !E1.sg.list.includes('else:'), E1);
+  /* a 🐍 lesson is solved by typing: there an empty line offers the first
+     WORD of a line, and the rest comes as it is typed */
+  await pg.evaluate(() => { $('pyEdit').blur(); mgExit(false); navHome(); }); await wait(600);
+  await pg.evaluate(() => { pyTrackEnter(1); }); await wait(1200);
+  await tapCode();
+  const LS = await pg.evaluate(() => { const t = $('pyEdit'); t.value = t.value.replace(/\s*$/, '') + '\n'; const n = t.value.length; t.setSelectionRange(n, n);
+    t.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText' })); t.setSelectionRange(n, n); return CC_PY.sg(); });
+  ck('in a lesson an empty line offers only the first word (robot.), never a whole line', LS.mode === 'start' && LS.list.length >= 1 && LS.list.every(c => /^(robot\.|team\.|market\.|for |if |while |def )$/.test(c)), LS);
+  await take(0);
+  const LW = await pg.evaluate(() => ({ text: $('pyEdit').value.split('\n').pop(), sg: CC_PY.sg() }));
+  ck('…and after it, what can follow that word', LW.text === 'robot.' && LW.sg.mode === 'line' && LW.sg.list.length >= 1 && LW.sg.list.every(c => c.startsWith('robot.')), LW);
+  ck('no uncaught exceptions', errs.length === 0, errs.slice(0, 3));
+  await pg.close();
+  }
+
   // -------------------------------------------------------- 4. in Hebrew
   console.log('▶ in Hebrew');
   ({ pg, errs } = await open({ he: true }));
@@ -468,6 +569,14 @@ const FINE = [
   const HK = await pg.evaluate(() => ({ en: [...document.querySelectorAll('#pyKb [aria-label]')].map(x => x.getAttribute('aria-label')).filter(a => /[A-Za-z]{2}/.test(a)),
     own: $('pyKb').getAttribute('aria-label'), dir: getComputedStyle($('pyKb')).direction }));
   ck('the code keyboard\'s keys are named in Hebrew too, and it stays left to right: it types code', HK.en.length === 0 && /[\u0590-\u05FF]/.test(HK.own) && HK.dir === 'ltr', HK);
+  /* the suggestions over the keys are named by their blocks, in Hebrew */
+  await pg.evaluate(() => { CC_PY.type('# x\n'); const t = $('pyEdit'); t.blur(); }); await wait(300);
+  { const q = await (await pg.$('#pyEdit')).boundingBox(); await pg.touchscreen.tap(q.x + 150, q.y + q.height - 20); await wait(500); }
+  await pg.evaluate(() => { const t = $('pyEdit'), n = t.value.length; t.setSelectionRange(n, n); CC_PY.sg(); }); await wait(250);
+  const HS = await pg.evaluate(() => ({ n: document.querySelectorAll('#pySg .sg').length, en: [...document.querySelectorAll('#pyKb [aria-label]')]
+    .map(x => x.getAttribute('aria-label')).filter(a => /[A-Za-z]{2}/.test(a)), code: [...document.querySelectorAll('#pySg .sg code')].map(c => c.textContent).slice(0, 3) }));
+  ck('the suggestions are named in Hebrew for a screen reader, and their code is left as code', HS.n > 2 && HS.en.length === 0 && HS.code.every(c => /^[\x20-\x7e]+$/.test(c)), HS);
+  await pg.evaluate(() => $('pyEdit').blur()); await wait(400);
   await pg.evaluate(() => { for (const k in unlocks) unlocks[k] = false; CC_PY.type('# x\nfor i in range(3):\n    robot.chop()'); }); await wait(500);
   const LK = await pg.evaluate(() => $('pySay').innerText.replace(/\s+/g, ' '));
   ck('a locked block says how to unlock it, in Hebrew', /עדיין נעול/.test(LK) && /לולאות/.test(LK) && !/unlock/.test(LK), LK);
