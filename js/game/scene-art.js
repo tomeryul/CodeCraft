@@ -10,8 +10,9 @@
    scene is first asked for, so it is painted again when they arrive
    (CC_SPRITES.ready).
 
-   A tile's scene is painted on a stage 170 by 100. Its name is written
-   over the bottom 44, so what matters stands above the line GROUND. */
+   A tile's scene is painted on a stage 170 by 100, and the tile's window
+   shows the top 68 of it: what matters stands on the line GROUND, and
+   below it is only more ground. */
 (function(){
 const W0=170, H0=100, GROUND=58;
 const TAU=6.2832;

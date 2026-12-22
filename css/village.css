@@ -74,56 +74,64 @@ button.vil-dot:active{transform:scale(.92);}
    on the build card in the world. A row is the resource, what was
    delivered out of what is needed, a bar, and under it how many are still
    missing and where more of it already is — in the 🏦 Bank, in the
-   robots' 🎒 bags. The bar shows that too: delivered in gold, and striped
+   robots' 🎒 bags. "44 more" stands on the name's own line, quiet (v272):
+   under the bar, in amber, it doubled the height of every row to say what
+   6/50 beside it already said; the line under the bar is only there when
+   something is waiting in the bank or a bag. The bar shows that too: delivered in gold, and striped
    beside it what you hold and have not brought yet. Green once it is in.
    --------------------------------------------------------------------- */
 .vn-list{display:flex;flex-direction:column;gap:9px;}
 .vn-h{font-size:var(--fs-sm);font-weight:var(--fw-bold);color:var(--ink2);}
 .vn-row{display:flex;align-items:flex-start;gap:10px;}
 .vn-ic{flex:0 0 auto;width:34px;height:34px;border-radius:var(--r-ctl);display:flex;align-items:center;
-  justify-content:center;font-size:20px;line-height:1;background:rgba(0,0,0,.24);}
-.vn-ic .ui-emoji svg{width:22px;height:22px;}
-.vn-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;}
-.vn-top{display:flex;align-items:center;gap:6px;font-size:var(--fs-sm);font-weight:var(--fw-bold);color:var(--ink);}
-.vn-nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.vn-n{flex:0 0 auto;font-variant-numeric:tabular-nums;color:var(--ink);}
+  justify-content:center;font-size:20px;line-height:1;}
+.vn-ic .ui-emoji svg{width:28px;height:28px;}
+.vn-main{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;
+  font-size:var(--fs-sm);font-weight:var(--fw-bold);color:var(--ink);}
+.vn-top,.vn-sub{display:contents;}
+.vn-nm{order:1;flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.vn-miss{order:2;font-size:var(--fs-xs);font-weight:var(--fw-medium);color:var(--ink2);}
+.vn-ok{order:3;margin-left:auto;}
+.vn-n{order:4;flex:0 0 auto;margin-left:auto;font-variant-numeric:tabular-nums;color:var(--ink);}
+.vn-row.done .vn-n{margin-left:0;}
+.vn-bar{order:5;flex:0 0 100%;}
+.vn-bank,.vn-bag{order:6;font-size:var(--fs-xs);color:var(--ink2);}
 .vn-ok{display:none;line-height:1;}
 .vn-ok .ui-emoji svg{width:16px;height:16px;}
 .vn-row.done .vn-ok{display:inline-flex;}
 .vn-row.done .vn-n{color:#7be08c;}
-.vn-bar{display:flex;height:10px;border-radius:999px;background:rgba(0,0,0,.34);overflow:hidden;}
+.vn-bar{display:flex;height:8px;border-radius:999px;background:rgba(0,0,0,.34);overflow:hidden;}
 .vn-bar i{display:block;flex:0 0 auto;height:100%;width:0;}
 .vn-got{border-radius:999px;background:linear-gradient(90deg,#ffd66b,#e98c20);}
 .vn-have{background:repeating-linear-gradient(135deg,rgba(255,214,107,.55) 0 4px,rgba(255,214,107,.2) 4px 8px);
   border-radius:0 999px 999px 0;}
 .vn-row.done .vn-got{background:linear-gradient(90deg,#8ff0a0,#3fbf5c);}
-.vn-sub{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;font-size:var(--fs-xs);
-  font-weight:var(--fw-bold);color:var(--ink2);}
 .vn-sub [hidden]{display:none !important;}
 .vn-row.done .vn-sub{display:none;}
-.vn-miss{color:#ffb35c;}
 .vn-bank,.vn-bag{display:inline-flex;align-items:center;gap:3px;}
 .vn-bank .ui-emoji svg,.vn-bag .ui-emoji svg{width:14px;height:14px;}
 
-/* what it gives: the power, and the coins it pays when it stands */
-.vn-gift{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:var(--r-ctl);
-  background:rgba(255,214,107,.08);border:1px solid rgba(255,214,107,.24);}
-.vn-gem{flex:0 0 auto;font-size:22px;line-height:1;}
-.vn-gem .ui-emoji svg{width:24px;height:24px;}
-.vn-gift .vil-hd{flex:1;}
-.vn-gift .vil-hd b{font-size:var(--fs-sm);}
+/* what it gives: the power, and the coins it pays when it stands. The
+   second half of the card, under a hairline — not a box inside the box. */
+.vn-gift{display:flex;align-items:flex-start;gap:10px;padding:11px 0 0;border-top:1px solid var(--hair);}
+.vn-gem{display:none;}
+.vn-gift .vil-hd{flex:1;gap:4px;}
+.vn-gift .vil-hd b{font-size:var(--fs-sm);color:var(--ink2);}
+.vn-gift .vil-hd small{font-size:var(--fs-md);font-weight:var(--fw-bold);color:var(--ink);line-height:1.35;}
 
 /* ---------------------------------------------------------------------
    The build card (village.js, villageCardOpen): over the world, standing
-   where the journey card stands, which steps aside while it is up. Solid,
+   on the tab bar, over the journey card and the Code | Build | Run row
+   (v272: the card has its own Code, and the two rows under each other said
+   it twice). Solid,
    like the object menu, so it needs no reduced-transparency answer. It
    grows out of what was tapped and shrinks back into it — the object
    menu's motion (apple.css §7): from .95, --ease-settle, out faster than
    in, laid out while hidden so it can be measured before it shows.
    --------------------------------------------------------------------- */
-#vilCard{position:fixed;left:14px;right:14px;bottom:calc(var(--tb-space) + 70px);z-index:21;
+#vilCard{position:fixed;left:14px;right:14px;bottom:var(--tb-space);z-index:21;
   max-width:520px;margin:0 auto;box-sizing:border-box;
-  max-height:calc(var(--vh,100vh) - var(--tb-space) - 70px - 110px);overflow-y:auto;overscroll-behavior:contain;
+  max-height:calc(var(--vh,100vh) - var(--tb-space) - 180px);overflow-y:auto;overscroll-behavior:contain;
   display:flex;flex-direction:column;gap:11px;padding:12px 14px 14px;
   background:var(--panel);border:1px solid var(--hair);border-radius:var(--r-card);
   box-shadow:0 12px 34px rgba(0,0,0,.5);
@@ -132,6 +140,7 @@ button.vil-dot:active{transform:scale(.92);}
 #vilCard.open{visibility:visible;pointer-events:auto;opacity:1;transform:scale(1);
   transition:opacity var(--dur-quick) var(--ease-settle),transform 180ms var(--ease-settle),visibility 0s;}
 body:has(#vilCard.open) #journey{display:none !important;}
+body:has(#vilCard.open) #bottombar{visibility:hidden;}
 /* anything that covers the world hides it the same frame; the next tick
    (villageCardLive) closes it properly and hands the camera back */
 body:has(.sheet.open,#shopWrap.open) #vilCard,body.tb-off #vilCard{visibility:hidden;pointer-events:none;}

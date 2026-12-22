@@ -56,38 +56,38 @@ const jCard=re=>()=>[...document.querySelectorAll("#projList .pcard, #projList .
    the world, then the Robot Village (village.js). */
 const JOURNEY=[
   {id:"academy", em:"🎓", title:"Finish the Starter Academy",
-   hint:"Six short lessons. They teach every block you need to start.",
+   hint:"Six short lessons, and you know the blocks.",
    where:"Projects ▸ Starter Academy",
    done:()=>typeof academyComplete==="function"&&academyComplete(),
    prog:()=>typeof academyCoreDone==="function"?[academyCoreDone(),ACADEMY_CORE]:null,
    go:()=>{if(typeof academyStart==="function")academyStart();}},
 
   {id:"chop", em:"🪓", title:"Send your robot for wood",
-   hint:"Open 🧩 Code and build: 🚶 Walk To 🌳 → 🪓 Chop. Then press ▶.",
+   hint:"🚶 Walk To 🌳, then 🪓 Chop",
    where:"the 🧩 Code button",
    done:()=>totals.collected>=1,
    go:()=>jEditor("🚶 Walk To 🌳, then 🪓 Chop, then ▶ Run.")},
 
   {id:"sell", em:"🏪", title:"Sell what you gathered",
-   hint:"Add 🚶 Walk To 🏪 and then ⤵️ Drop — the market pays you for a full bag.",
+   hint:"Add 🚶 Walk To 🏪, then ⤵️ Drop",
    where:"the 🧩 Code button",
    done:()=>totals.earned>=1,
    go:()=>jEditor("Add 🚶 Walk To 🏪 then ⤵️ Drop at the end of your program.")},
 
   {id:"loop", em:"🔁", title:"Do it again — with a loop",
-   hint:"Wrap your gathering blocks in 🔁 Repeat so one program works forever.",
+   hint:"Put your blocks inside a 🔁 Repeat",
    where:"the 🧩 Code button",
    done:()=>typeof hasLoop==="function"&&robots.some(r=>hasLoop(r.program)),
    go:()=>jEditor("Tap 🔁 Repeat, then tap the blocks that go inside it.")},
 
   {id:"robot2", em:"🤖", title:"Hire a second robot",
-   hint:"100 🪙 in the shop. Two robots run their own programs at the same time.",
+   hint:"100 🪙 in the shop. Two work at once.",
    where:"the 🛒 Shop",
    done:()=>robots.length>=2,
    go:()=>{if(typeof openShop==="function")openShop();}},
 
   {id:"order", em:"📋", title:"Fill an order at the market",
-   hint:"The board posts an order on a clock. Deliver it before it runs out.",
+   hint:"Deliver it before the clock runs out.",
    where:"the 📋 board — tap the ⏱ chip up top",
    done:()=>(player.orders|0)>=1,
    go:()=>{$("editor").classList.remove("open");$("projects").classList.remove("open");

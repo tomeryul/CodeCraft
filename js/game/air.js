@@ -39,8 +39,9 @@ function hour(ms){
 }
 
 /* ---------------- the water ----------------
-   A fold of light that comes and goes on one tile in two, and once in a
-   while a glint. */
+   A fold of light that comes and goes on one tile in four — by the tile's
+   own hash, never every other tile: that drew a lattice across the sea —
+   and once in a while a glint. */
 const wave=keep(()=>pic(36,10,3,g=>{
   const s=g.createLinearGradient(2,0,34,0);
   s.addColorStop(0,"rgba(235,250,255,0)");s.addColorStop(.3,"rgba(235,250,255,.95)");
@@ -58,12 +59,12 @@ function water(ctx,x0,y0,x1,y1,t){
   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
     if(x>=0&&y>=0&&x<W&&y<H&&terrain[key(x,y)]!==T_WATER)continue;
     const h=tileHash(x*3+11,y*5+7);
-    if((x+y)&1){
-      const p=still?.4:.5+.5*Math.sin(t/900+h*6.283);
-      ctx.globalAlpha=.1+.42*p*p;
-      const drift=still?0:Math.sin(t/1700+h*9)*5;
-      ctx.drawImage(w,x*T+6+drift,y*T+10+h*26,w.lw,w.lh);
-    }else if(h>.8&&!still){
+    if(h<.26){
+      const p=still?.4:.5+.5*Math.sin(t/900+h*24.2);
+      ctx.globalAlpha=.06+.4*p*p;
+      const drift=still?0:Math.sin(t/1700+h*34)*5;
+      ctx.drawImage(w,x*T+6+drift,y*T+8+h*110,w.lw,w.lh);
+    }else if(h>.88&&!still){
       const p=(t/2600+h*17)%1;
       if(p<.16){const a=Math.sin(p/.16*Math.PI);ctx.globalAlpha=.9*a;
         ctx.drawImage(s,x*T+10+h*20,y*T+12+(h*97%1)*22,s.lw*(.5+.5*a),s.lh*(.5+.5*a));}
@@ -160,20 +161,33 @@ function smoke(ctx,t){
   }
   ctx.globalAlpha=1;
 }
-/* three gulls, once in a while, right across what is in view */
+/* three gulls, once in a while, right across what is in view — over the
+   SEA. Over the meadow they crossed the robots and the houses, and their
+   shade read as scratches on the ground: `lane` is the line across the view
+   with the most water under it, and with no sea in view there are no gulls. */
 let flock=null, flockAt=9000;
+function lane(v){
+  let best=null, most=.45;
+  for(let i=1;i<8;i++){
+    const y=v[1]+(v[3]-v[1])*i/8, ty=Math.floor(y/T);let n=0,m=0;
+    for(let x=Math.floor(v[0]/T);x<=v[2]/T;x++){m++;if(x<0||ty<0||x>=W||ty>=H||terrain[key(x,ty)]===T_WATER)n++;}
+    if(m&&n/m>most){most=n/m;best=y;}
+  }
+  return best;
+}
 function gulls(ctx,v,t,dt,night){
   if(calm())return;
   if(!flock){
     if(t<flockAt||night>.4)return;
-    const r=Math.random();
-    flock={x:v[0]-60,y:v[1]+(v[3]-v[1])*(.25+r*.5),dy:(r-.5)*24,n:r<.5?3:2,v:95+r*30};
+    const r=Math.random(), y=lane(v);
+    if(y===null){flockAt=t+6000;return;}
+    flock={x:v[0]-60,y:y-30,dy:(r-.5)*10,n:r<.5?3:2,v:95+r*30};
   }
   flock.x+=flock.v*dt;flock.y+=flock.dy*dt;
   if(flock.x>v[2]+120){flock=null;flockAt=t+22000+Math.random()*26000;return;}
   for(let i=0;i<flock.n;i++){
     const x=flock.x-i*27, y=flock.y+(i===1?17:i===2?-15:0), f=Math.sin(t/150+i*1.3)*(Math.sin(t/1300+i)>-.2?1:.15);
-    wings(ctx,x+34,y+62,f,"rgba(16,28,60,.16)",1);
+    wings(ctx,x+34,y+62,f,"rgba(16,28,60,.1)",1);
     wings(ctx,x,y,f,"#ffffff",1.1);
     ctx.fillStyle="#ffb13d";ctx.beginPath();ctx.arc(x+8.4,y,1.3,0,7);ctx.fill();
   }

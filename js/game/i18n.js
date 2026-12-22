@@ -481,23 +481,17 @@ const HE={
 
 /* ---- the journey, which the menu shows as "Next up" ---- */
 "Finish the Starter Academy":"לסיים את אקדמיית הפתיחה",
-"Six short lessons. They teach every block you need to start.":
-  "שישה שיעורים קצרים. הם מלמדים כל בלוק שצריך כדי להתחיל.",
+"Six short lessons, and you know the blocks.":"שישה שיעורים קצרים, והבלוקים אצלך.",
 "Send your robot for wood":"לשלוח את הרובוט להביא עץ",
-"Open 🧩 Code and build: 🚶 Walk To 🌳 → 🪓 Chop. Then press ▶.":
-  "פתח 🧩 קוד ובנה: 🚶 לך אל 🌳 → 🪓 כרות. ואז לחץ ▶.",
+"🚶 Walk To 🌳, then 🪓 Chop":"🚶 לך אל 🌳, ואז 🪓 כרות",
 "Sell what you gathered":"למכור את מה שאספת",
-"Add 🚶 Walk To 🏪 and then ⤵️ Drop — the market pays you for a full bag.":
-  "הוסף 🚶 לך אל 🏪 ואז ⤵️ הנח — השוק משלם לך על תיק מלא.",
+"Add 🚶 Walk To 🏪, then ⤵️ Drop":"הוסף 🚶 לך אל 🏪, ואז ⤵️ הנח",
 "Do it again — with a loop":"לעשות את זה שוב — עם לולאה",
-"Wrap your gathering blocks in 🔁 Repeat so one program works forever.":
-  "עטוף את בלוקי האיסוף ב-🔁 חזור, כך שתוכנית אחת תעבוד לתמיד.",
+"Put your blocks inside a 🔁 Repeat":"שים את הבלוקים בתוך 🔁 חזור",
 "Hire a second robot":"לגייס רובוט שני",
-"100 🪙 in the shop. Two robots run their own programs at the same time.":
-  "100 🪙 בחנות. שני רובוטים מריצים כל אחד את התוכנית שלו בו-זמנית.",
+"100 🪙 in the shop. Two work at once.":"100 🪙 בחנות. שניים עובדים יחד.",
 "Fill an order at the market":"למלא הזמנה בשוק",
-"The board posts an order on a clock. Deliver it before it runs out.":
-  "הלוח מפרסם הזמנה על השעון. תספק אותה לפני שהזמן נגמר.",
+"Deliver it before the clock runs out.":"לספק אותה לפני שהשעון נגמר.",
 "Finish a Build Project":"לסיים פרויקט בנייה",
 "A blueprint to fill in. What you build appears in your world.":
   "תוכנית בנייה למלא. מה שתבנה מופיע בעולם שלך.",
@@ -814,8 +808,7 @@ const HE={
   "לכתוב את העבודה שלוש פעמים דורש 17 בלוקים. יש לך רק 13.",
 "You do NOT need to stand on the tree — chopping reaches the tile ahead.":
   "אתה לא צריך לעמוד על העץ — הכריתה מגיעה למשבצת שלפניך.",
-"Every lesson done — loops, conditions, variables, functions and algorithms. Replay any of them any time.":
-  "כל השיעורים הושלמו — לולאות, תנאים, משתנים, פונקציות ואלגוריתמים. אפשר לחזור על כל אחד מהם מתי שרוצים.",
+"Every lesson done. Replay any of them any time.":"כל השיעורים הושלמו. אפשר לחזור על כל אחד מתי שרוצים.",
 "Add enough of them to cross the gap to the 🚩 flag.":
   "תוסיף מספיק מהם כדי לחצות את הפער אל 🚩 הדגל.",
 "Move across until the robot is under the 🚩 flag.":"תעבור עד שהרובוט נמצא מתחת ל-🚩 הדגל.",
@@ -1224,26 +1217,20 @@ const HE={
 "It comes after these buildings:":"הוא מגיע אחרי המבנים האלה:",
 "See the village":"לראות את הכפר",
 "Make your own levels":"תבנה שלבים משלך",
-"Design a board, prove it can be solved, and share it. It opens when your robots build:":
-  "תעצב לוח, תוכיח שאפשר לפתור אותו ותשתף אותו. זה נפתח כשהרובוטים שלך בונים:",
+"It opens when your robots build:":"זה נפתח כשהרובוטים שלך בונים:",
 "How to get there":"איך מגיעים לשם",
 /* the step on the world's bar once a building opened a mode (power.js PW_TRY) */
 "Try a Build Project":"תנסה פרויקט בנייה",
-"Your Builders' Camp opened Build Projects. What you build joins your world.":
-  "מחנה הבונים שלך פתח את פרויקטי הבנייה. מה שתבנה מצטרף לעולם שלך.",
+"What you build joins your world.":"מה שתבנה מצטרף לעולם שלך.",
 "Design your first level":"תעצב את השלב הראשון שלך",
-"Your Sawmill opened the Create tab. Draw a board, solve it, share it.":
-  "המנסרה שלך פתחה את הלשונית ליצור. תצייר לוח, תפתור אותו ותשתף אותו.",
+"Draw a board, solve it, share it.":"לצייר לוח, לפתור אותו, לשתף אותו.",
 "Open the Cyber Lab":"לפתוח את מעבדת הסייבר",
-"Your Charging Station opened it: locks, codes and notes that lie.":
-  "תחנת הטעינה שלך פתחה אותה: מנעולים, קודים ופתקים שמשקרים.",
-"Your Forge opened it: the board gets a third dimension.":"הנפחייה שלך פתחה אותו: ללוח יש עכשיו מימד שלישי.",
+"Locks, codes and notes that lie.":"מנעולים, קודים ופתקים שמשקרים.",
+"The board gets a third dimension.":"ללוח יש עכשיו מימד שלישי.",
 "Type real Python":"תכתוב פייתון אמיתי",
-"Your Robot Factory opened the Python lessons. No blocks, just code.":
-  "מפעל הרובוטים שלך פתח את שיעורי הפייתון. בלי בלוקים, רק קוד.",
+"No blocks, just code.":"בלי בלוקים, רק קוד.",
 "Play levels by other players":"לשחק בשלבים של שחקנים אחרים",
-"Your Town Hall opened the Community. Try one, or publish yours.":
-  "בניין העירייה שלך פתח את הקהילה. תנסה אחד, או תפרסם משלך.",
+"Try one, or publish yours.":"לנסות אחד, או לפרסם משלך.",
 /* ---- 🌙 the night shift (night.js) and the morning report ---- */
 "Good morning!":"בוקר טוב!",
 "Today":"היום",

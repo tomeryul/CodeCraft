@@ -192,7 +192,7 @@ function createGate(el){
   const w=document.createElement("div");w.className="pw-gate";
   w.innerHTML='<span class="pw-gem" aria-hidden="true">✏️</span>'+
     '<b>Make your own levels</b>'+
-    '<p>Design a board, prove it can be solved, and share it. It opens when your robots build:</p>'+
+    '<p>It opens when your robots build:</p>'+
     '<span class="pw-bld"><span aria-hidden="true">'+b.em+'</span><span>'+esc(b.name)+'</span></span>'+
     '<button type="button">🏘️ How to get there</button>';
   w.querySelector("button").addEventListener("click",()=>{ if(has("sfx"))sfx(620,.035); powerLocked("create"); });
@@ -266,14 +266,14 @@ function hubRender(){
       const nm=(typeof t.name==="function")?t.name():t.name;
       const b=document.createElement("button");b.className="hub-tile"+(gate?" pw-shut":"");b.type="button";
       b.style.setProperty("--i",String(tileN++));  // its place in the stagger, see apple.css
-      /* the place itself, painted (scene-art.js), with its name over the foot
-         of the picture; a tile without a picture keeps its icon */
+      /* the place itself, painted (scene-art.js), with its name under the
+         picture; a tile without a picture keeps its icon */
       const art=t.art&&window.CC_SCENE&&CC_SCENE.has(t.art);
       if(art)b.classList.add("ht-art");
       b.innerHTML=(art?'<canvas class="ht-pic" aria-hidden="true"></canvas>':'<span class="ht-em">'+t.em+'</span>')+
         '<span class="ht-name">'+esc(nm)+'</span>'+
         (gate?'<span class="ht-foot"><i class="ht-tag">opens with</i><i class="ht-n">'+
-            '<span aria-hidden="true">'+gate.em+'</span><span class="pw-vis">'+esc(gate.name)+'</span></i></span>':
+            '<span class="ht-lock" aria-hidden="true">🔒</span><span aria-hidden="true">'+gate.em+'</span><span class="pw-vis">'+esc(gate.name)+'</span></i></span>':
         '<span class="ht-foot"><i class="ht-tag">'+esc(t.tag||"")+'</i>'+
         (m&&m!=="null"?'<i class="ht-n">'+esc(m)+'</i>':'')+'</span>');
       b.addEventListener("click",()=>{
@@ -287,7 +287,7 @@ function hubRender(){
     el.appendChild(grid);
     /* one width for all of them, read once: a tile is a tile */
     if(arts.length){
-      const w=Math.max(120,arts[0][0].parentNode.clientWidth||170), h=Math.max(92,arts[0][0].parentNode.clientHeight||100);
+      const w=Math.max(120,arts[0][0].clientWidth||170), h=Math.max(48,arts[0][0].clientHeight||68);
       for(const [c,n] of arts)CC_SCENE.paint(c,n,w,h);
     }
   }

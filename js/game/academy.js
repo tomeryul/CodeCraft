@@ -237,7 +237,8 @@ function acadBoardRoom(){
     return el.offsetHeight+(parseFloat(c.marginTop)||0)+(parseFloat(c.marginBottom)||0); };
   /* the board as wide as the screen allows, in whole cells, but never
      more than a third of the room: the blocks under it are the lesson */
-  const cell=Math.floor(w/p.gw), board=Math.min(cell*p.gh+2,Math.round(avail*.36));
+  /* (the Tower's is a scene, not cells: half as tall as it is wide) */
+  const cell=Math.floor(w/p.gw), board=Math.min(p.mode3d?Math.round(w*.5):cell*p.gh+2,Math.round(avail*.36));
   const cv=$("mgCanvas"), cc=cv?getComputedStyle(cv):null;
   const cvM=cc?(parseFloat(cc.marginTop)||0)+(parseFloat(cc.marginBottom)||0):19;
   /* + the strip mgFitBoard keeps under every board for the time machine */
@@ -651,7 +652,7 @@ function renderAcademySection(el){
     meta:'<i>'+done+'/'+total+' done</i>'+(grad?' · <span>🎓 graduated</span>':' · <span>basics '+core+'/'+ACADEMY_CORE+'</span>')
       +(all?"":' · <span>next:</span> <span>'+TUTS[nextI].em+' '+esc(TUTS[nextI].name)+'</span>'),
     desc:all
-      ? "Every lesson done — loops, conditions, variables, functions and algorithms. Replay any of them any time."
+      ? "Every lesson done. Replay any of them any time."
       : grad
         ? "You've graduated. The last four lessons are the ones that turn moving a robot into programming: 🔄 While, 🔢 Variables, 🔧 Functions and 🧠 Algorithms."
         : "Six quick lessons take you from your first Move to loops &amp; conditions — then four more teach variables, functions and algorithms.",

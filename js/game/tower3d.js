@@ -596,8 +596,11 @@ window.mgDraw=function(){
   const cv=$("mgCanvas"), sc=t3Scene();
   if(!sc)return;
   if(window.mgSlab)mgSlab(cv,false);     // a view of the sky does not stand on soil
-  if(window.mgFitBoard)mgFitBoard(0.72);
-  const W=cv.clientWidth||320, H=Math.round(W*0.72);
+  /* a level's scene is as wide as the screen (v272): held to .72 it was a
+     stamp in the middle of the level's own sky, two skies one in the other */
+  const wide=$("editor").classList.contains("acad");
+  if(window.mgFitBoard)mgFitBoard(.72,0,0,wide?.4:0);
+  const W=cv.clientWidth||320, H=Math.round(W*(wide&&window.mgFitAspect||.72));
   const dpr=(typeof DPR!=="undefined"?DPR:Math.min(3,window.devicePixelRatio||1));
   const g=mgCanvasSize(cv,W,H,dpr);
   g.imageSmoothingEnabled=true;g.imageSmoothingQuality="high";
@@ -683,7 +686,7 @@ window.renderProjects=function(){
     const solved=!!player.projects[lv.id];
     const isHot=!solved&&hot; if(isHot)hot=false;
     const peak=Math.max.apply(null,(lv.plan||[[0,0,1]]).map(x=>x[2]));
-    ccCard(grid,{em:lv.em,name:'<span class="t3name">'+esc(lv.name)+'</span>',cls:"t3card",done:solved,hot:isHot,
+    ccCard(grid,{em:lv.em,name:'<span class="t3name">'+esc(lv.name)+'</span>',cls:"t3card lvl-row",done:solved,hot:isHot,
       meta:ccDiff(lv.diff)+' · 🧩 '+lv.maxBlocks+' · ⛰ '+peak,
       desc:lv.desc?esc(lv.desc):"", badge:solved?"✓":"▶",ticket:lv.id,
       onTap:()=>{$("projects").classList.remove("open");t3Enter(lv);}});

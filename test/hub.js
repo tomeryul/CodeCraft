@@ -192,12 +192,17 @@ const shownBands = () => [...document.getElementById('projList').children]
   await pg.waitForTimeout(500);
   const narrow = await pg.evaluate(()=>{
     const g=document.querySelector('.hub-grid');
-    const t=document.querySelector('.hub-tile').getBoundingClientRect();
-    return { cols:getComputedStyle(g).gridTemplateColumns.split(' ').length,
-             tileFits:t.right<=innerWidth+1, tapOk:t.height>=40 };
+    const ts=[...document.querySelectorAll('.hub-tile')].filter(e=>e.getClientRects().length);
+    const box=ts.map(e=>e.getBoundingClientRect());
+    /* a name and its count share the one line under the picture */
+    const cut=ts.filter(e=>{ const n=e.querySelector('.ht-name'), f=e.querySelector('.ht-foot').getBoundingClientRect();
+      return n.scrollWidth>n.clientWidth+1 || f.right>e.getBoundingClientRect().right+1; }).map(e=>e.textContent);
+    return { cols:getComputedStyle(g).gridTemplateColumns.split(' ').length, n:ts.length, cut,
+             tileFits:box.every(t=>t.right<=innerWidth+1), tapOk:box.every(t=>t.height>=40) };
   });
-  ck('tiles drop to one column on a narrow phone',
-     narrow.cols===1 && narrow.tileFits && narrow.tapOk, narrow);
+  /* one to a row was for the tagline's sake; a tile is a picture and a name since v272 */
+  ck('two tiles to a row on a narrow phone too, and no name is cut',
+     narrow.cols===2 && narrow.n>2 && !narrow.cut.length && narrow.tileFits && narrow.tapOk, narrow);
 
   console.log('  pageerrors:', errs.length?errs.slice(0,3):'none');
   ck('no uncaught exceptions', errs.length===0, errs.slice(0,3));

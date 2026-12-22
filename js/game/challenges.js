@@ -1134,9 +1134,12 @@ function mgStepArg(d){
    the Tower plan view and the 3D scene — size themselves from the canvas's
    own width, so capping the width is the one lever that fits all three.
    Rechecked a few times a second rather than per frame: the 3D loop runs
-   at 60fps and layout is not a per-frame question. */
+   at 60fps and layout is not a per-frame question.
+   A scene is not a grid: a Tower level's view of the sky may be any shape,
+   so it says how flat it can go (`flat`) and is as wide as the screen at the
+   height there is — mgFitAspect is the shape it got. */
 let mgFitAt=0, mgFitW=0;
-function mgFitBoard(aspect,cols,rows){
+function mgFitBoard(aspect,cols,rows,flat){
   const cv=$("mgCanvas"), panel=cv&&cv.parentNode; if(!panel)return;
   const t=Date.now();
   if(t-mgFitAt<250&&mgFitW)return;
@@ -1229,6 +1232,8 @@ function mgFitBoard(aspect,cols,rows){
     : (one&&one.classList.contains("acad"))?64     // one screen: the time machine's whole row, always (academy.js)
     : Math.min(Math.round(room*.30),64);
   const capH=Math.max(72,room-want);
+  if(flat)aspect=Math.max(flat,Math.min(aspect,capH/Math.max(1,panel.clientWidth)));
+  window.mgFitAspect=aspect;
   /* no floor under the width: a floor here would put the height back over
      the cap it was just given, which is the whole point of the cap */
   let capW=Math.floor(capH/Math.max(.2,aspect));
@@ -3278,7 +3283,7 @@ function renderProjects(){
     const done=!!player.projects[p.id];
     const after=(p.needs&&!player.projects[p.needs])?PROJECTS.find(x=>x.id===p.needs):null;
     const isHot=!done&&!after&&hot; if(isHot)hot=false;
-    ccCard(el,{em:p.em,name:p.name,done,hot:isHot,stars:ccDiff(p.diff),
+    ccCard(el,{em:p.em,name:p.name,done,hot:isHot,cls:"lvl-row",stars:ccDiff(p.diff),
       meta:'<i>+'+p.coins+'🪙 +'+p.xp+'⭐</i>'+(after?' · 💡 easier after '+after.name:''),
       desc:p.desc,
       badge:done?"✅":"▶",ticket:p.id,

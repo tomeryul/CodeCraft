@@ -91,7 +91,7 @@ function treePic(x,y,t,bare){
 /* lamps and chimneys: where in its picture a building is lit, as shares of
    its width from the middle and up from its feet; then how far the light
    reaches, in tiles, and how strong */
-const LIT={home:[[-.21,.3,.55,.8],[.2,.3,.55,.8],[0,.16,.5,.6]],market:[[-.12,.32,.8,.85],[.24,.26,.45,.6]],
+const LIT={home:[[-.21,.3,.5,.5],[.2,.3,.5,.5],[0,.16,.45,.25]],market:[[-.12,.32,.75,.6],[.24,.26,.4,.35]],
   vcamp:[[0,.2,.9,.9]],vsawmill:[[0,.28,.7,.7]],vcharger:[[0,.45,.9,.9,"120,230,255"]],vforge:[[0,.2,.95,1,"255,150,70"]],
   vfactory:[[-.14,.24,.7,.8],[.18,.24,.7,.8]],vhall:[[-.2,.26,.55,.8],[.2,.26,.55,.8],[0,.6,.5,.7]]};
 const SMOKES={home:[.2,.84],vforge:[.2,.86],vfactory:[.26,.86]};
@@ -249,9 +249,9 @@ function homeFence(x0,y0,x1,y1){
   const L=liftOf(homePos.x,homePos.y);
   ctx.save();ctx.translate(ax*TILE,ay*TILE-L);
   ctx.lineCap="round";
-  ctx.setLineDash([.1,TILE/4]);
-  ctx.strokeStyle="rgba(40,84,24,.28)";ctx.lineWidth=5;ctx.strokeRect(.8,1.4,7*TILE,7*TILE);
-  ctx.strokeStyle="rgba(255,247,214,.9)";ctx.lineWidth=4;ctx.strokeRect(0,0,7*TILE,7*TILE);
+  ctx.setLineDash([.1,TILE/3]);
+  ctx.strokeStyle="rgba(40,84,24,.2)";ctx.lineWidth=4;ctx.strokeRect(.7,1.2,7*TILE,7*TILE);
+  ctx.strokeStyle="rgba(255,247,214,.62)";ctx.lineWidth=3.2;ctx.strokeRect(0,0,7*TILE,7*TILE);
   ctx.setLineDash([]);
   for(const [px,py] of [[0,0],[7,0],[0,7],[7,7]]){
     const x=px*TILE,y=py*TILE;

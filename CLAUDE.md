@@ -191,7 +191,7 @@ icon is Title Case, never uppercase. How hard a level is is `ccDiff(n)` in
 `challenges.js` — three bars, `.dif` — never ⭐, which is XP and a star
 earned. A level's header is its name without the leading emoji and never the
 desk's count again; a name too long for a line goes a size down (`.long`),
-then to two lines (`.two`), measured by `edFits` (`v5-ui.js`; a Range,
+then to two lines (`.two`), measured to the fraction by `edFits` (`v5-ui.js`; a Range,
 because `scrollWidth` misses a cut Hebrew line). "Nothing on the board yet"
 is `.t3warn.todo`, quiet, never the red `.bad` — every design starts there.
 A Hebrew BUTTON says its action in the infinitive ("לקנות", "למחוק",
@@ -938,7 +938,10 @@ pill did not change, and nothing here feeds a rule.
 - **The ground's own detail** (tufts, flower drifts, shells, cracks, the worn
   path at home) is baked in `terrain.js` from the tile's hash, so it never
   flickers and costs nothing a frame. The checker of tiles stays: a child
-  counts them.
+  counts them. **Most tiles are bare** (v272, the owner: "not too crowded"):
+  a tuft on one tile in six, flowers only in the beds `BED` cuts out of the
+  noise (5-11% of a map), one mark a tile at the most. An empty tile is what
+  lets the trees and the robot be seen; ask before adding a mark.
 - **`js/game/air.js`** is everything between the ground and the glass: the
   hour (gold at the ends of the day, blue at night), glints on the water,
   clouds' shade, butterflies at the flowers, chimney smoke, gulls, lamps and
@@ -956,13 +959,27 @@ pill did not change, and nothing here feeds a rule.
   tile needs a scene here.
 - **`css/art.css`** holds their styles and the win card, the sky behind a
   level, the Style stage and the light on a page's top edge. It loads before
-  `apple.css`, which still has the last word. Text over a picture stands on a
-  scrim, and that scrim is in the reduced-transparency list there.
+  `apple.css`, which still has the last word.
+- **A picture carries no words** (v272). A menu tile is its picture and one
+  line UNDER it, the name and the count; its tagline is in the page for
+  VoiceOver only, and a shut tile is dim with 🔒 and its building's icon. It
+  was a name, a line and a count over the picture on a scrim, eight times.
 - The win card is the player's own robot on a hill, cheering (`party` in
   `js/extras.js`): it draws only while the card is up, and one still picture
-  under reduced motion.
+  under reduced motion. The robot IS the picture: the round badge is only on
+  the other cards (a gift, a building), never beside it.
 - The Tower's board is a lifted slab in a sky of its own (`T3.render`). A
-  cube's faces stay one flat shade each: `test/tower3d.js` reads them.
+  cube's faces stay one flat shade each: `test/tower3d.js` reads them. In a
+  level the scene is as wide as the screen (`mgFitBoard`'s `flat`) and the
+  camera's row stands on the sky with no box of its own.
+
+**Say it once, and only where it is needed** (v272). In a list of levels
+(`.lvl-row`) only the next one has its explanation, in three lines; the rest
+are a name, how hard and the budget. A journey step's hint is ONE line at 390
+wide, in both languages. The build card has no boxes inside it: what is
+missing stands at the end of the resource's own line, what the building gives
+is under a hairline as chips, and the Code | Build | Run row steps aside for
+the card (`body:has(#vilCard.open)`) so the two are never stacked.
 
 ## The robot
 

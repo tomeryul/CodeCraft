@@ -266,8 +266,13 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     /* and the sea has its glints too: the same water over the same view, the air on and off */
     const strip = () => { const y0 = Math.round((((H + 2) * TILE - cam.y) * cam.scale + VH / 2) * DPR); return ctx.getImageData(0, y0, ctx.canvas.width, Math.round(TILE * 3 * DPR)).data; };
     const flat = strip(); CC_AIR.on = true; clouds.forEach(c => { c.y = -1e5; });
-    draw(performance.now()); const lit = strip(); let rip = 0;
-    for (let i = 0; i < flat.length; i += 4) if (lum([lit[i], lit[i + 1], lit[i + 2]]) > lum([flat[i], flat[i + 1], flat[i + 2]]) + 30) rip++;
+    /* a wave comes and goes, each in its own time, and since v272 they are few (one tile in four): looked at over one whole breath, and one or two waves are enough */
+    let rip = 0;
+    for (let k = 0; k < 4; k++) {
+      draw(performance.now() + k * 1400); const lit = strip(); let n = 0;
+      for (let i = 0; i < flat.length; i += 4) if (lum([lit[i], lit[i + 1], lit[i + 2]]) > lum([flat[i], flat[i + 1], flat[i + 2]]) + 30) n++;
+      rip = Math.max(rip, n);
+    }
     out.rip = rip; CC_AIR.on = false;
     /* the strips past the edge are small and kept: one row of tiles each */
     out.strips = seaStrips.size;
@@ -277,7 +282,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   });
   ck('past the map is the map\'s own deep water, not a blue of its own', E.sameDeep && E.far === E.farN, E);
   ck('a beach at the edge has its shallows past it, then the deep (' + E.beach + ' tiles of beach)', E.beach > 3 && E.shallow === E.beach && E.deepOff === E.beach, E);
-  ck('the sea past the map glints like the water on it', E.across >= 6 && E.rip > 200, E);
+  ck('the sea past the map glints like the water on it', E.across >= 6 && E.rip > 90, E);
   ck('what is baked for it is a ring one tile wide, not whole chunks', E.strips >= 1 && E.thin, E);
 
   console.log('▶ hills: the seed\'s own height, few and broad, and every step gentle');
