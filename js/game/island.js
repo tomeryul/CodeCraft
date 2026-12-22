@@ -156,7 +156,8 @@ function islRegion(p,k,next){
   const map=islEl("div","isl-map"); map.style.height=H+"px";
   const pts=[];
   for(let i=0;i<=n;i++)pts.push([ISL_X[(i+k*3)%ISL_X.length],ISL_TOP+i*ISL_STEP]);
-  map.innerHTML=islRoad(pts,H);
+  map.innerHTML='<canvas class="isl-land" aria-hidden="true"></canvas>'+islRoad(pts,H);
+  map.firstChild._pts=pts;
   const nx=next&&next[0]===p?next[1]:-1;
   p.stages.forEach((s,i)=>{
     const d=islStopDone(p,i), cur=i===nx, can=islPlayable(p,i);
@@ -231,8 +232,26 @@ function islRoad(pts,H){
   return '<svg class="isl-road" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">'+
     '<path d="'+d+'" class="isl-sand"/><path d="'+d+'" class="isl-dash"/></svg>';
 }
+/* The land under each road (scene-art.js). The regions in view first, at
+   once; the rest one at a time when nothing else is going on, so opening
+   the page costs one picture and not seven. */
+function islLands(sec){
+  if(!window.CC_SCENE)return;
+  const list=[...sec.querySelectorAll("canvas.isl-land")];
+  const one=cv=>{
+    const m=cv.parentNode, w=m.clientWidth, h=m.clientHeight; if(!w||!cv.isConnected)return;
+    CC_SCENE.region(cv,m.closest(".isl-reg").dataset.pack,w,h,cv._pts.map(p=>[p[0]*w,p[1]]));
+    m.classList.add("painted");
+  };
+  const later=[];
+  for(const cv of list){const r=cv.getBoundingClientRect(); if(r.width&&r.top<innerHeight+80&&r.bottom>-80)one(cv);else later.push(cv);}
+  const idle=window.requestIdleCallback?f=>requestIdleCallback(f,{timeout:900}):f=>setTimeout(f,80);
+  const next=()=>{const cv=later.shift();if(!cv||!sec.isConnected)return;one(cv);idle(next);};
+  if(later.length)idle(next);
+}
 /* the robot standing on the next stop: the one you play as */
 function islFaces(sec){
+  islLands(sec);
   const r=(typeof styleRobot==="function"&&styleRobot())||robots[selRobot]||robots[0];
   if(!r||typeof drawBoardRobot!=="function")return;
   for(const cv of sec.querySelectorAll("canvas.isl-bot")){

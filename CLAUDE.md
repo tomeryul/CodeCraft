@@ -826,8 +826,9 @@ it to this. The seed is a height map cut at three levels, so water < sand
 < grass < rock is how high a tile stands, and it is drawn that way: as
 terraces. Every outline is rounded (an outward corner cut back, an inward
 one filled in), grass and rock stand on a face that shows along their
-SOUTHERN edges only, the water steps down from two bands of shallows to
-the deep, and two rings of foam breathe off every coast.
+SOUTHERN edges only, the water runs down one smooth slope from turquoise
+at the sand to the deep (`SEA_RAMP`), and two rings of foam breathe off
+every coast.
 
 **One step at a time.** No two tiles that touch, corners included, are more
 than one level apart, and the sea outside the map counts as water —
@@ -871,7 +872,7 @@ chunk, so whatever stands at the foot of a cliff is behind it; a robot gets
 the same after its body, then shows through at `LIP_GHOST` (38%) so it is
 never lost. A tap goes through `screenTile` (`input.js`), which knows a
 finger on a lifted top means that tile — a test that taps the world asks it
-too. Every object casts a shade ellipse (`CAST`).
+too. Every object casts its shade through `castShade` (`CAST` is how strong).
 
 The ground is kept in 16x16-tile chunks (`drawGround` in `render.js`),
 each 9MB. The next one is drawn ahead in idle time, at most two are drawn
@@ -912,7 +913,56 @@ A level's flat board is a slab of the same ground: the world's greens with
 nothing laid over them, the turf's rim along the near edge, standing on
 the same two-tone face of soil. The face is the canvas's own `box-shadow`
 (`.slab`, set by `mgSlab` in `challenges.js`), so the grid is not a pixel
-smaller; the 3D scene, a view of a sky, does not get one.
+smaller; the 3D scene, a view of a sky, does not get one. Its turf is
+`CC_LAND.turf`, the world's own, drawn once per size and kept (`mgTurf`).
+
+## 🎨 The look: a painted diorama (v271)
+
+The owner asked for the whole app to be made better to look at, and only to
+look at. The direction, so the next picture belongs with the rest: **one sun
+in the north-west, a light side and a shaded side, soft shade on the ground,
+no outlines, no flat fills.** The purple panels, gold rewards and the green
+pill did not change, and nothing here feeds a rule.
+
+- **`js/sprites.js`** — the 53 drawings as SVG on shared gradients
+  (`#ccDefs`, put in the page once). A new one uses those gradients, never
+  its own `<defs>` with the same ids. `CC_SPRITES.ready(fn)` is true once the
+  pictures have loaded, else it calls `fn` when they have: a canvas painted
+  once has to ask it, or it is painted without its trees.
+- **What stands on the map** goes through `standPic` (`render.js`): its size
+  is `STAND`, its feet `FEET`, its shade `castShade`. A tree is taller than
+  its tile and its kind is the land's (`treeKind`: pine by rock, palm by
+  sand, blossom in the meadow), a picture only — every one is a `tree` to the
+  rules. What is tall is drawn again over a robot standing behind it
+  (`tallFront`).
+- **The ground's own detail** (tufts, flower drifts, shells, cracks, the worn
+  path at home) is baked in `terrain.js` from the tile's hash, so it never
+  flickers and costs nothing a frame. The checker of tiles stays: a child
+  counts them.
+- **`js/game/air.js`** is everything between the ground and the glass: the
+  hour (gold at the ends of the day, blue at night), glints on the water,
+  clouds' shade, butterflies at the flowers, chimney smoke, gulls, lamps and
+  fireflies. The sun itself is `#sunlight`, a still layer over the canvas:
+  as a full-screen picture inside `draw()` it cost a third of every frame, so
+  nothing the size of the screen goes there again. All of it asks
+  `prefers-reduced-motion`, and `CC_AIR.on=false`
+  turns the lot off — a test that reads the world's pixels sets it. Clouds
+  are only drawn zoomed out; over the play they were in the way.
+- **`js/game/scene-art.js`** paints every picture that is not the world, from
+  the same sprites and the same rig: the menu tiles (`paint`, one scene per
+  `art:` in `hub.js`), the first screen (`title`), the land under each region
+  of the Island Path (`region`, laid clear of the road, one at a time in idle
+  time) and a robot in its own country for the shop (`portrait`). A new menu
+  tile needs a scene here.
+- **`css/art.css`** holds their styles and the win card, the sky behind a
+  level, the Style stage and the light on a page's top edge. It loads before
+  `apple.css`, which still has the last word. Text over a picture stands on a
+  scrim, and that scrim is in the reduced-transparency list there.
+- The win card is the player's own robot on a hill, cheering (`party` in
+  `js/extras.js`): it draws only while the card is up, and one still picture
+  under reduced motion.
+- The Tower's board is a lifted slab in a sky of its own (`T3.render`). A
+  cube's faces stay one flat shade each: `test/tower3d.js` reads them.
 
 ## The robot
 

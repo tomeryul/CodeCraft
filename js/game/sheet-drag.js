@@ -246,7 +246,10 @@ function sizeFlip(change){
   if(window.mgFitReset){ mgFitReset(); if(typeof mgDraw==="function")mgDraw(); }
   for(const el of open){
     const s=stateOf(el);
-    const d=before.get(el)-(el.getBoundingClientRect().top-s.y);   // from there to its new resting place
+    /* from there to its new resting place, and from no further than a screen
+       away: levels opened one straight after another added their distances
+       up, and the sheet then took most of a second to come from far below */
+    const vh=innerHeight, d=Math.max(-vh,Math.min(vh,before.get(el)-(el.getBoundingClientRect().top-s.y)));
     if(Math.abs(d)<1||reduced()){ if(s.anim){s.anim.stop();s.anim=null;} if(s.y)clearY(el); continue; }
     if(s.anim){s.anim.stop();s.anim=null;}
     el.classList.add("sheet-anim");

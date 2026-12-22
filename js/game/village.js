@@ -735,21 +735,19 @@ document.addEventListener("keydown",e=>{
 /* render.js hands each site and building here, in the objects pass. The
    site shows what it will become, faintly, behind its scaffold, and a bar
    under it fills as the robots deliver. */
-function villageDraw(o,x,y,t,es){
-  const cx=(x+.5)*TILE, cy=(y+.5)*TILE;
+function villageDraw(o,x,y,t,es,bare){
+  const cx=(x+.5)*TILE;
   if(o.type==="vill"){
     const s=VILLAGE_BY[o.id]; if(!s)return;
-    const sp=sprite(s.em,es*1.25);
-    ctx.drawImage(sp,cx-sp.lw/2,cy-sp.lw/2-TILE*.1,sp.lw,sp.lw);
+    standPic(s.em,"vill",x,y,bare);
+    if(!bare)lightUp(CC_SPRITES.name(s.em),"vill",x,y);
     return;
   }
   const st=villageCur(); if(!st)return;
-  const g=sprite(st.em,es*1.25);
   ctx.globalAlpha=.3;
-  ctx.drawImage(g,cx-g.lw/2,cy-g.lw/2-TILE*.1,g.lw,g.lw);
+  standPic(st.em,"vill",x,y,true);
   ctx.globalAlpha=1;
-  const sc=sprite("🏗️",es*1.05);
-  ctx.drawImage(sc,cx-sc.lw/2,cy-sc.lw/2,sc.lw,sc.lw);
+  standPic("🏗️","site",x,y,bare);
   const pr=villageProg(st), f=pr[1]?pr[0]/pr[1]:0;
   const bw=TILE*.84, bx=cx-bw/2, by=(y+1)*TILE-4;
   ctx.fillStyle="rgba(20,14,45,.6)";rr(ctx,bx-1,by-1,bw+2,7,3.5);ctx.fill();

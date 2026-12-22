@@ -69,7 +69,7 @@ html::-webkit-scrollbar{display:none;}
 /* IN-FLOW canvas (first element of body, at 0,0) — JS sets its px size to the
    real screen height (--vh). Fixed positioning would clip it to the short
    standalone viewport; normal flow paints all the way down. */
-#game{display:block;background:#3f9fd8;}
+#game{display:block;background:#2f93d6;}
 
 /* ---------- top bar ---------- */
 

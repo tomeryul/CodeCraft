@@ -46,6 +46,9 @@ function shopKindPic(em,kind){
   if(!window.CC_RIG)return;
   em.textContent="";
   const cv=document.createElement("canvas");em.appendChild(cv);
+  /* standing in its own country, a size at which you see who it is */
+  if(window.CC_SCENE){em.classList.add("em-bot");
+    CC_SCENE.portrait(cv,kind,ROBOT_COLORS[robots.length%ROBOT_COLORS.length],66,66);return;}
   const g=styleFit(cv,42,42);if(!g)return;
   g.save();g.beginPath();g.rect(0,0,42,42);g.clip();
   CC_RIG.drawStill(g,21,39,.36,.35,ROBOT_COLORS[robots.length%ROBOT_COLORS.length],CC_RIG.pose("idle",0,0,{fs:0}),{t:0,kind,noShadow:true});

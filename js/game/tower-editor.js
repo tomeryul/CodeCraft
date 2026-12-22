@@ -169,7 +169,6 @@ function rr(g,x,y,w,h,r){
 }
 function drawBot(g,px,py,cs,dir){
   const col=(typeof ROBOT_COLORS!=="undefined"?ROBOT_COLORS[0]:"#ffb830");
-  const lt=(window.CC_EXTRAS?CC_EXTRAS.lighten(col,.3):"#ffcd6e");
   const cx=px+cs/2, cy=py+cs/2;
   const dx=D4[dir|0][0], dy=D4[dir|0][1];
   // facing chevron on the ground, so the start direction reads at a glance
@@ -183,22 +182,11 @@ function drawBot(g,px,py,cs,dir){
   g.lineTo(tx-dx*w+dy*w, ty-dy*w-dx*w);
   g.stroke();
   g.restore();
-  const s=cs*.60, x=cx-s/2, y=cy-s/2;
-  g.strokeStyle="#d99a2b";g.lineWidth=Math.max(1,s*.07);
-  g.beginPath();g.moveTo(x+s/2,y);g.lineTo(x+s/2,y-s*.2);g.stroke();
-  g.fillStyle="#ffd76a";g.beginPath();g.arc(x+s/2,y-s*.23,s*.1,0,7);g.fill();
-  const grd=g.createLinearGradient(0,y,0,y+s);
-  grd.addColorStop(0,lt);grd.addColorStop(1,col);
-  g.fillStyle=grd;rr(g,x,y,s,s,s*.28);g.fill();
-  g.strokeStyle="rgba(120,70,10,.45)";g.lineWidth=1;g.stroke();
-  for(const ox of [-1,1]){
-    g.fillStyle="#fff";
-    g.beginPath();g.arc(x+s/2+ox*s*.19,y+s*.42,s*.145,0,7);g.fill();
-    g.fillStyle="#2b1c40";
-    g.beginPath();g.arc(x+s/2+ox*s*.19+dx*s*.05,y+s*.42+dy*s*.05,s*.07,0,7);g.fill();
-  }
-  g.strokeStyle="rgba(43,28,64,.7)";g.lineWidth=Math.max(1,s*.05);
-  g.beginPath();g.arc(x+s/2,y+s*.6,s*.16,.22*Math.PI,.78*Math.PI);g.stroke();
+  /* the game's own robot, facing where it will start */
+  const R=window.CC_RIG;
+  if(!R)return;
+  g.fillStyle="rgba(24,34,10,.24)";g.beginPath();g.ellipse(cx+cs*.04,cy+cs*.36,cs*.3,cs*.09,0,0,7);g.fill();
+  R.drawStill(g,cx,cy+cs*.36,cs*.86*R.UNIT,Math.atan2(dx,dy),col,R.pose("idle",0,0,{fs:0}),{t:0});
 }
 function drawGrid(){
   const p=mgState.proj, cv=$("mgCanvas");
@@ -213,13 +201,13 @@ function drawGrid(){
   g.setTransform(dpr,0,0,dpr,0,0);
   g.clearRect(0,0,W,H);
   g.textAlign="center";g.textBaseline="middle";
+  const turf=window.CC_LAND&&CC_LAND.turf;
   for(let y=0;y<p.gh;y++)for(let x=0;x<p.gw;x++){
     const px=x*cs, py=y*cs, pad=Math.max(1.5,cs*.05);
     const ph=planH(p,x,y), gh=groundH(p,x,y), hole=isHole(p,x,y);
-    g.fillStyle=GRASS[(x*31+y*17)%3];
-    g.fillRect(px,py,cs+.6,cs+.6);
-    g.strokeStyle="rgba(40,90,30,.20)";g.lineWidth=1;
-    g.strokeRect(px+.5,py+.5,cs-1,cs-1);
+    /* the same turf every board is cut from (terrain.js) */
+    if(turf){g.save();g.beginPath();g.rect(px,py,cs+.6,cs+.6);g.clip();g.translate(px,py);g.scale(cs/48,cs/48);turf(g,x,y,mgHash);g.restore();}
+    else{g.fillStyle=GRASS[(x*31+y*17)%3];g.fillRect(px,py,cs+.6,cs+.6);}
     if(hole){
       g.fillStyle="#2f261e";rr(g,px+pad,py+pad,cs-pad*2,cs-pad*2,cs*.15);g.fill();
       g.fillStyle="#1e1813";rr(g,px+cs*.22,py+cs*.22,cs*.56,cs*.56,cs*.11);g.fill();
@@ -233,7 +221,9 @@ function drawGrid(){
     }
     if(ph>0){
       const i0=gh>0?cs*.18:pad;
-      g.fillStyle=PLAN;rr(g,px+i0,py+i0,cs-i0*2,cs-i0*2,cs*.12);g.fill();
+      const pg=g.createLinearGradient(px,py,px+cs*.6,py+cs);pg.addColorStop(0,"#ffd07a");pg.addColorStop(1,"#f5a233");
+      g.fillStyle="#b86f1c";rr(g,px+i0,py+i0+cs*.05,cs-i0*2,cs-i0*2-cs*.02,cs*.12);g.fill();
+      g.fillStyle=pg;rr(g,px+i0,py+i0,cs-i0*2,cs-i0*2-cs*.03,cs*.12);g.fill();
       g.save();
       g.setLineDash([cs*.09,cs*.07]);
       g.strokeStyle="rgba(255,255,255,.8)";g.lineWidth=Math.max(1,cs*.03);
