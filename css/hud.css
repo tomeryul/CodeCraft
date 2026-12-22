@@ -125,9 +125,11 @@
 #tbBtns #pwBtn:focus-visible{outline:2px solid var(--accent2);outline-offset:2px;}
 #pwBtn.full #pwEl{color:#ffe27a;}
 #pwBtn.empty #pwEl{color:#ff8a9b;}
-/* a task waiting to be claimed: the dot the rest of the app uses */
-#pwBtn.badge::before{content:"";position:absolute;top:-1px;right:-1px;width:10px;height:10px;border-radius:50%;
-  background:#ff5d73;box-shadow:0 0 0 2px var(--hud-bg);}
+/* something waits (the night's report, the week's chest): ONE dot. It is the
+   ::after every .iconbtn.badge has (styles.css), moved to this button's
+   edge: drawn as a ::before it was a second dot beside that one (v278). */
+#pwBtn.badge::after{top:-1px;right:-1px;width:10px;height:10px;
+  box-shadow:0 0 0 2px var(--hud-bg);animation:none;}
 /* a ⚡ came in: the bolt hops once (power.js pwBump) */
 #pwBtn.got .sk .ui-emoji{animation:hudCoin .5s var(--ease-settle) 1;}
 
