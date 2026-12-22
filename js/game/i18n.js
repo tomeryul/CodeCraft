@@ -1522,6 +1522,39 @@ const HE={
 /* two labels My Challenges always had and no screen a test opened showed:
    the draft's ＋ and a saved level's ✏️ (the second is scoped below) */
 "Start a new board instead (throws this draft away)":"להתחיל לוח חדש במקום (הטיוטה הזאת תימחק)",
+/* ---- 🧩 the Daily Puzzle (daily.js); its date is written by the language itself ---- */
+"Daily Puzzle":"חידת היום","a new one every day":"חידה חדשה בכל יום",
+"The same one for everybody.":"אותה חידה לכולם.",
+"Take me to the 🚩. Which steps come back again and again?":"תביא אותי אל ה-🚩. אילו צעדים חוזרים שוב ושוב?",
+"Collect every 💎. Which steps come back again and again?":"תאסוף את כל ה-💎. אילו צעדים חוזרים שוב ושוב?",
+"Chop every 🌳. Which steps come back again and again?":"תכרות את כל ה-🌳. אילו צעדים חוזרים שוב ושוב?",
+"Build on every marked tile, and nowhere else.":"תבנה על כל המשבצות המסומנות, ורק עליהן.",
+"Build on the marked tiles only. There is no pattern in them, so I have to look before I build.":
+  "תבנה רק על המשבצות המסומנות. אין בהן סדר קבוע, אז אני חייב לבדוק לפני שאני בונה.",
+"Take me to the 🚩. Don't count my steps: the walls can tell me when to turn.":
+  "תביא אותי אל ה-🚩. אל תספור לי צעדים: הקירות יכולים להגיד לי מתי לפנות.",
+"Collect every 💎. Don't count my steps: the walls can tell me when to turn.":
+  "תאסוף את כל ה-💎. אל תספור לי צעדים: הקירות יכולים להגיד לי מתי לפנות.",
+"This program should take me to the 🚩, but one thing in it is wrong. Find it and fix it.":
+  "התוכנית הזאת אמורה להביא אותי אל ה-🚩, אבל דבר אחד בה לא נכון. תמצא אותו ותתקן.",
+"This program should collect every 💎, but one thing in it is wrong. Find it and fix it.":
+  "התוכנית הזאת אמורה לאסוף את כל ה-💎, אבל דבר אחד בה לא נכון. תמצא אותו ותתקן.",
+"This program should build on every marked tile, but one thing in it is wrong. Find it and fix it.":
+  "התוכנית הזאת אמורה לבנות על כל המשבצות המסומנות, אבל דבר אחד בה לא נכון. תמצא אותו ותתקן.",
+"Walk the same round for every side, and at every step ask: am I on a target? Build only when the answer is yes.":
+  "כל צלע היא אותו מסלול. בכל צעד תשאל: אני על יעד? תבנה רק כשהתשובה היא כן.",
+"At every step ask: is the way blocked? If it is, turn. If not, move.":
+  "בכל צעד תשאל: הדרך חסומה? אם כן, תפנה. אם לא, תתקדם.",
+"At every step ask: is the way blocked? If it is, turn. If not, move. Then collect, whatever is there.":
+  "בכל צעד תשאל: הדרך חסומה? אם כן, תפנה. אם לא, תתקדם. ואז תאסוף את מה שיש שם.",
+"Run it and watch for the first step that surprises you. The mistake is right before it.":
+  "תריץ ותחפש את הצעד הראשון שמפתיע אותך. הטעות נמצאת ממש לפניו.",
+"Your friend gets the same puzzle, not your answer.":"החבר מקבל את אותה חידה, בלי הפתרון שלך.",
+"Only the date and your number of blocks go in the link.":"בקישור יש רק את התאריך ואת מספר הבלוקים שלך.",
+"A code to scan for this puzzle":"קוד לסריקה של החידה הזאת",
+"A puzzle from a friend":"חידה מחבר",
+"A friend sent you this puzzle. Can you solve it?":"חבר שלח לך את החידה הזאת. תצליח לפתור אותה?",
+"🧩 It's waiting on the Play tab.":"🧩 היא מחכה לך בלשונית „לשחק”.",
 /* ---- ⭐ three stars a level (stars.js); the ones with a number are in HE_T ---- */
 "As short as it gets!":"הכי קצר שאפשר!",
 "All 3 stars!":"כל 3 הכוכבים!",
@@ -1582,6 +1615,8 @@ const HE_N={
   "Holds {n}":"עד {n}",
   "One every {n} min":"אחת כל {n} דקות",
   "/min {n}":"{n} לדקה",
+  /* 🧩 a friend's Daily Puzzle (daily.js) */
+  "A friend solved it in {n} blocks. Can you?":"חבר פתר אותה ב-{n} בלוקים. תצליח גם אתה?",
   /* a pack's size, on its row in My Challenges and on a friend's card */
   "{n} levels":"{n} שלבים","{n} level":"{n} שלב",
   "Lesson {n} of {n}":"שיעור {n} מתוך {n}",
@@ -1642,6 +1677,7 @@ const SCOPED=[
   [".sk-nm",         {"Woodcutting":"כריתת עצים","Mining":"כרייה","Agility":"זריזות","Building":"בנייה","Trading":"מסחר"}],
   ["#statsBox",      {"Collected":"נאספו","Earned":"הרווחת"}],
   ["#settingsList",  {"Change":"לשנות"}],
+  ["#shareCard",     {"Play":"לשחק"}],
   ["#playBtn",       {"Play":"לשחק","Play offline":"לשחק במצב לא מקוון"}],
   /* the sign-in fields' names (placeholder and VoiceOver label) */
   ["#authBox",       {"Username":"שם משתמש","Password":"סיסמה"}],

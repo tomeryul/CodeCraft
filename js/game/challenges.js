@@ -2876,6 +2876,7 @@ function mgSuccess(){
   }
   if(proj.tut){academySolved(proj);return;} // Academy stage: record + advance to the next lesson
   if(proj.pyl&&typeof pyTrackSolved==="function"){pyTrackSolved(proj);return;} // 🐍 Python lesson
+  if(proj.day&&typeof daySolved==="function"){daySolved(proj);return;} // 🧩 the Daily Puzzle (daily.js)
   if(mgState.packCtx){packStageSolved();return;} // multi-level pack: advance to the next level
   if(mgState.creator){
     // creator proved their level is solvable — this UNLOCKS Save / Add level /

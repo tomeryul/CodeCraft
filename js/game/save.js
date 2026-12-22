@@ -114,6 +114,7 @@ function applySave(d){
     if(!player.academy)player.academy={};
     if(!player.funcLib)player.funcLib=[];
     if(typeof starsClean==="function")player.stars=starsClean(player.stars);   // ⭐ stars.js
+    if(typeof dayClean==="function")player.daily=dayClean(player.daily);       // 🧩 daily.js
     /* pieces the player painted. A save can come from a file somebody else
        wrote, and these are both drawn and named on screen, so they are
        re-encoded from the allowed alphabet rather than trusted. */

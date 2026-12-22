@@ -55,6 +55,13 @@ const PAGES={
    that was missing everywhere. */
 const GROUPS=[
   {name:"Play",tab:"play",tiles:[
+    /* today's puzzle (daily.js), first and as wide as the grid: its picture
+       is today's own board, and it is the one tile that is new every day.
+       `more` is what stands under the name in place of a count. */
+    {em:"🧩",art:"daily",name:"Daily Puzzle",tag:"a new one every day",wide:true,
+     show:()=>has("dayOn")&&dayOn(),sig:()=>daySig(),
+     more:()=>'<span class="ht-when">'+esc(dayText(dayNow()))+'</span>'+dayMark(dayNow()),
+     go:()=>{hubClose();dayPlay();}},
     {em:"🎓",art:"academy",name:"Academy",tag:"lessons",page:"academy",
      meta:()=>num(()=>academyDoneCount()+"/"+TUTS.length)},
     /* the lessons you type (pytrack.js): beside the Academy, the lessons you drag */
@@ -210,7 +217,7 @@ function hubSig(){
   if(hubTab==="me")parts.push(meSig());
   for(const g of GROUPS){ if(g.tab!==hubTab)continue; for(const t of g.tiles){
     if(t.show&&!t.show())continue;
-    parts.push((typeof t.name==="function"?t.name():t.name)+"|"+(t.meta?t.meta():"")+"|"+(shutOf(t)||""));
+    parts.push((typeof t.name==="function"?t.name():t.name)+"|"+(t.meta?t.meta():"")+"|"+(shutOf(t)||"")+(t.sig?"|"+t.sig():""));
   }}
   return parts.join("\n");
 }
@@ -264,18 +271,19 @@ function hubRender(){
       const shut=shutOf(t), gate=shut&&has("powerGateOf")?powerGateOf(shut):null;
       const m=shut?null:(t.meta?t.meta():null);
       const nm=(typeof t.name==="function")?t.name():t.name;
-      const b=document.createElement("button");b.className="hub-tile"+(gate?" pw-shut":"");b.type="button";
+      const b=document.createElement("button");b.className="hub-tile"+(gate?" pw-shut":"")+(t.wide?" ht-wide":"");b.type="button";
       b.style.setProperty("--i",String(tileN++));  // its place in the stagger, see apple.css
       /* the place itself, painted (scene-art.js), with its name under the
          picture; a tile without a picture keeps its icon */
       const art=t.art&&window.CC_SCENE&&CC_SCENE.has(t.art);
       if(art)b.classList.add("ht-art");
       b.innerHTML=(art?'<canvas class="ht-pic" aria-hidden="true"></canvas>':'<span class="ht-em">'+t.em+'</span>')+
+        (t.more?'<span class="ht-side"><span class="ht-name">'+esc(nm)+'</span><i class="ht-tag">'+esc(t.tag)+'</i>'+t.more()+'</span>':
         '<span class="ht-name">'+esc(nm)+'</span>'+
         (gate?'<span class="ht-foot"><i class="ht-tag">opens with</i><i class="ht-n">'+
             '<span class="ht-lock" aria-hidden="true">🔒</span><span aria-hidden="true">'+gate.em+'</span><span class="pw-vis">'+esc(gate.name)+'</span></i></span>':
         '<span class="ht-foot"><i class="ht-tag">'+esc(t.tag||"")+'</i>'+
-        (m&&m!=="null"?'<i class="ht-n">'+esc(m)+'</i>':'')+'</span>');
+        (m&&m!=="null"?'<i class="ht-n">'+esc(m)+'</i>':'')+'</span>'));
       b.addEventListener("click",()=>{
         if(has("sfx"))sfx(620,.035);
         if(gate){powerLocked(shut);return;}
