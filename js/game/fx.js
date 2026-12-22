@@ -178,10 +178,14 @@ function edgeFade(el,axis){
    own end padding is empty space, and fading over it dimmed a last line
    that was fully on screen. */
 function fadeMeasure(el){
-  const pad=side=>parseFloat(getComputedStyle(el)["padding"+side])||0;
+  const cs=getComputedStyle(el), pad=side=>parseFloat(cs["padding"+side])||0;
+  /* a box that does not scroll has nothing more to show: a level's board,
+     stepped back while the program is written, lets its canvas overhang
+     (overflow:visible) and its fade would mask the small board's foot */
+  const still=(el._fadeAxis==="x"?cs.overflowX:cs.overflowY)==="visible";
   return el._fadeAxis==="x"
-    ?{"fade-r":el.scrollWidth-el.clientWidth-el.scrollLeft-pad("Right")>4,"fade-l":el.scrollLeft>4}
-    :{"fade-b":el.scrollHeight-el.clientHeight-el.scrollTop-pad("Bottom")>4,"fade-t":el.scrollTop>4};
+    ?{"fade-r":!still&&el.scrollWidth-el.clientWidth-el.scrollLeft-pad("Right")>4,"fade-l":!still&&el.scrollLeft>4}
+    :{"fade-b":!still&&el.scrollHeight-el.clientHeight-el.scrollTop-pad("Bottom")>4,"fade-t":!still&&el.scrollTop>4};
 }
 function fadeApply(el,m){for(const k in m)el.classList.toggle(k,m[k]);}
 /* Every row a page builds asks once, in the next frame, all together: every

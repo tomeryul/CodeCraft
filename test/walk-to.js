@@ -127,22 +127,22 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     const pal = [...document.querySelectorAll('#palette .pblk')].map(x => x.dataset.t);
     document.querySelector('#palette .pblk[data-t="goNear"]').click(); await wait(100);
     const first = mgRobot.program[0].opt;
-    const seen = [first];
-    for (let i = 0; i < 4; i++) {
-      document.querySelector('#programEl .pbtn[data-p="tgt"]').click(); await wait(60);
-      seen.push(mgRobot.program[0].opt);
-    }
+    /* v275: a tap opens the places as pictures (world-editor.js), as in the world */
+    document.querySelector('#programEl .pbtn[data-p="tgt"]').click(); await wait(100);
+    const seen = [...document.querySelectorAll('#wedGrid .wtile')].map(t => t.dataset.v);
+    const fl = document.querySelector('#wedGrid .wtile[data-v="flag"]'); if (fl) fl.click(); await wait(100);
+    const picked = mgRobot.program[0].opt;
     const noVar = !document.querySelector('#programEl .pbtn[data-p="tmode"]');
     renderPy(); const py = $('pyCode').textContent;
     mgExit(false);
-    return { pal, first, seen, noVar, py };
+    return { pal, first, seen, picked, noVar, py };
   });
   ck('the level’s palette carries Walk To', P.pal.indexOf('goNear') >= 0, P.pal);
   ck('a new Walk To starts on the first place the level allows', P.first === 'key', P);
-  ck('and tapping it cycles through only those places',
-    P.seen.every(x => x === 'key' || x === 'flag') && P.seen.indexOf('flag') > 0, P.seen);
+  ck('and tapping it offers only those places, as pictures, and one tap takes one',
+    P.seen.join(',') === 'key,flag' && P.picked === 'flag', P);
   ck('there is no "wherever a variable says" on a board', P.noVar === true, P);
-  ck('the Python says what the block does', /robot\.walk_to\("key"\)/.test(P.py), P.py);
+  ck('the Python says what the block does', /robot\.walk_to\("flag"\)/.test(P.py), P.py);
 
   console.log('▶ the author chooses, and the choice is kept');
   const C = await pg.evaluate(async () => {

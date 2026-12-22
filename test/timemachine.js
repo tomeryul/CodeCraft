@@ -552,7 +552,9 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     const out = {};
     const lv = PUZZLE_PACKS.find(p => p.id === 'algo').stages[0];
     await __level(lv, 'tm_size');
-    const size = () => { const r = $('mgCanvas').getBoundingClientRect(); return Math.round(r.width) + 'x' + Math.round(r.height); };
+    /* the canvas's fitted size: on a small phone this level opens with the
+       board stepped back (v275) and ▶ makes it whole by a transform */
+    const size = () => { const c = $('mgCanvas'); return c.offsetWidth + 'x' + c.offsetHeight; };
     out.before = size();
     const t0 = performance.now();
     await __run([{ t: 'move' }, { t: 'say', val: { k: 'num', n: 1 } }]);

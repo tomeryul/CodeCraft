@@ -671,16 +671,86 @@ async function boot(b, lang) {
     out.pick = wedPickIsOpen();
     const before = mgRobot.program[0].opt;
     document.querySelector('#programEl .pbtn[data-p="tgt"]').click(); await w(200);
-    out.cycled = mgRobot.program[0].opt !== before && !wedPickIsOpen();
+    /* v275: a level's place opens as pictures too — of the places its
+       author allowed, not the world's */
+    out.opened = wedPickIsOpen() && $('wedPick').dataset.mode === 'tgt';
+    out.tiles = [...document.querySelectorAll('#wedGrid .wtile')].map(t => t.dataset.v).join(',');
+    out.want = mgGoList(mgState.proj).join(',');
+    const other = [...document.querySelectorAll('#wedGrid .wtile')].find(t => t.dataset.v !== before);
+    other.click(); await w(200);
+    out.set = mgRobot.program[0].opt === other.dataset.v && !wedPickIsOpen();
     out.chip = document.querySelectorAll('#robotChips .rchip.face').length;
+    document.querySelector('#programEl .pbtn[data-p="tgt"]').click(); await w(200);
+    out.reopened = wedPickIsOpen();
     mgExit(false); await w(300);
+    out.closed = !wedPickIsOpen();
     out.backHome = $('palette').parentNode.id;
     return out;
   });
   ck('in a level the palette is under the program, as before', M.palHome === 'blocksTab' && M.palShown && M.rowHome === 'blocksTab', M);
   ck('…with no ＋ seams, no 📜 tab, no ALL and no faces', M.gaps === 0 && M.rulesTab === 'none' && M.all === 'none' && M.chip === 0, M);
-  ck('…and a place still steps on a tap there', M.cycled && !M.pick, M);
+  ck('…a place opens as pictures of the level\'s own places, and one tap sets it', !M.pick && M.opened && M.tiles === M.want && M.set, M);
+  ck('…and leaving the level takes an open picker along', M.reopened && M.closed, M);
   ck('leaving the level puts the palette back in the picker', M.backHome === 'wedPickBody', M);
+
+  console.log('▶ a level asks with pictures, and a name is picked in the game (v275)');
+  let dialogs = 0;
+  pg.on('dialog', d => { dialogs++; d.dismiss().catch(() => {}); });
+  const LQ = await pg.evaluate(async () => {
+    const w = ms => new Promise(r => setTimeout(r, ms));
+    const out = {};
+    /* Mind the Gap 4: pits, no variables */
+    packEnter(PUZZLE_PACKS.find(p => p.id === 'gap'), 3); await w(500);
+    mgRobot.program = []; programChanged(); addBlock('if'); selAuto = null; selBlock = null; renderProgram(); await w(200);
+    out.dflt = mgRobot.program[0].cond;
+    document.querySelector('#programEl .pbtn[data-p="cond"]').click(); await w(200);
+    out.open = wedPickIsOpen() && $('wedPick').dataset.mode === 'cond';
+    out.tiles = [...document.querySelectorAll('#wedGrid .wtile')].map(t => t.dataset.v).join(',');
+    out.want = mgCondList().join(',');
+    document.querySelector('#wedGrid .wtile[data-v="pitAhead"]').click(); await w(200);
+    out.set = mgRobot.program[0].cond === 'pitAhead' && !wedPickIsOpen();
+    doUndo(); await w(100);
+    out.undone = mgRobot.program[0].cond === 'blocked';
+    mgExit(false); await w(300);
+    /* Algorithms 1: variables */
+    packEnter(PUZZLE_PACKS.find(p => p.id === 'algo'), 0); await w(500);
+    mgRobot.program = []; programChanged(); addBlock('if'); selAuto = null; selBlock = null; renderProgram(); await w(200);
+    document.querySelector('#programEl .pbtn[data-p="cond"]').click(); await w(200);
+    out.cmp = !!document.querySelector('#wedGrid .wtile[data-v="cmp"]');
+    wedPickClose();
+    mgRobot.program = []; programChanged(); addBlock('setVar'); addBlock('read'); selAuto = null; selBlock = null; renderProgram(); await w(200);
+    document.querySelector('#programEl .pbtn[data-p="vname"]').click(); await w(200);
+    out.nameOpen = wedPickIsOpen() && $('wedPick').dataset.mode === 'name';
+    out.pills = [...document.querySelectorAll('#wedGrid .wname')].map(t => t.textContent + (t.classList.contains('on') ? '*' : '') + (t.classList.contains('free') ? '~' : '')).join(' ');
+    const f = $('wedNameIn'); f.value = 'my best'; f.form.requestSubmit(); await w(200);
+    out.typed = mgRobot.program[0].name;
+    out.closed = !wedPickIsOpen();
+    document.querySelectorAll('#programEl .pbtn[data-p="vname"]')[1].click(); await w(200);
+    out.pills2 = [...document.querySelectorAll('#wedGrid .wname')].map(t => t.textContent).join(' ');
+    [...document.querySelectorAll('#wedGrid .wname')].find(t => t.textContent === 'my_best').click(); await w(200);
+    out.picked = mgRobot.program[1].name;
+    doUndo(); await w(100);
+    out.undo1 = mgRobot.program.map(b => b.name).join(',');
+    /* 💬 Say's words are the field alone */
+    mgRobot.program = []; programChanged(); addBlock('say'); selAuto = null; selBlock = null; renderProgram(); await w(200);
+    const sb = mgRobot.program[0]; sb.val = { k: 'str', s: 'Hi' }; renderProgram(); await w(100);
+    document.querySelector('#programEl .pbtn[data-p="vtxt"]').click(); await w(200);
+    out.text = $('wedPick').dataset.mode === 'text' && $('wedNameIn').value === 'Hi' && !document.querySelector('#wedGrid .wname');
+    $('wedNameIn').value = 'Done!'; $('wedNameIn').form.requestSubmit(); await w(200);
+    out.said = mgRobot.program[0].val.s;
+    mgExit(false); await w(300);
+    return out;
+  });
+  ck('a new If in a level asks something the board can answer', LQ.dflt === 'blocked', LQ);
+  ck('an If\'s question opens as pictures of the board\'s own sensors', LQ.open && LQ.tiles === LQ.want, LQ);
+  ck('…one tap sets it, one undo takes it back', LQ.set && LQ.undone, LQ);
+  ck('…"compare numbers" only where the level hands out a variable', !/cmp/.test(LQ.tiles) && LQ.cmp, LQ);
+  ck('a variable\'s name opens the picker: the name in use, marked, and free letters', LQ.nameOpen && /^x\* y~ n~$/.test(LQ.pills), LQ);
+  ck('…a new name is typed in the game and cleaned the way it always was', LQ.typed === 'my_best' && LQ.closed, LQ);
+  ck('…the next name offers the names in use first, and one tap takes one', /^my_best x/.test(LQ.pills2) && LQ.picked === 'my_best', LQ);
+  ck('…a name picked is one undo step', LQ.undo1 === 'my_best,x', LQ);
+  ck('Say\'s words are a field in the game, the old words in it', LQ.text && LQ.said === 'Done!', LQ);
+  ck('no phone dialog asked for any of it', dialogs === 0, dialogs);
 
   console.log('▶ the coach points at ＋, then Walk To, then the tree');
   const K = await pg.evaluate(async () => {
@@ -721,6 +791,18 @@ async function boot(b, lang) {
     document.querySelector('#programEl .pbtn[data-p="cond"]').click(); await w(400);
     out.cond = eng($('wedPick').innerText);
     wedPickClose();
+    /* v275: a name's picker and Say's words — only the names are code */
+    const keep = R().program; R().program = [{ t: 'setVar', name: 'x', val: { k: 'num', n: 1 } }, { t: 'say', val: { k: 'str', s: 'שלום' } }];
+    reUid(R().program); renderProgram(); await w(200);
+    document.querySelector('#programEl .pbtn[data-p="vname"]').click(); await w(400);
+    const nameIn = $('wedNameIn');
+    out.name = eng([...$('wedPick').querySelectorAll('*')].filter(e => !e.closest('.wname') && e.children.length === 0).map(e => e.textContent).join(' ')
+      + ' ' + nameIn.placeholder + ' ' + nameIn.getAttribute('aria-label') + ' ' + $('wedPickX').getAttribute('aria-label'));
+    wedPickClose();
+    document.querySelector('#programEl .pbtn[data-p="vtxt"]').click(); await w(400);
+    out.say = eng($('wedPick').innerText + ' ' + $('wedNameIn').placeholder);
+    wedPickClose();
+    R().program = keep; renderProgram(); await w(200);
     setTab('rules'); await w(500);
     out.rules = eng($('rulesEl').innerText);
     out.tabs = eng($('tabs').innerText);
@@ -758,6 +840,7 @@ async function boot(b, lang) {
     return out;
   });
   ck('he: the picker, its places and its questions are Hebrew', !H.empty.length && !H.pal.length && !H.tgt.length && !H.cond.length, H);
+  ck('he: a name\'s picker and Say\'s words are Hebrew, but for the names', !H.name.length && !H.say.length, H);
   ck('he: the rules are Hebrew, and read right to left', !H.rules.length && H.dir === 'rtl', H);
   ck('he: an open rule and its buttons are Hebrew', !H.open.length && !H.openLabels.length, H);
   ck('he: the tabs, ALL and the ＋ labels are Hebrew', !H.tabs.length && !H.all.length && !/[A-Za-z]/.test(H.plus.join('')), H);

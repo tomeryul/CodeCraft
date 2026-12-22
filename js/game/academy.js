@@ -217,7 +217,7 @@ function acadCardHook(){
    lesson and a 13×3 one are not the same height, and the program under
    it gets everything the board does not need. The time machine's strip
    under the board is counted in, so a run does not move anything. */
-const LV_PAL=132;   // a level's palette: two rows of blocks and the top of a third
+const LV_ROOM_PAL=132;   // the part of a level's palette the whole board makes room for
 function acadBoardRoom(){
   const ed=$("editor"), bt=$("boardTab"), p=mgState&&mgState.proj; if(!bt||!p)return;
   /* a level's words are its own, often three lines: the bubble keeps the
@@ -253,9 +253,14 @@ function acadBoardRoom(){
      of blocks tall, and the whole palette */
   const bk=$("blocksTab"), pal=$("palette"), row=bk&&bk.querySelector(".v5-edrow");
   const bc=bk?getComputedStyle(bk):null;
-  /* a level can hand out fifteen blocks: its palette is two rows and a
-     bit, and scrolls (css/academy.css); a lesson's is always whole */
-  const lv=ed.classList.contains("acad-lv"), palH=pal?(lv?Math.min(pal.scrollHeight,LV_PAL):pal.scrollHeight):116;
+  /* a level's palette is whole (v275), but the board's room counts only two
+     rows and a bit of it, as it always did: where the rest does not fit
+     under the whole board, the level opens with the board stepped back
+     (lvFitDesk), rather than with a smaller board for good. The Tower is
+     not stepped back — its camera's ↺ ↻ under the board are how a 3D board
+     is looked at, and the desk would cover them — so there the board makes
+     room for the whole palette */
+  const lv=ed.classList.contains("acad-lv")&&!p.mode3d, palH=pal?(lv?Math.min(pal.scrollHeight,LV_ROOM_PAL):pal.scrollHeight):116;
   const need=(bc?(parseFloat(bc.paddingTop)||0)+(parseFloat(bc.paddingBottom)||0)+1:20)
     +box(row,true)+box($("lvHead"))+60+palH+4;
   /* a small phone gives the board at least this much, and the blocks tab
@@ -381,8 +386,22 @@ function lvOne(){
   acadBoardRoom();
   /* again once the Hebrew layer has rewritten the words: they fold
      somewhere else */
-  requestAnimationFrame(()=>{ if(acadOn()){ lvSayFold(); acadBoardRoom(); mgDraw(); acadTail(); } });
+  requestAnimationFrame(()=>{ if(acadOn()){ lvSayFold(); acadBoardRoom(); mgDraw(); acadTail(); lvFitDesk(); } });
   if(p.pyl)acadCardHook();
+}
+/* Every block a level hands out is on screen. On a small phone the whole
+   palette and a program box do not fit under the whole board (the
+   Algorithms chapter's fifteen blocks at 390): such a level opens the way
+   writing looks, with the board stepped back, rather than with blocks under
+   the bottom edge. ▶ still makes the board whole to watch. */
+function lvFitDesk(){
+  const ed=$("editor"), bk=$("blocksTab"), pal=$("palette");
+  if(!ed||!bk||!pal||!ed.classList.contains("acad-lv")||ed.classList.contains("lv-py")||ed.classList.contains("lv-mini"))return;
+  /* the Tower's camera stands under its board, and a stepped-back board's
+     desk would cover it (acadBoardRoom made the room instead) */
+  if(mgState&&mgState.proj&&mgState.proj.mode3d)return;
+  const b=pal.getBoundingClientRect().bottom, end=bk.getBoundingClientRect().bottom;
+  if(b>end+1)lvMini(true,true);
 }
 /* the header's group: ↺ ↻ and the 🐍, made once */
 function lvBtns(){
@@ -480,7 +499,7 @@ function lvMiniSize(){
   bt.style.setProperty("--lv-mini",Math.ceil(top+(h+16)*k+10)+"px");
   return true;
 }
-function lvMini(on){
+function lvMini(on,still){
   const ed=$("editor"), bt=$("boardTab"), bk=lvDeskEl(), cv=$("mgCanvas");
   if(!ed||!bt||!bk||!cv||!ed.classList.contains("desk"))return;
   on=!!on;
@@ -496,7 +515,7 @@ function lvMini(on){
   lvAnims.forEach(a=>a.cancel()); lvAnims=[];
   bk.scrollTop=0;
   ed.classList.toggle("lv-mini",on);
-  lvMove(y0-bk.getBoundingClientRect().top);
+  lvMove(still?0:y0-bk.getBoundingClientRect().top);
   /* the bubble's tail follows the robot to where the board ends up */
   setTimeout(()=>{ if(acadOn()){ acadTail(); lvSelPlace(); } },320);
 }

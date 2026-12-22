@@ -379,6 +379,8 @@ function renderList(list,parent,owner,which,rng){
       if(p){
         /* in the world the place and the question open as pictures */
         if(typeof wedChoose==="function"&&wedChoose(b,p)){e.stopPropagation();return;}
+        /* and a name is picked there too, never in the phone's own dialog (v275) */
+        if(typeof wedName==="function"&&wedName(b,p,el)){e.stopPropagation();return;}
         pushUndo();
         if(p==="inc")b.n=Math.min(99,numOf(b.n)+1);
         if(p==="dec")b.n=b.t==="changeVar"?Math.max(-99,numOf(b.n)-1):Math.max(1,numOf(b.n)-1);
