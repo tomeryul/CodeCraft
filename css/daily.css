@@ -216,6 +216,31 @@
 #projList .isl-end .ui-emoji{width:18px;height:18px;}
 #projList .isl-eem{display:inline-flex;width:18px;height:18px;align-items:center;justify-content:center;line-height:1;}
 
+/* ---------------- 🧩 the Daily Puzzle (js/game/daily.js) ----------------
+   Its tile is two tiles wide: the picture keeps a tile's own size, so the
+   grid under it still lines up, and what the others say in one line under
+   the picture stands beside this one. */
+.hub-tile.ht-wide{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;align-items:stretch;}
+.hub-tile.ht-wide .ht-pic{height:100%;min-height:0;}
+.hub-tile.ht-wide .ht-side{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:3px;
+  min-width:0;padding:8px 12px 8px 14px;}
+.hub-tile.ht-art.ht-wide .ht-name{flex:none;padding:0;}
+.ht-when{font-size:var(--fs-sm);font-weight:var(--fw-medium);color:var(--ink2);}
+.hub-tile.ht-wide .dif{margin:3px 0 0;}
+.hub-tile.ht-wide .star-row,.dy-sub .star-row,#shareCard .sh-day .star-row{display:inline-flex;gap:2px;}
+.hub-tile.ht-wide .star-row{margin-top:2px;}
+.hub-tile.ht-wide .star-row .star{width:16px;height:16px;}
+/* …and its row on the Today sheet, under the day's three */
+#questList .dy-row{display:flex;align-items:center;gap:12px;margin-top:10px;padding:10px 12px;border-radius:var(--r-card);
+  background:var(--glass-hi);border:1px solid var(--hair);}
+#questList .dy-pic{flex:0 0 auto;width:72px;height:54px;}
+#questList .dy-send{width:44px;justify-content:center;padding:0;}
+#questList .dy-send .ui-emoji{width:20px;height:20px;}
+#questList .dy-sub .star{width:15px;height:15px;}
+/* the card that sends it: the day, how it went, the code */
+#shareCard .sh-date{font-size:var(--fs-md);color:var(--ink2);margin-top:-6px;}
+#shareCard .sh-day .sh-meta .star{width:18px;height:18px;}
+
 /* ---------------- "your robots learned" (the win card) ---------------- */
 #ccCele .isl-blks{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:10px 0 2px;}
 #ccCele .isl-blk{display:inline-flex;align-items:center;gap:4px;padding:6px 11px;border-radius:10px;

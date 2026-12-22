@@ -160,7 +160,7 @@ function todayDone(){
 /* ---------------- the section on the Today sheet ----------------
    Today's three as three boxes, then the week. Every word its own
    element (Hebrew matches whole text nodes). */
-function todayShape(){ return todayStops()+"|"+weekDays()+"|"+weekState().chest+"|"+todayKey(); }
+function todayShape(){ return (typeof daySig==="function"?daySig()+"|":"")+todayStops()+"|"+weekDays()+"|"+weekState().chest+"|"+todayKey(); }
 function todayRender(el){
   const w=document.createElement("div");w.className="td-sec";
   if(!todayOn()){
@@ -195,6 +195,9 @@ function todayRender(el){
   go.addEventListener("click",()=>{ $("quests").classList.remove("open"); if(typeof hubPage==="function")hubPage("puzzles"); });
   row.appendChild(go);
   w.appendChild(row);
+  /* 🧩 one of them can be today's puzzle (daily.js) */
+  const day=typeof dayRow==="function"?dayRow():null;
+  if(day)w.appendChild(day);
   /* the week */
   const wk=document.createElement("div");wk.className="wk-box";
   const wh=document.createElement("div");wh.className="wk-h";wh.textContent="This week";

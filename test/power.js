@@ -108,8 +108,9 @@ async function boot(b, locale) {
     navHome();
     return out;
   });
-  ck('the Play tab shows what is open first (the Academy and the Island Path), then what is shut',
-    shut.names[0] === '+Academy' && shut.names[1] === '+Island Path' && shut.names.slice(2).every(n => n[0] === '-'), shut.names);
+  ck('the Play tab shows what is open first (today\'s puzzle, the Academy and the Island Path), then what is shut',
+    shut.names.slice(0, 3).join() === '+Daily Puzzle,+Academy,+Island Path' && shut.names.length > 3 &&
+    shut.names.slice(3).every(n => n[0] === '-'), shut.names);
   ck('a shut tile opens a card that names its building, not the mode',
     shut.cyShut && !shut.page && /Charging Station/.test(shut.dlg), shut);
   ck('no other door gets in: hubPage asks the same building', shut.byPage, shut);

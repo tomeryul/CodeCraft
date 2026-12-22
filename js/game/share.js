@@ -300,6 +300,11 @@ function hashCode(){
   const m=new RegExp("[#&]"+KEY+"=([A-Za-z0-9_-]+)").exec(location.hash||"");
   return m?m[1]:null;
 }
+/* the Daily Puzzle's link holds a date, not a level (daily.js) */
+function dayCode(){
+  const m=/[#&]day=([0-9.]{8,12})(?:&|$)/.exec(location.hash||"");
+  return m?m[1]:null;
+}
 function clearHash(){
   try{history.replaceState(null,"",location.pathname+location.search);}catch(_){}
 }
@@ -357,6 +362,37 @@ function copyText(s){
     return navigator.clipboard.writeText(s).then(()=>true,fallback);
   return fallback();
 }
+/* The two ways out of a card that sends: the phone's own share sheet, where
+   there is one, and Copy. `o.copy` is what Copy takes when it is more than
+   the link (the Daily Puzzle's message, daily.js). */
+function sendRow(c,o){
+  const row=el("div","sh-btns");
+  const canShare=typeof navigator.share==="function";
+  if(canShare){
+    const go=el("button","sh-go","📤 Share the link");go.type="button";
+    go.addEventListener("click",()=>{
+      navigator.share({title:"CodeCraft",text:o.text,url:o.url})
+        .then(()=>{ if(has("ccFeel"))ccFeel("commit"); })
+        .catch(()=>{});
+    });
+    row.appendChild(go);
+  }
+  /* the answer is said on the button that was pressed — a toast would
+     be under this card, and is the wrong place for it anyway */
+  const cp=el("button",canShare?"sh-alt":"sh-go");cp.type="button";
+  const cpEm=el("span","sh-em","📋"), cpT=el("span","sh-t","Copy the link");
+  cp.appendChild(cpEm);cp.appendChild(cpT);
+  let cpTimer=0;
+  cp.addEventListener("click",()=>copyText(o.copy||o.url).then(ok=>{
+    cpEm.textContent=ok?"✅":"⚠️";
+    cpT.textContent=ok?"Copied! Paste it to your friend.":"Could not copy the link.";
+    if(ok&&has("ccFeel"))ccFeel("commit");
+    clearTimeout(cpTimer);
+    cpTimer=setTimeout(()=>{cpEm.textContent="📋";cpT.textContent="Copy the link";},2600);
+  }));
+  row.appendChild(cp);
+  c.appendChild(row);
+}
 const say=s=>has("ccTr")?ccTr(s):s;
 async function shareLevel(entry){
   if(!entry)return;
@@ -382,32 +418,7 @@ async function shareLevel(entry){
     c.appendChild(el("h3","sh-title",entry.name));
     if(qr){const q=el("div","sh-qr");q.innerHTML=qr;c.appendChild(q);}
     c.appendChild(el("p","sh-how","Your friend points their camera at the code, or opens the link."));
-    const row=el("div","sh-btns");
-    const canShare=typeof navigator.share==="function";
-    if(canShare){
-      const go=el("button","sh-go","📤 Share the link");go.type="button";
-      go.addEventListener("click",()=>{
-        navigator.share({title:"CodeCraft",text:say("🤖 Can you solve the level I made in CodeCraft?"),url})
-          .then(()=>{ if(has("ccFeel"))ccFeel("commit"); })
-          .catch(()=>{});
-      });
-      row.appendChild(go);
-    }
-    /* the answer is said on the button that was pressed — a toast would
-       be under this card, and is the wrong place for it anyway */
-    const cp=el("button",canShare?"sh-alt":"sh-go");cp.type="button";
-    const cpEm=el("span","sh-em","📋"), cpT=el("span","sh-t","Copy the link");
-    cp.appendChild(cpEm);cp.appendChild(cpT);
-    let cpTimer=0;
-    cp.addEventListener("click",()=>copyText(url).then(ok=>{
-      cpEm.textContent=ok?"✅":"⚠️";
-      cpT.textContent=ok?"Copied! Paste it to your friend.":"Could not copy the link.";
-      if(ok&&has("ccFeel"))ccFeel("commit");
-      clearTimeout(cpTimer);
-      cpTimer=setTimeout(()=>{cpEm.textContent="📋";cpT.textContent="Copy the link";},2600);
-    }));
-    row.appendChild(cp);
-    c.appendChild(row);
+    sendRow(c,{text:say("🤖 Can you solve the level I made in CodeCraft?"),url});
     c.appendChild(el("p","sh-priv","Only the level goes in the link: not your name, not your account."));
   },"Send to a friend");
   if(has("sfx"))sfx(660,.05);
@@ -463,38 +474,47 @@ window.mgExit=function(){
   }
   return r;
 };
-/* the level is read, kept, and offered — one card, two answers. A new
-   player who says Later goes to the first lesson, as they would have. */
-function arrive(lv,isNewPlayer){
-  keep(lv);
+/* What came is offered — one card, two answers. A new player who says Later
+   goes to the first lesson, as they would have; one who plays gets it when
+   they come out of the level (lessonAfter). `o`: {ic, title, how, meta,
+   label, go, play, later}. */
+function arriveCard(o,isNewPlayer){
   clearHash();
   const later=()=>{
-    toast("📨 It's waiting in My Challenges.");
+    o.later();
     if(isNewPlayer&&has("academyStart")&&has("academyComplete")&&!academyComplete())setTimeout(academyStart,300);
   };
   let chose=false;
-  const o=openCard(c=>{
+  const v=openCard(c=>{
     c.classList.add("sh-get");
-    c.appendChild(el("div","sh-ic","📨"));
+    c.appendChild(el("div","sh-ic",o.ic));
     c.appendChild(el("div","sh-kick","From a friend"));
-    c.appendChild(el("h3","sh-title",lv.name));
-    c.appendChild(el("p","sh-how",lv.pack?"A friend made these levels for you. Can you solve them?"
-      :"A friend made this level for you. Can you solve it?"));
-    /* one text node, so the dictionary finds it and the line runs in
-       the reader's direction ("{n} levels" in i18n.js) */
-    if(lv.pack)c.appendChild(el("div","sh-meta","🎬 "+lv.stages.length+" levels"));
-    const go=el("button","sh-go","▶ Play it");go.type="button";
+    c.appendChild(el("h3","sh-title",o.title));
+    c.appendChild(el("p","sh-how",o.how));
+    if(o.meta)c.appendChild(el("div","sh-meta",o.meta));
+    const go=el("button","sh-go",o.go||"▶ Play it");go.type="button";
     go.addEventListener("click",()=>{
-      chose=true;closeCard();playFriend(lv);
+      chose=true;closeCard();o.play();
       lessonAfter=!!(isNewPlayer&&has("academyComplete")&&!academyComplete());
     });
     const no=el("button","sh-alt","Later");no.type="button";
     no.addEventListener("click",()=>{chose=true;closeCard();later();});
     const row=el("div","sh-btns");row.appendChild(go);row.appendChild(no);
     c.appendChild(row);
-  },"A level from a friend");
+  },o.label);
   /* ✕, Escape or a tap outside is Later too */
-  o._onClose=()=>{ if(!chose){chose=true;later();} };
+  v._onClose=()=>{ if(!chose){chose=true;later();} };
+}
+/* the level is read, kept, and offered */
+function arrive(lv,isNewPlayer){
+  keep(lv);
+  arriveCard({ic:"📨",title:lv.name,label:"A level from a friend",
+    how:lv.pack?"A friend made these levels for you. Can you solve them?":"A friend made this level for you. Can you solve it?",
+    /* one text node, so the dictionary finds it and the line runs in
+       the reader's direction ("{n} levels" in i18n.js) */
+    meta:lv.pack?"🎬 "+lv.stages.length+" levels":"",
+    play:()=>playFriend(lv),
+    later:()=>toast("📨 It's waiting in My Challenges.")},isNewPlayer);
 }
 function broken(why){
   clearHash();
@@ -503,6 +523,8 @@ function broken(why){
 }
 /* read the address now; show what it holds once the game is running */
 function shareCatch(){
+  const day=dayCode();
+  if(day){ waiting={day}; if(typeof started!=="undefined"&&started)shareArrive(false); return null; }
   const code=hashCode(); if(!code)return null;
   decoding=shareDecode(code).then(lv=>{waiting={lv};},e=>{waiting={err:(e&&e.message)||"bad"};})
     .then(()=>{decoding=null; if(typeof started!=="undefined"&&started)shareArrive(false);});
@@ -515,12 +537,17 @@ function shareArrive(isNewPlayer){
   if(decoding)return true;      // it will call back in a moment
   const w=waiting; if(!w)return false;
   waiting=null;
-  setTimeout(()=>{ if(w.lv)arrive(w.lv,isNewPlayer); else broken(w.err); },600);
-  return !!w.lv;
+  const day=w.day&&has("dayRead")?dayRead(w.day):null;
+  setTimeout(()=>{
+    if(w.lv)arrive(w.lv,isNewPlayer);
+    else if(day)dayArrive(day,isNewPlayer);
+    else broken(w.err);
+  },600);
+  return !!(w.lv||day);
 }
 /* a link pasted into a tab where the game is already open changes only
    the part after #, which loads nothing */
-window.addEventListener("hashchange",()=>{ if(hashCode())shareCatch(); });
+window.addEventListener("hashchange",()=>{ if(hashCode()||dayCode())shareCatch(); });
 shareCatch();
 
 /* ---------------- the designer's button ---------------- */
@@ -531,7 +558,10 @@ function wire(){
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",wire); else wire();
 
 window.ccShare={encode:shareEncode,decode:shareDecode,clean:shareClean,strip:shareStrip,link:shareLink,
-  home:shareHome,MAX_CODE,FRIEND_NAME};
+  home:shareHome,MAX_CODE,FRIEND_NAME,
+  /* the card itself, for the other thing that is sent and arrives: the
+     Daily Puzzle (daily.js) */
+  open:openCard,el,sendRow,arrive:arriveCard};
 window.shareLevel=shareLevel;
 window.shareFromCreator=shareFromCreator;
 window.shareArrive=shareArrive;

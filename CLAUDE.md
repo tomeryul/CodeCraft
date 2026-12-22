@@ -806,6 +806,40 @@ nudge, Back and Escape close it), never the win card.
 `test/share.js` reads every code back with its own decoder; it was also
 checked against jsQR and the `qrcode` package bit for bit.
 
+## 🧩 The Daily Puzzle
+
+One puzzle a day, the same for everybody (v277; `js/game/daygen.js`,
+`js/game/daily.js`, `test/daily.js`). The date is the seed and there is no
+server: a random PROGRAM is written first, and the board is what its walk
+leaves behind, so it always has an answer (`sol`), a 💡 and three stars. The
+week goes from easy on Sunday to hard on Saturday: walk, gather, build, fix
+a bug, walk, ask (❓ If), a loop in a loop.
+
+**`daygen.js` is FROZEN.** Two devices on two versions must make the same
+board from the same date, and a friend's link names only the date. Any change
+that moves one random number changes every puzzle; to change the maker, copy
+it and start the new one on a day in the future. `test/daily.js` pins the
+first forty days, and plays three years of them on the board's own
+interpreter.
+
+**The board never shows the way** (the owner's rule): walls stand only where
+they close a cheaper way, plus a stone or two aside, and at least 40% of the
+grass off the walk stays open.
+
+It is an ordinary level (`dayLevel` → `mgEnter`) with `proj.day`: the header
+shows the date where a chapter says "Level 3/4", and its stars are counted by
+the chapters' rule (`starsRun`, stars.js) but kept in
+`player.daily["20261222"] = {s, n}` (60 days). Two doors: the wide first tile
+of the Play tab, whose picture is today's real board, and a row on the Today
+sheet; both only once the Academy's basics are done (`dayOn`). A first solve is
+one of the day's stops. It pays once, and only today's or yesterday's: a link
+opens any past day, and must not be a coin machine. **No streak, no countdown,
+no list of missed days, no badge** — ask before adding any.
+
+Sending it is share.js's card (`ccShare.open`, `sendRow`, `arrive`) with
+`#day=20261222.7`: the date and how many blocks it took, read back by
+`dayRead` (digits, a real day, at most tomorrow's).
+
 ## 👤 Accounts: a username, no email
 
 Since v250 a player signs up with a USERNAME and a password

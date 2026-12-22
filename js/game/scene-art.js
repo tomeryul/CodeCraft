@@ -107,6 +107,13 @@ const SCENES={
     g.strokeStyle="rgba(255,255,255,.55)";g.lineWidth=1.2;g.setLineDash([2.4,2.4]);g.beginPath();g.moveTo(88,48);g.lineTo(120,48);g.stroke();g.setLineDash([]);
     bot(g,46,GROUND+6,.5,{clip:"wave",at:.42,yaw:.45,wear:{hat:"🎓"}});
   },
+  /* today's own board (daily.js), afloat in the morning */
+  daily(g){
+    sky(g,["#58b7f4","#b9e6ff","#ffeec2"],[28,8,62,"rgba(255,250,214,.95)"]);
+    cloud(g,20,48,1.1,"rgba(255,255,255,.85)");cloud(g,150,54,1.3,"rgba(255,255,255,.85)");cloud(g,140,11,.7,"rgba(255,255,255,.8)");
+    const lv=typeof dayNow==="function"&&dayNow()&&dayLevel(dayNow());
+    if(lv)dayBoard(g,lv,16,4,138,59);
+  },
   python(g){
     sky(g,["#0d2f3b","#125a55","#1d8062"],[138,10,70,"rgba(90,255,190,.25)"]);
     stars(g,16,.5);

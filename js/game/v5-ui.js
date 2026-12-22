@@ -195,7 +195,10 @@ function editor(){
         const desk=ed.classList.contains("desk")&&!ed.classList.contains("lv-py");
         const c=desk?"":(($("mgCount")||{}).textContent||"");
         const cnt=c?("🧩 "+c.replace(/^🧩\s*/,"")):"";
-        su.textContent=m?(m[2]+(cnt?"  ·  "+cnt:"")):cnt;
+        /* the Daily Puzzle's date stands where a chapter's "Level 3/4" does */
+        const day=typeof mgState!=="undefined"&&mgState&&mgState.proj.day&&typeof dayText==="function"?dayText(mgState.proj.day):"";
+        const at=m?m[2]:day;
+        su.textContent=at?(at+(cnt?"  ·  "+cnt:"")):cnt;
         /* a name longer than its row ("Never the Same Twice" beside four
            buttons) drops one step of the type scale before it is cut, and
            where nothing stands under it, it takes the second line too.

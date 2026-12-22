@@ -74,18 +74,26 @@ function starsTotal(){
   for(const p of PUZZLE_PACKS){const t=starsOf(p);got+=t[0];all+=t[1];}
   return [got,all];
 }
+/* What the run that just won `stage` is worth, asked once a run (a chapter's
+   level below, the Daily Puzzle in daily.js); null when nobody ran it */
+function starsRun(stage){
+  const st=mgState;
+  if(!st||st.runSize==null)return null;
+  // blocks added while it ran count too; blocks taken away do not
+  const n=Math.max(st.runSize,mgRobot?progSize(mgRobot):0);
+  st.runSize=null;                       // one run, one award
+  let got=starsFor(stage,n);
+  const capped=!!st.solShown&&got>1;
+  if(capped)got=1;
+  return {got,n,capped,tiers:starTiers(stage)};
+}
 /* The run on a chapter level just won: what it is worth, kept if it beats
    the best, and paid for the stars that are new. Called by packStageSolved
    before its card is written. */
 function starsAward(){
-  const st=mgState, L=st&&starsLevel(st.packCtx);
-  if(!L||st.runSize==null)return null;
-  // blocks added while it ran count too; blocks taken away do not
-  const n=Math.max(st.runSize,mgRobot?progSize(mgRobot):0);
-  st.runSize=null;                       // one run, one award
-  let got=starsFor(L.stage,n);
-  const capped=!!st.solShown&&got>1;
-  if(capped)got=1;
+  const st=mgState, L=st&&starsLevel(st.packCtx), run=L&&starsRun(L.stage);
+  if(!run)return null;
+  const {got,n,capped,tiers}=run;
   const was=starsGet(L.id), best=Math.max(was,got), fresh=best-was;
   if(fresh){
     player.stars=player.stars||{};
@@ -97,7 +105,7 @@ function starsAward(){
     saveNow();
   }
   starsLine();
-  return {got,was,best,fresh,pay:fresh*STAR_COINS,n,capped,tiers:starTiers(L.stage),
+  return {got,was,best,fresh,pay:fresh*STAR_COINS,n,capped,tiers,
     chapter:starsOf(L.pack),last:L.i===L.pack.stages.length-1};
 }
 // three stars, `k` of them lit. Each piece is its own element: the Hebrew
@@ -127,10 +135,12 @@ function starsCard(a){
 function starsLine(){
   const el=$("mgStars"); if(!el)return;
   const st=typeof mgState!=="undefined"?mgState:null;
-  const L=st&&!st.creator&&starsLevel(st.packCtx);
+  /* a chapter's level, or the Daily Puzzle, whose best is kept by its date */
+  const day=st&&!st.creator&&st.proj.day&&typeof dayGet==="function"?st.proj:null;
+  const L=day?{stage:day}:st&&!st.creator&&starsLevel(st.packCtx);
   el.classList.toggle("on",!!L);
   if(!L){ if(el.firstChild)el.textContent=""; el.dataset.sig=""; return; }
-  const b=starsGet(L.id), t=starTiers(L.stage);
+  const b=day?(dayGet(day.day)||{s:0}).s:starsGet(L.id), t=starTiers(L.stage);
   const say=b>=3?"All 3 stars!"
     : b===0?(t[2]>=t[0]?"Solve it for all 3 stars":"3 stars: "+t[2]+" blocks or fewer")
     : "Next star: "+t[b]+" blocks or fewer";
