@@ -50,7 +50,9 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     const u = decodeURIComponent(rq.url.split('?')[0]), f = path.join(ROOT, u === '/' ? 'index.html' : u);
     if (!f.startsWith(ROOT) || !fs.existsSync(f) || u === '/sw.js') { rs.writeHead(404); return rs.end(); }
     rs.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' });
-    const t = fs.readFileSync(f); rs.end(u === '/js/game/oops.js' ? BEFORE + t : t);
+    const t = fs.readFileSync(f);
+    /* the stylesheets are the last to come: Safari runs a deferred script without them */
+    setTimeout(() => rs.end(u === '/js/game/oops.js' ? BEFORE + t : t), /\.css$/.test(f) ? 400 : 0);
   });
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
 
@@ -92,7 +94,9 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     ck('Music turned off in Settings is silence', calm(s) && !which0 && off && !s.music && s.peak < .004, [which0, off, s]);
     await flip(); await wait(2200); s = await look();
     ck('and turned on again it plays', calm(s) && s.music && s.peak > .02, s);
-    await ev('navHome()');
+    await ev('navHome()'); await wait(900);
+    const px = await ev("return [sideways,document.styleSheets.length,...$('game').getContext('2d').getImageData(innerWidth/2|0,innerHeight/2|0,1,1).data]");
+    ck('the world is on the screen (stylesheets that came late left it empty)', !px[0] && px[1] > 9 && px[5] === 255, px);
     const bad = await ev("const bad=[];for(const n in CC_SOUND.S)try{CC_SOUND.put(CC_SOUND.ear(),n,{kind:'robo',n:3},actx.currentTime+.05);}catch(e){bad.push(n+': '+e);}CC_SOUND.airTick();return bad");
     await wait(1500); s = await look();
     ck('every sound there is can be played', !bad.length && calm(s) && s.peak > .1, [bad, s]);
@@ -115,6 +119,15 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
       `navHome();packEnter(PUZZLE_PACKS[${i}],1);const s=mgState.proj.sol;applyProg(mgRobot,JSON.parse(JSON.stringify(s.main?s:{main:s,routines:{}})));mgRun()`, inLevel, 1800);
     for (const [k, js] of [['the Tower', 't3Enter(TOWER_LEVELS[1])'], ['the Cyber Lab', 'CC_CYBER.enter(CC_CYBER.levels[0])'], ['a Python lesson', "pyTrackEnter(0);CC_PY.type('robot.move()\\n')"],
       ["the day's puzzle", 'dayPlay()'], ['the designer', "mgEnterCreator();setTab('design')"]]) await there(k, js, inLevel, 1300);
+    /* the town: a building made, put down and gone into, then every room */
+    await ev(`mgExit(false);navHome();while(robots.length<4)robots.push(makeRobot(homePos.x+2,homePos.y+1));
+      player.village={open:1,n:3,got:Object.assign({},VILLAGE[3].need),ready:Date.now()};villageSync()`); await wait(500);
+    await there('the workshop', "villageMake()", "$('works').classList.contains('open')&&$('wkAns').children.length");
+    await there('every part of it made', "for(const p of WORKS.forge.parts){document.querySelectorAll('#wkAns button')[p.ok].click();$('wkGo').click();}$('wkGo').click()", 'townPlacing()', 1500);
+    await there('and it goes up', '__was=player.village.n;townDone()', "player.village.n===__was+1&&townMains().filter(m=>m.o.type==='vill').length===4", 3500);
+    await ev('player.village={open:1,n:6,got:{}};villageSync()');
+    for (const r of await ev('return CC_ROOMS.ids')) await there('the room of ' + r, `roomClose();roomOpen('${r}')`, `roomIs()==='${r}'`, 900);
+    await there('and out of it', 'roomClose()', "!roomIs()&&!document.querySelector('#room')");
   } catch (e) { ck('the walk was finished', false, e.message); }
   try { await rq('DELETE', S); } catch (_) {}
   console.log(`\n${pass} passed, ${fail} failed`);

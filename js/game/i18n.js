@@ -32,7 +32,7 @@ const SKIP=new Set(["SCRIPT","STYLE","CANVAS","TEXTAREA","INPUT","PRE","CODE"]);
    now it is an editor with a hint, a message and a row of keys, and those
    are read like any other part of the game. The code in it is in <pre>,
    <textarea> and <code>, which SKIP above already leaves alone. */
-const SKIP_IN="#pyCode,.mono";
+const SKIP_IN="#pyCode,.mono,#wkBody,#townCard";
 
 const HE={
 /* QA: the object menu's titles, whole (see "{s} — what to do?" in HE_T) */
@@ -1294,7 +1294,7 @@ const HE={
 "Today's stops and the night shift.":"התחנות של היום ומשמרת הלילה.",
 "The night shift":"משמרת הלילה","Night shift":"משמרת לילה",
 "Built overnight:":"נבנה בלילה:","has everything":"קיבל את הכול",
-"🌙 The builders put it up at 4 a.m.":"🌙 הבונים מקימים אותו ב-4 לפנות בוקר.",
+"🌙 You can make it from 4 a.m.":"🌙 אפשר להכין מ-4 לפנות בוקר.",
 "Stopped at":"עצר בשעה","Done at":"סיים בשעה","Coins":"מטבעות","✅ All night":"✅ כל הלילה",
 "Fix the program":"לתקן את התוכנית","Give it a new job":"לתת לו עבודה חדשה",
 /* 🎒 a bag the build site has no use for (fullbag.js) */
@@ -1326,20 +1326,27 @@ const HE={
 "1 robot will work tonight":"רובוט אחד יעבוד הלילה",
 "No robot is running. Press ▶ before you go.":"אף רובוט לא רץ. תלחץ ▶ לפני שאתה הולך.",
 "Island Path":"שביל האי",
-/* a site with everything goes up at the next 4 a.m. (village.js VIL_DAWN;
-   these words name the hour, so they change with it). The first one does
-   not wait. */
-"🌙 Everything is here! The builders put it up at 4 a.m. Come back in the morning to see it standing.":
-  "🌙 הכול כאן! הבונים מקימים אותו ב-4 לפנות בוקר. תחזור בבוקר לראות אותו עומד.",
-"Everything is here. The builders put it up at 4 a.m.: come back in the morning to see it standing.":
-  "הכול כאן. הבונים מקימים אותו ב-4 לפנות בוקר: תחזור בבוקר לראות אותו עומד.",
-"🌙 Everything is here. The builders put it up at 4 a.m.: come back in the morning and it will be standing.":
-  "🌙 הכול כאן. הבונים מקימים אותו ב-4 לפנות בוקר: תחזור בבוקר והוא יעמוד.",
-"The builders work at night. Come back in the morning: it will be standing.":"הבונים עובדים בלילה. תחזור בבוקר: הוא יעמוד.",
-"Goes up at 4 a.m.":"ייבנה ב-4 לפנות בוקר",
-"Goes up at 4 a.m.: Builders' Camp":"ייבנה ב-4 לפנות בוקר: מחנה הבונים","Goes up at 4 a.m.: Sawmill":"ייבנה ב-4 לפנות בוקר: מנסרה",
-"Goes up at 4 a.m.: Charging Station":"ייבנה ב-4 לפנות בוקר: תחנת טעינה","Goes up at 4 a.m.: Forge":"ייבנה ב-4 לפנות בוקר: נפחייה",
-"Goes up at 4 a.m.: Robot Factory":"ייבנה ב-4 לפנות בוקר: מפעל רובוטים","Goes up at 4 a.m.: Town Hall":"ייבנה ב-4 לפנות בוקר: בניין העירייה",
+/* a site that has everything: the player makes the building (village.js).
+   One a day, and the next from the first 4 a.m. after the last one went up:
+   these words name the hour, so they change with VIL_DAWN. */
+"EVERYTHING IS HERE!":"הכול כאן!",
+"Your robots brought it all. Now you make the building: in every part one word of the code is missing.":
+  "הרובוטים הביאו הכול. עכשיו מכינים את המבנה: בכל חלק חסרה מילה אחת בקוד.",
+"Let's make it":"קדימה, להכין",
+"Make it":"להכין","Choose its place":"לבחור מקום","Go in":"להיכנס","🚪 Go in":"🚪 להיכנס",
+"Everything is here":"הכול כאן","Everything is here!":"הכול כאן!",
+"The robots brought it all. You make the building, part by part.":"הרובוטים הביאו הכול. את המבנה מכינים כאן, חלק אחרי חלק.",
+"All its parts are made. Now it needs a place.":"כל החלקים מוכנים. עכשיו בוחרים מקום.",
+"Everything is here. Now you make it, part by part.":"הכול כאן. עכשיו מכינים את המבנה, חלק אחרי חלק.",
+"It is ready. Choose where it stands.":"הכול מוכן. נשאר לבחור מקום.",
+"You can make it from 4 a.m.":"אפשר להכין מ-4 לפנות בוקר",
+"Everything is here. You can make it from 4 a.m.":"הכול כאן. אפשר להכין מ-4 לפנות בוקר.",
+"Everything is here. One building a day.":"הכול כאן. מבנה אחד ביום.",
+"Everything is here. One building a day: you can make this one from 4 a.m.":"הכול כאן. מבנה אחד ביום: את זה אפשר להכין מ-4 לפנות בוקר.",
+"🌙 Everything is here! From 4 a.m. you can make it: one building a day.":"🌙 הכול כאן! מ-4 לפנות בוקר אפשר להכין את המבנה: מבנה אחד ביום.",
+"Make the Builders' Camp":"להכין את מחנה הבונים","Make the Sawmill":"להכין את המנסרה",
+"Make the Charging Station":"להכין את תחנת הטעינה","Make the Forge":"להכין את הנפחייה",
+"Make the Robot Factory":"להכין את מפעל הרובוטים","Make the Town Hall":"להכין את בניין העירייה",
 /* ---- today's three stops and the week (today.js) ---- */
 "A new level, or a new star on an old one.":"שלב חדש, או כוכב חדש בשלב ישן.",
 "Done for today. More stops still count.":"סיימת להיום. עוד תחנות עדיין נחשבות.",
@@ -1913,7 +1920,7 @@ const SCOPED=[
   /* ⛵ the boat (isles.js) */
   [".isle-strip",   {"Full":"מלאה"}],
   [".isle-voy",     {"Voyage":"הפלגה"}],
-  [".isle-won,#buildBar",
+  [".isle-won,#buildBar,#room .rm-pill",
                      {"Crystal Tree":"עץ הקריסטלים","Treasure Chest":"תיבת אוצר","Windmill":"טחנת רוח","Treehouse":"בית עץ",
                       "Portal Ring":"טבעת השער","Stone Arch":"קשת אבן","Lighthouse":"מגדלור","Little Castle":"טירה קטנה",
                       "Stone Robot":"רובוט אבן","Souvenirs":"מזכרות","Free":"חינם"}],

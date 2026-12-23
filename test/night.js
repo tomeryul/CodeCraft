@@ -1,4 +1,4 @@
-/* 🌙 The night shift and the building that goes up overnight
+/* 🌙 The night shift, and the building that waits for the player
    (js/game/night.js, js/game/village.js).
 
    The rules a child relies on: a robot that was running when the game
@@ -7,10 +7,11 @@
    named with the reason, and the report's button goes straight to its
    program; a robot that was not running rests; a short break is not a
    night and a clock put back gives nothing; a build site that has
-   everything goes up at the first dawn after it filled, so one building a
-   day, and says so by the hour ("4 a.m.", never "tomorrow" or a "Built
-   tonight" that reads as done); the FIRST building does not wait (v257);
-   and the morning report is seen BEFORE the new building's card.
+   everything is the player's to make (v290), one building a day: the next
+   from the first 4 a.m. after the last one went up, and one that waits says
+   so by the hour ("4 a.m.", never "tomorrow"); the FIRST does not wait (v257);
+   nothing goes up by itself; and a site the night filled is the first line
+   of the morning's report, with the way to making it.
    Run: NODE_PATH=/opt/node22/lib/node_modules /opt/node22/bin/node test/night.js */
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -146,119 +147,107 @@ async function boot(b, locale) {
   ck('no robot running and nothing to build: no report', no.nobody === false, no);
   ck('before the Academy is done there is no night', no.lesson === false, no);
 
-  console.log('▶ the first building goes up the moment it has everything');
+  console.log('▶ the first building can be made the moment it has everything');
   const C = await pg.evaluate(async () => {
     const w = ms => new Promise(r => setTimeout(r, ms));
     const cele = async () => { for (let i = 0; i < 40 && !document.querySelector('#ccCele'); i++) await w(100);
       const t = document.querySelector('#ccCele') ? document.querySelector('#ccCele').textContent : '';
       document.querySelectorAll('#ccCele').forEach(e => e.remove()); HELD.length = 0; await w(50); return t; };
-    const camp = () => { const v = villageState(); v.n = 0; v.ready = 0; v.got = {}; villageSync();
+    const camp = () => { const v = villageState(); v.n = 0; v.ready = 0; v.up = 0; v.got = {}; villageSync();
       Object.assign(v.got, villageCur().need); return v; };
     window.ccBuildNow = 0; navHome(); HELD.length = 0; document.querySelectorAll('#ccCele').forEach(e => e.remove());
     const out = {};
-    /* while playing: the delivery that fills it puts it up, and it is cheered at once */
+    /* while playing: the delivery that fills it is cheered, and it is the player's turn */
     let v = camp();
-    out.now = villageCheck(); out.n = v.n; out.readyLeft = v.ready;
-    out.obj = [...objects.values()].some(o => o.type === 'vill' && o.id === 'camp');
-    out.notNight = !villageNightBuilt.includes('camp');
+    out.now = villageCheck(); out.n = v.n; out.ready = !!v.ready; out.can = villageCanMake();
     out.cele = await cele();
-    /* the owner's save: it filled hours ago, under the old rule, and waited
-       for 4 a.m. The game opens on it and it stands */
-    v = camp(); v.ready = Date.now() - 4 * 3600000;
-    updateHud();
-    out.oldSave = v.n; out.oldCele = await cele();
-    /* filled during a night: not inside the night's sample (its coins and
-       XP would be counted every hour), but in the morning, in the report */
-    v = camp(); nightBusy = true;
-    out.inSample = villageCheck(); out.sampleN = v.n; out.sampleReady = !!v.ready;
+    updateHud(); await w(1200); out.alone = v.n;             // nobody made it: it is still a site
+    /* a save from before: it filled hours ago and waited for 4 a.m. */
+    v = camp(); v.ready = Date.now() - 4 * 3600000; delete v.up;
+    updateHud(); out.oldCan = villageCanMake() && v.n === 0; out.oldBar = villageStep().title;
+    /* filled inside a night's sample: noted, and not said there */
+    v = camp(); nightBusy = true; HELD.length = 0;
+    out.inSample = villageCheck(); out.sampleReady = !!v.ready; out.sampleSaid = HELD.length;
     nightBusy = false;
-    out.wake = villageWake(); out.wakeN = v.n;
-    out.inReport = villageNightBuilt.includes('camp'); villageNightBuilt.length = 0;
-    await cele();
-    /* the second building is back where it was for the next checks */
-    v = villageState(); v.n = 1; v.ready = 0; v.got = {}; villageSync();
+    villageWake(); out.wakeN = v.n;
+    /* made and put down: it stands, and pays once */
+    const c0 = coins; out.up = villageRaise(); out.upN = v.n; out.paid = coins - c0; out.stands = !!townFind('camp'); out.dated = v.up > 0;
+    await w(1500); await cele();
     return out;
   });
-  ck('it is built as the last wood lands, not at 4 a.m.', C.now === true && C.n === 1 && !C.readyLeft && C.obj, C);
-  ck('and cheered at once, not saved for a morning report', C.notNight && /BUILT|Builders/.test(C.cele), C);
-  ck('a save whose Camp was already waiting for the night gets it when the game opens', C.oldSave === 1 && /BUILT|Builders/.test(C.oldCele), C);
-  ck('filled by the night: not built inside the sample, built in the morning and named in the report',
-    C.inSample === false && C.sampleN === 0 && C.sampleReady && C.wake === true && C.wakeN === 1 && C.inReport, C);
+  ck('the last wood lands: it is ready at once, and nothing goes up by itself', C.now === false && C.n === 0 && C.ready && C.can && C.alone === 0, C);
+  ck('and that is cheered at once', /EVERYTHING IS HERE/.test(C.cele) && /Camp/.test(C.cele), C);
+  ck('a save whose Camp was waiting for the night can make it now', C.oldCan && /Make the Builders' Camp/.test(C.oldBar), C);
+  ck('filled by the night: noted inside the sample, said by the report and not over it', C.inSample === false && C.sampleReady && !C.sampleSaid && C.wakeN === 0, C);
+  ck('put down it stands, pays once and remembers the day', C.up === true && C.upN === 1 && C.paid === 60 && C.stands && C.dated, C);
 
-  console.log('▶ a build site that has everything waits for the night');
+  console.log('▶ one building a day: the next from 4 a.m.');
   const B = await pg.evaluate(async () => {
-    const w = ms => new Promise(r => setTimeout(r, ms));
-    window.ccBuildNow = 0;
-    const v = villageState(); v.n = 1; v.ready = 0;
-    const st = villageCur(); v.got = Object.assign({}, st.need);
-    const n0 = v.n;
     const out = {};
-    out.check = villageCheck();
-    out.ready = !!v.ready; out.n = v.n === n0; out.due = villageDue();
-    out.bar = villageStep() && villageStep().title;
-    out.hint = villageStep() && villageStep().hint;
-    const tx = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent; };
-    out.card = tx(vcHTML(v.n)); out.plan = tx(villagePlan(v.n));
-    /* the same day, after dawn: still waiting. The next day after dawn: built */
-    const d = new Date(); d.setHours(VIL_DAWN + 1, 0, 0, 0);
-    v.ready = d.getTime() - 86400000;           // yesterday after dawn
-    out.dueNext = villageDue();
-    const y = new Date(); y.setHours(VIL_DAWN - 1, 0, 0, 0);
-    v.ready = y.getTime();                      // today, before dawn
-    out.dueBefore = villageDue();
-    v.ready = Date.now() - 60000;
-    if (new Date().getHours() >= VIL_DAWN) out.dueSame = villageDue();
+    const v = villageState(), at = (days, h) => { const d = new Date(); d.setDate(d.getDate() + days); d.setHours(h, 0, 0, 0); return d.getTime(); };
+    v.n = 1; v.ready = 0; v.got = {}; villageSync(); Object.assign(v.got, villageCur().need);
+    v.up = Date.now(); HELD.length = 0;
+    out.check = villageCheck(); out.can = villageCanMake(); out.due = villageDue(); out.n = v.n;
+    out.news = HELD.map(h => h.key).join('|') + document.getElementById('toasts').textContent;
+    out.bar = villageStep().title; out.hint = villageStep().hint;
+    const tx = h => { const d = document.createElement('div'); d.innerHTML = h; return d; };
+    const card = tx(vcHTML(v.n)), plan = tx(villagePlan(v.n));
+    out.card = card.textContent; out.plan = plan.textContent; out.btn = !!card.querySelector('[data-act="make"]') || !!plan.querySelector('#vilMake');
+    out.make = villageMake();
+    /* the day is the builders': it turns at 4 a.m. */
+    v.ready = Date.now();
+    v.up = at(-1, VIL_DAWN + 1); out.nextDay = villageCanMake();        // yesterday
+    v.up = at(0, VIL_DAWN - 1); out.beforeDawn = villageCanMake();      // today, before 4 (the page's clock says nine)
+    v.up = at(0, VIL_DAWN + 1); out.sameDay = villageCanMake();
+    const c2 = tx(vcHTML(v.n));
+    v.up = at(-1, VIL_DAWN + 1); out.btn2 = !!tx(vcHTML(v.n)).querySelector('[data-act="make"]') && !!tx(villagePlan(v.n)).querySelector('#vilMake') && !c2.querySelector('[data-act="make"]');
     return out;
   });
-  ck('a full site is ready, not built', B.check === false && B.ready && B.n && B.due === false, B);
-  ck('the bar says the hour it goes up', /^Goes up at 4 a\.m\.: Sawmill$/.test(B.bar || ''), B.bar);
-  ck('so do the card and the page, and none of them says "tomorrow" or "Built"',
-    [B.hint, B.card, B.plan].every(t => /4 a\.m\./.test(t || '') && !/tomorrow|Built tonight/i.test(t || '')), B);
-  ck('it goes up at the first dawn after it filled, not before', B.dueNext === true && B.dueBefore === true && B.dueSame !== true, B);
+  ck('the same day a full site waits: not made, not due', B.check === false && B.can === false && B.due === false && B.n === 1 && B.make === false, B);
+  ck('it says from what hour, on the news, the bar, the card and the page, and never "tomorrow"',
+    [B.news, B.hint, B.plan].every(t => /4 a\.m\./.test(t || '')) && /One building a day/.test(B.card) && ![B.news, B.hint, B.card, B.plan].some(t => /tomorrow|Built tonight/i.test(t || '')) && !B.btn, B);
+  ck('from the first dawn after the last one went up it can be made, and there is a button', B.nextDay && B.beforeDawn && !B.sameDay && B.btn2, B);
 
-  console.log('▶ the morning: the report first, then the building');
+  console.log('▶ the morning: the report, and the way to the building');
   const M = await pg.evaluate(async () => {
     const w = ms => new Promise(r => setTimeout(r, ms));
     const out = {};
     const v = villageState(), st = villageCur();
     v.got = Object.assign({}, st.need);
     const y = new Date(); y.setDate(y.getDate() - 1); y.setHours(22, 0, 0, 0);
-    v.ready = y.getTime();
+    v.ready = y.getTime(); v.up = y.getTime() - 6 * 3600000;
     __go(robots[0], __loop('tree', 'chop', 'market'));
     HELD.length = 0; document.querySelectorAll('#ccCele').forEach(e => e.remove()); navHome();
     /* the game opens on the save: the world ticks before the night is read */
     nightFrom = y.getTime();
     updateHud();
-    out.builtEarly = v.n;
-    out.celeEarly = !!document.querySelector('#ccCele');
     nightBoot();
     for (let i = 0; i < 80 && !$('quests').classList.contains('open'); i++) await w(100);
     out.sheet = $('quests').classList.contains('open');
     out.cele = !!document.querySelector('#ccCele');
     out.title = document.querySelector('#quests .m-head h3').textContent;
-    out.list = $('questList').textContent;
-    out.firstIsBuilt = !!document.querySelector('#questList .nt-rep > .nt-built:first-child');
+    out.first = (document.querySelector('#questList .nt-rep > .nt-built:first-child') || {}).textContent || '';
     out.badge = $('pwBtn').classList.contains('badge');
     /* both of the button's pseudo-elements once drew a dot, side by side (v278) */
     out.dots = ['::before', '::after'].filter(p => !/^(none|normal)$/.test(getComputedStyle($('pwBtn'), p).content)).length;
     out.n = v.n;
-    const go = document.querySelector('#questList .nt-go');
-    go.click();
-    await w(400);
-    out.closed = !$('quests').classList.contains('open');
-    for (let i = 0; i < 40 && !document.querySelector('#ccCele'); i++) await w(100);
-    out.after = document.querySelector('#ccCele') ? document.querySelector('#ccCele').textContent : '';
-    out.seen = nightState().seen;
-    out.badgeAfter = $('pwBtn').classList.contains('badge');
-    document.querySelectorAll('#ccCele').forEach(e => e.remove()); HELD.length = 0;
+    $('ntMake').click(); await w(500);
+    out.works = $('works').classList.contains('open') && !$('quests').classList.contains('open');
+    out.seen = nightState().seen; out.badgeAfter = $('pwBtn').classList.contains('badge');
+    navHome(); await w(400);
+    /* read instead of made: "Collect it all" is the world */
+    nightState().seen = 0; nightShow(); await w(500);
+    document.querySelector('#questList .nt-go').click(); await w(500);
+    out.closed = !document.querySelector('.sheet.open') && nightState().seen === 1;
+    HELD.length = 0; document.querySelectorAll('#ccCele').forEach(e => e.remove());
     return out;
   });
-  ck('the building waits while the report is still to come', M.celeEarly === false, M);
   ck('the report opens on its own, with a greeting', M.sheet && !M.cele && /Good morning|Welcome back/.test(M.title), M);
-  ck('what went up overnight is the first thing in it', M.firstIsBuilt && /Built overnight/.test(M.list) && M.n === 2, M);
+  ck('the site that has everything is the first thing in it, with its button', /Sawmill/.test(M.first) && /has everything/.test(M.first) && /Make it/.test(M.first) && M.n === 1, M);
   ck('the 🏝️ button carries a dot until it is read', M.badge && !M.badgeAfter, M);
   ck('and it is one dot, not two', M.dots === 1, M.dots);
-  ck('"Collect it all" goes back to the world, and the building\'s card follows', M.closed && /BUILT|Sawmill/.test(M.after) && M.seen === 1, M);
+  ck('its button opens the making of it', M.works && M.seen === 1, M);
+  ck('"Collect it all" goes back to the world', M.closed, M);
 
   console.log('▶ the report\'s button goes to the program');
   const F = await pg.evaluate(async () => {
@@ -306,7 +295,7 @@ async function boot(b, locale) {
     /* a site waiting for 4 a.m., in Hebrew: the card and the bar */
     navHome(); HELD.length = 0; window.ccBuildNow = 0;
     const v = villageState(); v.n = 1; v.ready = 0; v.got = {}; villageSync();
-    Object.assign(v.got, villageCur().need); villageCheck();
+    Object.assign(v.got, villageCur().need); v.up = Date.now(); villageCheck();
     villageCardOpen(); await w(400);
     out.card = $('vilCard').textContent.split(robots[0].name).join(' ');
     out.bar = ccTr(villageStep().title) + ' ' + ccTr(villageStep().hint);
@@ -316,7 +305,7 @@ async function boot(b, locale) {
   const latin = s => (s.match(/[A-Za-z]{3,}/g) || []);
   ck('the morning report is Hebrew (robots\' names aside)', latin(heOut.t).length === 0 && /בוקר טוב|ברוך שובך/.test(heOut.t), latin(heOut.t));
   ck('VoiceOver reads the 🏝️ button in Hebrew', heOut.btn === 'היום', heOut.btn);
-  ck('a waiting site says its hour in Hebrew, card and the bar\'s words', latin(heOut.card).length === 0 && /4 לפנות בוקר/.test(heOut.card) &&
+  ck('a waiting site says its hour in Hebrew, card and the bar\'s words', latin(heOut.card).length === 0 && /מבנה אחד ביום/.test(heOut.card) &&
     latin(heOut.bar).length === 0 && /4 לפנות בוקר/.test(heOut.bar), { card: heOut.card, bar: heOut.bar });
 
   ck('no page errors', errs.length === 0 && he.errs.length === 0, errs.concat(he.errs));

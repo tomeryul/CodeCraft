@@ -23,9 +23,9 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   const errs = [];
   pg.on('pageerror', e => errs.push(String(e)));
   await pg.goto(APP); await wait(1100);
-  /* v254: a full site is built the next night (village.js villageDue);
-     this suite is about the building itself, so the builders work now.
-     test/night.js holds the night. */
+  /* a full site waits for the player, who makes the building and gives it its
+     place (village.js, v290). This suite is about what a building needs and
+     what it gives, so here it goes up by itself; test/town.js is the player. */
   await pg.evaluate(() => { window.ccBuildNow = 1; });
   await pg.evaluate(() => ageSet(true)); await wait(400);
   await pg.evaluate(() => $('playBtn').click()); await wait(1500);
@@ -75,14 +75,14 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     journeyCheck(); updateHud(); await w(100);
     out.journeyDone = journeyStep() === null;
     out.open = villageIsOpen();
-    const sites = [...objects.entries()].filter(([, o]) => o.type === 'site');
+    const sites = [...objects.entries()].filter(([, o]) => o.type === 'site' && !o.p);
     out.sites = sites.length;
     const k = sites.length ? sites[0][0] : -1, x = k % W, y = (k / W) | 0;
     out.at = [x - homePos.x, y - homePos.y];
     out.onLand = k >= 0 && terrain[k] !== T_WATER;
     out.clearOfHome = Math.max(Math.abs(x - homePos.x), Math.abs(y - homePos.y)) >= 2 &&
                       Math.max(Math.abs(x - marketPos.x), Math.abs(y - marketPos.y)) >= 2;
-    out.solid = !canWalk(x, y);
+    out.solid = townTiles(x, y).every(([i, j]) => !canWalk(i, j));
     out.targets = villageTargets().indexOf('site') >= 0;
     renderJourney();
     out.bar = $('journey').textContent;
@@ -119,7 +119,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     for (let i = 0; i < 60 && r.running; i++) tickRobot(r);
     out.got = Object.assign({}, villageState().got);
     out.bag = Object.assign({}, r.inv);
-    out.near = Math.abs(r.x - sx) + Math.abs(r.y - sy);
+    out.near = Math.min(...townTiles(sx, sy).map(([x, y]) => Math.abs(r.x - x) + Math.abs(r.y - y)));
     out.py = toPy(r.program, '');
     return out;
   });
@@ -140,13 +140,13 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     out.n = villageCount();
     out.built = objects.get(sk);
     out.paid = coins - out.coins0;
-    const sites = [...objects.entries()].filter(([, o]) => o.type === 'site');
+    const sites = [...objects.entries()].filter(([, o]) => o.type === 'site' && !o.p);
     out.newSite = sites.length === 1 && sites[0][0] !== sk;
     out.step = villageStep() && villageStep().title;
     /* an empty bag at the site is a bump */
     r.inv = { wood: 0, stone: 0, iron: 0, crystal: 0, water: 0 };
     const k2 = villageSiteKey(); faceTo(r, k2 % W, (k2 / W) | 0);
-    r.x = (k2 % W) + 1; r.y = (k2 / W) | 0; faceTo(r, k2 % W, (k2 / W) | 0);
+    r.x = (k2 % W) + 2; r.y = (k2 / W) | 0; faceTo(r, (k2 % W) + 1, (k2 / W) | 0);
     doAction(r, { t: 'drop', uid: 'y' });
     out.bump = r.blocked;
     return out;
@@ -222,8 +222,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     const out = {}, el = $('vilCard');
     const n0 = el.querySelector('.vn-row[data-res="wood"] .vn-n');
     const r = robots[0], sk = villageSiteKey(), sx = sk % W, sy = (sk / W) | 0;
-    r.x = r.rx = sx + 1; r.y = r.ry = sy; r.inv.wood = 6;
-    faceTo(r, sx, sy); doAction(r, { t: 'drop', uid: 'z' });
+    r.x = r.rx = sx + 2; r.y = r.ry = sy; r.inv.wood = 6;
+    faceTo(r, sx + 1, sy); doAction(r, { t: 'drop', uid: 'z' });
     updateHud(); await w(50);
     const n1 = el.querySelector('.vn-row[data-res="wood"] .vn-n');
     out.same = n0 === n1; out.txt = n1.textContent; out.miss = el.querySelector('.vn-row[data-res="wood"] .vn-miss').textContent;
@@ -254,7 +254,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     out.origin = $('vilCard').style.transformOrigin;
     /* a tap on grass somewhere else closes it */
     let gx = -1, gy = -1;
-    for (let d = 2; d < 8 && gx < 0; d++) for (const [dx, dy] of [[d, 0], [-d, 0], [0, d], [0, -d]]) {
+    for (let d = 3; d < 8 && gx < 0; d++) for (const [dx, dy] of [[d, 0], [-d, 0], [0, d], [0, -d]]) {
       const x = (k % W) + dx, y = ((k / W) | 0) + dy;
       if (gx < 0 && inB(x, y) && !objects.has(key(x, y)) && !robots.some(r => Math.round(r.rx) === x && Math.round(r.ry) === y)) { gx = x; gy = y; }
     }
@@ -274,13 +274,12 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     await w(1200);
     out.sheet = !villageCardIsOpen();
     navHome(); await w(300);
-    /* a building that stands opens its own card: what it gave */
-    const ck = [...objects.entries()].find(([, o]) => o.type === 'vill' && o.id === 'camp')[0];
-    villageTap(objects.get(ck)); await w(200);
-    const el = $('vilCard');
-    out.built = villageCardIsOpen() && /Builders' Camp/.test(el.textContent) && /Already built/.test(el.textContent) &&
-      !el.querySelector('.vn-row') && /The builders move in/.test(el.textContent);
-    villageCardClose();
+    /* a building that stands is gone into: a tap on any of its six tiles */
+    const ck = [...objects.entries()].find(([, o]) => o.type === 'vill' && o.id === 'camp' && !o.p)[0];
+    cam.x = (ck % W + .5) * TILE; cam.y = (((ck / W) | 0) + .5) * TILE;
+    handleTap(VW / 2 + TILE * cam.scale, VH / 2 - (TILE + liftOf(ck % W, (ck / W) | 0)) * cam.scale); await w(700);
+    out.built = roomIs() === 'camp' && !villageCardIsOpen();
+    roomClose(); await w(600);
     return out;
   });
   ck('closing it hands the camera back to the robot', away.followBack, away);
@@ -310,7 +309,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   });
   ck('the news leaves when the card opens, waits behind it and is said after; a reward does not wait',
     news.leaves && news.waits && news.said && news.reward === true, news);
-  ck('a building that stands opens a card of what it gave, with no rows', away.built, away);
+  ck('a tap on a building that stands goes into it', away.built, away);
 
   console.log('▶ the page: tap any building to see what it needs');
   const plan = await pg.evaluate(async () => {
@@ -417,8 +416,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     out.n = villageCount();
     out.step = villageStep();
     out.meta = villageMeta();
-    out.objs = [...objects.values()].filter(o => o.type === 'vill').map(o => o.id).sort().join(',');
-    out.sites = [...objects.values()].filter(o => o.type === 'site').length;
+    out.objs = [...objects.values()].filter(o => o.type === 'vill' && !o.p).map(o => o.id).sort().join(',');
+    out.sites = [...objects.values()].filter(o => o.type === 'site' && !o.p).length;
     renderJourney();
     out.bar = $('journey').style.display;
     hubPage('village'); await w(250);
@@ -438,11 +437,11 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     const d = JSON.parse(JSON.stringify(buildSave()));
     applySave(d); updateHud();
     out.n = villageCount();
-    out.objs = [...objects.values()].filter(o => o.type === 'vill').length;
+    out.objs = [...objects.values()].filter(o => o.type === 'vill' && !o.p).length;
     /* a building lost from the map comes back */
-    const k = [...objects.entries()].find(([, o]) => o.type === 'vill' && o.id === 'forge')[0];
+    const k = [...objects.entries()].find(([, o]) => o.type === 'vill' && o.id === 'forge' && !o.p)[0];
     objects.delete(k); villageSync();
-    out.back = [...objects.values()].filter(o => o.type === 'vill').length;
+    out.back = [...objects.values()].filter(o => o.type === 'vill' && !o.p).length;
     /* a save that claims too much, or carries junk */
     const bad = JSON.parse(JSON.stringify(buildSave()));
     bad.player.village = { open: 1, n: 99, got: { wood: -5, gold: 3, stone: 'x' } };
@@ -451,13 +450,13 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     const v = villageState();
     out.badN = v.n; out.badGot = JSON.stringify(v.got);
     out.junk = [...objects.values()].some(o => o.type === 'vill' && o.id === 'castle');
-    out.strayStie = [...objects.values()].filter(o => o.type === 'site').length;
+    out.strayStie = [...objects.values()].filter(o => o.type === 'site' && !o.p).length;
     /* half way: three built, the fourth on its site */
     const half = JSON.parse(JSON.stringify(buildSave()));
     half.player.village = { open: 1, n: 3, got: { wood: 7 } };
     applySave(half); updateHud();
-    out.half = [...objects.values()].filter(o => o.type === 'vill').length + '+' +
-      [...objects.values()].filter(o => o.type === 'site').length + ' ' + villageCur().id + ' ' + villageState().got.wood;
+    out.half = [...objects.values()].filter(o => o.type === 'vill' && !o.p).length + '+' +
+      [...objects.values()].filter(o => o.type === 'site' && !o.p).length + ' ' + villageCur().id + ' ' + villageState().got.wood;
     return out;
   });
   ck('a save and a load keep all six buildings', sv.n === 6 && sv.objs === 6, sv);

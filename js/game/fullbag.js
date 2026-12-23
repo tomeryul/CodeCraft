@@ -134,8 +134,8 @@ const _fbNext=window.journeyNext;
 window.journeyNext=function(){
   const s=_fbNext.apply(this,arguments);
   if(s&&s.id!=="village"&&s.id.slice(0,4)!=="try-")return s;
-  /* a site that has everything is the good news, and the bar says that: what
-     is left in a bag is on its card, under it */
+  /* a site that has everything is the good news, and the bar says that (and
+     is the way to making the building): what is left in a bag is on its card */
   if(villageReady())return s;
   return fbStep()||s;
 };

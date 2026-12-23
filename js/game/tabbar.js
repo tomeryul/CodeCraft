@@ -38,7 +38,7 @@ const has=n=>typeof window[n]==="function";
 const isOpen=id=>{const e=$(id);return !!e&&e.classList.contains("open");};
 
 /* a screen of its own: the bar steps aside */
-const OWN=["editor","mentor","maker","report","delacc"];
+const OWN=["editor","mentor","maker","works","report","delacc"];
 /* the pages that belong to a tab without being its first page */
 const PAGE_OF={shopWrap:"me",settings:"me",style:"me",quests:"me",orders:"me",
   funcLib:"create",guide:"create"};
@@ -138,7 +138,7 @@ bar.addEventListener("keydown",e=>{
 
 /* every sheet that can be open, and the two covers */
 const WATCH=["editor","mentor","quests","hub","projects","guide","funcLib","orders","style",
-  "maker","report","settings","delacc","shopWrap","splash","agegate"];
+  "maker","works","report","settings","delacc","shopWrap","splash","agegate"];
 function wire(){
   const mo=new MutationObserver(sync);
   for(const id of WATCH){

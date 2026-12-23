@@ -63,7 +63,7 @@ function fsNow(){
   if(typeof journeyStep!=="function"||!wedOn()||edTarget!=="main")return null;
   const s=journeyStep();
   if(s)return FS_STEPS[s.id]?s:null;
-  const v=fsSite(); return v&&!fsBringer()?v:null;
+  const v=fsSite(); return v&&!v.make&&!fsBringer()?v:null;
 }
 /* The two steps after them are not written in the editor, but it is where the
    player stands when they come: the robot is at work under it, and the bar
@@ -74,17 +74,18 @@ function fsAway(){
   if(typeof journeyStep!=="function"||!wedOn()||edTarget!=="main")return null;
   const s=journeyStep();
   if(s)return FS_AWAY[s.id]?s:null;
-  const v=fsSite(); return v&&fsBringer()?v:null;
+  const v=fsSite(); return v&&(v.make||fsBringer())?v:null;
 }
 /* The village's first building is the last thing the strip asks for. The
    program the journey ends with SELLS, and the site stood there at 0/30 with
    a toast saying what to add. It is the first time a program is changed
    rather than written: the 🏪 in one robot's 🚶 Walk To becomes a 🏗️. Once a
-   robot is bringing, the strip only counts. */
+   robot is bringing, the strip only counts, and when everything is there it
+   is the way to the making of the building (village.js villageMake). */
 function fsSite(){
   if(typeof villageState!=="function"||typeof villageStep!=="function")return null;
   const v=villageState();
-  if(!v.open||v.n||v.ready)return null;
+  if(!v.open||v.n||(v.ready&&!villageCanMake()))return null;
   const s=villageStep(); if(s)s.id="site";
   return s;
 }
@@ -215,19 +216,20 @@ function fsRunBtn(){
 function fsCount(s){
   if(s.id==="robot2")return "🪙 "+Math.max(0,Math.min(100,Math.floor(coins)))+"/100";
   if(s.id==="order")return market&&market.order?orderText(market.order):"";
+  if(s.make)return villageMade()?"Choose its place":"Make it";
   const st=villageCur(), got=villageState().got||{};
   return Object.keys(st.need).map(k=>RES[k].em+" "+Math.min(st.need[k],got[k]||0)+"/"+st.need[k]).join("  ");
 }
 /* 🪙 84/100, then the way to the shop; 🪵 3/16, and the way to the board or
    to the site */
 function fsAwayRow(s){
-  const row=fsEl("div","fs-r"), rich=s.id==="robot2"&&coins>=100;
+  const row=fsEl("div","fs-r"), rich=s.make||(s.id==="robot2"&&coins>=100);
   const b=fsEl("button","fs-b "+(rich?"fs-run":"fs-in")); b.type="button";
-  if(rich)b.innerHTML='<span class="ic" aria-hidden="true">🛒</span><span class="wl">Shop</span>';
+  if(rich)b.innerHTML='<span class="ic" aria-hidden="true">'+(s.make?"🔨":"🛒")+'</span><span class="wl">'+(s.make?fsCount(s):"Shop")+'</span>';
   else b.innerHTML='<span class="wl">'+fsCount(s)+'</span>';
   b.addEventListener("click",()=>{
     if(typeof sfx==="function")sfx("tap");
-    if(s.id==="site")navHome();             // its card stands over the world
+    if(s.id==="site"&&!s.make)navHome();    // its card stands over the world
     s.go();
   });
   row.appendChild(b);

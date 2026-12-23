@@ -113,11 +113,14 @@ const WEIGHTS = ['400', '600', '700'];
     ['a lesson card', "academyEnter(2);setTimeout(()=>$('mgSayHelp').click(),300)"],
     ['a hint card', "packEnter(PUZZLE_PACKS[1],0);setTimeout(()=>$('mgHintBtn').click(),300)"],
     ['a tower level', 't3Enter(TOWER_LEVELS[1])'],
+    ['the workshop', "while(robots.length<4)robots.push(makeRobot(homePos.x+2,homePos.y+1));player.village={open:1,n:3,got:Object.assign({},VILLAGE[3].need),ready:Date.now()};villageSync();workOpen('forge')"],
+    ['a building\'s place', "while(robots.length<4)robots.push(makeRobot(homePos.x+2,homePos.y+1));player.village={open:1,n:3,got:Object.assign({},VILLAGE[3].need),ready:Date.now()};villageSync();townPlace('new','forge')"],
+    ['a room', "roomOpen('camp')"],
     ['the designer', "window.confirm=()=>true;mgEnterCreator();setTab('board')"],
   ];
   for (const [name, js] of pages) {
     await pg.evaluate(() => { document.querySelectorAll('#ccCele').forEach(e => e.remove());
-      $('shopWrap').classList.remove('open'); if (mgState) mgExit(false); navHome(); });
+      $('shopWrap').classList.remove('open'); if (mgState) mgExit(false); navHome(); if (roomIs()) roomClose(); if (townPlacing()) townPlaceEnd(1); });
     await wait(250);
     await pg.evaluate(js); await wait(700);
     where = name; add(await survey(name));

@@ -531,7 +531,7 @@ function where(r){
     pan=Math.max(-.6,Math.min(.6,dx*.6));g=d>1?.4:1;
     if(cam.scale<.7)g*=.6;
   }
-  if(document.querySelector(".sheet.open:not(#editor),#shopWrap.open,#ccCele"))g*=.35;
+  if(document.querySelector(".sheet.open:not(#editor),#shopWrap.open,#ccCele,#room"))g*=.35;
   return {gain:g,pan,kind:r.kind};
 }
 
@@ -605,7 +605,7 @@ function airTick(){
     typeof started!=="undefined"&&started&&!(typeof nightBusy!=="undefined"&&nightBusy);
   let sea=0,crk=0;
   if(on&&!mgState&&window.CC_AIR){
-    const k=document.querySelector(".sheet.open,#shopWrap.open,#ccCele")?.4:1, night=CC_AIR.hour(performance.now()).night;
+    const k=document.querySelector(".sheet.open,#shopWrap.open,#ccCele,#room")?.4:1, night=CC_AIR.hour(performance.now()).night;
     sea=Math.min(1,Math.max(0,seaShare()-.06)*2.2)*k;
     crk=night>.5?.5*k:0;
     const t=performance.now();

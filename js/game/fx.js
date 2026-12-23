@@ -100,7 +100,8 @@ function calmNow(){
   if(sideways)return false;                                         // under the card that asks to turn the phone (early.js)
   if(typeof mgState!=="undefined"&&mgState)return false;            // in a level
   if(typeof buildMode!=="undefined"&&buildMode)return false;        // a piece in the hand (build.js)
-  if(document.querySelector("#oops,.sheet.open,#shopWrap.open,#agegate.open,#ccCele,#pwDlg,#shareCard"))return false;
+  if(typeof townPlacing==="function"&&townPlacing())return false;   // a whole building in it (town.js)
+  if(document.querySelector("#oops,#room,.sheet.open,#shopWrap.open,#agegate.open,#ccCele,#pwDlg,#shareCard"))return false;
   const sp=$("splash"); if(sp&&!sp.classList.contains("hide"))return false;
   return true;
 }

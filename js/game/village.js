@@ -21,7 +21,10 @@
      - what is already in the 🏦 Bank can be sent from the build card
        or the village page;
      - when nothing is missing (and, for two of them, the fleet is big
-       enough) it stands, pays out, and gives the fleet a power.
+       enough) it is the player's turn: the building is made in HTML, one
+       missing value a part (workshop.js), and put down on the map where
+       the player wants it (town.js). Then it stands on six tiles, pays
+       out, gives the fleet a power, and can be gone into (rooms.js).
 
    Everything here is keyed off `player.village`, which the save already
    carries and the cloud already syncs, and off objects on the map
@@ -34,40 +37,40 @@
 const VILLAGE=[
   {id:"camp", em:"⛺", name:"Builders' Camp", need:{wood:30}, coins:60, xp:40,
    perk:"The builders move in. The village starts here!",
-   title:"Build the Builders' Camp",
+   title:"Build the Builders' Camp", make:"Make the Builders' Camp",
    hint:"Bring 30 🪵 to the 🏗️ site: 🚶 Walk To 🏗️, then ⤵️ Drop.",
    tip:"One robot can build this one. Gather wood until the bag is full, then 🚶 Walk To 🏗️ and ⤵️ Drop — and put it all inside ♾️ Forever so it never stops."},
   {id:"sawmill", em:"🪚", name:"Sawmill", need:{wood:50,stone:20}, coins:100, xp:60,
    perk:"Trees grow back twice as fast.",
-   title:"Build the Sawmill",
+   title:"Build the Sawmill", make:"Make the Sawmill",
    hint:"It needs wood and stone. Give each to a different robot.",
    tip:"Two things at once: one robot gathers wood and another gathers stone, each running its own loop. That is a fleet working in parallel."},
   {id:"charger", em:"🔋", name:"Charging Station", need:{stone:40,iron:15,water:10}, coins:140, xp:80,
    perk:"Robots recharge their 🔋 battery twice as fast.",
-   title:"Build the Charging Station",
+   title:"Build the Charging Station", make:"Make the Charging Station",
    hint:"Stone, iron and water. 🪣 Scoop water at the shore.",
    tip:"Water is gathered with 🚶 Walk To 💧 and then 🪣 Scoop. Tipi floats on water, so its trips are the shortest."},
   {id:"forge", em:"⚒️", name:"Forge", need:{wood:40,stone:50,iron:30}, robots:3, coins:200, xp:100,
    perk:"Every robot's bag holds 2 more.",
-   title:"Build the Forge",
+   title:"Build the Forge", make:"Make the Forge",
    hint:"A big one: it needs a fleet of 3 robots.",
    tip:"Give a third robot the same loop. 🚶 Walk To already sends each robot to a different tree or rock, so the fleet spreads out on its own."},
   {id:"factory", em:"🏭", name:"Robot Factory", need:{stone:60,iron:50,crystal:6}, coins:260, xp:120,
    perk:"A free robot rolls off the line: Sabli the porter.",
-   title:"Build the Robot Factory",
+   title:"Build the Robot Factory", make:"Make the Robot Factory",
    hint:"💎 Crystals are rare: send a scout to find them.",
    tip:"Crystals hide among the rocks and come back slowly. Let one robot hunt for 💎 while the others keep bringing stone and iron."},
   {id:"hall", em:"🏛️", name:"Town Hall", need:{wood:80,stone:80,iron:40,crystal:12,water:30}, robots:4, coins:500, xp:200,
    perk:"The village is finished — and you are its founder!",
-   title:"Build the Town Hall",
+   title:"Build the Town Hall", make:"Make the Town Hall",
    hint:"The last and biggest. Every robot, every loop.",
    tip:"Everything you have learned, at once: a fleet of four, each on its own loop. What you put in the 🏦 Bank can go straight to the site too."}
 ];
 const VILLAGE_BY={}; for(const s of VILLAGE)VILLAGE_BY[s.id]=s;
-/* where each one stands, counted from home: the four corners of the
-   home ground, then south and north of the house — a village round the
-   house the player started in, inside the dashed line */
-const VIL_SPOT=[[-3,3],[3,3],[-3,-3],[3,-3],[0,4],[0,-3]];
+/* where each one waits until the player says otherwise, counted from home (the
+   middle of its front row, town.js): a village round the house the player
+   started in, with a street between any two of them */
+const VIL_SPOT=[[-4,4],[4,4],[-4,-2],[4,-2],[0,6],[0,-4]];
 const VIL_RES=["wood","stone","iron","crystal","water"];
 const vHasOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 
@@ -80,9 +83,12 @@ function villageState(){
   v.open=v.open?1:0;
   v.n=Math.max(0,Math.min(VILLAGE.length,Math.floor(+v.n||0)));
   if(!v.got||typeof v.got!=="object"||Array.isArray(v.got))v.got={};
-  /* 🌙 when the site got the last of what it needs: it stands the next
-     morning (villageDue). A time from the future is no time at all. */
-  const rd=+v.ready; v.ready=isFinite(rd)&&rd>0&&rd<=Date.now()+60000?rd:0;
+  /* when the site got the last of what it needs, and when the last building
+     went up (villageCanMake). A time from the future is no time at all. */
+  const when=t=>{t=+t;return isFinite(t)&&t>0&&t<=Date.now()+60000?t:0;};
+  v.ready=when(v.ready); v.up=when(v.up);
+  /* how many of its parts the player has made so far (workshop.js) */
+  v.mk=v.ready?Math.max(0,Math.min(9,Math.floor(+v.mk||0))):0;
   for(const k of Object.keys(v.got)){
     const n=Math.floor(+v.got[k]);
     if(VIL_RES.indexOf(k)<0||!(n>0))delete v.got[k]; else v.got[k]=n;
@@ -123,60 +129,53 @@ const villageCharge =()=>villageHas("charger")?6:3;     // 🔋 ⚡ a second, re
 const villageBag    =()=>villageHas("forge")?2:0;       // ⚒️ every bag, two more
 
 /* ---------------- where it stands ----------------
-   The spot for building i, or the nearest free one to it. Never on
-   water, never on anything, and never right beside the house, the market
-   or the chest — a robot has to be able to reach all three. */
+   The place building i waits at: free, flat, with room for a robot to pass
+   (townNear, town.js), as near to VIL_SPOT as there is one. */
 function villageSpot(i){
-  const want=VIL_SPOT[i]||[0,4];
-  const px=homePos.x+want[0], py=homePos.y+want[1];
-  const keep=[[homePos.x,homePos.y],[marketPos.x,marketPos.y],[homePos.x-2,homePos.y]];
-  const ok=(x,y)=>{
-    if(!inB(x,y)||x<1||y<1||x>W-2||y>H-2)return false;
-    const k=key(x,y);
-    if(terrain[k]===T_WATER||objects.has(k))return false;
-    for(const p of keep)if(Math.max(Math.abs(x-p[0]),Math.abs(y-p[1]))<2)return false;
-    if(robots.some(r=>r.x===x&&r.y===y))return false;
-    let open=0;
-    for(let d=0;d<4;d++)if(canWalk(x+DX[d],y+DY[d]))open++;
-    return open>=2;                       // reachable, and not the cork in a corridor
-  };
-  for(let d=0;d<=10;d++)
-    for(let dy=-d;dy<=d;dy++)for(let dx=-d;dx<=d;dx++){
-      if(Math.max(Math.abs(dx),Math.abs(dy))!==d)continue;
-      if(ok(px+dx,py+dy))return {x:px+dx,y:py+dy};
-    }
-  return null;
+  const want=VIL_SPOT[i]||[0,6];
+  return townNear(homePos.x+want[0],homePos.y+want[1]);
 }
+/* the site's own tile, the one its record is on (never a filler) */
 function villageSiteKey(){
-  for(const [k,o] of objects)if(o.type==="site")return k;
+  for(const [k,o] of objects)if(o.type==="site"&&!o.p)return k;
   return -1;
 }
 /* The map and the record agree: one building per stage built, one site
    for the stage being built, nothing for a stage not reached. A save
    edited by hand, a world loaded on top, a building lost — all of it
-   comes back to that. */
+   comes back to that. So does a village from before v290, which stood on
+   single tiles: a building with no `w` is given six, at the nearest place
+   that has them. */
 function villageSync(){
   const v=villageState();
   if(!v.open)return;
   const past=v.n>=VILLAGE.length&&typeof isleSync==="function";   // the site is on the shore now
-  const seen={}; let site=-1;
+  const seen={}; let site=null;
   for(const [k,o] of [...objects]){
-    if(o.type==="vill"){
-      const i=VILLAGE.findIndex(s=>s.id===o.id);
-      if(i<0||i>=v.n||seen[o.id]){objects.delete(k);continue;}
-      seen[o.id]=1;
-    }else if(o.type==="site"&&!past){
-      if(site>=0||v.n>=VILLAGE.length){objects.delete(k);continue;}
-      site=k;
-    }
+    if(o.type!=="vill"&&o.type!=="site")continue;
+    if(o.type==="site"&&past&&!o.p&&!o.w)continue;                // the harbour's
+    objects.delete(k);
+    if(o.p||!o.w)continue;
+    const at={x:k%W,y:(k/W)|0,o};
+    if(o.type==="site"){ if(!past&&!site&&v.n<VILLAGE.length)site=at; }
+    else{ const i=VILLAGE.findIndex(s=>s.id===o.id); if(i>=0&&i<v.n&&!seen[o.id])seen[o.id]=at; }
   }
+  townScan();
+  /* the ones that know their place first, then those that look for one */
+  const holds=at=>townTiles(at.x,at.y).every(([x,y])=>{
+    if(!inB(x,y)||terrain[key(x,y)]===T_WATER)return false;
+    const q=objects.get(key(x,y)); return !q||!!TOWN_SOFT[q.type]||q.type==="item"||!!NODE_TYPES[q.type];
+  });
+  const lay=at=>{ if(at&&holds(at)){townLay(at.o,at.x,at.y);return true;} return false; };
+  for(const id in seen)if(!lay(seen[id]))delete seen[id];
+  if(site&&!lay(site))site=null;
   for(let i=0;i<v.n;i++){
     const s=VILLAGE[i]; if(seen[s.id])continue;
-    const p=villageSpot(i); if(p)objects.set(key(p.x,p.y),{type:"vill",id:s.id});
+    const p=villageSpot(i); if(p)townLay({type:"vill",id:s.id},p.x,p.y);
   }
   if(past)isleSync();
-  else if(v.n<VILLAGE.length&&site<0){
-    const p=villageSpot(v.n); if(p)objects.set(key(p.x,p.y),{type:"site"});
+  else if(v.n<VILLAGE.length&&!site){
+    const p=villageSpot(v.n); if(p)townLay({type:"site"},p.x,p.y);
   }
 }
 
@@ -231,71 +230,99 @@ function villageFromBank(){
 }
 
 /* ---------------- building ----------------
-   🌙 The builders work at night. A site that has everything it needs is
-   READY, and the building stands the next morning: the first 4 a.m. on
-   this device after it was ready (an Animal Crossing house takes a day
-   the same way). So the village is one building a day however fast the
-   robots are, and the morning has something new in it. The night shift
-   (night.js) says which ones went up while you were away.
-   The FIRST one, the Builders' Camp, goes up the moment it has everything
-   (v257): the owner paid for his in the evening, it still said "Built
-   tonight" after midnight and was still a site, and he took the game for
-   broken. The night is a rhythm for a player who has seen a
-   building go up, not a wall in front of the first one. And a site that
-   waits says WHEN: "Goes up at 4 a.m." (those words assume VIL_DAWN is 4;
-   change them in i18n.js with it). No countdown: the clock is a fact. */
+   A site that has everything it needs is READY, and from there on it is the
+   player's: they make the building (workshop.js) and say where it stands
+   (town.js), and it goes up while they look (villageRaise). Until v290 the
+   builders put it up at the first 4 a.m. after; the owner asked for the
+   player to be the one who makes it.
+
+   One a day all the same, however fast the robots are, so the village is a
+   week and not an evening: the next one can be made from the first 4 a.m.
+   after the last one went up. The first has nothing before it, so it never
+   waits (v257: the owner paid for his in the evening, was told to come back
+   in the morning, and took the game for broken). And one that waits says from
+   WHEN, "from 4 a.m." (those words assume VIL_DAWN is 4; change them in
+   i18n.js with it). No countdown: the clock is a fact.
+
+   The harbour and the boat (isles.js) are not made in the workshop. The boat
+   sails at the first 4 a.m. after it is full (isleDue). */
 const VIL_DAWN=4;                          // the hour a new day starts for the builders
 function villageDay(t){
   const d=new Date(t-VIL_DAWN*3600000);
   return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
 }
-/* the first building does not wait for a night (see above) */
-const villageNow=()=>!!window.ccBuildNow||villageState().n===0;
-/* a site that has everything and waits to go up */
+/* a site that has everything */
 function villageReady(){ const v=villageState(); return !!(v.open&&villageCur()&&v.ready); }
+/* and whose building can be made today */
+function villageCanMake(){
+  const v=villageState();
+  if(!villageReady()||v.n>=VILLAGE.length)return false;
+  return !v.up||!!window.ccBuildNow||villageDay(Date.now())>villageDay(v.up);
+}
+/* all its parts are made: it only needs a place */
+function villageMade(){ return villageCanMake()&&typeof workParts==="function"&&villageState().mk>=workParts(villageCur().id); }
+/* what goes up with nobody's hand on it: the harbour and the boat, and in a
+   test that is about something else (ccBuildNow) any building */
 function villageDue(){
   const v=villageState();
-  if(!v.open||!villageCur()||!v.ready)return false;
-  if(v.n>=VILLAGE.length)return isleDue(v.ready);
-  if(window.ccBuildNow)return true;
-  /* the Camp: at once — but never inside a night's sample, where a
-     building's coins and XP would be extrapolated as if a robot earned
-     them every hour (night.js). villageWake puts it up after. */
-  if(v.n===0)return !(typeof nightBusy!=="undefined"&&nightBusy);
-  return villageDay(Date.now())>villageDay(v.ready);
+  if(!villageReady())return false;
+  return v.n>=VILLAGE.length?isleDue(v.ready):!!window.ccBuildNow;
 }
-/* the buildings that went up because a night passed, for the report */
+/* what went up because a night passed, for the report (isles.js) */
 let villageNightBuilt=[], villageMorning=false;
 function villageWake(){ villageMorning=true; try{ return villageCheck(); }finally{ villageMorning=false; } }
 function villageCheck(){
   const v=villageState(), st=villageCur();
   if(!v.open||!st)return false;
   if(Object.keys(villageLeft(st)).length||!villageFleetOk(st))return false;
-  if(!v.ready){
+  const first=!v.ready;
+  if(first){
     v.ready=(typeof nightWallT!=="undefined"&&nightWallT)||Date.now();
     if(typeof saveSoon==="function")saveSoon();
-    if(!villageDue()){
-      if(!villageNow()&&(typeof nightBusy==="undefined"||!nightBusy))
-        worldNews(v.n<VILLAGE.length?"🌙 Everything is here! The builders put it up at 4 a.m. Come back in the morning to see it standing.":isleFullNews(),true,Infinity);
-      villageLive(true); villageCardLive();
-      return false;
-    }
   }
-  if(!villageDue())return false;
-  if(v.n>=VILLAGE.length)return isleBuilt();
-  /* went up because a night passed: the report says so first. The Camp
-     only when the night itself filled it (it is put up by villageWake) */
-  const overnight=!window.ccBuildNow&&(v.n>0||villageMorning);
-  let at=villageSiteKey();
-  if(at<0){ const p=villageSpot(v.n); if(!p)return false; at=key(p.x,p.y); }
-  objects.set(at,{type:"vill",id:st.id});
-  v.n++; v.got={}; v.ready=0;
-  if(overnight){ villageNightBuilt.push(st.id); if(villageNightBuilt.length>6)villageNightBuilt.shift(); }
+  if(villageDue())return v.n>=VILLAGE.length?isleBuilt():villageRaise();
+  /* said once, and never in a night: there the report says it (night.js) */
+  if(first&&!(typeof nightBusy!=="undefined"&&nightBusy)){
+    if(v.n>=VILLAGE.length)worldNews(isleFullNews(),true,Infinity);
+    else if(villageCanMake())villageFull(st);
+    else worldNews("🌙 Everything is here! From 4 a.m. you can make it: one building a day.",true,Infinity);
+    villageLive(true); villageCardLive();
+  }
+  return false;
+}
+/* the robots have brought everything: a moment of its own, and the way in */
+function villageFull(st){
+  villageCele(false,"village:full:"+st.id,()=>{
+    if(typeof sfx==="function")sfx("level");
+    if(typeof ccFeel==="function")ccFeel("success");
+    CC_EXTRAS.celebrate("🏗️","EVERYTHING IS HERE!",st.name,
+      '<span>Your robots brought it all. Now you make the building: in every part one word of the code is missing.</span>',
+      "Let's make it",{onClose:why=>{ if(why==="cta")villageMake(); }});
+  });
+}
+/* the next thing to do about a site that has everything */
+function villageMake(){
+  if(!villageCanMake())return false;
+  villageCardClose();
+  if(villageMade())return townPlace("new",villageCur().id);
+  return typeof workOpen==="function"&&workOpen(villageCur().id);
+}
+/* It goes up at (x,y), or where the site is: coins, its power, the next site,
+   and the card once it stands. */
+function villageRaise(x,y){
+  const v=villageState(), st=villageCur();
+  if(!v.open||!st||v.n>=VILLAGE.length||!v.ready)return false;
+  const m=townMains().find(q=>q.o.type==="site");
+  if(x==null){ const p=m||villageSpot(v.n); if(!p)return false; x=p.x; y=p.y; }
+  if(m)townLift(m);
+  townLay({type:"vill",id:st.id},x,y);
+  v.n++; v.got={}; v.ready=0; v.mk=0; v.up=Date.now();
   coins+=st.coins|0;
   villagePerk(st);
-  villageSync();                       // and the next site goes up
-  const bx=at%W, by=(at/W)|0;
-  if(typeof burst==="function"){burst(bx,by,"sparkle");burst(bx,by,"coin");burst(bx,by,"leaf");}
+  villageSync();                       // and the next site opens
+  if(typeof worldTidy==="function")worldTidy();     // what grew where the site was grows there again
+  const wait=townRise(st.id);
+  townDust(x,y);
   if(typeof robotsCheer==="function")robotsCheer();
   if(typeof addXP==="function")addXP(st.xp|0);
   if(typeof coinFlash==="function")coinFlash();
@@ -303,21 +330,22 @@ function villageCheck(){
   if(typeof saveSoon==="function")saveSoon();
   const done=v.n>=VILLAGE.length;
   villageCardClose();                  // the card was about the site; the celebration has the stage now
-  /* paid now; the card waits for the world, like an order filled while
-     the player is inside a level */
-  villageCele(overnight,"village:"+st.id,()=>{
-    if(typeof confetti==="function")confetti();
-    if(typeof sfx==="function"){sfx("build");sfx("level",{at:.5});}
-    if(typeof ccFeel==="function")ccFeel("success");
-    if(window.CC_EXTRAS)CC_EXTRAS.celebrate(st.em,done?"VILLAGE COMPLETE!":"BUILT!",st.name,
-      '<span>'+st.perk+'</span>'+(typeof powerGiftHTML==="function"?powerGiftHTML(st.id):""),
-      done?"Hooray! 🎉":"Nice! 🎉",{onClose:why=>{
-        if(why!=="cta"||done)return;
-        if($("editor").classList.contains("open")&&typeof navHome==="function")navHome();
-        villageCardOpen();
-      }});
-    else bigToast("🎉 "+st.name+" — "+st.perk);
-  });
+  if(typeof sfx==="function"){sfx("build");if(wait)sfx("build",{at:wait/2000});}
+  /* paid now; the card once it stands there to be seen, and like an order
+     filled while the player is inside a level, not before the world is back */
+  const cele=()=>{
+    if(typeof burst==="function"){burst(x,y,"sparkle");burst(x,y-1,"coin");burst(x,y,"leaf");}
+    villageCele(false,"village:"+st.id,()=>{
+      if(typeof confetti==="function")confetti();
+      if(typeof sfx==="function")sfx("level",{at:.2});
+      if(typeof ccFeel==="function")ccFeel("success");
+      if(window.CC_EXTRAS)CC_EXTRAS.celebrate(st.em,done?"VILLAGE COMPLETE!":"BUILT!",st.name,
+        '<span>'+st.perk+'</span>'+(typeof powerGiftHTML==="function"?powerGiftHTML(st.id):""),
+        "Go in",{onClose:why=>{ if(why==="cta"&&typeof roomOpen==="function")roomOpen(st.id); }});
+      else bigToast("🎉 "+st.name+" — "+st.perk);
+    });
+  };
+  if(wait)setTimeout(cele,wait+250); else cele();
   villageLive(true);
   return true;
 }
@@ -330,7 +358,7 @@ function villageCele(overnight,key,run){
   if(wait)villageCeleQ.push([key,run]);
   /* the first one was being counted over the program (firststeps.js fsSite):
      the player is watching there, so it is said there */
-  else if(villageState().n===1&&typeof fsCard==="function")fsCard(key,run);
+  else if(villageState().n<=1&&typeof fsCard==="function")fsCard(key,run);
   else whenCalm(key,run,Infinity,true);
 }
 function villageCeleFlush(){
@@ -356,14 +384,16 @@ function villageStep(){
   if(!villageIsOpen()||!st)return null;
   if(villageCount()>=VILLAGE.length)return isleStep();
   const short=!Object.keys(villageLeft(st)).length&&!villageFleetOk(st);
-  const ready=villageReady();
-  return {id:"village",em:ready?"🌙":st.em,title:ready?"Goes up at 4 a.m.: "+st.name:st.title,
-    hint:ready?"Everything is here. The builders put it up at 4 a.m.: come back in the morning to see it standing.":
+  const ready=villageReady(), can=villageCanMake();
+  return {id:"village",em:can?"🔨":ready?"🌙":st.em,title:ready?st.make:st.title,
+    hint:can?(villageMade()?"It is ready. Choose where it stands.":"Everything is here. Now you make it, part by part."):
+      ready?"Everything is here. You can make it from 4 a.m.":
       short?"Everything is here — it just needs "+st.robots+" robots.":st.hint,
     prog:()=>villageProg(st),
     /* the card in the world says WHAT, not "23/70" of everything at once */
     chips:()=>villageChips(villageState().n),
-    go:()=>villageCardOpen(null,"journey")};
+    make:can,
+    go:()=>{ if(!villageMake())villageCardOpen(null,"journey"); }};
 }
 function villageGo(){
   if(typeof hubPage==="function")hubPage("village");
@@ -551,6 +581,8 @@ function villageSec(){
   on("vilShop",()=>{ $("projects").classList.remove("open"); if(typeof openShop==="function")openShop(); });
   on("vilSite",()=>{ $("projects").classList.remove("open"); villageCardOpen(); });
   on("vilCode",villageCode);
+  on("vilMake",()=>villageMake());
+  on("vilIn",()=>{ if(typeof roomOpen==="function")roomOpen(VILLAGE[villageSel()].id); });
   on("vilIsles",()=>isleGo());
   sec.querySelectorAll(".isle-opt").forEach(b=>b.addEventListener("click",()=>{ isleChoose(b.dataset.act.slice(3)); villageLive(true); }));
   if(sel>=VILLAGE.length)islePaint(sec);
@@ -565,12 +597,14 @@ function villagePlan(i){
      '<span class="spacer"></span></div>'+
      '<div class="vil-head"><span class="vil-em">'+s.em+'</span>'+
      '<div class="vil-hd"><b>'+s.name+'</b>'+
-     (built?'<small class="vil-state ok">Already built</small>':now&&villageReady()?'<small class="vil-state now">Goes up at 4 a.m.</small>':
+     (built?'<small class="vil-state ok">Already built</small>':now&&villageReady()?'<small class="vil-state now">'+(villageCanMake()?"Everything is here":"You can make it from 4 a.m.")+'</small>':
        now?'<small class="vil-state now">Being built now</small>':
        '<small class="vil-state">Comes later</small>')+'</div></div>';
   h+=built?vnGift(s):villageNeedsHTML(i);
+  if(built)h+='<div class="vil-btns"><button type="button" class="ord-go vil-code" id="vilIn">🚪 Go in</button></div>';
   if(now&&villageReady()){
-    h+='<div class="ord-how">🌙 Everything is here. The builders put it up at 4 a.m.: come back in the morning and it will be standing.</div>';
+    if(villageCanMake())h+='<div class="vil-btns"><button type="button" class="ord-go" id="vilMake">🔨 '+(villageMade()?"Choose its place":"Make it")+'</button></div>';
+    h+='<div class="ord-how">'+(villageCanMake()?villageMakeSay():"Everything is here. One building a day: you can make this one from 4 a.m.")+'</div>';
   }else if(now){
     h+='<div class="vil-btns">';
     if(villageBankHas())h+='<button type="button" class="ord-go" id="vilBank"><span aria-hidden="true">🏦</span> <span class="t"></span></button>';
@@ -582,6 +616,10 @@ function villagePlan(i){
   if(!built)h+='<div class="ord-tip">'+s.tip+'</div>';
   return h+'</div>';
 }
+/* what making it means, in a line: the same on the page and on the card */
+function villageMakeSay(){
+  return villageMade()?"All its parts are made. Now it needs a place.":"The robots brought it all. You make the building, part by part.";
+}
 /* What the page's layout depends on: the stage, the building picked, and
    which buttons are there. Numbers change in place — rewriting the page
    every second swapped its buttons out from under the finger (the lesson
@@ -590,7 +628,7 @@ function villageShape(){
   const v=villageState(), st=villageCur();
   if(!v.open)return "shut|"+(typeof journeyProgress==="function"?journeyProgress():0);
   if(!st)return "done|"+villageSel();
-  return [v.n,villageSel(),villageFleetOk(st)?1:0,villageBankHas()?1:0,v.ready?1:0,v.n>=VILLAGE.length?isleShape():""].join("|");
+  return [v.n,villageSel(),villageFleetOk(st)?1:0,villageBankHas()?1:0,v.ready?1:0,villageCanMake()?1+villageState().mk:0,v.n>=VILLAGE.length?isleShape():""].join("|");
 }
 function villageLive(force){
   const p=$("projects");
@@ -611,7 +649,7 @@ function villageLive(force){
    glides so the site sits above the card. It grows out of what was
    tapped and shrinks back into it (the object menu's motion, apple.css
    §7), and closes on ✕, Back, Escape, or a tap anywhere else.
-   A building already standing opens the same card: what it gave. */
+   A building already standing is gone into instead (rooms.js). */
 let vcI=-1, vcKeep=null;
 function vcEl(){
   let el=$("vilCard"); if(el)return el;
@@ -624,19 +662,19 @@ function vcEl(){
 function villageCardIsOpen(){ const el=$("vilCard"); return !!el&&el.classList.contains("open"); }
 function vcHTML(i){
   if(i>=VILLAGE.length&&isleHarbour())return isleCardHTML();   // ⛵ the boat (isles.js)
-  const v=villageState(), st=vilAt(i), built=i<v.n;
+  const v=villageState(), st=vilAt(i);
   let h='<div class="vc-head"><span class="vil-em" aria-hidden="true">'+st.em+'</span>'+
     '<div class="vil-hd"><b id="vcName">'+st.name+'</b>'+
-    (built?'<small class="vc-ok">Already built</small>':'<small>'+(i<VILLAGE.length?'Stage '+(i+1)+' of '+VILLAGE.length:'Being built now')+'</small>')+'</div>'+
+    '<small>'+(i<VILLAGE.length?'Stage '+(i+1)+' of '+VILLAGE.length:'Being built now')+'</small></div>'+
     '<button type="button" class="vc-x" data-act="x" aria-label="Close">✕</button></div>';
-  if(built){
-    h+=vnGift(st)+'<div class="vil-btns"><button type="button" class="vc-btn" data-act="page">🏘️ All buildings</button></div>';
-    return h;
-  }
   if(i===v.n&&villageReady()){
-    h+='<div class="vc-night"><span class="vc-moon" aria-hidden="true">🌙</span>'+
-      '<div class="vil-hd"><b>Goes up at 4 a.m.</b><small>The builders work at night. Come back in the morning: it will be standing.</small></div></div>'+
-      fbCardHTML()+vnGift(st)+'<div class="vil-btns"><button type="button" class="vc-btn" data-act="page">🏘️ All buildings</button></div>';
+    const can=villageCanMake();
+    h+='<div class="vc-night"><span class="vc-moon" aria-hidden="true">'+(can?"🔨":"🌙")+'</span>'+
+      '<div class="vil-hd"><b>'+(can?"Everything is here!":"You can make it from 4 a.m.")+'</b><small>'+
+      (can?villageMakeSay():"Everything is here. One building a day.")+'</small></div></div>'+
+      fbCardHTML()+vnGift(st)+'<div class="vil-btns">'+
+      (can?'<button type="button" class="vc-btn main" data-act="make">'+(villageMade()?"Choose its place":"Make it")+'</button>':"")+
+      '<button type="button" class="vc-btn" data-act="page">🏘️ All buildings</button></div>';
     return h;
   }
   h+=(i===v.n?fbCardHTML():"")+villageNeedsHTML(i)+'<div class="vil-btns">';
@@ -650,7 +688,7 @@ function vcHTML(i){
 }
 function vcShape(i){
   const v=villageState(), st=vilAt(i);
-  return [i,v.n,villageBankHas()?1:0,villageFleetOk(st)?1:0,villageStep()?villageStep().hint:"",v.ready?1:0,i>=VILLAGE.length?isleShape():"",i===v.n?fbShape():""].join("|");
+  return [i,v.n,villageBankHas()?1:0,villageFleetOk(st)?1:0,villageStep()?villageStep().hint:"",v.ready?1:0,villageCanMake()?1+v.mk:0,i>=VILLAGE.length?isleShape():"",i===v.n?fbShape():""].join("|");
 }
 function vcRender(force){
   const el=vcEl(), i=vcI; if(i<0)return;
@@ -665,6 +703,7 @@ function vcClick(e){
   if(a==="x"){villageCardClose();return;}
   if(a==="bank"){villageFromBank();if(villageCardIsOpen())vcRender(true);return;}
   if(a.slice(0,3)==="to-"){isleChoose(a.slice(3));vcRender(true);return;}
+  if(a==="make"){villageMake();return;}
   villageCardClose();
   if(a==="rest"||a==="restcode"){fbCard(a);return;}
   if(a==="isles"){isleGo();return;}
@@ -677,8 +716,8 @@ function vcKeyOf(i){
   const v=villageState();
   if(i===v.n)return villageSiteKey();
   const id=VILLAGE[i]&&VILLAGE[i].id;
-  for(const [k,o] of objects)if(o.type==="vill"&&o.id===id)return k;
-  return -1;
+  const m=townFind(id);
+  return m?m.k:-1;
 }
 /* the card's box at rest: measured with the scale and the transition off,
    for the same reason as objMenuOrigin (input.js) */
@@ -695,6 +734,7 @@ function villageCardOpen(i,sx,sy){
   const v=villageState(); if(!v.open)return false;
   if(i==null||i<0)i=v.n;
   if(!vilAt(i)){villageGo();return false;}
+  if(i<v.n)return typeof roomOpen==="function"&&roomOpen(VILLAGE[i].id,sx,sy);
   if(typeof closeObjMenu==="function")closeObjMenu();
   if(sx==="journey"){
     const j=document.querySelector("#journey .j-btn"), jr=j&&j.getBoundingClientRect();
@@ -762,23 +802,18 @@ document.addEventListener("keydown",e=>{
 });
 
 /* ---------------- in the world ---------------- */
-/* render.js hands each site and building here, in the objects pass. The
-   site shows what it will become, faintly, behind its scaffold, and a bar
-   under it fills as the robots deliver. */
+/* render.js hands each site and building here, in the objects pass: its
+   record draws all of it, its fillers nothing. The site is the plot with the
+   building faintly over it and the piles in front, and a bar under it fills
+   as the robots deliver (town.js). */
 function villageDraw(o,x,y,t,es,bare){
-  if(o.type==="vill"){
-    const s=VILLAGE_BY[o.id]; if(!s)return;
-    standPic(s.em,"vill",x,y,bare);
-    if(!bare)lightUp(CC_SPRITES.name(s.em),"vill",x,y);
-    return;
-  }
+  if(o.p||townInHand(key(x,y)))return;
+  if(o.type==="vill"){ if(CC_TOWN.has(o.id))townDraw(o.id,x,y,t,bare); return; }
   const st=villageCur(); if(!st)return;
   if(villageCount()>=VILLAGE.length){isleDraw(o,x,y,t,bare);return;}
-  ctx.globalAlpha=.3;
-  standPic(st.em,"vill",x,y,true);
-  ctx.globalAlpha=1;
-  standPic("🏗️","site",x,y,bare);
-  villageBar(x,y);
+  townSite(st,x,y,t,bare);
+  if(villageReady()){ if(villageCanMake())townCall(x,y,t); }
+  else townBar(x,y);
 }
 /* the bar under what is being filled: how much of it is there */
 function villageBar(x,y){
@@ -787,7 +822,7 @@ function villageBar(x,y){
   ctx.fillStyle="rgba(20,14,45,.6)";rr(ctx,bx-1,by-1,bw+2,7,3.5);ctx.fill();
   ctx.fillStyle="#ffd66b";rr(ctx,bx,by,Math.max(4,bw*f),5,2.5);ctx.fill();
 }
-/* a tap on the site or on a building opens its card, out of the tap */
+/* a tap on the site opens its card, out of the tap; on a building, its door */
 function villageTap(o,sx,sy){
   const i=o&&o.type==="vill"?VILLAGE.findIndex(s=>s.id===o.id):null;
   if(!villageCardOpen(i,sx,sy))villageGo();

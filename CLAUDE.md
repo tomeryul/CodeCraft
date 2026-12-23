@@ -41,7 +41,11 @@ is the only backend and the only external domain.
   engine (WebKitGTK) and fails on anything that throws there. It is not in the
   container from the start: `apt-get update && apt-get install -y
   webkit2gtk-driver xvfb dbus` (a minute); without it the suite says NOT RUN.
-  Run it for anything about sound, canvas or a browser API.
+  Run it for anything about sound, canvas or a browser API. And Safari may run a
+  deferred script BEFORE the stylesheets are in: nothing measured while a script
+  first runs is true there. From v287 to v289 `early.js` asked then whether the
+  "turn your phone" card was up, was told yes, and most first visits had an
+  empty sea for a world. (The suite serves the stylesheets last.)
 - Run the suites before shipping:
   `NODE_PATH=/opt/node22/lib/node_modules node test/<name>.js`
 
@@ -694,7 +698,8 @@ hanging in the top corner (v287).
 CSS alone, and its media query asks for a finger, a low page and a LONG one
 (17/10): a tablet, a laptop and a big phone unfolded with its keyboard up are
 none of that. In the apps the screen does not turn. `early.js` says its words
-and sets `sideways`, and its `resize` listener has to stay the first there is,
+and sets `sideways` from the page's own size, in the same numbers as the CSS
+(change them together), and its `resize` listener has to stay the first there is,
 because the others ask it: while the card is up nothing is fitted to that shape
 (`academy.js`), drawn (`loop.js`) or said (`calmNow`), so everything is where it
 was when the phone stands up. A page that changes size for any other reason, a
@@ -842,9 +847,9 @@ village page (a page of `#projects`, on the Me tab) shows the plan.
 `robot.walk_to("site")`); ⤵️ Drop facing it hands over only what the
 building still needs and the robot keeps the rest. The page can also send
 what the 🏦 Bank holds. When nothing is missing — and, for the Forge and the
-Town Hall, the fleet is big enough — the site turns into the building
-(`type:"vill"`) in place and the next site goes up. Where each stands is
-`VIL_SPOT`, round the house, never beside home, market or chest.
+Town Hall, the fleet is big enough — the player MAKES the building and says
+where it stands ("The buildings are big", below), it goes up (`villageRaise`),
+and the next site opens at once so the robots have work.
 
 **The powers are read where the rule lives**, never written into it once:
 `villageTreeMul` (robot.js, loop.js), `villageCharge` (loop.js),
@@ -862,13 +867,62 @@ resource delivered/needed, how many are still missing, and how many are in
 the 🏦 Bank and the robots' 🎒 bags (striped on the bar beside what was
 delivered); the fleet is a row where a building asks for one. The journey
 card shows them as chips (`step.chips`, never a total like "23/70"). A tap
-on the site, on a standing building, or on that journey card opens the
+on the site or on that journey card opens the
 **build card** (`#vilCard`, `villageCardOpen`) over the world where the
 journey card stands: it grows out of the tap, the camera glides so the site
 sits above it (`camAim` in `input.js`/`render.js`, let go by any drag), and
 ✕, Back, Escape, a tap elsewhere or any sheet closes it and hands the camera
 back. The village page's strip of six is buttons: any building, built or to
 come, shows its own card (`villageSel`). `test/village.js`.
+
+### The buildings are big, and the player makes them
+
+Since v290 (`js/game/town.js`, `town-art.js`, `workshop.js`, `rooms.js`,
+`css/town.css`, `test/town.js`), asked for by the owner and picked from
+mock-ups: bigger buildings, a room inside each, the player says where it stands
+and makes it in HTML "like the clothes maker, but more closed, so that everybody
+ends with the same result".
+
+**Six tiles, one record.** A building or its site is three tiles wide and two
+deep. Its record is the middle of its front row, where the door is
+(`{type:"vill",id,w:3}`); the other five hold a filler (`p:1`), so walking,
+dropping and growing back ask nothing new. **Anything that counts buildings on
+the map skips `p`**, or it counts six; `townMains()` is the list, `townAt(x,y)`
+the building a tile belongs to. Fillers are worked out by `villageSync` and
+never saved, and a save from before is a village on single tiles that grows
+where it stands. The harbour and the boat have no `w` and stay one tile.
+
+**The player says where** (`townPlace`): the new building waits at a free place
+of the game's choosing (`villageSpot`, near `VIL_SPOT`), is dragged by the point
+that was taken, or sent by a tap, and "Move it" inside its room does the same
+later. `townWhy` is the one judge of a place and names the reason: water, a slope,
+another building, too close to home, or somebody shut in (every robot, door and
+workplace has to stay reachable). Trees under it are cleared and grow back when
+it moves away. `test/town.js` places six buildings in each of thirty worlds.
+
+**The workshop is a page with one value missing** (`WORKS`): five or six parts,
+a few lines of real HTML or CSS each, three answers to tap. A wrong one is DRAWN
+as that value would draw it, over the plan, and the robot says why; the right
+one snaps in and it says what the word does. Nothing can be broken and nobody
+is stuck. The parts are the very picture on the map (`town-art.js`: `parts`,
+one unit is one pixel of the world), so change a building there and its plan,
+its wrong answers and its room follow. Leaving half way keeps the parts made
+(`v.mk`). Its sentences are in the file in both languages (`twL`, `[en,he]`,
+code in backticks), as the Python tab's are, and `SKIP_IN` in `i18n.js` keeps
+the dictionary out of it.
+
+**A tap on a building goes in** (`roomOpen`): one painted room each, and what
+the building gave is in it, its doors with an arrow on their sign (the Forge's
+is the Tower). It is painted once; what lives in it is a second canvas. It is
+not a `.sheet`: `nativeBack`, `calmNow`, `worldHidden`, the tab bar and the
+sound each ask for `#room` by name, and a screen built that way again needs the
+same.
+
+**One building a day**, counted from when the last one went up (`v.up`, then the
+first 4 a.m., `villageCanMake`); until then the full site says "You can make it
+from 4 a.m.", never a countdown. The first is made the moment its wood is in,
+and a save with no `v.up` has nothing to wait for. A test about something else
+sets `window.ccBuildNow = 1`: raised at once, no workshop.
 
 ## 🌙 The night shift, the 🏝️ Island Path, and the village that opens the game
 
@@ -902,21 +956,17 @@ sheet at the next calm moment: what went up overnight first, then the
 totals, then robot by robot with "🔧 Fix the program" (`nightFix` →
 that robot's code). "Collect it all" goes back to the world.
 
-**A building goes up at night** (`village.js`). A site that has
-everything is READY (`v.ready`, stamped with `nightWallT` inside a night)
-and is built at the first local `VIL_DAWN` (4:00) after that
-(`villageDue`), so one building a day. A building finished by a night
-waits for the report (`villageCele` queues it while `nightPending()`;
-`nightCheck` flushes it behind the report). Tests that are about the
-building itself set `window.ccBuildNow = 1` (test/village.js does).
-**Except the first** (v257, `villageNow`): the Builders' Camp goes up the
-moment it has everything. The owner paid for his in the evening, read
-"Built tonight" after midnight over a site that was still a site, and took
-the game for broken. It is never built INSIDE a night's sample (its coins
-and XP would be extrapolated like a robot's); `villageWake` puts it up after
-and the report names it. A site that waits says the hour — "Goes up at
-4 a.m." — never "tomorrow", and never "Built tonight", which reads as done.
-Those strings name `VIL_DAWN`; change them with it. No countdown.
+**A night fills a site, it does not build it.** A site that has everything is
+READY (`v.ready`, stamped with `nightWallT` inside a night); from there the
+building waits for the player's hand (`villageCanMake`), and the report has a
+row for it with "Make it" on it. Only the harbour and the boat go up with nobody
+there (`villageDue`), never INSIDE a night's sample (their coins and XP would be
+extrapolated like a robot's): `villageWake` does it after, and their card waits
+for the report (`nightPending`). Until v290 a building went up by itself at
+4 a.m., and the owner, who had paid for his in the evening and read "Built
+tonight" over a site that was still a site, took the game for broken. What is
+said about waiting names the hour (`VIL_DAWN`; the strings say 4 a.m., change
+them with it), never "tomorrow". No countdown.
 
 **The Island Path** (`js/game/island.js`) is the 34 Puzzle Chapter levels
 as one road, one REGION per chapter, on the "puzzles" page
