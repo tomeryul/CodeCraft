@@ -255,6 +255,29 @@ async function watched(b) {
   return ['👀 what is watched', L];
 }
 
+/* A very short screen folds the words at two lines (.lv-lean), and the board has the
+   line they gave. It found out at some later draw: written and run at once, the
+   board was one size on ▶ and another a moment after. GitHub's machine was quick
+   enough to see it, no hand is */
+async function atOnce(b, size, he) {
+  const pg = await open(b, size, { he }), L = [];
+  const R = await pg.evaluate(async () => {
+    T.over(); const algo = PUZZLE_PACKS.find(p => p.id === 'algo'), moved = [], sz = () => $('mgCanvas').offsetWidth + 'x' + $('mgCanvas').offsetHeight; let lean = 0;
+    for (let i = 0; i < algo.stages.length; i++) {
+      T.out(); packEnter(algo, i); for (let k = 0; k < 4; k++) await T.frame();
+      T.write(algo.stages[i]); lvMini(true); await T.frame(); const a = sz();
+      $('runBtn').click(); await T.frame(); const r = sz();
+      mgStop(); mgState.failMsg = 'x'; acadMiss(mgState, '🧪 Passed 0/4 — failed on 3 7 2.'); await new Promise(f => setTimeout(f, 420)); mgDraw(); await T.frame();
+      const z = sz(); if ($('editor').classList.contains('lv-lean')) lean++; if (a !== z || r !== z) moved.push([i + 1, a, r, z]);
+    }
+    T.out(); return { lean, moved };
+  });
+  L.push(['written and run with no wait between, the board is the size it stays', R.lean > 0 && !R.moved.length, R]);
+  L.push(['no page errors', !pg.errs.length, pg.errs.slice(0, 3)]);
+  await pg.context().close();
+  return ['⏱️ at once: ' + size + (he ? ' Hebrew' : ''), L];
+}
+
 /* ---- 5: what asks again ---- */
 async function again(b) {
   const pg = await open(b, '440x956+62+34'), L = [];
@@ -351,6 +374,8 @@ async function others(b, size, he, least) {
     () => his(b, true),
     () => watched(b),
     () => again(b),
+    () => atOnce(b, '360x640', true),
+    () => atOnce(b, '375x553', false),
     () => others(b, '440x956+62+34', false, [8, 12]),
     () => others(b, '390x664', false, [5, 8]),
     () => others(b, '360x640', true, [5, 7])

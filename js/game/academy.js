@@ -639,6 +639,9 @@ function lvSqueeze(){
   if(cut>1&&ed.classList.contains("snug")&&ed.classList.contains("acad-lv")&&!ed.classList.contains("lv-lean")){
     ed.classList.add("lv-lean"); lvSayFold();
     const say=$("mgSay"); if(say){ say.style.minHeight=""; say.style.minHeight=say.offsetHeight+"px"; }   // (acadBoardRoom kept it at three lines)
+    /* and the whole board has the line they gave, from now: found out at some later
+       draw, it was another size after ▶, and the small one was sized for the old */
+    if(window.mgFitReset)mgFitReset(); mgDraw();
     lvMiniSize(); cut=lvCut(); if(cut>1){ lvMiniSize(cut); cut=lvCut(); }
   }
   bk.scrollTop=at;
