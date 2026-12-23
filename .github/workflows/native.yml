@@ -38,12 +38,21 @@ jobs:
           # the sound at a phone's own rate: v279 to v288 were silent on every
           # iPhone and every suite was green
           node test/sound.js
-      # and the game in Safari's engine, which an iPhone runs and Chromium is not
-      - name: In WebKit
-        run: |
+
+  # The game in Safari's engine, which an iPhone runs and Chromium is not.
+  # Ubuntu 24.04 by name: later ones do not have the package under this name.
+  webkit:
+    name: In Safari's engine
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq webkit2gtk-driver xvfb dbus > /dev/null
-          node test/webkit.js
+      - run: node test/webkit.js
 
   android:
     name: Android APK
