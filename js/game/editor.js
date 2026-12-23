@@ -284,6 +284,7 @@ function renderRoutineTabs(){
   el.querySelectorAll(".rtab[data-rt]").forEach(b=>b.addEventListener("click",()=>{
     edTarget=b.dataset.rt; selBlock=null; elseSel=null; selHole=null;
     sfx("tap"); renderProgram(); renderPy(); updateSelUI();
+    if(typeof lvAway==="function")lvAway();       // another list: does it fit over the blocks (academy.js)
   }));
   const pb=el.querySelector("[data-params]");
   if(pb)pb.addEventListener("click",()=>editParams(edTarget));
@@ -319,6 +320,7 @@ function emptyMain(r){
     const n=mgState.proj.maxBlocks|0, allow=mgState.proj.allowed||CHALLENGE_BLOCKS;
     if(n&&allow.indexOf("repeat")>=0)
       line(n+" blocks is the whole budget — a 🔁 Repeat is how a short program does a long job.");
+    line("Tap ＋ Add a block to start.");      // while the blocks have stepped aside (academy.js lvAway)
   }else{
     /* the world's palette is behind the ＋ under this (world-editor.js) */
     line("Tap ＋ Add a block to start.");
@@ -414,7 +416,8 @@ function renderList(list,parent,owner,which,rng){
         (condNeg(b.cond)?"is not":"is")+
         '</button><button class="pbtn" data-p="cond">'+condLbl(b.cond)+'</button>';
     }
-    if(b.t==="build")inner+='<button class="pbtn" data-p="build">'+BUILD_LBL[b.opt]+'</button>';
+    // on a board a Build lays a brick: there is nothing to pick there and nothing to pay
+    if(b.t==="build"&&!edLevel())inner+='<button class="pbtn" data-p="build">'+(BUILD_LBL[b.opt]||BUILD_LBL.sapling)+'</button>';
     if(b.t==="faceNearest"||b.t==="goNear"){
       // a fixed place, or wherever a variable says — "walk to what the order wants"
       if(b.src)inner+='<button class="pbtn" data-p="tsrc">📦 '+esc(b.src)+'</button>';

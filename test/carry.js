@@ -72,6 +72,8 @@ async function open(b, he) {
     /* press the words of `nm`, wait for it to come loose, carry it to where
        `to` says (asked again at the end, since the list may have moved) */
     const carry = async (nm, to, hold) => {
+      /* a program put in by hand may send the words aside (academy.js lvMini): the desk stands first */
+      await pg.waitForFunction(() => !document.querySelector('.lv-moving'));
       const r = await box(nm), rtl = await pg.evaluate(() => getComputedStyle(document.querySelector('#programEl .blk')).direction === 'rtl');
       const x = rtl ? r.r - 40 : r.x + 40, y = r.y + r.h / 2;
       await pg.mouse.move(x, y); await pg.mouse.down(); await pg.waitForFunction(() => !!dragCtx, null, { timeout: 4000 });

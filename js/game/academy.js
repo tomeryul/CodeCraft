@@ -225,7 +225,7 @@ function acadLayout(i){
   const ed=$("editor"), p=mgState&&mgState.proj; if(!ed||!p)return;
   ed.classList.add("acad","desk");
   ed.classList.toggle("acad-core",i<ACADEMY_CORE);
-  ed.classList.remove("ls-pop","lv-mini","lv-hush","lv-lean","lv-more");
+  ed.classList.remove("ls-pop","lv-mini","lv-hush","lv-lean","lv-more","lv-away");
   lvDesk();
   /* ↺ ↻ are in the header, as in a level: in the four longer lessons they had
      a row of their own over the program, with nothing beside them (the first
@@ -279,12 +279,16 @@ function acadCardHook(){
    it gets everything the board does not need. The time machine's strip
    under the board is counted in, so a run does not move anything. */
 const LV_ROOM_PAL=132;   // the part of a level's palette the whole board makes room for
+/* the strip under every board, always there: the time machine's whole row, with
+   less air round it on a short screen (css/academy.css .snug) */
+function lvStrip(){ return $("editor").classList.contains("snug")?52:64; }
 function acadBoardRoom(){
   const ed=$("editor"), bt=$("boardTab"), p=mgState&&mgState.proj; if(!bt||!p)return;
   const snug=acadSnug();
-  /* measured with its words, which step aside only while the program is
-     written (lvHush): the room is the whole board's */
-  if(ed.classList.contains("lv-hush")){ ed.classList.remove("lv-hush"); acadBoardRoom(); ed.classList.add("lv-hush"); return; }
+  /* measured with everything there, the words and the blocks too: each steps
+     aside only for a while (lvMini, lvAway), and the room is the whole board's */
+  for(const c of ["lv-hush","lv-away"])
+    if(ed.classList.contains(c)){ ed.classList.remove(c); acadBoardRoom(); ed.classList.add(c); return; }
   /* a level's words are its own, often three lines: the bubble keeps the
      height they need, so a shorter "not on the 🚩 yet" after a run does not
      hand the board new room — the board would grow under the player's eyes */
@@ -312,7 +316,7 @@ function acadBoardRoom(){
   /* the Tower's camera bar and the Cyber Lab's line of codes tried stand
      under the board: they are room the board does not get (v260) */
   const bars=box($("t3Bar"))+box($("cyBar"));
-  const h=Math.ceil((parseFloat(cs.paddingTop)||0)+box($("mgSay"),true)+box($("mgCases"))+starsH+bars+board+cvM+64+2);
+  const h=Math.ceil((parseFloat(cs.paddingTop)||0)+box($("mgSay"),true)+box($("mgCases"))+starsH+bars+board+cvM+lvStrip()+2);
   /* and never so tall that a block of the lesson is pushed off the screen:
      the blocks tab keeps its row over the program, a program box a couple
      of blocks tall, and the whole palette */
@@ -327,18 +331,26 @@ function acadBoardRoom(){
      room for the whole palette */
   const lv=ed.classList.contains("acad-lv")&&!p.mode3d, whole=pal?pal.scrollHeight:116;
   let palH=lv?Math.min(whole,LV_ROOM_PAL):whole, most=.62;
+  /* (a row that is not there still has its margins to read: 16px that were nobody's) */
   const rest=(bc?(parseFloat(bc.paddingTop)||0)+(parseFloat(bc.paddingBottom)||0)+1:20)
-    +box(row,true)+box($("lvHead"))+60+4;
+    +(row&&getComputedStyle(row).display!=="none"?box(row,true):0)+box($("lvHead"))+60+4;
   /* a small phone gives the board at least this much, and the blocks tab
      scrolls for the rest (css/academy.css) */
-  const floor=Math.ceil((parseFloat(cs.paddingTop)||0)+box($("mgSay"),true)+bars+84+cvM+64);
+  const floor=Math.ceil((parseFloat(cs.paddingTop)||0)+box($("mgSay"),true)+bars+84+cvM+lvStrip());
   /* on a short screen it is one or the other. Either every block stands under
      the whole board, or the level is written with the board stepped back
      (lvFitDesk) and then the whole one, which is for watching a run, does not
      have to leave the blocks any room: half and half was a board of 72px over
      a palette cut in the middle */
   if(snug){ palH=whole; if(avail-rest-whole<Math.min(h,floor+48)){ palH=48; most=.74; } }
-  const v=Math.max(floor,Math.min(h,Math.round(avail*most),avail-rest-palH))+"px";
+  /* and the program of a run that is watched is seen (lvAway): it has a little
+     more than half of what the two share and never less than three rows, though no
+     more than its whole budget would ask, and a budget that all but fits does. In
+     the first six lessons, where the blocks stay, half and half */
+  const core=ed.classList.contains("acad-core"), foot=avail-(rest-60)-(core?whole:LV_FOOT), two=foot-(h-board);
+  const own=(p.maxBlocks||9)*LV_ROW, part=Math.max((core?2.5:3)*LV_ROW,two*(core?.5:.55)-18);
+  const see=(own-part<LV_ROW*.6?own:part)+18;
+  const v=Math.max(floor,Math.min(h,Math.round(avail*most),avail-rest-palH,Math.round(foot-see)))+"px";
   if(bt.style.getPropertyValue("--acad-h")!==v){ bt.style.setProperty("--acad-h",v); if(window.mgFitReset)mgFitReset(); }
 }
 /* The words as they will stand there, before anything measures them: emoji
@@ -354,7 +366,11 @@ function wordsNow(){
    Repeat that had been filled; the moment it is not true any more the lesson's
    own words come back (acadFresh, from programChanged) */
 let acadStill=null;
-function acadFresh(){ if(acadStill&&acadOn()&&!mgState.running&&!acadStill())acadIntro(); }
+function acadFresh(){
+  if(!acadOn()||mgState.running)return;
+  if(acadStill&&!acadStill())acadIntro();
+  if($("editor").classList.contains("lv-mini"))lvMini(true);     // a block carried in needs its room like one tapped in
+}
 function acadSay(main,sub,miss,still){
   const m=$("mgSayMain"), s=$("mgSaySub"), box=$("mgSay"); if(!m||!s)return;
   acadStill=still||null;
@@ -407,6 +423,7 @@ function acadCard(open){
   const ed=$("editor"); if(!ed)return;
   ed.classList.toggle("ls-pop",open);
   if(open){ const l=$("mgLesson"); if(l){l.classList.remove("hid");l.scrollTop=0;} }
+  else lvAway(true);
   if(typeof nudgeHide==="function")nudgeHide();
 }
 /* ---------------- what the robot says when a run misses ----------------
@@ -452,7 +469,8 @@ function acadAhead(st,set){
   }
   return -1;
 }
-/* [what happened, what to do about it], or null: nothing worth saying */
+/* [what happened, what to do about it, the block that is about if there is one],
+   or null: nothing worth saying */
 function acadWhy(st){
   const p=st.proj, r=st.robot, gt=p.goalType, all=acadProg();
   const one=!st.cases||st.cases.length<=1, saw=(one&&st.saw)||{};
@@ -461,7 +479,7 @@ function acadWhy(st){
   /* a loop with nothing in it: whatever else is wrong, that is */
   const bare=acadBare();
   if(bare)return [bare.t==="repeat"?"My 🔁 Repeat is empty!":bare.t==="if"?"My ❓ If is empty!":"One of my loops is empty!",
-    "Tap it, then tap the blocks that go inside."];
+    "Tap it, then tap the blocks that go inside.",bare];
   if(gt==="reach"&&p.goal&&r){
     const dx=p.goal[0]-r.x, dy=p.goal[1]-r.y, q=(r.dir+1)%4;
     const on=dx*DX[r.dir]+dy*DY[r.dir], side=dx*DX[q]+dy*DY[q];      // ahead of it, to its right
@@ -488,22 +506,22 @@ function acadWhy(st){
     return ["Oh no, that was a 🌼!",
       !has("if")&&!has("whileLoop")?"❓ If can look first: is there a 🌳 ahead?":
       !q.length?"Put 🪓 Chop inside the ❓ If.":
-      !q.some(u=>asks(u[0]))?"My ❓ has to ask about the 🌳. Tap its question.":"Only 🪓 Chop when the answer is yes."];
+      !q.some(u=>asks(u[0]))?"My ❓ has to ask about the 🌳. Tap its question.":"Only 🪓 Chop when the answer is yes.",q.length&&q[0][0]];
   }
   if(p.tut&&wood&&L){
-    if(!holds(L,"chop"))return ["My loop walks, but it never chops!","Put 🪓 Chop inside it too."];
-    if(!holds(L,"move"))return ["My loop chops, but it never walks!","Put ⬆️ Move inside it too."];
+    if(!holds(L,"chop"))return ["My loop walks, but it never chops!","Put 🪓 Chop inside it too.",L];
+    if(!holds(L,"move"))return ["My loop chops, but it never walks!","Put ⬆️ Move inside it too.",L];
     const q=all.map(x=>x.b).find(b=>(b.t==="if"||b.t==="whileLoop")&&holds(b,"chop")&&!asks(b));
-    if(q)return ["My question is not about the 🌳!","Tap it and pick the 🌳."];
-    if(all.some(x=>x.b.t==="if"&&holds(x.b,"chop")&&asks(x.b)&&condNeg(x.b.cond)))
-      return ["My question is the wrong way round!","Tap it and pick “When yes”."];
+    if(q)return ["My question is not about the 🌳!","Tap it and pick the 🌳.",q];
+    const no=all.map(x=>x.b).find(b=>b.t==="if"&&holds(b,"chop")&&asks(b)&&condNeg(b.cond));
+    if(no)return ["My question is the wrong way round!","Tap it and pick “When yes”.",no];
     /* every ⬆️ Move is inside the ❓: with no 🌳 ahead it stands still */
     if(L.t!=="whileLoop"&&all.every(x=>x.b.t!=="move"||x.up.some(u=>u[0].t==="if"&&u[1]==="body")))
       return ["No 🌳 ahead, so I stood still!","⬆️ Move goes after the ❓ If, not inside it."];
     /* ⬆️ Move, then 🪓 Chop: the 🌳 it was looking at is gone, so the 🔄 ends */
     if(L.t==="whileLoop"&&saw.hit&&left>1)return ["No 🌳 ahead, so my loop stopped!","🪓 Chop first, then ⬆️ Move."];
     if(L.t==="repeat"&&!L.src&&d>0)
-      return [left===1?"1 🌳 left!":left+" 🌳 left!","Make the number on my 🔁 Repeat bigger."];
+      return [left===1?"1 🌳 left!":left+" 🌳 left!","Make the number on my 🔁 Repeat bigger.",L];
   }
   const near=d===0||d===1, go=d-1;       // steps to where a 🪓 or a ✋ reaches it
   const walk=go===1?"Walk me 1 more step first.":"Walk me "+go+" more steps first.";
@@ -523,6 +541,9 @@ function acadMiss(st,tried){
   const w=acadWhy(st)||(st.failMsg?[st.failMsg,ACAD_AGAIN]:null);
   if(!w)return false;
   acadSay(w[0],tried&&w[1]===ACAD_AGAIN?tried:w[1],true,acadBare()?()=>!!acadBare():null);
+  /* the run left the list where it ended: the + it asks for was over the top of it */
+  const row=w[2]&&document.querySelector('#programEl .blk[data-uid="'+w[2].uid+'"]');
+  if(row)wedReveal(row);
   return true;
 }
 /* a new run starts from the lesson's own words */
@@ -531,7 +552,9 @@ function acadRun(){ if(acadOn())acadIntro(); }
    own words. Returns false where there is no bubble to say it in. */
 function acadCant(why,n,max){
   if(!acadOn())return false;
-  const rep=((mgState.proj.allowed||CHALLENGE_BLOCKS).indexOf("repeat")>=0);
+  const rep=((mgState.proj.allowed||CHALLENGE_BLOCKS).indexOf("repeat")>=0), is=c=>$("editor").classList.contains(c);
+  /* said where it is seen, and of blocks that are there: either may have stepped aside */
+  if(is("lv-hush")||(why==="empty"&&is("lv-away")))lvMini(true,false,true);
   if(why==="empty")acadSay("No blocks yet, so I don't know what to do!","👇 Tap a block below to add it.",true,()=>!progSize(mgRobot));
   else if(why==="many")acadSay("That's "+n+" blocks. I can only take "+max+"!",rep?"Let a 🔁 Repeat do it again and again.":"Take some out and press ▶ again.",true,()=>progSize(mgRobot)>max);
   else acadSay("I go round and round and never stop!","One of my loops never ends.",true);
@@ -539,9 +562,9 @@ function acadCant(why,n,max){
 }
 function acadOff(){
   const ed=$("editor"); if(!ed)return;
-  ed.classList.remove("acad","acad-core","ls-pop","acad-lv","lv-py","hn-pop","lv-mini","lv-hush","lv-lean","lv-more","desk","snug");
-  const bt=$("boardTab"); if(bt){bt.style.removeProperty("--acad-h");bt.style.removeProperty("--lv-mini");bt.style.removeProperty("--lv-k");}
-  const bk=$("blocksTab"); if(bk){bk.style.transform="";bk.style.transition="";}
+  ed.classList.remove("acad","acad-core","ls-pop","acad-lv","lv-py","hn-pop","lv-mini","lv-hush","lv-lean","lv-more","lv-away","desk","snug");
+  const bt=$("boardTab"); if(bt)for(const v of ["--acad-h","--lv-mini","--lv-k","--lv-sky"])bt.style.removeProperty(v);
+  lvStill();
   const say=$("mgSay"); if(say){say.style.minHeight="";say.classList.remove("open","fold");}
   /* a finger on ✕ takes the pointer away with it; Android's Back is no finger,
      and "Tap this block" stood over the world */
@@ -560,7 +583,7 @@ function lvOne(){
   const ed=$("editor"), st=typeof mgState!=="undefined"?mgState:null, p=st&&st.proj;
   if(!ed||!p||p.tut||st.creator||p.id==="custom")return;
   ed.classList.add("acad","acad-lv","desk");
-  ed.classList.remove("acad-core","ls-pop","lv-py","hn-pop","lv-mini","lv-hush","lv-lean","lv-more");
+  ed.classList.remove("acad-core","ls-pop","lv-py","hn-pop","lv-mini","lv-hush","lv-lean","lv-more","lv-away");
   lvDesk();
   (window.ccSizeFlip||(f=>f()))(()=>{ ed.classList.add("max"); acadSnug(); });
   /* ↺ ↻ up to the header with the 🐍, the 💡 into the bubble */
@@ -584,6 +607,9 @@ function lvOne(){
 function lvFitDesk(){
   const ed=$("editor"), bk=$("blocksTab"), pal=$("palette");
   if(!ed||!bk||!pal||!ed.classList.contains("desk")||ed.classList.contains("lv-py")||ed.classList.contains("lv-mini"))return;
+  /* a program is there already, a bug to find or one left half way: it is read
+     first, and the blocks are a tap away */
+  if(progSize(mgRobot)){ lvAway(true); if(ed.classList.contains("lv-away"))return; }
   /* the Tower's camera stands under its board, and a stepped-back board's
      desk would cover it (acadBoardRoom made the room instead). On a short
      screen it stands on the scene, and the blocks come first */
@@ -598,8 +624,9 @@ function lvCut(){
   const bk=$("blocksTab"), pal=$("palette");
   return bk&&pal&&pal.offsetParent?Math.ceil(pal.getBoundingClientRect().bottom-bk.getBoundingClientRect().bottom):0;
 }
-/* A long palette: the small board gives what is missing, down to
-   LV_MINI_LEAST; then, on a short screen, .lv-lean folds the words at two lines, not
+/* A long palette: the small board gives what is missing, down to LV_MINI_LEAST,
+   for the blocks and then for three rows of the program (an iPhone SE's browser is
+   553 tall); then, on a short screen, .lv-lean folds the words at two lines, not
    three, and stands the rows closer. What even that leaves under the edge (the
    four big build projects in an iPhone SE's browser) fades there, so it reads
    as more to come (.lv-more, gone at the end of the scroll) */
@@ -607,10 +634,14 @@ function lvSqueeze(){
   const ed=$("editor"); if(!ed.classList.contains("lv-mini"))return;
   const bk=$("blocksTab"), at=bk.scrollTop; bk.scrollTop=0;
   let cut=lvCut();
-  if(cut>1){ lvMiniSize(cut); cut=lvCut(); }
+  const w=$("programWrap"), short=cut<=1&&ed.classList.contains("lv-hush")?Math.min(w.scrollHeight,LV_ROW*3+18)-w.clientHeight:0;
+  if(cut>1||short>0){ lvMiniSize(Math.max(cut,short)); cut=lvCut(); }
   if(cut>1&&ed.classList.contains("snug")&&ed.classList.contains("acad-lv")&&!ed.classList.contains("lv-lean")){
     ed.classList.add("lv-lean"); lvSayFold();
     const say=$("mgSay"); if(say){ say.style.minHeight=""; say.style.minHeight=say.offsetHeight+"px"; }   // (acadBoardRoom kept it at three lines)
+    /* and the whole board has the line they gave, from now: found out at some later
+       draw, it was another size after ▶, and the small one was sized for the old */
+    if(window.mgFitReset)mgFitReset(); mgDraw();
     lvMiniSize(); cut=lvCut(); if(cut>1){ lvMiniSize(cut); cut=lvCut(); }
   }
   bk.scrollTop=at;
@@ -648,6 +679,7 @@ function lvHome(){
   const py=$("edPy"); if(py)py.setAttribute("aria-pressed","false");
   const stars=$("mgStars"), cases=$("mgCases");
   if(stars&&cases&&stars.parentNode!==cases.parentNode)cases.parentNode.insertBefore(stars,cases);
+  const vars=$("mgVars"), cost=$("mgCost"); if(vars&&cost&&vars.nextSibling!==cost)cost.before(vars);
   const sa=$("selActions"); if(sa){sa.style.top="";sa.style.left="";sa.classList.remove("below");}
 }
 
@@ -662,15 +694,44 @@ function lvHome(){
    and drawn smaller by a transform, so it never refits or blurs. */
 const LV_MINI=112;   // the small board's height, about: a 6×3 board at half size
 const LV_MINI_SNUG=84, LV_MINI_LEAST=48;   // and on a short screen, where a long palette may ask for some of it
-/* three rows of a program and the slot under them. Where a long palette leaves
-   the program less than this, even with the board stepped back, the words
-   step aside too while it is written (.lv-hush): the bubble folds into its own
-   button beside the small board, and comes back with the whole one. Fifteen
-   blocks on a 664px screen left the program one row (v286) */
-const LV_WELL=150;
-function lvTight(){
+/* ---------------- the program has the room (v288) ----------------
+   "In some of the levels you see nothing of the code you have to write": the
+   owner's iPhone, one of the tallest there are, after a run that missed. One
+   row of a program of six, between a whole board and four rows of blocks. In
+   43 of 71 lessons and levels it was less than three; what v286 had done about
+   it asked for .snug, so only short phones had got it. Now the program is
+   asked and never the phone: does it fit its well? When it does not, what is
+   not needed just then steps aside for it. While it is WRITTEN (the board
+   stepped back) that is the words: the bubble folds into its own button beside
+   the small board (.lv-hush), and is back with the whole one. While it is
+   WATCHED (the board whole: ▶, ⏭, after a miss) it is the blocks (.lv-away):
+   "＋ Add a block" stands in the desk's head, and a tap on it or on the program
+   brings them back. For a program that fits nothing moves at all.
+   test/code-room.js counts the rows on every lesson and level. */
+const LV_ROW=47;    // a block of the program, and the gap under it
+const LV_FOOT=8;    // what is left at the desk's foot without the blocks (css/academy.css .lv-away)
+function lvOver(){
   const w=$("programWrap");
-  return $("editor").classList.contains("snug")&&!!w&&!!w.offsetParent&&w.clientHeight<LV_WELL;
+  return !!w&&!!w.offsetParent&&w.scrollHeight-w.clientHeight>4;
+}
+/* The blocks step aside, or are back: asked when the board becomes whole, and
+   again when another list is shown under it (a function's tab, the 🐍 put away, a
+   card closed). One row of blocks stays as long as the program has four beside
+   it, and in the first six lessons it always does: there the robot speaks of "a
+   block below". */
+function lvAwayWant(){
+  const ed=$("editor"), pal=$("palette");
+  if(!pal||!pal.offsetParent||ed.classList.contains("acad-core"))return false;
+  if(lvCut()>1)return true;
+  return lvOver()&&(pal.offsetHeight>LV_ROW*1.5||$("programWrap").clientHeight<LV_ROW*4);
+}
+function lvAway(still){
+  const ed=$("editor");
+  if(!ed||!acadOn()||!ed.classList.contains("desk")||ed.classList.contains("lv-mini"))return;
+  const was=ed.classList.contains("lv-away");
+  lvStill(); ed.classList.remove("lv-away");
+  const on=lvAwayWant(); ed.classList.toggle("lv-away",on);
+  if(on!==was)lvMove(0,0,still?0:on?-1:1);
 }
 function lvDesk(){
   const bk=$("blocksTab"); if(!bk)return;
@@ -682,7 +743,19 @@ function lvDesk(){
     hd.innerHTML='<span id="lvCount"><b dir="ltr"></b> <span>blocks</span></span>';
   }
   if(hd.parentNode!==bk)bk.insertBefore(hd,bk.firstChild);
-  const stars=$("mgStars"); if(stars&&stars.parentNode!==hd)hd.appendChild(stars);
+  const stars=$("mgStars"); if(stars&&stars.parentNode!==hd)$("lvCount").after(stars);
+  /* the way back to the blocks while they are away (lvAway). Beside a function's
+     tabs there is room for its verb alone */
+  if(!$("lvBlocks")){
+    const b=document.createElement("button");
+    b.type="button"; b.id="lvBlocks"; b.setAttribute("aria-label","Add a block");
+    b.innerHTML='<i aria-hidden="true">＋</i><span>Add</span><span class="what">a block</span>';
+    b.addEventListener("click",()=>{ sfx("tap"); lvMini(true); });
+    hd.appendChild(b);
+  }
+  /* a run's variables stand on the board's front edge, where the run is watched:
+     over the program they took a row of it (css/academy.css) */
+  const vars=$("mgVars"), cv=$("mgCanvas"); if(vars&&cv&&vars.previousSibling!==cv)cv.after(vars);
   if(typeof mgState!=="undefined"&&mgState&&mgState.proj)lvCountSync(progSize(mgRobot),mgState.proj.maxBlocks);
 }
 function lvCountSync(n,max){
@@ -698,26 +771,47 @@ function lvCountSync(n,max){
    program well uncover under themselves is their own colour (--lv-fill),
    never the board. */
 let lvAnims=[];
+/* whatever was still on its way is where it was going */
+function lvStill(){
+  lvAnims.forEach(a=>a.cancel()); lvAnims=[];
+  const pal=$("palette"); if(pal)pal.classList.remove("lv-bye");
+}
 /* the desk on screen: the blocks, or the 🐍 listing in their place */
 function lvDeskEl(){ const ed=$("editor"); return ed&&ed.classList.contains("lv-py")?$("pyTab"):$("blocksTab"); }
 /* `d` is how far the desk's top edge has gone, `dc` the board's: that one
-   moves only when the words over it come or go */
-function lvMove(d,dc){
-  lvAnims.forEach(a=>a.cancel()); lvAnims=[];
-  dc=dc||0;
-  const bk=lvDeskEl(), py=bk&&bk.id==="pyTab";
-  /* what stays put at the desk's foot: the palette, or the 🐍 keys */
-  const foot=py?[$("pyKeys"),$("pySnips")]:[$("palette")];
-  const done=()=>{ if(bk){ bk.classList.remove("lv-moving"); bk.style.removeProperty("--lv-fill"); } lvSelPlace(); };
-  if(!bk||(Math.abs(d)<1&&Math.abs(dc)<1)||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)){done();return;}
+   moves only when the words over it come or go. `pal`: the blocks are leaving
+   (-1) or coming back (1). They go down behind the action bar and come up from
+   there; leaving, the palette lies over the program that has its room already
+   (.lv-bye), so what is uncovered is the program itself. */
+const lvT=v=>"translateY("+Math.round(v)+"px)";
+function lvCurve(){
   const css=getComputedStyle(document.documentElement);
-  const o={duration:(parseFloat(css.getPropertyValue("--dur-move"))||.28)*1000,
+  return {duration:(parseFloat(css.getPropertyValue("--dur-move"))||.28)*1000,
     easing:css.getPropertyValue("--ease-settle").trim()||"ease-out"};
-  const T=v=>"translateY("+Math.round(v)+"px)";
+}
+function lvMove(d,dc,pal){
+  lvStill();
+  dc=dc||0; pal=pal||0;
+  const bk=lvDeskEl(), py=bk&&bk.id==="pyTab", P=$("palette");
+  if(py)pal=0;
+  /* what stays put at the desk's foot: the palette, or the 🐍 keys */
+  const foot=py?[$("pyKeys"),$("pySnips")]:pal?[]:[P];
+  const bt=$("boardTab");
+  const done=()=>{ if(bk){ bk.classList.remove("lv-moving"); bk.style.removeProperty("--lv-fill"); }
+    bt.style.removeProperty("--lv-sky"); if(P)P.classList.remove("lv-bye"); lvSelPlace(); };
+  if(!bk||(Math.abs(d)<1&&Math.abs(dc)<1&&!pal)||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)){done();return;}
+  const o=lvCurve(), T=lvT;
   bk.classList.add("lv-moving");
-  if(d<0)bk.style.setProperty("--lv-fill",Math.ceil(-d)+"px");
+  if(pal<0)P.classList.add("lv-bye");
+  const ph=pal?P.offsetHeight:0;
+  /* the well is short at once when the blocks come back: its colour stays where it
+     was until they are over it */
+  const fill=Math.max(-d,pal>0?ph-LV_FOOT-d:0);
+  if(fill>0)bk.style.setProperty("--lv-fill",Math.ceil(fill)+"px");
+  if(d>0)bt.style.setProperty("--lv-sky",Math.ceil(d)+"px");      // and going up, the sky it leaves
   const a=bk.animate([{transform:T(d)},{transform:"none"}],o); lvAnims.push(a);
   for(const f of foot)if(f&&f.offsetParent)lvAnims.push(f.animate([{transform:T(-d)},{transform:"none"}],o));
+  if(pal)lvAnims.push(P.animate(pal<0?[{transform:T(-d)},{transform:T(ph)}]:[{transform:T(ph-d)},{transform:"none"}],o));
   /* `translate`, beside the transform that draws the board small */
   if(Math.abs(dc)>=1)for(const f of [$("mgCanvas"),$("mgOver")])
     if(f)lvAnims.push(f.animate([{translate:"0 "+Math.round(dc)+"px"},{translate:"0 0"}],o));
@@ -740,7 +834,8 @@ function lvMiniSize(less){
   return true;
 }
 let lvSelf=false;   // it stepped back by itself, to show every block (lvFitDesk)
-function lvMini(on,still){
+/* `still`: at once, no slide. `say`: with its words, whatever the program has (acadCant) */
+function lvMini(on,still,say){
   const ed=$("editor"), bt=$("boardTab"), bk=lvDeskEl(), cv=$("mgCanvas");
   if(!ed||!bt||!bk||!cv||!ed.classList.contains("desk"))return;
   on=!!on;
@@ -749,22 +844,42 @@ function lvMini(on,still){
      has the program's room already */
   if(on&&(!st||st.running||st.sim||ed.classList.contains("hn-pop")||ed.classList.contains("ls-pop")))return;
   lvSelf=on&&!!still;
-  /* a level that opened stepped back opened with its words up, to be read:
-     the first tap that writes is what sends them aside */
-  if(ed.classList.contains("lv-mini")===on&&(!on||still||ed.classList.contains("lv-hush")||!lvTight()))return;
+  const mini=ed.classList.contains("lv-mini");
+  if(!on&&!mini){ lvAway(still); return; }      // whole already: ▶ again, or a level that opened with its program
+  /* stepped back already. The words are still there as long as the program fits
+     (and a level that opened stepped back opened with them, to be read): the
+     block it has no more room for is what sends them aside */
+  const hush=ed.classList.contains("lv-hush");
+  if(on&&mini&&(say?!hush:still||hush||!lvOver()))return;
   /* where the desk is on screen, mid-slide included: a second tap turns
      it round from there */
-  const y0=bk.getBoundingClientRect().top, c0=cv.getBoundingClientRect().top;
-  lvAnims.forEach(a=>a.cancel()); lvAnims=[];
+  const y0=bk.getBoundingClientRect().top, c0=cv.getBoundingClientRect().top, away=ed.classList.contains("lv-away");
+  lvStill();
+  if(say)ed.classList.remove("lv-hush");
   if(on&&!lvMiniSize())return;
   bk.scrollTop=0;
   ed.classList.toggle("lv-mini",on);
-  if(!on)ed.classList.remove("lv-hush","lv-more");
-  else if(!still){ if(lvTight()){ ed.classList.add("lv-hush"); lvMiniSize(); } lvSqueeze(); }
+  ed.classList.remove("lv-away");
+  if(!on){ ed.classList.remove("lv-hush","lv-more"); if(lvAwayWant())ed.classList.add("lv-away"); }
+  else if(!still){ if(!say&&lvOver()){ ed.classList.add("lv-hush"); lvMiniSize(); } lvSqueeze(); }
   if(still)lvMove(0,0);
-  else lvMove(y0-bk.getBoundingClientRect().top,c0-cv.getBoundingClientRect().top);
+  else lvMove(y0-bk.getBoundingClientRect().top,c0-cv.getBoundingClientRect().top,(away?1:0)-(ed.classList.contains("lv-away")?1:0));
   /* the bubble's tail follows the robot to where the board ends up */
   setTimeout(()=>{ if(acadOn()){ acadTail(); lvSelPlace(); } },320);
+}
+/* The row that was tapped stands still under the finger and the desk opens round
+   it: moving off with the desk, it left the second tap to a row two below. `y` is
+   where it stood. As far as its list can scroll, and never out of sight. */
+function lvKeep(b,y){
+  const w=$("programWrap"), bk=$("blocksTab"); if(!w||!b)return;
+  /* the desk is still drawn where it was (lvMove), so far from where it will stand */
+  const d=bk.classList.contains("lv-moving")?new DOMMatrixReadOnly(getComputedStyle(bk).transform).m42:0;
+  w.scrollTop+=b.getBoundingClientRect().top-d-y;
+  const wr=w.getBoundingClientRect(), r=b.getBoundingClientRect(), h=Math.min(r.height,LV_ROW);
+  const o=r.top<wr.top+4?r.top-wr.top-8:r.top+h>wr.bottom-4?r.top+h-wr.bottom+12:0;
+  if(o)w.scrollTop+=o;
+  const p=y-b.getBoundingClientRect().top;
+  if(d&&Math.abs(p)>=1)lvAnims.push($("programEl").animate([{transform:lvT(p)},{transform:"none"}],lvCurve()));
 }
 /* A picked block's actions float over it, the way a menu grows from what
    opened it: the fixed bar under the program took 74px of a five-row
@@ -802,7 +917,12 @@ function lvSelPlace(){
 if($("programWrap")){
   /* a tap on the program is writing: the board steps back. Caught on the
      way down, because a block's own tap handler stops the click there */
-  $("programWrap").addEventListener("click",()=>{ if(acadOn())lvMini(true); },true);
+  $("programWrap").addEventListener("click",e=>{
+    if(!acadOn()||!e.target.closest)return;
+    /* a number is set where it is seen and tried again: nothing moves for a − or a + */
+    const n=e.target.closest(".pbtn"); if(n&&/(inc|dec)$/.test(n.dataset.p))return;
+    const b=e.target.closest(".blk,.slot,.elserow"), y=b?b.getBoundingClientRect().top:0;
+    lvMini(true); lvKeep(b,y); },true);
   $("programWrap").addEventListener("scroll",()=>{ if($("selActions").classList.contains("show"))lvSelPlace(); },{passive:true});
 }
 /* the 🐍 listing is writing too: its field, its keys, its chips */
@@ -826,7 +946,7 @@ if($("mgSay"))$("mgSay").addEventListener("click",e=>{
    did it for the size that was, so it is asked again. */
 window.addEventListener("resize",()=>{
   if(!acadOn()||sideways)return;
-  const ed=$("editor"); ed.classList.remove("lv-lean");
+  const ed=$("editor"); ed.classList.remove("lv-lean","lv-away");
   if(lvSelf&&!ed.classList.contains("hn-pop")&&!ed.classList.contains("ls-pop"))ed.classList.remove("lv-mini","lv-more");
   lvSayFold();
   /* the 🐍 listing keeps the room the blocks left it (acadBoardRoom), and that

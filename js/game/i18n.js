@@ -573,7 +573,7 @@ const HE={
 "Main":"ראשי",
 
 /* ---- the world's block editor (world-editor.js) ---- */
-"Tap ＋ Add a block to start.":"לחץ על ＋ הוסף בלוק כדי להתחיל.",
+"Tap ＋ Add a block to start.":"לחץ על ＋ כדי להוסיף את הבלוק הראשון.",
 "Add a block":"הוספת בלוק","Add inside":"להוסיף בפנים","Add a block here":"להוסיף בלוק כאן",
 "Where to?":"לאן ללכת?","Which question?":"על מה לשאול?","Compare numbers":"השוואת מספרים",
 "Get another robot":"עוד רובוט",
@@ -1841,6 +1841,8 @@ const SCOPED=[
   ["#routineTabs",   {"inputs":"קלטים"}],
   /* the head of a level's desk: "4 / 11 blocks", the number its own node */
   ["#lvCount",       {"blocks":"בלוקים"}],
+  /* the way back to a level's blocks while its run is watched (academy.js) */
+  ["#lvBlocks",      {"Add":"להוסיף","a block":"בלוק"}],
   /* 🌍 a kept world's row and card (worlds.js) */
   [".kw-row,.kw-card",{"robots":"רובוטים","robot":"רובוט","OK":"הבנתי"}],
   /* the row that says where the next block goes (editor.js edSlot) */

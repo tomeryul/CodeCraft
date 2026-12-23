@@ -107,17 +107,22 @@ addEventListener("pointerdown",e=>{
   if(head||e.clientX<28){worldCovered=false;coverChk=30;}
 },true);
 function updateExecHighlight(){
-  if(!$("editor").classList.contains("open"))return;
+  const ed=$("editor").classList;
+  if(!ed.contains("open"))return;
   const r=R();
   /* r.peek: the time machine is standing on an earlier step of a board run */
   const on=(r.running||r.peek)&&r.curUid?document.querySelector('#programEl .blk[data-uid="'+r.curUid+'"]'):null;
   $("programEl").querySelectorAll(".blk.exec").forEach(el=>{if(el!==on)el.classList.remove("exec");});
   if(on&&!on.classList.contains("exec")){
     on.classList.add("exec");
-    /* watched through a short list, the block that runs is the one in it */
-    if($("editor").classList.contains("watch")&&typeof wedReveal==="function")wedReveal(on);
+    /* watched through a short list, the block that runs is the one in it. Not the
+       one a run ended on, lit again by every tap that draws the program: the list
+       went back to it from under the finger */
+    if(r.running&&(ed.contains("desk")||ed.contains("watch")))wedReveal(on);
   }
   if(typeof rulesExec==="function")rulesExec(r);   // the rule that is running now (rules.js)
+  /* a level's stand on the board's edge (mgVarsUI), and cost its program no row */
+  if(ed.contains("desk"))return;
   /* rebuilt only when a value changed: this runs three times a second */
   const vw=$("varWatch"), ks=Object.keys(r.vars||{});
   const sig=ks.map(k2=>k2+"="+r.vars[k2]).join("\n");

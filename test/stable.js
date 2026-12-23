@@ -97,28 +97,31 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   console.log('▶ a Tower level is one screen (v260)');
   /* At half height the rotate buttons used to sit beside a thumbnail of a
      board. A Tower level is one screen now, like every level (lvOne): the
-     board, its whole camera row under it, legend and all, then the desk. */
+     board, the camera's two buttons in the corners of its sky (v288: a row of
+     their own under it was a row of the program's), then the desk. */
   const T = await pg.evaluate(async () => {
     const wait = ms => new Promise(r => setTimeout(r, ms));
+    if (powerDialogOpen()) powerDialogClose();      // the Community's door, asked for by the headers above
     t3Enter(TOWER_LEVELS[0]); await wait(900);
     const ed = $('editor');
     const c = $('mgCanvas').getBoundingClientRect(), l = $('t3RotL').getBoundingClientRect(),
-      r = $('t3RotR').getBoundingClientRect(), k = document.querySelector('#t3Bar .t3key'),
-      bk = $('blocksTab').getBoundingClientRect(), bar = $('t3Bar').getBoundingClientRect();
+      r = $('t3RotR').getBoundingClientRect(), bk = $('blocksTab').getBoundingClientRect();
+    /* inside the picture, a finger's size, and nothing over them */
+    const own = (id, q) => { const e = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return !!e && !!e.closest('#' + id); };
+    const inside = q => q.left >= c.left - 1 && q.right <= c.right + 1 && q.top > c.top + c.height / 2 && q.bottom <= c.bottom + 1 && q.width >= 44 && q.height >= 44;
     const out = { h: Math.round(c.height), w: Math.round(c.width),
       one: ed.classList.contains('acad') && ed.classList.contains('desk'),
       tabs: getComputedStyle($('tabs')).display,
-      under: l.top >= c.bottom - 1 && r.top >= c.bottom - 1,
-      legend: getComputedStyle(k).display !== 'none' && k.getBoundingClientRect().width > 0,
-      row: getComputedStyle($('t3Bar')).display !== 'contents',
-      deskBelow: bk.top >= bar.bottom - 1 };
+      corners: inside(l) && inside(r) && l.left - c.left < 30 && c.right - r.right < 30,
+      answer: own('t3RotL', l) && own('t3RotR', r),
+      deskBelow: bk.top >= c.bottom - 1 };
     mgExit(false); await wait(300);
     return out;
   });
   ck('a Tower level is one screen with the desk, no tabs', T.one && T.tabs === 'none', T);
-  ck('its camera row, legend and all, is whole under the board', T.under && T.legend && T.row, T);
+  ck('its camera stands in the two corners of the scene, and answers a finger', T.corners && T.answer, T);
   ck('and the board is no thumbnail', T.h >= 125, T);
-  ck('the desk starts under the camera row', T.deskBelow, T);
+  ck('the desk starts under the scene', T.deskBelow, T);
   /* Straight from one level into the next. The copy a level leaves with
      (nav.js edGhost) held the last level's camera row under the same id, so
      the next Tower level was never given one, nor the Cyber Lab its line of

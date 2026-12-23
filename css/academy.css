@@ -171,6 +171,8 @@ body:has(#editor.acad.open) #topbar{visibility:hidden;}
   box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 -8px 24px rgba(0,0,0,.28),
     0 var(--lv-fill,0px) 0 0 #2f2766;}
 #editor.desk #blocksTab.lv-moving{overflow:visible;}
+/* a fade at the list's edge is a mask, and would cut the well's fill off too */
+#editor.desk #blocksTab.lv-moving > #programWrap{-webkit-mask-image:none;mask-image:none;}
 #editor.desk #lvHead{display:flex;flex:0 0 auto;align-items:center;gap:10px;min-height:48px;
   padding:2px 4px 0;box-sizing:border-box;}
 #lvCount{display:flex;align-items:baseline;gap:6px;flex:0 0 auto;white-space:nowrap;
@@ -183,6 +185,10 @@ body:has(#editor.acad.open) #topbar{visibility:hidden;}
 #lvHead #mgStars .star{width:15px;height:15px;}
 html.he #lvHead{direction:rtl;}
 html.he #lvHead #mgStars{margin:0 auto 0 0;}
+/* fifteen blocks in three rows, not four, on a tall phone: the air inside a
+   block and between two gives a little, its height never does */
+#editor.desk #palette{gap:6px;}
+#editor.desk #palette .pblk{padding-left:9px;padding-right:9px;}
 /* the program sits in a well cut into the desk */
 #editor.desk #programWrap{padding:9px;border:0;border-radius:var(--r-card);background:#1d1742;
   box-shadow:inset 0 2px 6px rgba(0,0,0,.25),0 var(--lv-fill,0px) 0 0 #1d1742;}
@@ -205,6 +211,89 @@ html.he #lvHead #mgStars{margin:0 auto 0 0;}
 #editor.acad.ls-pop #pyTab{display:none !important;}
 /* a 🐍 lesson's bubble keeps the ? that opens its lesson card */
 #editor.acad-lv.pyl #mgSay #mgSayHelp{display:block;}
+
+/* a function's tabs share the desk's head: the count, the tabs, the three
+   stars, without the words beside them where there is no room. A row of their
+   own under it was a row of the program's (v286 on short screens, v288 on all) */
+#editor.desk.has-fns:not(.lv-py):not(.hn-pop):not(.ls-pop) #blocksTab{display:grid !important;
+  grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto minmax(var(--w-min,52px),1fr) max-content;column-gap:8px;}
+#editor.desk.has-fns #blocksTab > *{grid-column:1 / -1;}
+#editor.desk.has-fns #blocksTab > #lvHead{display:contents;}
+#editor.desk.has-fns #blocksTab > .v5-edrow{grid-area:1 / 2;margin:6px 0;}
+#editor.desk.has-fns #lvHead > #lvCount{grid-area:1 / 1;align-self:center;padding-left:4px;}
+#editor.desk.has-fns #lvHead > #mgStars{grid-area:1 / 3;align-self:center;}
+#editor.desk.has-fns #blocksTab > #programWrap{grid-row:2;}
+#editor.desk.has-fns #blocksTab > #palette{grid-row:3;}
+@media (max-width:559px){
+  #editor.desk.has-fns:not(.lv-py) #blocksTab{column-gap:6px;}
+  #editor.desk.has-fns #lvHead > #lvCount > span,#editor.desk.has-fns #lvHead > #mgStars .star-next{display:none;}
+  #editor.desk.has-fns #lvHead > #mgStars{padding:6px 5px;}
+  #editor.desk.has-fns .v5-edrow #routineTabs .rtab{padding-left:7px;padding-right:7px;}
+  #editor.desk.has-fns .v5-edrow #routineTabs .rtab.rlib{padding-left:0;padding-right:0;min-width:36px;}
+}
+@media (max-width:374px){
+  #editor.desk.has-fns .v5-edrow #routineTabs .rtab:not(.rlib){padding-left:5px;padding-right:5px;}
+  #editor.desk .v5-edrow > #routineTabs{gap:4px;}
+}
+/* a run's variables, on the board's front edge: signs on its face of soil, over
+   no tile and in nobody's row (they were a row of the program's). As tall as
+   what the margins give back, so the board is the same size with them and
+   without. Not on a small board: that one is being written for, not watched */
+#editor.desk #varWatch{display:none !important;}
+#editor.desk #mgVars{position:relative;z-index:1;flex:0 0 auto;flex-wrap:nowrap;gap:6px;height:22px;max-width:100%;
+  margin:-18px auto -4px;pointer-events:none;overflow:hidden;}
+#editor.desk #mgVars .vchip{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;height:22px;box-sizing:border-box;
+  padding:0 9px;white-space:nowrap;color:#fff;background:var(--c-vars);box-shadow:inset 0 -2px 0 var(--c-vars-d);}
+#editor.desk #mgVars .vchip .ui-emoji{width:13px;height:13px;}
+#editor.desk.lv-mini:not(.hn-pop):not(.ls-pop) #mgVars{visibility:hidden;}
+/* the Tower's camera: ↺ and ↻ in the scene's bottom corners, on its sky, not
+   on a row of their own; the small scene has none (a tap makes it whole) */
+#editor.acad.desk #boardTab #t3Bar{position:relative;z-index:1;margin-top:-48px;margin-bottom:4px;max-width:none;pointer-events:none;}
+#editor.acad.desk #boardTab #t3Bar .t3btn{pointer-events:auto;width:44px;height:44px;background:rgba(30,22,62,.72);}
+#editor.acad.desk #boardTab #t3Bar .t3key{display:none;}
+#editor.acad.desk #boardTab #t3Bar #t3RotR{order:3;margin-left:auto;}
+#editor.acad.desk #boardTab #t3Bar .t3h{margin-left:4px;padding:4px 9px;border-radius:999px;background:rgba(30,22,62,.72);color:#fff;}
+#editor.desk.lv-mini:not(.hn-pop):not(.ls-pop) #t3Bar{visibility:hidden;}
+
+/* ---- the program has the room (academy.js lvOver / lvAway, v288) ----
+   While it is written and does not fit, the words step aside: the bubble
+   stays where it was and as big, and all that is left of it is its button,
+   beside the small board that has come up into its place. */
+#editor.desk #mgSay{transition:background-color var(--dur-quick) var(--ease-settle),box-shadow var(--dur-quick) var(--ease-settle);}
+#editor.desk #mgSay .say-t,#editor.desk #mgSay::after{transition:opacity var(--dur-quick) var(--ease-settle),visibility var(--dur-quick);}
+#editor.desk.lv-hush:not(.hn-pop):not(.ls-pop) #mgSay{position:absolute;left:0;right:0;top:0;z-index:1;margin:0;
+  background:transparent;box-shadow:none;pointer-events:none;}
+#editor.desk.lv-hush:not(.hn-pop):not(.ls-pop) #mgSay::after{opacity:0;}
+#editor.desk.lv-hush:not(.hn-pop):not(.ls-pop) #mgSay .say-t{opacity:0;visibility:hidden;}
+#editor.desk.lv-hush:not(.hn-pop):not(.ls-pop) #mgSay > button{pointer-events:auto;}
+#editor.desk.lv-hush:not(.hn-pop):not(.ls-pop) #mgCases{display:none !important;}
+/* While it is watched and does not fit, the blocks do. The way back to them is a
+   button in the desk's head, where a list has its ＋; the stars' words make room
+   for it, and beside a function's tabs the stars and the 📚 do too. Quiet: the
+   commit on this screen is ▶ */
+#lvBlocks{display:none;}
+#editor.desk.lv-away #palette:not(.lv-bye){display:none;}
+#editor.desk.lv-away #programWrap{margin-bottom:8px;}
+#editor.desk.lv-away #programWrap .empty > div:first-child{display:none;}      /* it speaks of a block below, */
+#editor.desk.lv-away #programWrap .empty > div:last-child{display:block;}      /* and this one of the ＋ */
+#editor.desk.lv-away #lvBlocks{position:relative;display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;
+  height:40px;margin:0;padding:0 14px 0 11px;box-sizing:border-box;border:0;border-radius:999px;
+  background:rgba(255,255,255,.18);color:#fff;font-family:inherit;font-size:var(--fs-sm);font-weight:var(--fw-bold);
+  white-space:nowrap;cursor:pointer;animation:lvPop var(--dur-move) var(--ease-settle);}
+#lvBlocks::after{content:"";position:absolute;inset:-4px;}      /* 48 to a finger */
+#editor.desk.lv-away #mgStars:not(.on) ~ #lvBlocks{margin-inline-start:auto;}   /* no stars to stand beside: the head's far end */
+#lvBlocks i{font-style:normal;font-size:var(--fs-lg);line-height:1;}
+#lvBlocks:active{transform:scale(.96);background:rgba(255,255,255,.28);transition:transform var(--dur-quick) var(--ease-settle);}
+#editor.desk.lv-away.has-fns #lvHead > #lvBlocks{grid-area:1 / 3;align-self:center;}
+#editor.desk.lv-away.has-fns #lvHead > #mgStars{display:none;}
+@media (max-width:559px){
+  #editor.desk.lv-away #lvHead > #mgStars .star-next{display:none;}
+  #editor.desk.lv-away.has-fns :is(#lvBlocks .what,#routineTabs .rlib){display:none;}
+}
+/* watched now: they are back when it stops */
+#editor.desk.running #lvBlocks{opacity:.4;pointer-events:none;}
+/* on its way out it lies over the program, which has its room already (lvMove) */
+#editor.desk #blocksTab > #palette.lv-bye{position:absolute;grid-area:auto;left:12px;right:12px;bottom:0;}
 
 /* the board steps back. Not under a card, which is about the board or has
    the program's room already (academy.js asks the same); the 🐍 listing is
@@ -300,13 +389,17 @@ html.he .acad-path b{margin-left:0;margin-right:4px;}
 }
 #editor.sheet.acad.snug > .v5-head{height:60px;padding-top:12px;padding-bottom:4px;}
 #editor.acad.snug #boardTab{padding-top:4px;}
-#editor.acad.snug #mgSay{margin:0 0 6px;padding:7px 8px 7px 14px;min-height:72px;}
+#editor.acad.snug #mgSay{margin:0 0 6px;padding:7px 8px 7px 14px;min-height:74px;}      /* a line that breaks in two, and one under it: a miss says no more (360 wide) */
 #editor.acad-lv.snug #mgSay{min-height:58px;}
 #editor.desk.snug #lvHead{min-height:40px;}
 #editor.desk.snug #blocksTab .v5-edrow{margin:0 0 6px;}
 #editor.desk.snug #programWrap{padding:6px 9px;}
 #editor.desk.snug #programWrap .empty{margin:0;padding:8px 10px;}
-#editor.desk.snug #palette{gap:6px 8px;padding:7px 0 2px;}
+#editor.desk.snug #palette{padding:7px 0 2px;}
+#editor.desk.snug.lv-away #programWrap{margin-bottom:6px;}
+#editor.desk.snug.has-fns #blocksTab > .v5-edrow{margin:4px 0;}
+#editor.acad.snug #boardTab #mgRead{padding-top:4px;}        /* 52 with the time machine's 46 (lvStrip) */
+#editor.acad.snug #mgTime{margin-bottom:2px;}
 #editor.acad.snug #actionBar{padding-top:5px;padding-bottom:calc(6px + var(--sab));}
 @media (max-height:640px){      /* the browser of an iPhone mini (629), of an SE (553) */
   #editor.sheet.acad.snug > .v5-head{height:54px;padding-top:9px;padding-bottom:1px;}
@@ -317,48 +410,8 @@ html.he .acad-path b{margin-left:0;margin-right:4px;}
 #editor.desk.snug.lv-lean{--w-min:46px;}
 #editor.desk.snug.lv-lean #programWrap{min-height:46px;padding:4px 9px;}
 #editor.desk.snug.lv-lean #programWrap .empty{padding:7px 10px;}
-#editor.desk.snug.lv-lean #palette{gap:5px 8px;padding:6px 0 1px;}
+#editor.desk.snug.lv-lean #palette{gap:5px 6px;padding:6px 0 1px;}
 #editor.desk.snug.lv-lean #lvHead{min-height:36px;}
 #editor.desk.snug.lv-lean #mgCases{margin-bottom:5px;}
 #editor.desk.snug.lv-more #blocksTab{-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);
   mask-image:linear-gradient(#000 calc(100% - 26px),transparent);}
-/* a function's tabs share the desk's head: the count, the tabs, the three
-   stars, without the words that stand beside them where there is room */
-#editor.desk.snug.has-fns:not(.lv-py):not(.hn-pop):not(.ls-pop) #blocksTab{display:grid !important;
-  grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto minmax(var(--w-min,52px),1fr) max-content;column-gap:6px;}
-#editor.desk.snug.has-fns #blocksTab > *{grid-column:1 / -1;}
-#editor.desk.snug.has-fns #blocksTab > #lvHead{display:contents;}
-#editor.desk.snug.has-fns #blocksTab > .v5-edrow{grid-area:1 / 2;margin:4px 0;}
-#editor.desk.snug.has-fns .v5-edrow #routineTabs .rtab{padding-left:7px;padding-right:7px;}
-#editor.desk.snug.has-fns .v5-edrow #routineTabs .rtab.rlib{padding-left:0;padding-right:0;min-width:36px;}
-@media (max-width:374px){
-  #editor.desk.snug.has-fns .v5-edrow #routineTabs .rtab:not(.rlib){padding-left:5px;padding-right:5px;}
-  #editor.desk.snug .v5-edrow > #routineTabs{gap:4px;}
-}
-#editor.desk.snug.has-fns #lvHead > #lvCount{grid-area:1 / 1;align-self:center;padding-left:4px;}
-#editor.desk.snug.has-fns #lvHead > #lvCount > span{display:none;}
-#editor.desk.snug.has-fns #lvHead > #mgStars{grid-area:1 / 3;align-self:center;padding:6px 5px;}
-#editor.desk.snug.has-fns #lvHead > #mgStars .star-next{display:none;}
-#editor.desk.snug.has-fns #blocksTab > #varWatch{grid-row:2;}
-#editor.desk.snug.has-fns #blocksTab > #programWrap{grid-row:3;}
-#editor.desk.snug.has-fns #blocksTab > #palette{grid-row:4;}
-/* the Tower's camera: ↺ and ↻ in the scene's bottom corners, on its sky, not
-   on a row of their own; the small scene has none (a tap makes it whole) */
-#editor.acad.snug #boardTab #t3Bar{position:relative;z-index:1;margin-top:-48px;margin-bottom:4px;max-width:none;pointer-events:none;}
-#editor.acad.snug #boardTab #t3Bar .t3btn{pointer-events:auto;width:44px;height:44px;background:rgba(30,22,62,.72);}
-#editor.acad.snug #boardTab #t3Bar .t3key{display:none;}
-#editor.acad.snug #boardTab #t3Bar #t3RotR{order:3;margin-left:auto;}
-#editor.acad.snug #boardTab #t3Bar .t3h{margin-left:4px;padding:4px 9px;border-radius:999px;background:rgba(30,22,62,.72);color:#fff;}
-#editor.desk.snug.lv-mini:not(.hn-pop):not(.ls-pop) #t3Bar{visibility:hidden;}
-
-/* the words step aside while a long level is written (academy.js lvTight):
-   the bubble stays where it was and as big, and all that is left of it is its
-   button, beside the small board that has come up into its place */
-#editor.desk #mgSay{transition:background-color var(--dur-quick) var(--ease-settle),box-shadow var(--dur-quick) var(--ease-settle);}
-#editor.desk #mgSay .say-t,#editor.desk #mgSay::after{transition:opacity var(--dur-quick) var(--ease-settle);}
-#editor.desk.lv-hush:not(.hn-pop):not(.ls-pop) #mgSay{position:absolute;left:0;right:0;top:0;z-index:1;margin:0;
-  background:transparent;box-shadow:none;pointer-events:none;}
-#editor.desk.lv-hush:not(.hn-pop):not(.ls-pop) #mgSay::after{opacity:0;}
-#editor.desk.lv-hush:not(.hn-pop):not(.ls-pop) #mgSay .say-t{opacity:0;visibility:hidden;}
-#editor.desk.lv-hush:not(.hn-pop):not(.ls-pop) #mgSay > button{pointer-events:auto;}
-#editor.desk.lv-hush:not(.hn-pop):not(.ls-pop) #mgCases{display:none !important;}

@@ -272,6 +272,7 @@ document.querySelectorAll("#tabs button").forEach(b=>b.addEventListener("click",
   if(one&&tab!=="board"&&!ed.classList.contains("pyl")&&ed.classList.contains("lv-py")!==(tab==="python")){
     ed.classList.toggle("lv-py",tab==="python");
     const py=$("edPy"); if(py)py.setAttribute("aria-pressed",String(tab==="python"));
+    if(typeof lvAway==="function")lvAway(true);   // the blocks again: is there room for them (academy.js)
   }
   $("designTab").style.display=tab==="design"?"flex":"none";
   if(tab==="python")renderPy();

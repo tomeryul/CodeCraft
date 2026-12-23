@@ -166,10 +166,12 @@ async function day() {
     say: $('mgSay').innerText.trim(), stars: $('mgStars').innerText.trim(), on: $('mgStars').classList.contains('on'),
     hint: !!($('mgHintBtn') && $('mgHintBtn').getBoundingClientRect().width), want: dayId(dayNow()), date: dayText(dayNow()),
     cut: $('palette').scrollHeight > $('palette').clientHeight + 1,
+    /* on a day with a program to mend the blocks are aside for it, and the stars' words for their button (v288) */
+    away: $('editor').classList.contains('lv-away'), add: $('lvBlocks').offsetHeight, asks: $('mgStars').textContent,
     tw: $('v5EdTitle').scrollWidth <= $('v5EdTitle').clientWidth + 1 }));
   ck('the tile opens today\'s level, under its own name and date', P.id === P.want && P.title === 'Daily Puzzle' && P.sub === P.date && P.tw, P);
-  ck('the robot says what to do, the stars say what they ask, and there is a 💡', P.say.length > 20 && P.on && /star/i.test(P.stars) && P.hint, P);
-  ck('every block it hands out is on screen', !P.cut, P);
+  ck('the robot says what to do, the stars say what they ask, and there is a 💡', P.say.length > 20 && P.on && /star/i.test(P.away ? P.asks : P.stars) && P.hint, P);
+  ck('every block it hands out is on screen, or the button that brings them is', P.away ? P.add >= 40 : !P.cut, P);
   const before = await pg.evaluate(() => ({ coins, stops: todayStops(),  }));
   const txt = await solve(pg);
   const W = await pg.evaluate(() => ({ coins, stops: todayStops(), kept: dayGet(dayNow()), cta: getComputedStyle(document.querySelector('#ccCele .cc-cta')).backgroundImage }));

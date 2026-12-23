@@ -581,6 +581,7 @@ function close(){
   if(card)card.hidden=true;
   if(btn)btn.setAttribute("aria-expanded","false");
   if(H.mark){H.mark=null;markSync();}
+  if(typeof lvAway==="function")lvAway(true);     // the desk is back under the whole board (academy.js)
 }
 function climb(){
   if(H.rung>=3)return;
@@ -714,6 +715,7 @@ function showMe(){
   }
   setTab("blocks");
   renderProgram();
+  if(typeof lvAway==="function")lvAway(true);     // and the program has the room (academy.js)
   /* into view in the list's own scroller, never the sheet's (tmReveal) */
   requestAnimationFrame(()=>{
     const wrap=$h("programWrap"), b=wrap&&wrap.querySelector(".hn-mark");
