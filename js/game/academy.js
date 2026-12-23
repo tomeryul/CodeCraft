@@ -739,6 +739,7 @@ function lvMiniSize(less){
   bt.style.setProperty("--lv-mini",Math.ceil(top+(h+16)*k+(snug?5:10))+"px");
   return true;
 }
+let lvSelf=false;   // it stepped back by itself, to show every block (lvFitDesk)
 function lvMini(on,still){
   const ed=$("editor"), bt=$("boardTab"), bk=lvDeskEl(), cv=$("mgCanvas");
   if(!ed||!bt||!bk||!cv||!ed.classList.contains("desk"))return;
@@ -747,6 +748,7 @@ function lvMini(on,still){
   /* never while it runs, never under a card: that is about the board, or
      has the program's room already */
   if(on&&(!st||st.running||st.sim||ed.classList.contains("hn-pop")||ed.classList.contains("ls-pop")))return;
+  lvSelf=on&&!!still;
   /* a level that opened stepped back opened with its words up, to be read:
      the first tap that writes is what sends them aside */
   if(ed.classList.contains("lv-mini")===on&&(!on||still||ed.classList.contains("lv-hush")||!lvTight()))return;
@@ -818,10 +820,24 @@ if($("mgSay"))$("mgSay").addEventListener("click",e=>{
   if(e.target.closest&&e.target.closest("#mgSayHelp,#mgHintBtn"))return;
   lvSayFlip();
 });
-window.addEventListener("resize",()=>{ if(acadOn()){ const ed=$("editor"); ed.classList.remove("lv-lean");
-  acadBoardRoom(); if(window.mgFitReset)mgFitReset(); mgDraw();
+/* The page is another size: a tablet turned, a window pulled, a phone standing up
+   again. (Not while it lies on its side, early.js: the board came back small, and
+   a level's words without their "More".) A board that had stepped back by itself
+   did it for the size that was, so it is asked again. */
+window.addEventListener("resize",()=>{
+  if(!acadOn()||sideways)return;
+  const ed=$("editor"); ed.classList.remove("lv-lean");
+  if(lvSelf&&!ed.classList.contains("hn-pop")&&!ed.classList.contains("ls-pop"))ed.classList.remove("lv-mini","lv-more");
+  lvSayFold();
+  /* the 🐍 listing keeps the room the blocks left it (acadBoardRoom), and that
+     is another one now: on a tablet turned to lie it had four lines of code */
+  const py=ed.classList.contains("lv-py"), own=ed.classList.contains("pyl");
+  if(py){ $("boardTab").style.removeProperty("--acad-h"); if(!own)ed.classList.remove("lv-py"); }
+  acadBoardRoom();
+  if(py)ed.classList.add("lv-py");
+  if(window.mgFitReset)mgFitReset(); mgDraw();
   if(ed.classList.contains("lv-mini")){ lvMiniSize(); lvSqueeze(); } else lvFitDesk();
-  acadTail(); lvSelPlace(); } });
+  acadTail(); lvSelPlace(); });
 if($("blocksTab"))$("blocksTab").addEventListener("scroll",()=>{
   const ed=$("editor"); if(ed.classList.contains("lv-mini")&&ed.classList.contains("snug"))ed.classList.toggle("lv-more",lvCut()>1); },{passive:true});
 /* a block tapped into the program is a block the player sees land: the

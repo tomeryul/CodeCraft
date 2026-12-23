@@ -21,7 +21,10 @@ is the only backend and the only external domain.
   And a line of words made ONLY of separate elements has no letter of its
   own to say which way it reads, and falls back to English order ("turn and
   walk next", v285): name it in the `direction:rtl` rule under
-  `html.he *{unicode-bidi:plaintext;}` in `css/codecraft-v5.css`.
+  `html.he *{unicode-bidi:plaintext;}` in `css/codecraft-v5.css`. A flex row
+  whose pieces are one phrase is such a line too (the Me tab said "8 level"
+  until v287): the rule after that one, or `APART` in the Hebrew suite if they
+  really are two things.
 - **Every emoji in `js/*.js` needs icon art** or `test/smoke.js` fails.
 - **Every new string needs its Hebrew.** `test/hebrew-coverage.js` walks
   every page, level, designer and card in Hebrew and fails on any English
@@ -642,6 +645,22 @@ news waits for a building's card too (`newsCalm`, fx.js).
 
 **A wide window** has a page's rows in a column 960 wide (`apple.css`) and the
 menu's places four to a row (`art.css`): at 1280 the Play page was one picture.
+The shop is a page there like the others: from 920 wide it was half a panel
+hanging in the top corner (v287).
+
+**A phone held sideways is asked to be turned** (v287, `#turn` in `index.html`,
+"held sideways" in `css/art.css`). On a page 340 tall the first screen had no
+▶ Play in view and a lesson no block. The card is up from the first paint, by
+CSS alone, and its media query asks for a finger, a low page and a LONG one
+(17/10): a tablet, a laptop and a big phone unfolded with its keyboard up are
+none of that. In the apps the screen does not turn. `early.js` says its words
+and sets `sideways`, and its `resize` listener has to stay the first there is,
+because the others ask it: while the card is up nothing is fitted to that shape
+(`academy.js`), drawn (`loop.js`) or said (`calmNow`), so everything is where it
+was when the phone stands up. A page that changes size for any other reason, a
+turned tablet or a pulled window, has to end up as if it had been opened that
+way: a board that stepped back by itself is asked again (`lvSelf`), and so is
+the 🐍 listing's room.
 
 ### The skills pack
 
@@ -1263,6 +1282,13 @@ SOUTHERN edges only, the water runs down one smooth slope from turquoise
 at the sand to the deep (`SEA_RAMP`), and two rings of foam breathe off
 every coast.
 
+**A new world is one its robot can work on** (v287, `worldFits` in `world.js`,
+`newGame`). Any seed used to do, and one new player in 450 stood on an island
+with not a tree and not a rock, where the journey's first step cannot be done.
+`WORLD_HAS` says how many of each there must be and within how many steps, on
+foot. Whatever the robots will need that the land has to give goes in there. A
+saved world keeps its seed. `test/world-tidy.js`.
+
 **One step at a time.** No two tiles that touch, corners included, are more
 than one level apart, and the sea outside the map counts as water —
 `terrainSteps()` in `world.js`, after the noise and the home meadow. Grass
@@ -1518,6 +1544,13 @@ bare ground lies there `ITEM_LIFE_MS` (a minute, fading over the last
 waits for it, and `worldTidy` queues back any node of the seed that is
 neither on the map nor on its way (a chest or a building on the spot keeps
 it). `test/robot-life.js`.
+
+**A way that closes is asked for again** (v287, `walkAgain`). The way is found
+once, at the start, and a rock can grow back on it before the robot is there.
+It used to stop at that step and go on with the next block where it stood: with
+four robots at work every other minute, and the stone for the Sawmill was sold
+at the market instead. Now it goes round, or to what is nearest by then, and is
+blocked only when it is shut in.
 
 An action can turn into a MOMENT, and the moment is what plays:
 `robotMoment(r,type)` (`robot.js`) replaces `r.anim`, and `RIG_OF` in

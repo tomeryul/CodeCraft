@@ -11,6 +11,9 @@
      - it was in English on a phone set to Hebrew, and turned over when the
        dictionary came, seconds later.
 
+   A phone held sideways is asked to be turned from the first moment too (#turn):
+   the page is where that card is, and here is who knows that it is up.
+
    And for somebody who comes back, the place of what is said under ▶ Play is
    kept from the start (.back, .in: css/art.css), so that the button is not
    pushed up under the finger when it arrives.
@@ -24,7 +27,9 @@
 const root=document.documentElement, $=s=>document.querySelector(s), play=$("#playBtn");
 const WORDS=[["#playBtn","▶ Play","▶ לשחק"],
   ["#splash .tag","Program robots. Build your world.","תכנת רובוטים. בנה את העולם שלך."],
-  ["#splash .sp-priv a","Privacy policy","מדיניות פרטיות"]];
+  ["#splash .sp-priv a","Privacy policy","מדיניות פרטיות"],
+  ["#turn b","Turn your phone","תסובב את הטלפון"],
+  ["#turn span","Your robot is lying on its side.","הרובוט שלך שוכב על הצד."]];
 const WAIT=["Starting…","כבר מתחילים…"], KEY="codecraft_lang";
 try{
   if(localStorage.getItem("codecraft_save_v1"))$("#splash").classList.add("back");
@@ -50,6 +55,13 @@ function speak(){
   if(tapped)play.textContent=WAIT[he];
 }
 speak();
+
+/* Is the card up that asks to turn the phone (css/art.css, "held sideways")?
+   Nothing is fitted to that shape, drawn or said while it is: what was on the
+   screen has to be there, as it was, when the phone stands up again. The first
+   listener there is for a page that changed its size, because the others ask */
+const turn=$("#turn"), side=()=>{ window.sideways=!!turn&&turn.offsetWidth>0; };
+addEventListener("resize",side); side();
 
 addEventListener("click",e=>{
   const b=!ready&&e.target.closest&&e.target.closest("#playBtn,#langPick button"); if(!b)return;

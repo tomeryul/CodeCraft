@@ -91,6 +91,37 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ck('one next to it already is faced, not walked to', F.adjacent, F);
   ck('Face Nearest turns to one far away', F.faceFar, F);
 
+  console.log('▶ a way that closes while it is walked');
+  const G = await pg.evaluate(`(()=>{ ${field}
+    const o={};
+    const go=(b,n)=>{ r.running=true; r.frames=[]; r.anim=null; doAction(r,b); for(let i=0;i<n;i++)tickRobot(r); };
+    const rest=()=>{ let i=0; while(i<300&&r.path&&r.path.length){ tickRobot(r); i++; } r.running=false; r.frames=null; return i; };
+    /* a rock grows back on the next tile of the way to a tree */
+    at(20,20); objects.set(key(31,20),{type:'tree',stage:2});
+    go({t:'goNear',opt:'tree'},3); o.on=r.x===23&&r.y===20;
+    objects.set(key(24,20),{type:'rock'}); o.steps=rest();
+    o.round=evalCond(r,'treeAhead')&&!r.blocked&&(!r.anim||r.anim.type!=='bump');
+    /* what grew back is what it was looking for: that is the nearest now */
+    objects=new Map(); at(20,30); objects.set(key(31,30),{type:'rock'});
+    go({t:'goNear',opt:'rock'},3); objects.set(key(24,30),{type:'rock'}); o.nearSteps=rest();
+    o.nearer=r.x===23&&evalCond(r,'rockAhead')&&!r.blocked&&!r.path;
+    /* a wall goes up on the way home, and on the way to a pinned spot */
+    objects=new Map(); at(homePos.x-12,homePos.y); objects.set(key(homePos.x,homePos.y),{type:'home'});
+    go({t:'goHome'},4); for(let y=-3;y<=3;y++)objects.set(key(homePos.x-6,homePos.y+y),{type:'decor',deco:'wall',em:'x'}); rest();
+    o.home=Math.abs(r.x-homePos.x)+Math.abs(r.y-homePos.y)===1&&!r.blocked;
+    objects=new Map(); at(20,40); radio={}; radioPost('tree',30,40,0);
+    go({t:'goTo',opt:'tree'},2); objects.set(key(23,40),{type:'rock'}); rest();
+    o.pin=Math.abs(r.x-30)+Math.abs(r.y-40)===1&&!r.blocked;
+    /* shut in on every side: only then is it blocked */
+    objects=new Map(); at(20,50); objects.set(key(31,50),{type:'tree',stage:2});
+    go({t:'goNear',opt:'tree'},3); for(const d of [[1,0],[-1,0],[0,1],[0,-1]])objects.set(key(23+d[0],50+d[1]),{type:'iron'});
+    tickRobot(r); o.shut=r.x===23&&r.blocked===true&&!r.path&&r.anim&&r.anim.type==='bump'; r.running=false; r.frames=null;
+    return JSON.stringify(o); })()`).then(JSON.parse);
+  ck('a rock that grew back on its way is walked round, and it gets there', G.on && G.round && G.steps === 9, G);
+  ck('...or is the one it takes, when a rock is what it was looking for', G.nearer && G.nearSteps === 1, G);
+  ck('the way home and the way to a pinned spot go round too', G.home && G.pin, G);
+  ck('shut in on every side, it is blocked, and bumps', G.shut, G);
+
   console.log('▶ the owner\'s mining program, iron on one side, the chest on the other');
   const P = await pg.evaluate(`(()=>{ ${field}
     const o={};

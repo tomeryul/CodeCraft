@@ -79,6 +79,29 @@
 #agegate.ask{background:rgba(8,5,20,.66);}
 #agegate.open ~ #splash > :is(h1,.tag,.bot,button,#splashStatus,#splashAuth){visibility:hidden;}
 
+/* ---- held sideways ----
+   A phone on its side leaves a page 340 tall: no ▶ Play on the first screen, no
+   block in a lesson. The game is played upright, so the evening asks for that:
+   the phone in it stands up, and the robot with it. A phone and nothing else: a
+   finger, and a page wider than any phone held upright, lower than any tablet,
+   and long. (Typing on a big phone unfolded leaves a page wider than tall too,
+   but never that long.) early.js asks whether it is up, and nothing is fitted
+   to that shape, drawn or said behind it. */
+#turn{display:none;}
+@media (min-aspect-ratio:17/10) and (min-width:520px) and (max-width:1040px) and (max-height:450px) and (pointer:coarse){
+  #turn{display:flex;flex-direction:column;align-items:center;justify-content:center;position:fixed;inset:0;z-index:400;
+    text-align:center;touch-action:none;color:#fff;background:
+      radial-gradient(90vw 200px at 50% calc(100% + 118px),#8fd653 68%,#8fd65300 69.5%),
+      linear-gradient(#2a1a6a,#4b2c9c 34%,#8a48b8 62%,#e0709c 88%,#ffb27a);}
+  #turn svg{width:auto;height:min(204px,58vh);overflow:visible;}
+  #turn b{font-size:var(--fs-xxl);font-weight:var(--fw-bold);line-height:1.2;}
+  #turn span{font-size:var(--fs-md);color:#f8f0ff;line-height:1.35;}
+  /* lies as the phone does and stands up; twice more, and stays up */
+  .tn-ph{transform-origin:100px 100px;animation:tnTurn 2.8s var(--ease-settle) 2.7 both;}
+}
+@keyframes tnTurn{0%,16%{transform:rotate(-90deg)}44%,88%{transform:none}100%{transform:rotate(-90deg)}}
+@media (prefers-reduced-motion:reduce){.tn-ph{animation:none;}}
+
 /* ---- the card of a win: the robot in the sun, what was won beside it ---- */
 #ccCele{background:radial-gradient(75% 46% at 50% 36%,#7552d6,#34227a 48%,#160e36);}
 .cc-halo{width:220px;height:176px;margin:0 auto 10px;}
@@ -150,7 +173,7 @@
     linear-gradient(180deg,#5a45ae,#33277a 72%,#2b2068);}
 
 /* ---- a page: a little light falls on its top edge ---- */
-.sheet{background-image:radial-gradient(130% 240px at 50% -40px,rgba(134,104,240,.3),rgba(134,104,240,0));background-size:100% 200px;background-repeat:no-repeat;}
+.sheet,#shop{background-image:radial-gradient(130% 240px at 50% -40px,rgba(134,104,240,.3),rgba(134,104,240,0));background-size:100% 200px;background-repeat:no-repeat;}
 .me-card{background-image:linear-gradient(120deg,#6a4fc8,#4a3796 58%,#3a2b7c);border-color:rgba(255,255,255,.2);}
 #splash .sp-priv a,#splash .sp-welcome{color:#efe6ff;}
 /* a region still shut keeps its own colours, in the shade: it is a place to

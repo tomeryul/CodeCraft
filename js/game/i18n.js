@@ -2650,6 +2650,8 @@ const HE_RAW={
 "➕ More blocks":"➕ עוד בלוקים",
 "Four harder lessons wait in the Academy, whenever you want them.":"ארבעה שיעורים קשים יותר מחכים באקדמיה, מתי שתרצה.",
 "Program robots. Build your world.":"תכנת רובוטים. בנה את העולם שלך.",
+/* a phone held sideways (early.js says it first, in the same words) */
+"Turn your phone":"תסובב את הטלפון","Your robot is lying on its side.":"הרובוט שלך שוכב על הצד.",
 "Tap this block":"לחץ על הבלוק הזה",
 "Put this inside":"תכניס את זה פנימה",
 "Tap it to fill it":"לחץ עליו כדי למלא אותו",

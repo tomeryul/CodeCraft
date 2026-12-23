@@ -1,8 +1,9 @@
 "use strict";
 /* ---------------- boot ---------------- */
 function newGame(){
-  seed=(Math.random()*1e9)|0;
-  buildTerrain();genObjects();genAnimals();
+  // a land its robot can work on (worldFits, world.js)
+  for(let i=0;i<60;i++){ seed=(Math.random()*1e9)|0; buildTerrain();genObjects(); if(worldFits())break; }
+  genAnimals();
   coins=25;stash={wood:0,stone:0,iron:0,crystal:0,water:0};
   totals={collected:0,earned:0,dist:0};
   unlocks={loops:false,logic:false,smart:false,vars:false,team:false};

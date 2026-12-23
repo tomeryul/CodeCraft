@@ -433,6 +433,7 @@ function fsWelcome(nr){
       const bs=pwEl("div","pw-btns");
       if(from){
         const b=pwBtn(bs,"pw-go","▶","The same as",()=>{ fsSame(from,nr); startRobot(nr); });
+        b.classList.add("fs-as");
         const n=pwEl("span","fs-who",from.name); n.setAttribute("translate","no"); b.appendChild(n);
       }
       pwBtn(bs,from?"pw-alt":"pw-go","🧩","Something new",()=>fsOpen());

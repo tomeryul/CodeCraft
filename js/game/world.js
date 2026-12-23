@@ -109,6 +109,31 @@ function genObjects(){
     }
   }
 }
+/* What a new world has to have, on foot from where the first robot stands: how
+   many of each, and within how many steps. Any seed used to do. One in 450 put
+   the home on an island with not a tree and not a rock on it, where "send your
+   robot for wood" is a step nobody can take, and one in seventy had its nearest
+   stone over thirty steps away. Four seeds in five have all of this, so
+   newGame (boot.js) rarely looks twice. A saved world keeps its own seed. */
+const WORLD_HAS={tree:[8,12],rock:[6,24],iron:[4,30],crystal:[2,50]};
+function worldFits(){
+  const left={}, far={}, need=Object.keys(WORLD_HAS), last=Math.max(...need.map(t=>WORLD_HAS[t][1]));
+  for(const t of need)[left[t],far[t]]=WORLD_HAS[t];
+  const start=key(homePos.x-1,homePos.y+1), seen=new Uint8Array(W*H), q=[start], at=[0];
+  seen[start]=1;
+  for(let h=0;h<q.length&&at[h]<=last;h++){
+    const x=q[h]%W, y=(q[h]/W)|0;
+    for(let d=0;d<4;d++){
+      const nx=x+DX[d], ny=y+DY[d];
+      if(!inB(nx,ny)||seen[key(nx,ny)])continue;
+      const k=key(nx,ny), o=objects.get(k);
+      seen[k]=1;
+      if(o&&left[o.type]>0&&at[h]<=far[o.type]&&!--left[o.type]&&need.every(t=>left[t]<1))return true;
+      if(canWalk(nx,ny)){q.push(k);at.push(at[h]+1);}
+    }
+  }
+  return false;
+}
 function genAnimals(){
   const rnd=mulberry32(seed^0x51f1);
   animals=[]; const kinds=["🐰","🐑","🐰","🦆","🐿️"];

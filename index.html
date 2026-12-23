@@ -489,6 +489,41 @@
   <button type="button" data-l="he" lang="he" dir="rtl">עברית</button>
 </div>
 
+<!-- A phone held sideways in its browser: ▶ Play was under the edge of the first
+     screen there, and a lesson had no block on it. The game is played upright, so
+     it asks for that, and shows why (css/art.css, "held sideways"). In the apps
+     the screen does not turn at all. -->
+<div id="turn" role="status">
+  <svg viewBox="-8 -12 216 204" aria-hidden="true">
+    <defs>
+      <linearGradient id="tnCase" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6f2ff"/><stop offset="1" stop-color="#a99bdc"/></linearGradient>
+      <linearGradient id="tnSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2488"/><stop offset=".55" stop-color="#b65cb0"/><stop offset="1" stop-color="#ffc38a"/></linearGradient>
+      <linearGradient id="tnHill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9be05a"/><stop offset="1" stop-color="#4c9440"/></linearGradient>
+      <linearGradient id="tnBot" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd257"/><stop offset="1" stop-color="#e89a1c"/></linearGradient>
+      <clipPath id="tnCut"><rect x="62" y="28" width="76" height="144" rx="10"/></clipPath>
+    </defs>
+    <path d="M-1.7 78.400A104 104 0 0 1 67.9 1.100M49.1 -5.700L67.9 1.100L56.7 17.7" fill="none" stroke="#efe6ff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>
+    <g class="tn-ph">
+      <rect x="53" y="16" width="94" height="168" rx="19" fill="url(#tnCase)"/>
+      <rect x="62" y="28" width="76" height="144" rx="10" fill="url(#tnSky)"/>
+      <g clip-path="url(#tnCut)">
+        <circle cx="82" cy="56" r="11" fill="#ffe9b0" opacity=".9"/>
+        <ellipse cx="100" cy="176" rx="74" ry="44" fill="url(#tnHill)"/>
+        <ellipse cx="102" cy="140" rx="24" ry="4" fill="#2c5a2a" opacity=".45"/>
+        <path d="M100 98V88" stroke="#8a5a10" stroke-width="3.4" stroke-linecap="round"/><circle cx="100" cy="84" r="5.4" fill="#8ff5dc"/>
+        <path d="M89 128h8v8a3 3 0 0 1-3 3h-2a3 3 0 0 1-3-3zM104 128h8v8a3 3 0 0 1-3 3h-2a3 3 0 0 1-3-3z" fill="#3a3358"/>
+        <rect x="74" y="97" width="52" height="35" rx="11" fill="url(#tnBot)"/>
+        <rect x="81" y="103" width="38" height="22" rx="7" fill="#1d1740"/>
+        <path d="M88 114q3.6-5 7.2 0M105 114q3.6-5 7.2 0" fill="none" stroke="#8ff5f0" stroke-width="2.8" stroke-linecap="round"/>
+        <path d="M97 119q3 2.6 6 0" fill="none" stroke="#8ff5f0" stroke-width="2" stroke-linecap="round"/>
+        <rect x="65" y="116" width="9" height="9" rx="3.4" fill="#fff"/><rect x="126" y="116" width="9" height="9" rx="3.4" fill="#e6e0f8"/>
+      </g>
+    </g>
+  </svg>
+  <b>Turn your phone</b>
+  <span>Your robot is lying on its side.</span>
+</div>
+
 <!-- Every script has `defer`: fetched together, run one by one in this order,
      before DOMContentLoaded. Without it they came one after another, a round
      trip for each of the eighty: a browser that meets a security policy in a
