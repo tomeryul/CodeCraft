@@ -21,13 +21,13 @@
    not drawn (the .dot stays in the markup). Four faces and ＋ fit beside
    the header's three buttons on a 390px phone.
 
-   The header is taller here than on a page (88 to 71), and has to be: a
+   The header is taller here than on a page (87 to 71), and has to be: a
    face is 60 tall with its name, and in 71 it stood right up against the
    sheet's grip, three pixels under it and level with the green lights
    ("really crammed", the owner, v290). The grip has clear air round it now;
    the plates and the three buttons are one line, tops level, all 40 tall;
    the names hang under that line. */
-#editor.sheet.grabbable:not(.mg) > .v5-head{height:calc(var(--grip-zone) + 68px);padding-top:calc(var(--grip-zone) + 4px);
+#editor.sheet.grabbable:not(.mg) > .v5-head{height:calc(var(--grip-zone) + 67px);padding-top:calc(var(--grip-zone) + 4px);
   align-items:flex-start;gap:8px;}
 /* -3: a face's box starts that far over its plate, the room its ring takes */
 #editor:not(.mg) .v5-head #robotChips{gap:4px;margin-top:-3px;padding:0;align-items:flex-start;}
@@ -75,6 +75,9 @@
    the program but the routine row — and the program needs no frame of its
    own inside the sheet: the blocks stand on the sheet itself, edge to edge
    with the rows above and below. */
+/* what the header took for its air (87 to 71, above) is given back here, not
+   by the program: under the row of undo stand the 10px the blocks bring */
+#editor:not(.mg) :is(#blocksTab,#rulesTab) .v5-edrow{margin:6px 0 0;}
 #editor:not(.mg) #blocksTab #programWrap{flex:1 1 0;padding:0;border-color:transparent;background:none;}
 /* the first 24px are the rail the ＋ seams stand on (below) */
 #editor:not(.mg) #programEl{padding-block:10px 8px;padding-inline:24px 0;}

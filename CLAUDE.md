@@ -790,9 +790,10 @@ level hands out a variable, `wedLvVars`), and a new If on a board asks
 row of faces (`wedChips`, drawn once by `drawStill` and cached), ▶▶ ALL
 runs or stops every robot with a program, and the map rings where the
 Walk To being edited goes (`wedAimDraw` under the robots, `wedAimLabel`
-over them, only on the Blocks tab and not while running). Its header is 88
+over them, only on the Blocks tab and not while running). Its header is 87
 tall and a page's 71, because a face has a name under it: in 71 the faces
-stood 3px under the sheet's grip ("really crammed", v291). The plates and the
+stood 3px under the sheet's grip ("really crammed", v291). The row under it
+gives the program most of that back. The plates and the
 three buttons are one line, ten clear pixels under the grip at the least.
 
 **In Hebrew the world's program reads right to left** (`direction:rtl` on
