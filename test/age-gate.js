@@ -111,7 +111,11 @@ const thisYear = new Date().getFullYear();
        // the answer key holds one character, and the birth year entered above
        // appears nowhere on the device
        const age=localStorage.getItem('codecraft_age_v1');
-       const all=Object.keys(localStorage).map(k=>k+'='+localStorage.getItem(k)).join('|');
+       // (but for the map, whose tiles go by number: in one new world out of nine
+       // a tree stands on tile 2017, and it was taken for the year 2017)
+       const kept=k=>{ const v=localStorage.getItem(k); if(k!==SAVE_KEY)return v;
+         const w=JSON.parse(v); delete w.objects; return JSON.stringify(w); };
+       const all=Object.keys(localStorage).map(k=>k+'='+kept(k)).join('|');
        // (as a number of its own: a moment or a world's seed can have the same
        // four digits in the middle of its thirteen, and one day did)
        return age==='n' && !new RegExp('(^|[^0-9.])'+by+'([^0-9]|$)').test(all);
