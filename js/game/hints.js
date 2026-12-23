@@ -793,6 +793,6 @@ window.hintApply=(res)=>{
 };
 window.hintState=()=>({open:H.open,rung:H.rung,fails:H.fails,next:H.next,marks:H.mark?H.mark.length:0});
 
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",build);
+if(document.readyState!=="complete")document.addEventListener("DOMContentLoaded",build);
 else build();
 })();

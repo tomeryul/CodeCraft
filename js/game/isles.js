@@ -625,17 +625,19 @@ function isleMore(){
 /* ---------------- the first time ----------------
    The village is complete (just now, or long ago in a save from before there
    was a harbour): a card says there is a sea, and where. After the morning's
-   report and the Town Hall's own card, never before. (villageTick.) */
+   report and the Town Hall's own card, never before, and over the world only:
+   nothing the player is doing in the editor brought it, and it came down over
+   the program they were writing. (villageTick.) */
 function isleTick(){
   const s=islesState();
   if(s.o||performance.now()<isleLook||villageCeleQ.length||(typeof nightPending==="function"&&nightPending()))return;
   s.o=1; villageSync();
   if(villageSiteKey()<0){ s.o=0; return; }           // no way to the sea yet (isleSync)
   if(typeof saveSoon==="function")saveSoon();
-  fsCard("isle:open",()=>{
+  whenCalm("isle:open",()=>{
     isleParty();
     CC_EXTRAS.celebrate("⚓","A NEW GOAL","The Harbour",
       '<span>Your village is complete, and past the shore there is a whole sea. Build a harbour, fill the boat, and see which islands are out there.</span>',
       "Show me where",{onClose:why=>{ if(why==="cta"){ if(typeof navHome==="function")navHome(); villageCardOpen(); } }});
-  });
+  },Infinity,true);
 }

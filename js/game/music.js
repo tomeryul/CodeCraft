@@ -264,7 +264,7 @@ document.addEventListener("visibilitychange",()=>{
   else if(!muted&&!musicOff&&window.__musicArmed)musicStart();
 });
 
-if(document.readyState==="loading")
+if(document.readyState!=="complete")
   document.addEventListener("DOMContentLoaded",()=>{watch();arm();});
 else {watch();arm();}
 document.addEventListener("pointerdown",()=>{window.__musicArmed=1;},{once:true});

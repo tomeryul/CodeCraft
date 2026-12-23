@@ -11,17 +11,23 @@ is the only backend and the only external domain.
   wrapper. Export a wrapper under a different name than the function it
   wraps, or it will call itself. That has cost this project a blown
   stack and a whole afternoon.
-- **A new JS or CSS file costs four edits:** the tag in `index.html`, an
-  entry in `sw.js`'s `ASSETS`, the `CACHE` bump in `sw.js`, and
-  `CC_BUILD` in `js/game/constants.js`. Miss one and it ships broken or
-  stale.
+- **A new JS or CSS file costs four edits:** the tag in `index.html` (a
+  script's has `defer`), an entry in `sw.js`'s `ASSETS`, the `CACHE` bump in
+  `sw.js`, and `CC_BUILD` in `js/game/constants.js`. Miss one and it ships
+  broken, or reaches nobody (see "How the web version opens").
 - **Hebrew matches WHOLE text nodes.** A `<b>` welded into a sentence
   splits it into fragments that match nothing. Build labelled rows out
   of separate elements. See the tables at the top of `js/game/i18n.js`.
+  And a line of words made ONLY of separate elements has no letter of its
+  own to say which way it reads, and falls back to English order ("turn and
+  walk next", v285): name it in the `direction:rtl` rule under
+  `html.he *{unicode-bidi:plaintext;}` in `css/codecraft-v5.css`.
 - **Every emoji in `js/*.js` needs icon art** or `test/smoke.js` fails.
 - **Every new string needs its Hebrew.** `test/hebrew-coverage.js` walks
-  every page, level and designer in Hebrew and fails on any English word
-  left on screen or in a label VoiceOver reads. A short word ("one",
+  every page, level, designer and card in Hebrew and fails on any English
+  word left on screen or in a label VoiceOver reads, on a line in the wrong
+  order and on two words that touch. A new card goes in its list: until v285
+  the daily gift greeted every Hebrew player in English. A short word ("one",
   "Building") goes in `SCOPED` in `i18n.js`, under the element it lives in,
   never in the global table where it could translate someone's name.
 - **A control that shows only a symbol needs an `aria-label`** (➤, ✕, −,
@@ -237,7 +243,8 @@ big card, and none from a night.
 `tutorial.js` (`nudgeTarget`: first block → ▶; at once in lessons 1–2,
 after 7s idle otherwise; the Blocks-tab step is only for a level that still
 has tabs), and the world coach (`tutSet`), one line about the 🧩 Code button,
-when the Academy ends. Opening a lesson must clear the last one's pointer.
+when the Academy ends (over the world only, a page covers it, and only while
+no robot has a program: `tutWaits`). Opening a lesson must clear the last one's pointer.
 `test/onboarding.js`. From the editor on, the world's own steps point:
 
 ## ▶ The first screen, and coming back
@@ -265,6 +272,49 @@ world (picked something up, written its robot a program) gets the world, whose
 bar counts the lessons left. The line under ▶ Play (`splashBack`, `boot.js`)
 says one true thing — the lesson, the robots that worked, a new day — and
 nothing when nothing waits. The robot that waves is the player's own.
+
+## 🌐 How the web version opens
+
+Since v285 (`sw.js`, `js/game/early.js`, `test/web-start.js`). Measured on
+v284 with a slow phone line (1.6 Mbps, 150 ms) and a middling phone: ▶ Play was
+on the screen after two seconds and did nothing until the sixteenth, on every
+visit, and with a bar of signal and nothing coming through it the game never
+opened, with all of it on the phone. Now it is six seconds the first time, one
+and a half every time after, and three with the dead signal.
+
+**Every script tag has `defer`.** The security policy is a `<meta>`, and a
+browser that meets one does not look ahead for scripts: they came one after
+another, eighty round trips. With `defer` they are asked for together, run in
+the same order, and all before DOMContentLoaded. The page is "interactive"
+while they run, so a script that has to wait for it asks
+`readyState!=="complete"`, never `==="loading"`.
+
+**The worker opens the game from its copy and asks one thing: is there a newer
+version?** The CACHE line of the server's `sw.js` answers, within 1.5 seconds or
+it is taken for a no. The same version: everything from the copy. A newer one:
+that page comes from the server, whole, never a mix, and the new worker installs
+behind it. So **a release without a CACHE bump reaches nobody who has been here
+before** (it used to be network-first, which forgave that), and CACHE and
+CC_BUILD name the same version, or it is taken for half a deploy and not
+installed. The suite checks both, the first against `origin/main`.
+
+**A copy with something wrong in it would open wrong every time**, so nothing
+that starts the game again to mend it may take the same copy: Restart (`oops.js`)
+and Update (Settings) go through `CC_ERR.fresh()`, which throws the copy away,
+and only once the server has answered, since with no internet it is all there is.
+A copy that is gone is made again at the next visit (`lookAgain`). A file is
+fetched with `no-cache`, never `no-store`: what the page brought is kept, and
+the copy made behind it does not download it all a second time. Touch only the
+caches named `codecraft-…`; every site at `tomeryul.github.io` shares one store.
+
+**`early.js` is the first screen before the game is there.** ▶ Play tapped too
+soon is kept, says so, and is pressed again once every script has run. The few
+words of that screen are in the right language from the first paint: a new one
+goes in its `WORDS` too. And the place of what `boot.js` says under ▶ Play is
+kept from the start (`#splash.back`, `.in`), so the button never moves under the
+finger: a new line there needs its place kept as well. The sky and the hill in
+plain colours (`css/art.css`, `--sp-b`) are the picture `title` paints in
+`scene-art.js`; change them together.
 
 ## 🌍 A world is never lost
 
@@ -822,7 +872,8 @@ program with a bug in it loses.
 **Prices climb** (`robotPrice`, `bagPrice`, shop.js). By day 6 there were 20,000
 coins and nothing to spend them on. The first four robots cost what the list
 says, each after that 1.4 times the last; a robot's own bags 1.5 times. A price
-is asked for, never written down twice.
+is asked for, never written down twice, and asked again on every beat while the
+shop stands open (`shopSync`): the robots go on earning behind it.
 
 **🔨 Build is quiet**: what the world has to say waits until it closes and a
 little after (`heldSoon`, fx.js).

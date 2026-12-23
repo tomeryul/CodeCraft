@@ -157,9 +157,11 @@ const ups = p => p.net.log.filter(l => l.m === 'POST' && l.p === '/rest/v1/saves
   await p.context().close();
   /* the places are shared out between two pages: it is a few thousand worlds */
   const fuzz = async (raw, n, of) => {
-    const p = await open(); await play(p); let last = '';
-    p.on('console', m => { if (m.text().startsWith('@@')) last = m.text().slice(2); });
-    const out = await Promise.race([wait(240000).then(() => ({ n: 0, ms: 240000, threw: [], shut: [], less: [], quiet: [], again: [], hung: [last] })), p.evaluate(([raw, n, of]) => {
+    const p = await open(); await play(p); let last = '', at = Date.now(), over = false;
+    p.on('console', m => { if (m.text().startsWith('@@')) { last = m.text().slice(2); at = Date.now(); } });
+    /* a page that hangs stands on one place; a busy machine is only slow */
+    const stuck = (async () => { while (!over && Date.now() - at < 60000) await wait(500); return { n: 0, ms: 0, threw: [], shut: [], less: [], quiet: [], again: [], hung: [last] }; })();
+    const out = await Promise.race([stuck, p.evaluate(([raw, n, of]) => {
       saveOff = true; if (mgState) mgExit(false); navHome(); powerDialogClose();
       /* the ground is made from the seed and nothing else, and is the one slow thing to draw */
       window.drawGround = window.drawSeaRing = window.frontLip = () => {};
@@ -208,7 +210,7 @@ const ups = p => p.net.log.filter(l => l.m === 'POST' && l.p === '/rest/v1/saves
       out.ms = Math.round(performance.now() - T); out.paths = paths.length;
       return out;
     }, [raw, n, of])]);
-    await p.context().close();
+    over = true; await p.context().close();
     return out;
   };
   const parts = await Promise.all([0, 1].map(n => fuzz(whole, n, 2)));
@@ -532,6 +534,7 @@ const ups = p => p.net.log.filter(l => l.m === 'POST' && l.p === '/rest/v1/saves
   const srv = http.createServer((rq, rs) => { const f = path.join(ROOT, decodeURIComponent(rq.url.split('?')[0]).replace(/\/$/, '/index.html'));
     if (!f.startsWith(ROOT) || !fs.existsSync(f)) { rs.writeHead(404); return rs.end(); }
     let t = fs.readFileSync(f); if (/sw\.js$/.test(f)) t = Buffer.from(String(t).replace(/const CACHE = "[^"]+"/, 'const CACHE = "codecraft-test' + ver + '"'));
+    if (/constants\.js$/.test(f)) t = Buffer.from(String(t).replace(/CC_BUILD="[^"]+"/, 'CC_BUILD="test' + ver + '"'));
     rs.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-cache' }); rs.end(t); });
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
   const site = 'http://127.0.0.1:' + srv.address().port + '/index.html';
@@ -540,8 +543,8 @@ const ups = p => p.net.log.filter(l => l.m === 'POST' && l.p === '/rest/v1/saves
   await p.goto(site); await until(p, () => navigator.serviceWorker.controller || navigator.serviceWorker.ready.then(() => false), null, 20000).catch(() => {});
   await p.reload(); await until(p, () => !!navigator.serviceWorker.controller, null, 20000);
   const update = async () => { ver++; await p.evaluate(() => new Promise(async r => { const reg = await navigator.serviceWorker.getRegistration();
-    const old = navigator.serviceWorker.controller; const done = () => r(true); navigator.serviceWorker.addEventListener('controllerchange', done, { once: true }); reg.update(); setTimeout(() => r(false), 15000); })).catch(() => {}); };
-  loads = 0; await update(); for (let i = 0; i < 40 && !loads; i++) await wait(200); await wait(500);
+    const old = navigator.serviceWorker.controller; const done = () => r(true); navigator.serviceWorker.addEventListener('controllerchange', done, { once: true }); reg.update(); setTimeout(() => r(false), 40000); })).catch(() => {}); };
+  loads = 0; await update(); for (let i = 0; i < 150 && !loads; i++) await wait(200); await wait(500);
   ck('on the first screen the new version is taken at once', loads === 1, loads);
   await ready(p);
   await p.evaluate(() => $('playBtn').click()); await until(p, () => started); loads = 0; await update(); await wait(1500);

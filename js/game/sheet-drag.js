@@ -517,7 +517,7 @@ document.addEventListener("pointerdown",e=>{
   document.addEventListener("pointercancel",up,true);
 },true);
 
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",wire);
+if(document.readyState!=="complete")document.addEventListener("DOMContentLoaded",wire);
 else wire();
 /* Second pass after every other script has had its turn at the DOM. The
    dataset guard makes it free for the headers that were already wired. */

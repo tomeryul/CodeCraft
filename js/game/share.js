@@ -556,7 +556,7 @@ function wire(){
   const b=document.getElementById("mgShare");
   if(b&&!b._wired){b._wired=1;b.addEventListener("click",shareFromCreator);}
 }
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",wire); else wire();
+if(document.readyState!=="complete")document.addEventListener("DOMContentLoaded",wire); else wire();
 
 window.ccShare={encode:shareEncode,decode:shareDecode,clean:shareClean,strip:shareStrip,link:shareLink,
   home:shareHome,MAX_CODE,FRIEND_NAME,

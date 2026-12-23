@@ -146,6 +146,14 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     ck(`${LANG}: a graduate meets the world's coach`, w1.step === 1 && w1.shown && w1.pulse[0] === 'codeBtn', w1);
     ck(`${LANG}: one instruction at a time — the journey card waits`, w1.journey === 'hidden', w1);
     if (LANG === 'he') ck(`he: the coach is all Hebrew`, !/[A-Za-z]/.test(w1.text), w1.text);
+    /* v285: who looks round first. The line speaks over the world, and it lay
+       on the tiles of Play, Create and Me */
+    const seen = [];
+    for (const t of ['play', 'create', 'me', 'world']) {
+      await pg.click(`#tabbar .tb[data-tab="${t}"]`); await wait(500);
+      seen.push(t + ':' + await pg.evaluate(() => getComputedStyle($('coach')).visibility));
+    }
+    ck(`${LANG}: a page covers it, and it is there again over the world`, seen.join() === 'play:hidden,create:hidden,me:hidden,world:visible', seen);
     await pg.click('#codeBtn'); await wait(900);
     /* v280: the coach is one line, and is done here. What to write stands in
        the editor until it is written (firststeps.js, test/first-world.js) */
@@ -155,6 +163,17 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     ck(`${LANG}: then the editor says what to write — Walk To, then Chop — and points at ＋`,
       !w2.coach && w2.done && (LANG === 'en' ? /Walk To.*Chop/.test(w2.text) : /לך אל.*כרות/.test(w2.text)) &&
       w2.pulse.join() === 'wedAdd', w2);
+
+    /* and nobody whose robots work is told that robots only move when you
+       program them: it is done with the first program, coach up or not */
+    const w3 = await pg.evaluate(() => {
+      const o = {}, was = robots[0].program;
+      tut.done = false; tut.step = 0; $('editor').classList.remove('open'); $('codeBtn').click(); o.byCode = tut.done;
+      tut.done = false; robots[0].program = [{ t: 'chop' }]; reUid(robots[0].program); o.waits = tutWaits(); o.bySave = tut.done;
+      tut.done = false; robots[0].program = []; o.empty = tutWaits();
+      robots[0].program = was; return o;
+    });
+    ck(`${LANG}: and it is for somebody whose robots have no program yet`, w3.byCode && !w3.waits && w3.bySave && w3.empty, w3);
 
     console.log('  the world palette: what the first tasks need, the rest a tap away');
     await pg.evaluate(() => { tutSet(0); tut.done = true; });

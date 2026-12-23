@@ -392,7 +392,7 @@ function wire(){
   }
 }
 
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",wire);
+if(document.readyState!=="complete")document.addEventListener("DOMContentLoaded",wire);
 else wire();
 
 window.navBack=navBack; window.navHome=navHome; window.navTab=navTab;

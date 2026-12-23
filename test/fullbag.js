@@ -53,8 +53,9 @@ async function open(b, o) {
   pg.on('pageerror', e => errs.push(String(e)));
   await pg.route(/^https?:/, r => r.abort());
   await pg.goto(APP); await wait(1000);
-  await pg.evaluate(() => $('playBtn').click()); await wait(900);
-  await pg.evaluate(CALMER); await pg.evaluate(SAWMILL); await wait(300);
+  await pg.evaluate(() => $('playBtn').click());
+  await pg.waitForFunction(() => !!mgState, null, { timeout: 12000 });   // the first lesson, on its timer: left before it came, it came later, over the test
+  await wait(200); await pg.evaluate(CALMER); await pg.evaluate(SAWMILL); await wait(300);
   return { pg, errs };
 }
 const words = (pg, sel) => pg.evaluate(s => { const e = document.querySelector(s); return e && e.getBoundingClientRect().width ? e.innerText.replace(/\s+/g, ' ').trim() : ''; }, sel);

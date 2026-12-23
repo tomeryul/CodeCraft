@@ -69,7 +69,7 @@ function startOn(){
   // the Academy until its first six are done (academyWaits); after that the map and its coach
   if(fromFriend){}
   else if(lesson)setTimeout(()=>academyStart(),750);
-  else if(!tut.done)setTimeout(()=>tutSet(1),800);
+  else if(tutWaits())setTimeout(()=>tutSet(1),800);
   /* world news like any other: it waits for a calm world and its turn in
      the queue, behind the daily gift, instead of landing on top of it */
   if(pendingAway){const msg=pendingAway;pendingAway=null;worldNews(msg,true);}
@@ -160,7 +160,7 @@ $("playBtn").addEventListener("click",()=>enterGame(true));
   const p=$("playBtn"), b=document.createElement("button");
   b.id="contBtn"; b.type="button"; b.textContent=say;
   b.addEventListener("click",()=>p.click());
-  p.after(b);
+  $("splashSay").appendChild(b);            // its place is kept from the first moment (early.js)
 })();
 /* From here the child can play. A script that broke before this line is a
    game that never started, and oops.js says so; one that breaks after it
@@ -232,8 +232,8 @@ CC_ERR.booted=true;
    worker actually takes over. The reload is guarded, because a page that
    reloads on every controllerchange can loop. */
 /* And in the packaged app there is no worker at all: the files are already
-   local, www/ deliberately ships no sw.js, and a network-first worker aimed
-   at capacitor://localhost would only add a way to fail. */
+   local, www/ deliberately ships no sw.js, and a worker aimed at
+   capacitor://localhost would only add a way to fail. */
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0
    &&!(typeof isNative==="function"&&isNative())){
   navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>{
@@ -253,8 +253,12 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0
      have been away for five minutes; and any fresh start has it anyway. */
   const go=()=>{ if(reloading)return; reloading=true; location.reload(); };
   let waits=false, left=0;
-  navigator.serviceWorker.addEventListener("controllerchange",()=>{
+  navigator.serviceWorker.addEventListener("controllerchange",async()=>{
     if(!hadController)return;
+    /* opened while the new version was already out, it came from the server
+       (sw.js): this page is that version, and there is nothing to load again.
+       The newest copy is the last one; the one before it may still be there */
+    try{ if((await caches.keys()).filter(k=>/^codecraft-/.test(k)).pop()==="codecraft-"+CC_BUILD)return; }catch(_){}
     if(started)waits=true; else go();
   });
   document.addEventListener("visibilitychange",()=>{

@@ -2084,7 +2084,7 @@ function packStageSolved(){
   if(next<c.total){
     const here=c.stages[c.i]||{}, nx=c.stages[next]||{}, st=mgState;
     mgWinCard(here.em||c.em||"✅","Level "+(c.i+1)+" of "+c.total,esc(here.name||c.name),
-      stars+'<span>Next</span> <b>'+esc((nx.em?nx.em+" ":"")+(nx.name||""))+'</b>',"Next level ▶",
+      stars+mgNextLine((nx.em?nx.em+" ":"")+(nx.name||"")),"Next level ▶",
       {alt:"Not now",onClose:why=>{
         if(why!=="cta"||mgState!==st)return;
         const go=()=>packEnter({id:c.packId,name:c.name,em:c.em,stages:c.stages,community:c.community,isle:c.isle,coins:c.coins,xp:c.xp},next);
@@ -3008,6 +3008,8 @@ function mgFinish(){
    the robot left it for a beat, the card comes up, and what happens next
    is the button the player presses. `onClose(why)` gets "cta", "alt" or
    "away"; nothing happens behind the card on its own. */
+/* "Next 🧭 Turn & walk", one piece: in Hebrew it has to be told which way it reads */
+const mgNextLine=name=>'<span class="cc-next"><span>Next</span> <b>'+esc(name)+'</b></span>';
 function mgWinCard(icon,kick,title,desc,cta,opts){
   const st=mgState; if(!st)return;
   st.winning=true;               // a second Run while the card is coming must not pay twice
@@ -3534,7 +3536,7 @@ function renderProjects(){
   // "what do I even build?" is where most people stop — so the answer sits right
   // next to the button that asks the question
   if(typeof openGuide==="function")
-    ccCard(el,{em:"📘",name:"How to design a great challenge",badge:"📖",
+    ccCard(el,{em:"📘",name:"How to design a great challenge",badge:"📖",cls:"guide-row",
       desc:"Six rules that make a level worth solving, what turns a puzzle into a real algorithm question, and five ready boards you can build on.",
       onTap:()=>openGuide()});
   for(const p of (player.myChallenges||[])){

@@ -351,8 +351,8 @@ const fsWait={};
 function fsCard(key,run){
   clearTimeout(fsWait[key]);
   if(!wedOn()||fsOther()||!$("editor").classList.contains("open"))whenCalm(key,run,Infinity,true);
-  else if(fsFree()&&!wedPickIsOpen())run();
-  else fsWait[key]=setTimeout(()=>fsCard(key,run),700);   // another card, or a block being picked: after it
+  else if(fsFree()&&!wedPickIsOpen()&&!dragCtx)run();
+  else fsWait[key]=setTimeout(()=>fsCard(key,run),700);   // another card, a block being picked or in the hand: after it
 }
 /* the blocks a card hands over, in their colour (the chips of an island
    region's card, island.js islLearned) */

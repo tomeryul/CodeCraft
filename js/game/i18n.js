@@ -2912,6 +2912,12 @@ const HE_T={
 "Your world on {s}":"העולם שלך מ־{1}",
 "🎁 Day {s} of your adventure! Daily gift: +{s} 🪙":
   "🎁 יום {1} של ההרפתקה שלך! מתנה יומית: +{2} 🪙",
+/* the same two said on a card: maybeCelebrate (extras.js) cuts the message in
+   two, a title and a line under it, and each is a text of its own */
+"Day {s} of your adventure!":"יום {1} של ההרפתקה שלך!",
+"Daily gift: +{s} 🪙":"מתנה יומית: +{1} 🪙",
+"LOOPS UNLOCKED!":"לולאות נפתחו!",
+"Repeat & Forever blocks are yours!":"הבלוקים חזור ולתמיד שלך!",
 "new blocks → inside {s}":"בלוקים חדשים ← בתוך {1}",
 "📋 Copied {s}":"📋 הועתק {1}",
 "🪙/min {s}":"🪙 לדקה {1}",
@@ -3083,8 +3089,10 @@ function tr(s,el){
      replaces has them. Where the live text has none, its emoji are drawn
      beside it already, and the raw value's end emoji were a second copy:
      the designer's Flag tile read "🚩 דגל" under its own 🚩. Middle ones
-     stay; they are the sentence's. */
-  if(raw)return keepWs(s,HAS_EM.test(s)?raw:body(raw));
+     stay; they are the sentence's. What body() took off the ends besides the
+     emoji is put back from the text itself: "parallel: one robot per
+     resource" had lost its colon and read as one word. */
+  if(raw)return HAS_EM.test(s)?keepWs(s,raw):lead+body(raw)+tail;
   const hit=IDX[core];
   if(hit)return lead+hit+tail;
   const nums=core.match(NUM);

@@ -5,6 +5,8 @@
    any English word still on screen, in the text or in a label VoiceOver
    reads (aria-label, title, placeholder). A new string shipped without its
    translation fails here, instead of reaching a child who reads Hebrew.
+   And two things the words themselves cannot show (v285): a line made of
+   separate pieces that stands in English order, and two words that touch.
    Run: NODE_PATH=/opt/node22/lib/node_modules /opt/node22/bin/node test/hebrew-coverage.js */
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -86,6 +88,24 @@ const PAGES = [
   ['blocks above and below an empty loop', `totals={collected:9,earned:9,laps:0,bags:0};unlocks.loops=true;${FIRST("[{t:'goNear',opt:'tree'},{t:'chop'},{t:'forever',body:[]},{t:'drop'}]")}`],
   ['an empty robot beside a working one', `totals={collected:9,earned:9,laps:1,bags:1};${FIRST("[]")};robots.push(makeRobot(homePos.x+2,homePos.y+1));robots[1].program=[{t:'chop'}];reUid(robots[1].program);renderProgram()`],
   ['the first order', "player.orders=0;player.sold={wood:9};market.order=null;newOrder();ordersOpen()"],
+  ['a spread order', "player.orders=4;market.order=null;for(let i=0;i<60&&!(market.order&&market.order.shape!=='bulk'&&Object.keys(market.order.need).length>1);i++){market.order=null;newOrder();}ordersOpen()"],
+  ['the day sheet', "navHome();powerSheet()"],
+  /* the cards. Nobody had walked them in Hebrew: "Day 2 of your adventure!" met
+     every Hebrew player on every morning, in English */
+  ...[['a lesson won', 'academyEnter(0);academySolved(mgState.proj)'], ['the Academy done', 'academyEnter(5);academySolved(mgState.proj)'],
+    ['a bonus lesson won', 'academyEnter(6);academySolved(mgState.proj)'], ['every lesson done', 'academyEnter(9);academySolved(mgState.proj)'],
+    ['a level won', 'packEnter(PUZZLE_PACKS[0],0);packStageSolved()'], ['a chapter done', 'packEnter(PUZZLE_PACKS[0],PUZZLE_PACKS[0].stages.length-1);packStageSolved()'],
+    ['a python lesson won', 'pyTrackEnter(0);pyTrackSolved(mgState.proj)'], ["the day's puzzle won", 'dayPlay();daySolved(mgState.proj)'],
+    ['the first sale', 'fsFirstSale()'], ['❓ If', 'fsLogic()'], ['a region that teaches', "islLearned('team')"],
+    ['a new robot', 'robots.push(makeRobot(homePos.x+2,homePos.y+1));fsWelcome(robots[robots.length-1])'],
+    ['the daily gift', "player.lastGift='';dailyGift()"],
+    ['loops, for who gathered and never sold', 'unlocks.loops=false;totals={collected:10,earned:0,laps:0,bags:0};checkUnlocks();totals.earned=9'],
+    ['a building to come', 'player.village={open:1,n:1,got:{wood:4}};villageSync();villageCardOpen()'],
+    ['a building that stands', 'player.village={open:1,n:3,got:{}};villageSync();villageCardOpen(0)'],
+    ['a mode still shut', "player.village={open:1,n:0,got:{}};hubOpen();powerLocked('cyber')"],
+    ['the third stop', 'todayDone()'], ['the harbour', 'player.village={open:1,n:6,got:{}};villageSync();isleOpened()'],
+    ['an island found', "islesState().h=1;islesState().list=[{t:'gem',r:1}];isleFoundCard(0)"],
+    ['an island done', 'packEnter(islePack(0),5);packStageSolved()']].map(([k, js]) => ['card: ' + k, js]),
 ];
 
 (async () => {
@@ -123,6 +143,35 @@ const PAGES = [
     return found;
   }, [where, OK.source]);
 
+  /* Two neighbours on one line of Hebrew: the first stands to the RIGHT of the
+     second, and there is air between two words. Rows (flex, grid) are left out:
+     their order is the layout's, which Hebrew does not move. */
+  const lines = where => pg.evaluate(where => {
+    const HE = /[\u05d0-\u05ea]/, IN = /^(inline|contents)$/, found = [], by = new Map();
+    const css = e => getComputedStyle(e), box = e => { while (e && IN.test(css(e).display)) e = e.parentElement; return e; };
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
+    while ((n = w.nextNode())) {
+      const p = n.parentElement, t = n.nodeValue.replace(/\s+/g, ' ').trim();
+      if (!p || !HE.test(t) || css(p).visibility === 'hidden' || p.closest('script,style,pre,code,textarea,.mono,svg')) continue;
+      const add = (b, unit) => {
+        if (!b || /flex|grid/.test(css(b).display)) return;
+        const g = document.createRange(); if (unit) g.selectNode(unit); else g.selectNodeContents(n);
+        const r = [...g.getClientRects()].filter(r => r.width > 1 && r.height > 4);
+        if (r.length) (by.has(b) ? by.get(b) : by.set(b, []).get(b)).push({ t, raw: n.nodeValue, a: r[0], z: r[r.length - 1] });
+      };
+      let b = box(p); add(b, null);
+      while (b && /^inline-/.test(css(b).display)) { const up = box(b.parentElement); add(up, b); b = up; }   // a chip on a line
+    }
+    for (const L of by.values()) for (let i = 1; i < L.length; i++) {
+      const p = L[i - 1], q = L[i], A = p.z, B = q.a;
+      if (p.t === q.t || Math.min(A.bottom, B.bottom) - Math.max(A.top, B.top) < Math.min(A.height, B.height) / 2) continue;
+      const pair = '"' + p.t.slice(-24) + '" then "' + q.t.slice(0, 24) + '"';
+      if (A.right <= B.left + 2) found.push(where + ': backwards, ' + pair);
+      else if (/[\w\u05d0-\u05ea]$/.test(p.raw) && /^[\w\u05d0-\u05ea]/.test(q.raw) && A.left - B.right < 2) found.push(where + ': touching, ' + pair);
+    }
+    return found;
+  }, where);
+
   console.log('▶ from the first screen');
   const first = await scan('the first screen');
   await pg.evaluate(() => $('playBtn').click()); await wait(2500);
@@ -142,17 +191,21 @@ const PAGES = [
   console.log('▶ every page, level and designer');
   await pg.evaluate(() => { ageSet(true); navHome(); player.village = null; $('toasts').innerHTML = ''; });
   await pg.evaluate(() => { player.fresh = false; for (let i = 0; i < 6; i++) player.academy[TUTS[i].id] = 1; HELD.length = 0; });
-  const left = [];
+  const left = [], order = [], none = [];
   for (const [name, js] of PAGES) {
     await pg.evaluate(() => { document.querySelectorAll('#ccCele').forEach(e => e.remove()); $('shopWrap').classList.remove('open');
       if (window.shareCloseCard) shareCloseCard();
+      powerDialogClose(); villageCardClose(); HELD.length = 0;
       if (mgState) mgExit(false); navHome(); if ($('editor').classList.contains('max')) $('edMax').click(); });
     await wait(300);
     await pg.evaluate(js); await wait(900);
-    left.push(...await scan(name));
+    if (/^card: /.test(name)) await pg.waitForSelector('#ccCele, #pwDlg, #vilCard.open', { timeout: 13000 }).catch(() => none.push(name));
+    left.push(...await scan(name)); order.push(...await lines(name));
   }
   const uniq = [...new Set(left.map(s => s.replace(/^[^:]*: /, '')))];
   ck(PAGES.length + ' surfaces, and not one English word on any of them', uniq.length === 0, uniq.slice(0, 10));
+  ck('every card came up to be read', none.length === 0, none);
+  ck('and every line of them reads from the right, with air between its words', order.length === 0, [...new Set(order)].slice(0, 10));
 
   console.log('▶ a label that changes after it arrives');
   const L = await pg.evaluate(async () => {

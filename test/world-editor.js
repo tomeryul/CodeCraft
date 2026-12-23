@@ -37,7 +37,8 @@ async function boot(b, lang) {
     /* a player past the first steps, who has the whole sheet for the program:
        the strip that guides a new one is test/first-world.js */
     Object.assign(totals, { collected: 200, earned: 600, laps: 1, bags: 1 }); player.orders = 1;
-    JOURNEY.forEach(s => journeyState().claimed[s.id] = 1); player.village = { open: 1, n: 6, got: {} }; villageSync();
+    JOURNEY.forEach(s => journeyState().claimed[s.id] = 1); player.village = { open: 1, n: 6, got: {} };
+    islesState().o = 1; villageSync();                      // the harbour's card has been seen (test/isles.js)
     while (robots.length < 4) robots.push(makeRobot(homePos.x + robots.length, homePos.y + 1));
     robots.forEach((r, i) => { r.kind = ['robo', 'timber', 'rocky', 'sabli'][i]; r.program = []; r.routines = {}; });
     selRobot = 0;
@@ -116,6 +117,7 @@ async function boot(b, lang) {
   const T = await pg.evaluate(async () => {
     const w = ms => new Promise(r => setTimeout(r, ms));
     const out = {};
+    const cur = window.villageCur; window.villageCur = () => null;             // as it is before the village
     R().program = []; renderProgram(); await w(100);
     $('wedAdd').click(); await w(300);                                         // 1
     document.querySelector('#palette .pblk[data-t="goNear"]').click(); await w(300); // 2
@@ -130,17 +132,21 @@ async function boot(b, lang) {
     const chip = document.querySelector('#programEl .blk .pbtn[data-p="tgt"]');
     chip.click(); await w(300);
     out.chipMode = $('wedPick').dataset.mode; out.still = R().program[0].opt;
-    document.querySelector('#wedGrid .wtile[data-v="site"]') ? out.site = true : out.site = false;
+    const site = () => !!document.querySelector('#wedGrid .wtile[data-v="site"]');
+    out.site = site();
     document.querySelector('#wedGrid .wtile[data-v="rock"]').click(); await w(300);
     out.rock = R().program[0].opt;
     doUndo(); out.undo = R().program[0].opt;
+    window.villageCur = cur;
+    document.querySelector('#programEl .blk .pbtn[data-p="tgt"]').click(); await w(300);
+    out.then = site(); $('wedPickX').click(); await w(300);
     return out;
   });
   ck('a new 🚶 Walk To asks where at once, as pictures of every place', T.mode === 'tgt' &&
     T.tiles === 'tree,rock,iron,crystal,water,market,home,chest,@var' && T.pressed === 'tree', T);
   ck('one tap on 🏪 and it is Walk To market', T.prog === '[["goNear","market"]]' && T.closed, T);
   ck('a tap on a Walk To\'s place opens the pictures instead of stepping to the next', T.chipMode === 'tgt' && T.still === 'market', T);
-  ck('the build site is only offered once there is one', T.site === false, T);
+  ck('the build site is only offered once there is one', T.site === false && T.then === true, T);
   ck('picking a place is one undo step', T.rock === 'rock' && T.undo === 'market', T);
 
   console.log('▶ an ❓ If asks its question as pictures');

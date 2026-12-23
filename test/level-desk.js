@@ -106,8 +106,8 @@ const tapPal = (pg, t) => pg.evaluate(t => document.querySelector('#palette .pbl
   console.log('▶ 2. writing: the board steps back');
   await tapPal(pg, 'turnL');
   /* on the way: the palette and ▶ are where they were, the desk between */
-  await wait(70);
-  const Mid = await look(pg);
+  let Mid = null;                             // the first look that is not where it was (a busy machine starts late)
+  for (let i = 0; i < 40 && (!Mid || Mid.desk.t === L0.desk.t); i++) { await wait(i ? 15 : 70); Mid = await look(pg); }
   await wait(500);
   const L1 = await look(pg);
   const cnt1 = await pg.evaluate(() => $('lvCount').textContent.replace(/\s+/g, ' ').trim());

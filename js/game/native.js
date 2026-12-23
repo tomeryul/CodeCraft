@@ -20,7 +20,7 @@
         that link to work.
 
      4. A service worker is pointless in a packaged app (the files are
-        already local) and network-first against capacitor://localhost is
+        already local) and a worker against capacitor://localhost is
         a way to fail, so registration is skipped.
 
      5. The launch screen used to vanish the moment the webview loaded —

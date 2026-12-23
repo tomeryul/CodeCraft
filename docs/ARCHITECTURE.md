@@ -59,7 +59,7 @@ js/
     save.js         localStorage save/load (+ offline fast-forward)
     boot.js         New-game/load, wire the Play button, register the service worker
     village.js      🏘️ The Robot Village: the six buildings after the journey, the build site, the page
-sw.js               PWA service worker (network-first, precache list generated from the files)
+sw.js               the web version's copy of the game: opens from it while no newer version is out
 manifest.json       PWA manifest
 supabase/migrations Online challenges table + RLS
 test/smoke.js       Headless-Chromium end-to-end/regression suite (no npm deps)

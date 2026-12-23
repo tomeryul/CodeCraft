@@ -477,8 +477,9 @@
   <!-- Play first. Signing in is optional and saves your world to an account,
        so it sits BELOW the button, not between the pitch and the game. -->
   <button id="playBtn">▶ Play</button>
+  <div id="splashSay"></div>
   <div id="splashStatus"></div>
-  <div id="splashAuth"></div>
+  <div id="splashAuth"><div class="sp-priv"><a href="./privacy.html" target="_blank" rel="noopener">Privacy policy</a></div></div>
 </div>
 <!-- The language, on the first screens, before anything has to be read:
      it opens in the device's own (langDevice, save.js) and a tap here is
@@ -488,92 +489,98 @@
   <button type="button" data-l="he" lang="he" dir="rtl">עברית</button>
 </div>
 
-<!-- first on purpose: it answers for every script below it -->
-<script src="./js/game/oops.js"></script>
-<script src="./js/sprites.js"></script>
-<script src="./js/extras.js"></script>
-<script src="./js/ui-icons.js"></script>
-<script src="./js/game/util.js"></script>
-<script src="./js/game/constants.js"></script>
-<script src="./js/game/state.js"></script>
-<script src="./js/game/world.js"></script>
-<script src="./js/game/robot.js"></script>
-<script src="./js/game/blocks.js"></script>
-<script src="./js/game/interpreter.js"></script>
-<script src="./js/game/python.js"></script>
-<script src="./js/game/pyparse.js"></script>
-<script src="./js/game/editor.js"></script>
-<script src="./js/game/dragdrop.js"></script>
-<script src="./js/game/world-editor.js"></script>
-<script src="./js/game/rules.js"></script>
-<script src="./js/game/engagement.js"></script>
-<script src="./js/game/puzzle-tiles.js"></script>
-<script src="./js/game/challenges.js"></script>
-<script src="./js/game/timemachine.js"></script>
-<script src="./js/game/tower3d.js"></script>
-<script src="./js/game/tower-editor.js"></script>
-<script src="./js/game/cyber.js"></script>
-<script src="./js/game/creator-guide.js"></script>
+<!-- Every script has `defer`: fetched together, run one by one in this order,
+     before DOMContentLoaded. Without it they came one after another, a round
+     trip for each of the eighty: a browser that meets a security policy in a
+     <meta> does not look ahead for scripts. ▶ Play did nothing for sixteen
+     seconds on a slow phone line (test/web-start.js).
+     The first one is first on purpose: it answers for every script below it. -->
+<script defer src="./js/game/oops.js"></script>
+<script defer src="./js/game/early.js"></script>
+<script defer src="./js/sprites.js"></script>
+<script defer src="./js/extras.js"></script>
+<script defer src="./js/ui-icons.js"></script>
+<script defer src="./js/game/util.js"></script>
+<script defer src="./js/game/constants.js"></script>
+<script defer src="./js/game/state.js"></script>
+<script defer src="./js/game/world.js"></script>
+<script defer src="./js/game/robot.js"></script>
+<script defer src="./js/game/blocks.js"></script>
+<script defer src="./js/game/interpreter.js"></script>
+<script defer src="./js/game/python.js"></script>
+<script defer src="./js/game/pyparse.js"></script>
+<script defer src="./js/game/editor.js"></script>
+<script defer src="./js/game/dragdrop.js"></script>
+<script defer src="./js/game/world-editor.js"></script>
+<script defer src="./js/game/rules.js"></script>
+<script defer src="./js/game/engagement.js"></script>
+<script defer src="./js/game/puzzle-tiles.js"></script>
+<script defer src="./js/game/challenges.js"></script>
+<script defer src="./js/game/timemachine.js"></script>
+<script defer src="./js/game/tower3d.js"></script>
+<script defer src="./js/game/tower-editor.js"></script>
+<script defer src="./js/game/cyber.js"></script>
+<script defer src="./js/game/creator-guide.js"></script>
 <!-- after creator-guide.js on purpose: this file WRAPS renderGuide/openGuide,
      and a classic script's function declaration would overwrite the wrapper
      if it ran afterwards -->
-<script src="./js/game/cyber-editor.js"></script>
-<script src="./js/game/academy.js"></script>
-<script src="./js/game/chapters.js"></script>
-<script src="./js/game/stars.js"></script>
-<script src="./js/game/pytrack.js"></script>
-<script src="./js/game/hints.js"></script>
-<script src="./js/game/economy.js"></script>
-<script src="./js/game/funclib.js"></script>
-<script src="./js/game/shop.js"></script>
-<script src="./js/game/mentor.js"></script>
-<script src="./js/game/sound.js"></script>
-<script src="./js/game/fx.js"></script>
-<script src="./js/game/tutorial.js"></script>
-<script src="./js/game/hud.js"></script>
-<script src="./js/game/pyedit.js"></script>
-<script src="./js/game/input.js"></script>
-<script src="./js/game/decor-tiles.js"></script>
-<script src="./js/game/build.js"></script>
-<script src="./js/game/cosmetics.js"></script>
-<script src="./js/game/wear-code.js"></script>
-<script src="./js/game/wear-maker.js"></script>
-<script src="./js/game/wear-tutor.js"></script>
-<script src="./js/game/robot-rig.js"></script>
-<script src="./js/game/terrain.js"></script>
-<script src="./js/game/air.js"></script>
-<script src="./js/game/render.js"></script>
-<script src="./js/game/loop.js"></script>
-<script src="./js/game/moderation.js"></script>
-<script src="./js/game/orders.js"></script>
-<script src="./js/game/music.js"></script>
-<script src="./js/game/journey.js"></script>
-<script src="./js/game/firststeps.js"></script>
-<script src="./js/game/village.js"></script>
-<script src="./js/game/power.js"></script>
-<script src="./js/game/today.js"></script>
-<script src="./js/game/night.js"></script>
-<script src="./js/game/fullbag.js"></script>
-<script src="./js/game/island.js"></script>
-<script src="./js/game/qr.js"></script>
-<script src="./js/game/share.js"></script>
-<script src="./js/game/daygen.js"></script>
-<script src="./js/game/islegen.js"></script>
-<script src="./js/game/daily.js"></script>
-<script src="./js/game/isles.js"></script>
-<script src="./js/game/scene-art.js"></script>
-<script src="./js/game/hub.js"></script>
-<script src="./js/game/settings.js"></script>
-<script src="./js/game/nav.js"></script>
-<script src="./js/game/tabbar.js"></script>
-<script src="./js/game/sheet-drag.js"></script>
-<script src="./js/game/i18n.js"></script>
-<script src="./js/game/native.js"></script>
-<script src="./js/game/agegate.js"></script>
-<script src="./js/game/account.js"></script>
-<script src="./js/game/save.js"></script>
-<script src="./js/game/worlds.js"></script>
-<script src="./js/game/boot.js"></script>
-<script src="./js/game/v5-ui.js"></script>
+<script defer src="./js/game/cyber-editor.js"></script>
+<script defer src="./js/game/academy.js"></script>
+<script defer src="./js/game/chapters.js"></script>
+<script defer src="./js/game/stars.js"></script>
+<script defer src="./js/game/pytrack.js"></script>
+<script defer src="./js/game/hints.js"></script>
+<script defer src="./js/game/economy.js"></script>
+<script defer src="./js/game/funclib.js"></script>
+<script defer src="./js/game/shop.js"></script>
+<script defer src="./js/game/mentor.js"></script>
+<script defer src="./js/game/sound.js"></script>
+<script defer src="./js/game/fx.js"></script>
+<script defer src="./js/game/tutorial.js"></script>
+<script defer src="./js/game/hud.js"></script>
+<script defer src="./js/game/pyedit.js"></script>
+<script defer src="./js/game/input.js"></script>
+<script defer src="./js/game/decor-tiles.js"></script>
+<script defer src="./js/game/build.js"></script>
+<script defer src="./js/game/cosmetics.js"></script>
+<script defer src="./js/game/wear-code.js"></script>
+<script defer src="./js/game/wear-maker.js"></script>
+<script defer src="./js/game/wear-tutor.js"></script>
+<script defer src="./js/game/robot-rig.js"></script>
+<script defer src="./js/game/terrain.js"></script>
+<script defer src="./js/game/air.js"></script>
+<script defer src="./js/game/render.js"></script>
+<script defer src="./js/game/loop.js"></script>
+<script defer src="./js/game/moderation.js"></script>
+<script defer src="./js/game/orders.js"></script>
+<script defer src="./js/game/music.js"></script>
+<script defer src="./js/game/journey.js"></script>
+<script defer src="./js/game/firststeps.js"></script>
+<script defer src="./js/game/village.js"></script>
+<script defer src="./js/game/power.js"></script>
+<script defer src="./js/game/today.js"></script>
+<script defer src="./js/game/night.js"></script>
+<script defer src="./js/game/fullbag.js"></script>
+<script defer src="./js/game/island.js"></script>
+<script defer src="./js/game/qr.js"></script>
+<script defer src="./js/game/share.js"></script>
+<script defer src="./js/game/daygen.js"></script>
+<script defer src="./js/game/islegen.js"></script>
+<script defer src="./js/game/daily.js"></script>
+<script defer src="./js/game/isles.js"></script>
+<script defer src="./js/game/scene-art.js"></script>
+<script defer src="./js/game/hub.js"></script>
+<script defer src="./js/game/settings.js"></script>
+<script defer src="./js/game/nav.js"></script>
+<script defer src="./js/game/tabbar.js"></script>
+<script defer src="./js/game/sheet-drag.js"></script>
+<script defer src="./js/game/i18n.js"></script>
+<script defer src="./js/game/native.js"></script>
+<script defer src="./js/game/agegate.js"></script>
+<script defer src="./js/game/account.js"></script>
+<script defer src="./js/game/save.js"></script>
+<script defer src="./js/game/worlds.js"></script>
+<script defer src="./js/game/boot.js"></script>
+<script defer src="./js/game/v5-ui.js"></script>
 </body>
 </html>

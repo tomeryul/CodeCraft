@@ -79,21 +79,31 @@ function bagPrice(r){
   const n=Math.round((r.cap-kindOf(r).bag-(typeof villageBag==="function"?villageBag():0))/4);
   return round10(60*Math.pow(BAG_CLIMB,Math.max(0,n)));
 }
+const stashWorth=()=>Object.keys(stash).reduce((s,k)=>s+stash[k]*RES[k].price,0);
+/* The robots go on earning behind the open shop, and its prices were asked
+   once, as it opened: a player with 111 coins watched them pass 500 with every
+   button but the first still grey. Asked again on each beat of the world
+   (updateHud), on the same buttons: a row built again under a finger loses
+   its tap. */
+let shopRows=[];
+function shopSync(){
+  if($("shopWrap").classList.contains("open"))for(const x of shopRows)if(x.b.disabled===x.can())x.b.disabled=!x.can();
+}
 function renderShop(){
-  const r=R(), el=$("shopItems"), bagP=bagPrice(r);
-  const stashSum=Object.keys(stash).reduce((s,k2)=>s+stash[k2]*RES[k2].price,0);
+  const r=R(), el=$("shopItems"), bagP=bagPrice(r), stashSum=stashWorth();
   const items=Object.keys(ROBOT_KINDS).map(k=>{const K=ROBOT_KINDS[k], P=robotPrice(k);return{kind:k,em:"🤖",b:K.name+" — "+hudNum(P)+" 🪙",s:KIND_LINE[k],
-     can:coins>=P,fn(){coins-=P;const p=robotSpot(),nr=makeRobot(p.x,p.y,null,k);if(typeof villageBag==="function")nr.cap+=villageBag();robots.push(nr);selRobot=robots.length-1;checkUnlocks();
+     can:()=>coins>=P,fn(){coins-=P;const p=robotSpot(),nr=makeRobot(p.x,p.y,null,k);if(typeof villageBag==="function")nr.cap+=villageBag();robots.push(nr);selRobot=robots.length-1;checkUnlocks();
        /* it has no program: it says so itself, over the world (firststeps.js) */
        if(typeof fsWelcome==="function")fsWelcome(nr);else toast("🤖 "+nr.name+" joined your team!");}};}).concat([
     {em:"🎒",b:"Bigger Bag +4 — "+hudNum(bagP)+" 🪙",s:esc(r.name)+" carries "+r.cap+" now. Fewer trips home!",
-     can:coins>=bagP,fn(){coins-=bagP;r.cap+=4;toast("🎒 "+r.name+" bag upgraded to "+r.cap+"!");}},
+     can:()=>coins>=bagP,fn(){coins-=bagP;r.cap+=4;toast("🎒 "+r.name+" bag upgraded to "+r.cap+"!");}},
     {em:"🚀",b:"Speed Boost — 80 🪙",s:esc(r.name)+" runs code 25% faster. (x"+r.speed.toFixed(2)+" now, max x2)",
-     can:coins>=80&&r.speed<2,fn(){coins-=80;r.speed=Math.min(2,r.speed*1.25);toast("🚀 "+r.name+" is faster!");}},
+     can:()=>coins>=80&&r.speed<2,fn(){coins-=80;r.speed=Math.min(2,r.speed*1.25);toast("🚀 "+r.name+" is faster!");}},
     {em:"🏦",b:"Sell the Bank — +"+stashSum+" 🪙",go:"Sell",s:"Bank: "+RES.wood.em+stash.wood+" "+RES.stone.em+stash.stone+" "+RES.iron.em+stash.iron+" "+RES.crystal.em+stash.crystal+(stash.water?" "+RES.water.em+stash.water:"")+" — or keep it and let robots 🔨 Build from it!",
-     can:stashSum>0,fn(){coins+=stashSum;totals.earned+=stashSum;stash={wood:0,stone:0,iron:0,crystal:0,water:0};toast("💰 Bank sold for "+stashSum+" 🪙");sfxCoins(null,stashSum);checkUnlocks();}},
+     can:()=>stashWorth()>0,fn(){const n=stashWorth();   // with what the robots put in since the shop opened
+       coins+=n;totals.earned+=n;stash={wood:0,stone:0,iron:0,crystal:0,water:0};toast("💰 Bank sold for "+n+" 🪙");sfxCoins(null,n);checkUnlocks();}},
   ]);
-  el.innerHTML="";
+  el.innerHTML="";shopRows=[];
   /* said once the prices have moved: a row that asked for 100 yesterday */
   if(robots.length>=ROBOT_FLAT){
     const n=document.createElement("div");n.className="shop-note";n.textContent="Each new robot costs a bit more than the last one.";
@@ -104,7 +114,7 @@ function renderShop(){
     d.innerHTML='<div class="em">'+it.em+'</div><div class="tx"><b>'+it.b+'</b><small>'+it.s+'</small></div>';
     if(it.kind)shopKindPic(d.querySelector(".em"),it.kind);
     /* the bank row sells: a "Get" on it read as buying the bank */
-    const btn=document.createElement("button");btn.textContent=it.go||"Get";btn.disabled=!it.can;
+    const btn=document.createElement("button");btn.textContent=it.go||"Get";btn.disabled=!it.can();shopRows.push({b:btn,can:it.can});
     /* a price you can pay: v5-ui.js gives it the commit's gold. Said here,
        not read back off the label — in Hebrew the label is "קנה", and every
        buy button in the Hebrew shop came out grey */

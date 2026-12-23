@@ -87,7 +87,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   await openWith(pg, d => { d.player.academy = { t_move: 1 }; d.totals.collected = 0; d.robots[0].program = [{ t: 'move' }]; });
   await pg.tap('#playBtn'); await wait(2000);
   ck('a program written in the world counts as having been there', (await where(pg)).level === null, await where(pg));
-  await openWith(pg, d => { d.robots[0].program = []; for (const id of ['t_move', 't_turn', 't_chop', 't_collect', 't_loop', 't_if']) d.player.academy[id] = 1; });
+  await openWith(pg, d => { d.tutDone = false; d.robots[0].program = []; for (const id of ['t_move', 't_turn', 't_chop', 't_collect', 't_loop', 't_if']) d.player.academy[id] = 1; });
   await pg.tap('#playBtn'); await wait(2200);
   ck('a graduate who has not touched the world yet gets its coach', JSON.stringify(await where(pg)) === JSON.stringify({ level: null, coach: true }), await where(pg));
 
