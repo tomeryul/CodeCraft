@@ -139,8 +139,11 @@ const WEIGHTS = ['400', '600', '700'];
 
   console.log('▶ stage 3 — one section title, one header');
   ck('every section title on every page is the same label (it was 8 styles)', seen.secs.size === 1, [...seen.secs]);
-  const hs = new Set(Object.values(seen.heads));
+  /* the world's editor is the one that is not: its title is a row of faces
+     with a name under each, and in 71 they stood right under the grip (v291) */
+  const { editor: edHead, ...pageHeads } = seen.heads, hs = new Set(Object.values(pageHeads));
   ck('every page header is the same height (it was 85, 75 and 71)', hs.size === 1, seen.heads);
+  ck("…but the world editor's, by the height of its robots' names", edHead - [...hs][0] === 16, seen.heads);
   ck('no header subtitle is cut — each says it in one line', seen.cut.length === 0, seen.cut);
   ck('a page title is words, with no icon in front', seen.icon.length === 0, seen.icon);
   /* v262: nine section titles still led with an icon (Your save, Community,

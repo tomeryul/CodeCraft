@@ -534,7 +534,9 @@ function wedChips(wrap){
   /* the one being programmed is always in view, however long the row */
   const on=wrap.querySelector(".rchip.sel");
   if(on&&wrap.scrollWidth>wrap.clientWidth){
-    const l=on.offsetLeft, w=on.offsetWidth;
+    /* from the row's own start: both are measured from the header, and without
+       the subtraction the row went 108px too far and the chosen face out of it */
+    const l=on.offsetLeft-wrap.offsetLeft, w=on.offsetWidth;
     if(l<wrap.scrollLeft||l+w>wrap.scrollLeft+wrap.clientWidth)wrap.scrollLeft=l-(wrap.clientWidth-w)/2;
   }
 }

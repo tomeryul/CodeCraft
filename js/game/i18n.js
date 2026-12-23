@@ -2553,8 +2553,6 @@ const HE_RAW={
   "🔨 מצב בנייה — לחץ על משבצת כדי להניח, לחץ על חלק כדי להסיר אותו.",
 "🚫 That tile is taken — pick an empty spot.":"🚫 המשבצת הזו תפוסה — תבחר מקום ריק.",
 "🤖 A robot is standing there.":"🤖 רובוט עומד שם.",
-"✨ free build!":"✨ בנייה בחינם!",
-"🏦 from bank":"🏦 מהבנק",
 "🧪 First prove this level is solvable — build a program and press ▶! (or ➕ Add it)":
   "🧪 קודם תוכיח שאפשר לפתור את השלב — תבנה תוכנית ותלחץ ▶! (או ➕ תוסיף אותו)",
 "👋 Your robot only moves when you program it!":"👋 הרובוט שלך זז רק כשאתה מתכנת אותו!",

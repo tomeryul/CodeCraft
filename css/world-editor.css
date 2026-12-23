@@ -19,8 +19,18 @@
    the gold ring, and its name is the one in full white. The robot's shell
    already carries its team colour, so the colour bar under the name is
    not drawn (the .dot stays in the markup). Four faces and ＋ fit beside
-   the header's three buttons on a 390px phone. */
-#editor:not(.mg) .v5-head #robotChips{gap:2px;padding:0;align-items:center;}
+   the header's three buttons on a 390px phone.
+
+   The header is taller here than on a page (87 to 71), and has to be: a
+   face is 60 tall with its name, and in 71 it stood right up against the
+   sheet's grip, three pixels under it and level with the green lights
+   ("really crammed", the owner, v290). The grip has clear air round it now;
+   the plates and the three buttons are one line, tops level, all 40 tall;
+   the names hang under that line. */
+#editor.sheet.grabbable:not(.mg) > .v5-head{height:calc(var(--grip-zone) + 67px);padding-top:calc(var(--grip-zone) + 4px);
+  align-items:flex-start;gap:8px;}
+/* -3: a face's box starts that far over its plate, the room its ring takes */
+#editor:not(.mg) .v5-head #robotChips{gap:4px;margin-top:-3px;padding:0;align-items:flex-start;}
 #editor:not(.mg) .v5-head .rchip.face{position:relative;isolation:isolate;flex:0 0 auto;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;
   width:44px;height:60px;min-height:0;padding:3px 0 0;border:none;border-radius:var(--r-ctl);background:none;box-shadow:none;overflow:visible;
   color:var(--ink2);font-size:var(--fs-xs);font-weight:var(--fw-medium);line-height:1.15;}
@@ -39,7 +49,7 @@
 #editor:not(.mg) .v5-head .rchip.face.sel::before{background:rgba(255,184,48,.16);box-shadow:0 0 0 2px var(--accent);}
 #editor:not(.mg) .v5-head .rchip.face .live{position:absolute;top:2px;right:1px;width:11px;height:11px;border-radius:50%;
   background:var(--green);box-shadow:0 0 0 2px var(--panel);}
-#editor:not(.mg) .v5-head .rchip.face.add{width:32px;color:var(--ink-dim);}
+#editor:not(.mg) .v5-head .rchip.face.add{width:30px;color:var(--ink-dim);}
 #editor:not(.mg) .v5-head .rchip.face.add .rf-add{display:flex;align-items:center;justify-content:center;flex:0 0 auto;width:30px;height:30px;
   margin:5px 0;border-radius:50%;border:1.5px dashed rgba(255,255,255,.3);background:none;font-size:var(--fs-md);font-weight:var(--fw-bold);}
 #editor:not(.mg) .v5-head .rchip.face.add .rf-add .ui-emoji{width:14px;height:14px;}
@@ -65,6 +75,9 @@
    the program but the routine row — and the program needs no frame of its
    own inside the sheet: the blocks stand on the sheet itself, edge to edge
    with the rows above and below. */
+/* what the header took for its air (87 to 71, above) is given back here, not
+   by the program: under the row of undo stand the 10px the blocks bring */
+#editor:not(.mg) :is(#blocksTab,#rulesTab) .v5-edrow{margin:6px 0 0;}
 #editor:not(.mg) #blocksTab #programWrap{flex:1 1 0;padding:0;border-color:transparent;background:none;}
 /* the first 24px are the rail the ＋ seams stand on (below) */
 #editor:not(.mg) #programEl{padding-block:10px 8px;padding-inline:24px 0;}
