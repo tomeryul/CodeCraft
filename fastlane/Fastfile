@@ -130,21 +130,44 @@ platform :ios do
   # fastlane/screenshots (one folder per language; deliver tells iPhone from
   # iPad by the image size). Overwrites what is in App Store Connect for
   # version 1.0, uploads no build and submits nothing. Age rating, App
-  # Privacy, price and review contact stay in App Store Connect.
+  # Privacy and price stay in App Store Connect.
   desc "Upload the store page text and screenshots"
+  # Two uploads. The screenshots go first and on their own (skip_metadata),
+  # so they arrive even when the text cannot. The text then needs the App
+  # Review contact to exist: on a version without one, deliver stops with
+  # "No data" while it looks for the review details. Set the REVIEW_PHONE and
+  # REVIEW_EMAIL secrets and this lane fills the contact itself; they come
+  # from secrets so they never sit in the repository.
   lane :metadata do
-    upload_to_app_store(
-      api_key: asc_key,
-      app_identifier: APP_ID,
-      skip_binary_upload: true,
-      skip_metadata: false,
-      skip_screenshots: false,
-      overwrite_screenshots: true,
-      submit_for_review: false,
-      force: true,
-      run_precheck_before_submit: false,
-      precheck_include_in_app_purchases: false
-    )
+    key = asc_key
+    common = {
+      api_key: key, app_identifier: APP_ID,
+      skip_binary_upload: true, submit_for_review: false, force: true,
+      run_precheck_before_submit: false, precheck_include_in_app_purchases: false
+    }
+
+    upload_to_app_store(**common,
+      skip_metadata: true, skip_screenshots: false, overwrite_screenshots: true)
+
+    phone = ENV["REVIEW_PHONE"].to_s.strip
+    email = ENV["REVIEW_EMAIL"].to_s.strip
+    review = {}
+    unless phone.empty? || email.empty?
+      review[:app_review_information] = {
+        first_name: "Tomer", last_name: "Yulzary",
+        phone_number: phone, email_address: email
+      }
+    end
+
+    begin
+      upload_to_app_store(**common, **review,
+        skip_metadata: false, skip_screenshots: true)
+    rescue => e
+      raise unless review.empty? && e.message.include?("No data")
+      UI.user_error!("The screenshots are uploaded, but the store text needs the App Review " \
+                     "contact. Set the REVIEW_PHONE and REVIEW_EMAIL secrets, or fill App Review " \
+                     "Information in App Store Connect, then run this lane again.")
+    end
   end
 
   desc "Build, sign, upload, and submit it for App Store review"
