@@ -80,6 +80,7 @@ function loop(t){
   /* the world is not drawn while something opaque covers all of it —
      a sheet at full height, a win card. The simulation above still runs. */
   if(--coverChk<=0){coverChk=6;worldCovered=worldHidden();}
+  if(sideways)return;   // the card that asks to turn the phone covers it all (early.js)
   if(!worldCovered)draw(t);
   if(mgState&&typeof mgDraw==="function")mgDraw(); // keep the mini-game board live & animated
 }

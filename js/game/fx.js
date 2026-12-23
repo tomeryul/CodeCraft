@@ -97,6 +97,7 @@ function bigToast(t){
 const HELD=[];
 let heldT=0;
 function calmNow(){
+  if(sideways)return false;                                         // under the card that asks to turn the phone (early.js)
   if(typeof mgState!=="undefined"&&mgState)return false;            // in a level
   if(typeof buildMode!=="undefined"&&buildMode)return false;        // a piece in the hand (build.js)
   if(document.querySelector("#oops,.sheet.open,#shopWrap.open,#agegate.open,#ccCele,#pwDlg,#shareCard"))return false;
@@ -162,6 +163,7 @@ function heldWatch(){
     mo.observe(el,{attributes:true,attributeFilter:["class"]}));
   mo.observe(document.body,{childList:true});                        // #ccCele comes and goes
 }
+addEventListener("resize",()=>{ if(HELD.length)heldSoon(); });         // and when a phone on its side stands up
 if(document.readyState!=="complete")document.addEventListener("DOMContentLoaded",heldWatch);
 else heldWatch();
 

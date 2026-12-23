@@ -112,7 +112,9 @@ const thisYear = new Date().getFullYear();
        // appears nowhere on the device
        const age=localStorage.getItem('codecraft_age_v1');
        const all=Object.keys(localStorage).map(k=>k+'='+localStorage.getItem(k)).join('|');
-       return age==='n' && all.indexOf(String(by))<0;
+       // (as a number of its own: a moment or a world's seed can have the same
+       // four digits in the middle of its thirteen, and one day did)
+       return age==='n' && !new RegExp('(^|[^0-9.])'+by+'([^0-9]|$)').test(all);
      }, thisYear-9), await pg.evaluate(()=>localStorage.getItem('codecraft_age_v1')));
   ck('the account page says it plainly instead of showing a locked door',
      await pg.evaluate(()=>!!document.querySelector('#authBox .agenote') && !$('authUser') && !document.querySelector('.authtoggle')));

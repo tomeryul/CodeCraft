@@ -85,6 +85,9 @@ function tickRobot(r){
   if(!r.running)return;
   if(r.wait>0){r.wait--;return;}
   if(r.path&&r.path.length){
+    if(!canWalk(r.path[0].x,r.path[0].y,r)&&walkAgain(r)&&!r.path.length){
+      faceTo(r,r.faceAfter.x,r.faceAfter.y);r.faceAfter=null;r.path=null;return;   // it is beside one already
+    }
     const s=r.path.shift();
     faceTo(r,s.x,s.y);
     if(canWalk(s.x,s.y,r)){
@@ -174,6 +177,21 @@ function tickRobot(r){
     }
     r.curUid=b.uid; r.again=false; doAction(r,b); if(!r.again)fr.i++; return;
   }
+}
+/* The way a walk set out on is not always there by the time it is walked: a
+   rock grows back on it, a building goes up. The robot stopped at the first
+   such step and the blocks after the walk ran where it stood, so the stone on
+   its way to the 🏗️ site was sold at the market instead. With four robots at
+   work it was every other minute, and in a world whose rocks came back at the
+   wrong beat it was every round. So the walk is asked again from here: the
+   nearest one now, or the same spot. False when there is no way at all. */
+function walkAgain(r){
+  const g=r.faceAfter; if(!g)return false;
+  const c=g.aim?walkNearest(r,g.aim):{x:g.x,y:g.y,path:pathTo(r,g.x,g.y)};
+  if(!c||!c.path)return false;
+  if(g.aim)setClaim(r,key(c.x,c.y));
+  r.path=c.path;r.faceAfter={x:c.x,y:c.y,aim:g.aim};
+  return true;
 }
 const FELLS={chop:1,mine:1,collect:1};
 function fellAhead(r){ const a=ahead(r); return inB(a.x,a.y)&&key(a.x,a.y)===r.fell.k&&!objects.has(r.fell.k); }
@@ -379,7 +397,7 @@ function doAction(r,b){
       const c=walkNearest(r,aim);
       if(!c){r.blocked=true;break;}   // nothing of that kind it can reach, anywhere
       setClaim(r,key(c.x,c.y));
-      if(c.path.length){r.path=c.path;r.faceAfter={x:c.x,y:c.y};}
+      if(c.path.length){r.path=c.path;r.faceAfter={x:c.x,y:c.y,aim};}
       else{faceTo(r,c.x,c.y);r.path=null;r.faceAfter=null;}
       break;}
     case "sellAll":{

@@ -90,6 +90,30 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   });
   ck('the robot has somewhere to step', free, free);
 
+  console.log('▶ a new world has something to work on');
+  /* one seed in 450 put the home on an island with not a tree and not a rock */
+  const NEW = await pg.evaluate(() => {
+    const keep = buildSave(), bare = [996348669, 643567437, 951678061, 246921623, 903482371, 809810047, 834864407, 365711438, 864565530, 543461582], R = Math.random;
+    const put = sd => { seed = sd; buildTerrain(); genObjects(); };
+    const out = { bare: 0, worlds: 0, poor: [], shut: [], steps: { tree: 0, rock: 0, iron: 0, crystal: 0 } };
+    for (const sd of bare) { put(sd); if (worldFits()) out.bare++; }
+    /* the dice fall on one of those: another land is looked for */
+    let n = 0; Math.random = () => n++ ? R() : bare[0] / 1e9; newGame(); Math.random = R; out.again = seed !== bare[0] && worldFits();
+    /* asked again the way a robot asks, by Walk To itself */
+    for (let i = 0; i < 150; i++) {
+      newGame(); out.worlds++; const r = robots[0]; claims.clear();
+      for (const what of ['tree', 'rock', 'iron', 'crystal']) {
+        const c = walkNearest(r, what);
+        if (!c) out.shut.push([seed, what]); else out.steps[what] = Math.max(out.steps[what], c.path.length);
+      }
+      if (!worldFits()) out.poor.push(seed);
+    }
+    applySave(keep); return out;
+  });
+  ck('a land with not a tree on it is no land to start on', NEW.bare === 0 && NEW.again, NEW);
+  ck('in 150 new worlds the first robot can walk to wood, stone, iron and crystal', NEW.worlds === 150 && !NEW.shut.length && !NEW.poor.length, NEW);
+  ck('...and never far: ' + JSON.stringify(NEW.steps).replace(/["{}]/g, '').replace(/,/g, ', ') + ' steps at the most', NEW.steps.tree <= 12 && NEW.steps.rock <= 24 && NEW.steps.iron <= 30 && NEW.steps.crystal <= 50, NEW.steps);
+
   console.log('▶ a build project stands once, however often it is solved');
   const BUILT = await pg.evaluate(async () => {
     const sol = [{ t: 'repeat', n: 4, uid: 1, body: [{ t: 'repeat', n: 3, uid: 2, body: [{ t: 'build', uid: 3 }, { t: 'move', uid: 4 }] }, { t: 'turnR', uid: 5 }] }];

@@ -6,7 +6,8 @@
    reads (aria-label, title, placeholder). A new string shipped without its
    translation fails here, instead of reaching a child who reads Hebrew.
    And two things the words themselves cannot show (v285): a line made of
-   separate pieces that stands in English order, and two words that touch.
+   separate pieces that stands in English order (a row of them too, v287), and
+   two words that touch.
    Run: NODE_PATH=/opt/node22/lib/node_modules /opt/node22/bin/node test/hebrew-coverage.js */
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -101,6 +102,7 @@ const PAGES = [
     ['the daily gift', "player.lastGift='';dailyGift()"],
     ['loops, for who gathered and never sold', 'unlocks.loops=false;totals={collected:10,earned:0,laps:0,bags:0};checkUnlocks();totals.earned=9'],
     ['a building to come', 'player.village={open:1,n:1,got:{wood:4}};villageSync();villageCardOpen()'],
+    ['a building that goes up', 'window.ccBuildNow=1;player.village={open:1,n:1,got:{}};villageSync();villageState().got=Object.assign({},villageCur().need);villageCheck();window.ccBuildNow=0'],
     ['a building that stands', 'player.village={open:1,n:3,got:{}};villageSync();villageCardOpen(0)'],
     ['a mode still shut', "player.village={open:1,n:0,got:{}};hubOpen();powerLocked('cyber')"],
     ['the third stop', 'todayDone()'], ['the harbour', 'player.village={open:1,n:6,got:{}};villageSync();isleOpened()'],
@@ -145,7 +147,8 @@ const PAGES = [
 
   /* Two neighbours on one line of Hebrew: the first stands to the RIGHT of the
      second, and there is air between two words. Rows (flex, grid) are left out:
-     their order is the layout's, which Hebrew does not move. */
+     their order is the layout's, which Hebrew does not move (`rows` below asks
+     about those whose pieces are one phrase). */
   const lines = where => pg.evaluate(where => {
     const HE = /[\u05d0-\u05ea]/, IN = /^(inline|contents)$/, found = [], by = new Map();
     const css = e => getComputedStyle(e), box = e => { while (e && IN.test(css(e).display)) e = e.parentElement; return e; };
@@ -171,6 +174,34 @@ const PAGES = [
     }
     return found;
   }, where);
+
+  /* A row (flex) of short pieces side by side is a line of words too: the Me tab
+     said "8 level", a button "Robo-2 the same as" (v287). A new one here is
+     named in css/codecraft-v5.css ("a row whose pieces are one phrase"), or, if
+     it really is two things that happen to stand together, in APART. */
+  const APART = '#cyBar,.hub-tile,#statsBox,' +  // two chips; a name and its count at the two ends; four cells
+    '.isl-tn,.td-tx b';                           // "0 of 3" and "stops" say the same either way round
+  const rows = where => pg.evaluate(([where, APART]) => {
+    const HE = /[\u05d0-\u05ea]/, found = [];
+    for (const e of document.querySelectorAll('body *')) {
+      const c = getComputedStyle(e);
+      if (!/flex/.test(c.display) || /column/.test(c.flexDirection) || !e.offsetParent || c.visibility === 'hidden' || e.matches(APART)) continue;
+      let last = null, pics = 0;
+      for (const n of e.childNodes) {
+        const t = n.textContent.replace(/\s+/g, ' ').trim(); if (!t && !(n.nodeType === 1 && n.querySelector('img,svg,canvas'))) continue;
+        const g = document.createRange(); g.selectNodeContents(n); const r = g.getBoundingClientRect();
+        if (r.width < 1 || r.height < 4 || (n.nodeType === 1 && n.getBoundingClientRect().width < 3)) continue;   // (or only for VoiceOver)
+        /* a picture between two words is not a word */
+        if (n.nodeType === 1 && (n.matches('.ui-emoji,img,svg,canvas') || (n.querySelector('.ui-emoji,img,svg,canvas') && !/[\w\u05d0-\u05ea]{2}/.test([...n.childNodes].filter(k => !(k.matches && k.matches('.ui-emoji'))).map(k => k.textContent).join(''))))) { pics++; continue; }
+        if (last && !(n.nodeType === 1 && n.matches('button,a,input')) && t.length <= 26 && last.t.length <= 26 && (HE.test(t) || HE.test(last.t)) &&
+          Math.min(r.bottom, last.r.bottom) - Math.max(r.top, last.r.top) >= Math.min(r.height, last.r.height) / 2 &&
+          last.r.right <= r.left + 1 && r.left - last.r.right <= 14 + 24 * pics)
+          found.push(where + ': backwards, "' + last.t + '" then "' + t + '" in ' + (e.id ? '#' + e.id : '.' + String(e.className).trim().split(/\s+/).join('.')));
+        last = { t, r }; pics = 0;
+      }
+    }
+    return found;
+  }, [where, APART]);
 
   console.log('▶ from the first screen');
   const first = await scan('the first screen');
@@ -200,7 +231,7 @@ const PAGES = [
     await wait(300);
     await pg.evaluate(js); await wait(900);
     if (/^card: /.test(name)) await pg.waitForSelector('#ccCele, #pwDlg, #vilCard.open', { timeout: 13000 }).catch(() => none.push(name));
-    left.push(...await scan(name)); order.push(...await lines(name));
+    left.push(...await scan(name)); order.push(...await lines(name), ...await rows(name));
   }
   const uniq = [...new Set(left.map(s => s.replace(/^[^:]*: /, '')))];
   ck(PAGES.length + ' surfaces, and not one English word on any of them', uniq.length === 0, uniq.slice(0, 10));

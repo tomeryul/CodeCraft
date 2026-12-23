@@ -2,7 +2,7 @@
    world-editor.js wedWatch, render.js camEye, css/academy.css "a short
    screen"). An iPhone's page is 844 tall in the app and 664 in its browser,
    where most players meet the game; in the app its notch and home bar take 81
-   of the 844. Every suite ran at 390x844 with neither, and in the browser 38
+   of the 844. Every suite ran at 390x844 with neither, and in the browser 36
    of 71 lessons and levels opened with blocks under the bottom edge.
 
    1. Every block a lesson or a level hands out is on screen as it opens, at
@@ -20,6 +20,12 @@
    6. The strip of world over a level or a page does nothing. No light of the
       last board's robot hangs over the Tower.
    7. A wide window shows a page's places, four to a row, not one picture.
+   8. A phone held sideways (v287; css/art.css "held sideways", early.js): on a
+      page 340 tall the first screen had no ▶ Play and a lesson no block. It is
+      asked to be turned from the first paint, in its own language; a tablet, a
+      laptop and a phone being typed on are not. When it stands up again
+      everything is where it was, and a tablet that is turned is as if it had
+      been opened that way.
    Run: NODE_PATH=/opt/node22/lib/node_modules node test/short-screen.js */
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -240,7 +246,10 @@ async function world(b, size, he) {
     return { watch: ed.classList.contains('watch'), run: r.running, y: Math.round(y), hud: Math.round($('stats').getBoundingClientRect().bottom), top: Math.round(ed.getBoundingClientRect().top),
       go: Math.round(go.getBoundingClientRect().top), tabs: Math.round($('tabs').getBoundingClientRect().top) }; });
   const seen = v => v.y - 8 > v.hud && v.y + 8 < v.top;
-  const w = await look();
+  /* the camera glides there: it is asked about once it stands (a busy machine
+     found it on its way) */
+  let w = await look();
+  for (let i = 0, same = 0; i < 30 && same < 3; i++) { await wait(100); const n = await look(); same = n.y === w.y && n.top === w.top ? same + 1 : 0; w = n; }
   L.push(['the robot stands in sight over the editor', seen(w) && !w.watch, w]);
   await tapOn(pg, '#runBtn');
   const way = []; for (let i = 0; i < 7; i++) { await wait(30); way.push(await look()); }
@@ -315,10 +324,90 @@ async function wide(b) {
     });
     /* a laptop's half sheet: the first row whole, the next one begun */
     L.push([`${size}: the Play page shows its places, not one picture of them`, r.n >= 7 && r.whole >= (touch ? r.n : 3) && r.begun >= 7 && r.wide < 60 && r.side <= 0, r]);
+    /* the shop is a page like the others: from 920 wide it was a panel of half
+       a height hanging in the top corner, a third of it empty (v287) */
+    const at = await pg.evaluate(async () => {
+      const box = id => { const r = $(id).getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); };
+      hubOpen('me'); for (let i = 0; i < 20; i++) await T.frame(); const me = box('hub');
+      hubClose(); openShop(); for (let i = 0; i < 20; i++) await T.frame();
+      const row = document.querySelector('#shopItems .shopitem').getBoundingClientRect();
+      return { me, shop: box('shop'), row: Math.round(row.width), mid: Math.round(row.left + row.width / 2 - innerWidth / 2) };
+    });
+    L.push([`${size}: the shop stands where the page before it stood, its rows in the same column`, at.me.join() === at.shop.join() && at.row <= 960 && Math.abs(at.mid) <= 8, at]);
     L.push([`${size}: no page errors`, !pg.errs.length, pg.errs.slice(0, 3)]);
     await pg.context().close();
   }
   return ['💻 a wide window', L];
+}
+
+/* ---- 8: held sideways ---- */
+async function sideways(b) {
+  const L = [];
+  const bare = async (w, h, { he = false, touch = true, dead = false } = {}) => {
+    const pg = await (await b.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch, locale: he ? 'he-IL' : 'en-US' })).newPage();
+    await pg.route(/supabase\.co/, r => r.abort());
+    if (dead) await pg.route(/\.js(\?|$)/, r => r.abort());
+    await pg.goto(APP); if (!dead) await pg.waitForFunction(() => window.CC_ERR && CC_ERR.booted);
+    return pg;
+  };
+  const up = pg => pg.evaluate(() => {
+    const t = document.getElementById('turn'), all = [[2, 2], [innerWidth - 3, 2], [2, innerHeight - 3], [innerWidth - 3, innerHeight - 3], [innerWidth / 2, innerHeight / 2]];
+    const inside = [...t.children].map(e => e.getBoundingClientRect()).every(r => r.width > 40 && r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth);
+    return { shown: t.offsetWidth > 0, covers: all.every(([x, y]) => { const e = document.elementFromPoint(x, y); return !!e && t.contains(e); }), inside, words: t.innerText.replace(/\n+/g, ' ').trim() };
+  });
+  const EN = 'Turn your phone Your robot is lying on its side.', HE = 'תסובב את הטלפון הרובוט שלך שוכב על הצד.';
+  const bad = [], shown = [];
+  for (const [w, h, he] of [[844, 340, 1], [667, 331, 0], [956, 372, 1], [568, 232, 0], [1005, 352, 1]]) {
+    const pg = await bare(w, h, { he }), r = await up(pg);
+    if (!(r.shown && r.covers && r.inside && r.words === (he ? HE : EN))) bad.push([w + 'x' + h, r]);
+    await pg.context().close();
+  }
+  L.push(['a phone on its side is asked to be turned, over everything, in its own language', !bad.length, bad]);
+  const first = await bare(844, 340, { dead: true }), r0 = await up(first);
+  L.push(['from the first paint: it waits for no script', r0.shown && r0.covers && r0.words === EN, r0]);
+  await first.context().close();
+  for (const [who, w, h, touch] of [['a phone', 390, 664, true], ['a phone with its keyboard up', 390, 300, true], ['a big phone unfolded, typing', 690, 440, true],
+    ['a tablet', 1180, 746, true], ['a small tablet on its side', 960, 540, true], ['a laptop', 1280, 720, false], ['a low window on a laptop', 844, 340, false]]) {
+    const pg = await bare(w, h, { touch }), r = await up(pg); if (r.shown) shown.push([who, w + 'x' + h]); await pg.context().close();
+  }
+  L.push(['nobody else is: a tablet, a laptop, a phone being typed on', !shown.length, shown]);
+
+  /* tilted and back: every place as it was */
+  const pg = await open(b, '390x844');
+  const where = () => pg.evaluate(async () => { await T.rest();
+    return ['mgSay', 'mgCanvas', 'blocksTab', 'palette', 'programWrap'].map(id => { const r = $(id).getBoundingClientRect(); return id + ' ' + [r.top, r.width, r.height].map(Math.round).join(); }).join(' · ') + ' · ' + /lv-mini/.test($('editor').className); });
+  const tilt = async between => { await pg.setViewportSize({ width: 844, height: 340 }); await wait(350); const r = between ? await between() : 0; await pg.setViewportSize({ width: 390, height: 844 }); await wait(250); return r; };
+  const off = [];
+  for (const [name, go] of [['lesson 1', () => academyEnter(0)], ['a level with long words', () => packEnter(PUZZLE_PACKS.find(p => p.id === 'algo'), 0)],
+    ['a level with one line of them', () => packEnter(PUZZLE_PACKS.find(p => p.id === 'errands'), 2)], ['the Tower', () => t3Enter(TOWER_LEVELS[0])]]) {
+    await pg.evaluate(() => T.out()); await pg.evaluate(go); await wait(200);
+    const a = await where(); await tilt(); const c = await where(); if (a !== c) off.push([name, a, c]);
+  }
+  L.push(['a lesson and a level are where they were when the phone stands up again', !off.length, off]);
+  await pg.evaluate(() => { T.over(); window.__d = 0; const d0 = draw; window.draw = t => { __d++; return d0(t); }; }); await wait(900);
+  const calm = await pg.evaluate(() => [calmNow(), __d > 5]);
+  const under = await tilt(async () => { const n = await pg.evaluate(() => { const n = __d; worldNews('🌙 Night is falling'); return n; }); await wait(400);
+    return pg.evaluate(n => ({ drawn: __d - n, said: document.querySelectorAll('#toasts .toast').length }), n); });
+  await wait(1100);
+  const after = await pg.evaluate(() => ({ said: [...document.querySelectorAll('#toasts .toast')].map(e => e.dataset.msg || e.textContent), d: __d }));
+  L.push(['behind the card nothing is drawn, and what the world has to say waits', calm[0] && calm[1] && !under.drawn && !under.said && after.said.some(t => /Night/.test(t)), { calm, under, after }]);
+  L.push(['no page errors', !pg.errs.length, pg.errs.slice(0, 3)]);
+  await pg.context().close();
+
+  /* a tablet turned, and a window pulled down and up again */
+  const pad = await open(b, '820x1106'), code = () => pad.evaluate(async () => { await T.rest(); return Math.round($('pyTab').getBoundingClientRect().height); });
+  await pad.evaluate(() => packEnter(PUZZLE_PACKS.find(p => p.id === 'errands'), 2)); await wait(300); await pad.evaluate(() => $('edPy').click()); await wait(200);
+  const tall1 = await code(); await pad.setViewportSize({ width: 1180, height: 746 }); await wait(250); const low = await code();
+  await pad.setViewportSize({ width: 820, height: 1106 }); await wait(250); const tall2 = await code();
+  L.push(['a tablet that is turned has room for its 🐍 listing, and back', low > 200 && tall1 === tall2, { tall1, low, tall2 }]);
+  await pad.context().close();
+  const lap = await open(b, '1280x800', { touch: false }), look = () => lap.evaluate(async () => { await T.rest(); return T.board().join() + ' ' + /lv-mini/.test($('editor').className); });
+  await lap.evaluate(() => packEnter(PUZZLE_PACKS.find(p => p.id === 'algo'), 4)); await wait(300);
+  const w1 = await look(); await lap.setViewportSize({ width: 1280, height: 520 }); await wait(250); const w2 = await look();
+  await lap.setViewportSize({ width: 1280, height: 800 }); await wait(250); const w3 = await look();
+  L.push(['a window pulled down and up again has its board back', w1 === w3 && w1 !== w2, { w1, w2, w3 }]);
+  await lap.context().close();
+  return ['🔄 held sideways', L];
 }
 
 (async () => {
@@ -335,6 +424,7 @@ async function wide(b) {
     () => level(b),
     () => world(b, '390x664', false),
     () => world(b, '360x640', true),
+    () => sideways(b),
     () => tall(b),
     () => wide(b)
   ];

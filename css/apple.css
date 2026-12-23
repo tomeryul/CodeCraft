@@ -614,7 +614,7 @@ body:not(:has(#mgCreatorBar.on)) :is(#mgStatus,#t3EdRow,#t3Warn,#t3Hint){display
    line 1300px long with its button at the far end; the page still scrolls
    from anywhere (v286) */
 @media (min-width:1000px){
-  :is(#hubBody,#projList,#authBox,#settingsList,#questList,#statsBox,#guideBody,#funcLibBody,#ordBody,#styleBody){
+  :is(#hubBody,#projList,#authBox,#settingsList,#questList,#statsBox,#guideBody,#funcLibBody,#ordBody,#styleBody,#shopItems){
     padding-left:max(14px,calc(50% - 480px));padding-right:max(14px,calc(50% - 480px));}
 }
 
