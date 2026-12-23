@@ -17,6 +17,8 @@ const ck=(n,ok,d)=>{ok?pass++:fail++; console.log((ok?'  ✅ ':'  ❌ ')+n+(ok?'
   const pg = await b.newPage({ viewport:{width:390,height:844} });
   const errs=[]; pg.on('pageerror', e=>errs.push(String(e)));
   const S = () => pg.evaluate(()=>CC_MUSIC.state());
+  /* an iPhone's rate, not the 44,100 of a machine without a speaker (test/sound.js) */
+  await pg.addInitScript(()=>{ const A=window.AudioContext; window.AudioContext=class extends A{ constructor(){ super({sampleRate:48000}); } }; });
 
   await pg.goto('file://'+ROOT+'/index.html'); await pg.waitForTimeout(1200);
 
