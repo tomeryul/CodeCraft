@@ -395,5 +395,8 @@ function make(date){
   }
   return null;
 }
-return {make,real,num,weekday,FIRST,least,unroll,size};
+/* `kit`: the frozen tools, for the makers of other boards (islegen.js). Handed
+   out, never changed: what they give is what every date is made of. */
+const kit={dice,size,unroll,least,trace,place,draft,scatter,openShare,uniq,walkDay,actDay,askDay,feelDay,letters,other,run,SPARE};
+return {make,real,num,weekday,FIRST,least,unroll,size,kit};
 })();

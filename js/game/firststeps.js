@@ -235,9 +235,9 @@ function fsAwayRow(s){
 }
 function fsSync(){
   let g=$("fsGoal");
-  const s=fsNow(), w=s?null:fsAway();
+  const s=fsNow(), w=s?null:fsAway(), full=s||w?null:fbHere();   // 🎒 a bag the site has no use for (fullbag.js)
   if(!g){
-    const row=document.querySelector("#editor .v5-edrow"); if(!row||!(s||w))return;
+    const row=document.querySelector("#editor .v5-edrow"); if(!row||!(s||w||full))return;
     g=fsEl("div"); g.id="fsGoal"; g.hidden=true;
     row.insertBefore(g,row.firstChild);
   }
@@ -249,6 +249,12 @@ function fsSync(){
       g.appendChild(fsHead(w.em,w.title)); g.appendChild(fsAwayRow(w));
     }
     fsPoint(fsShown()&&!wedPickIsOpen()?g.querySelector(".fs-run"):null);
+    return;
+  }
+  if(full){
+    const sig="bag|"+full.name+"|"+fbWhy([full])+lang;
+    if(sig!==fsSig){ fsSig=sig; g.hidden=false; g.innerHTML=""; g.classList.remove("done"); fbStrip(g,full); }
+    fsPoint(null);
     return;
   }
   if(!s){ if(!g.hidden){g.hidden=true;g.classList.remove("done");fsSig="";} fsPoint(null); return; }

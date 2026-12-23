@@ -1,0 +1,78 @@
+/* =====================================================================
+   ⛵ The harbour, the boat, and the islands it finds (js/game/isles.js)
+   ---------------------------------------------------------------------
+   Four places: the strip over the Island Path (which island's road is on
+   the page), the choice of where the boat goes (the harbour's card and the
+   village page), the two cards (an island found, an island done), and the
+   souvenirs on the 🔨 Build shelf. The pictures are canvases painted once
+   by scene-art.js at the size this file gives them. Nothing here moves.
+   ===================================================================== */
+.isle-pic{display:block;}
+.isle-gift{display:inline-flex;align-items:flex-end;justify-content:center;width:44px;height:52px;flex:0 0 auto;}
+.isle-gift svg{display:block;width:100%;height:100%;}
+/* not won yet: its shape, and no more */
+.isle-gift.dark svg{filter:brightness(0);opacity:.34;}
+
+/* ---------------- which island's road is on the page ---------------- */
+#projList .isle-strip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -4px;padding:2px 4px 4px;}
+#projList .isle-strip::-webkit-scrollbar{display:none;}
+#projList .isle-it{flex:0 0 auto;width:86px;display:flex;flex-direction:column;align-items:center;gap:4px;
+  padding:8px 4px 7px;border-radius:var(--r-card);font:inherit;color:var(--ink);cursor:pointer;
+  background:var(--glass-hi);border:1px solid var(--hair);}
+#projList .isle-it .isle-pic,#projList .isle-bt{width:56px;height:56px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.28);}
+#projList .isle-bt{display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#a9e2ff 48%,#3b9fdc 49%,#1f5fae);}
+#projList .isle-bt .ui-emoji{width:44px;height:44px;}
+#projList .isle-bt .ui-emoji svg{width:44px;height:44px;}
+#projList .isle-it b{display:flex;align-items:center;justify-content:center;min-height:30px;font-size:var(--fs-xs);
+  font-weight:var(--fw-bold);line-height:1.25;text-align:center;}
+#projList .isle-it small{font-size:var(--fs-xs);font-weight:var(--fw-bold);color:var(--ink2);font-variant-numeric:tabular-nums;}
+#projList .isle-it small.ok{color:#8ff0a0;}
+#projList .isle-it.on{background:rgba(255,184,48,.16);border-color:rgba(255,184,48,.62);}
+#projList .isle-it.on .isle-pic{box-shadow:0 0 0 3px var(--accent2);}
+#projList .isle-it:active{transform:scale(.96);transition:transform var(--dur-quick) var(--ease-settle);}
+/* the souvenir at the end of an island's road */
+#projList .isl-goal.isl-gift{width:54px;height:64px;margin:-44px 0 0 -27px;opacity:1;}
+#projList .isl-goal.isl-gift .isle-gift{width:54px;height:64px;}
+#projList .isl-goal.isl-gift .isle-gift.dark svg{opacity:.42;}
+/* the line under the last region is a sentence now, two lines long on a phone */
+#projList .isl-end{height:auto;min-height:32px;text-align:center;line-height:1.4;}
+
+/* ---------------- where to? ---------------- */
+.isle-to{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px;}
+.isle-opt{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden;border-radius:var(--r-ctl);
+  font:inherit;color:var(--ink);cursor:pointer;background:rgba(255,255,255,.05);border:1px solid var(--hair);}
+.isle-opt .isle-pic{width:100%;height:74px;}
+.isle-opt b{display:flex;align-items:center;justify-content:center;min-height:34px;padding:4px 6px;font-size:var(--fs-sm);
+  font-weight:var(--fw-bold);line-height:1.2;text-align:center;}
+.isle-opt.on{background:rgba(255,184,48,.2);border-color:transparent;box-shadow:0 0 0 2px var(--accent2);color:var(--accent2);}
+.isle-opt:active{transform:scale(.97);transition:transform var(--dur-quick) var(--ease-settle);}
+.isle-voy{display:inline-flex;gap:4px;align-self:flex-start;}   /* under the boat's name, also where it reads right to left */
+/* a word and its number: "אי 1", never "1 אי" */
+html.he .isle-voy,html.he #projList .isl-rn{direction:rtl;}
+/* the village page has the harbour's card too; its night line is the card's */
+#projList .vc-night{display:flex;align-items:center;gap:12px;margin:8px 0;padding:12px;border-radius:var(--r-card);
+  background:rgba(120,110,220,.14);border:1px solid rgba(160,150,255,.34);}
+#projList .vc-moon{font-size:28px;line-height:1;}
+#projList .vc-moon .ui-emoji{width:30px;height:30px;}
+
+/* ---------------- an island found, an island done ---------------- */
+#ccCele .isle-pic.isle-big{width:min(280px,100%);height:168px;margin:2px auto 12px;border-radius:18px;
+  box-shadow:0 0 0 3px rgba(255,255,255,.22),0 10px 24px rgba(10,6,30,.4);}
+#ccCele .isle-sub{display:block;margin-top:6px;font-size:var(--fs-sm);opacity:.85;}
+#ccCele .isle-won{display:flex;align-items:center;justify-content:center;gap:14px;margin:12px auto 0;padding:10px 16px;
+  border-radius:var(--r-card);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);width:max-content;max-width:100%;box-sizing:border-box;}
+#ccCele .isle-won .isle-gift{width:66px;height:80px;}
+#ccCele .isle-wt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:start;}
+#ccCele .isle-wk{font-size:var(--fs-sm);opacity:.8;}
+#ccCele .isle-wt b{font-size:var(--fs-lg);}
+
+/* ---------------- on the build shelf, and in the morning ---------------- */
+#buildBar .bb-item .be .isle-gift{width:40px;height:44px;}
+#questList .nt-isle .isle-pic{flex:0 0 auto;width:64px;height:64px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.28);}
+
+/* prices that climb (shop.js) */
+#shopItems .shop-note{margin:0 2px 10px;font-size:var(--fs-sm);line-height:1.4;color:var(--ink2);}
+
+@media (prefers-contrast:more){
+  #projList .isle-it,.isle-opt{border-color:rgba(255,255,255,.7);}
+}

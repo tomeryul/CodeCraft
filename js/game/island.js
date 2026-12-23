@@ -65,14 +65,17 @@ function islShut(pack){
     return {why:"build",b:typeof VILLAGE_BY!=="undefined"?VILLAGE_BY[b]:{em:"🏗️",name:b}};
   return null;
 }
-/* the next stop: [pack, i], or null when the whole path is walked or shut */
+/* the next stop: [pack, i], or null when the whole path is walked or shut.
+   The big island first, then the ones the boat found, in the order it did
+   (isles.js); any of them can be walked at any time. */
 function islNext(){
+  const first=p=>{ const i=p.stages.findIndex((s,j)=>!islStopDone(p,j)); return i<0?null:[p,i]; };
   for(const p of PUZZLE_PACKS){
     if(islRegionDone(p))continue;
-    if(islShut(p))return null;
-    const i=p.stages.findIndex((s,j)=>!islStopDone(p,j));
-    return i<0?null:[p,i];
+    if(islShut(p))break;
+    return first(p);
   }
+  if(typeof isleOpenList==="function")for(const k of isleOpenList()){ const n=first(islePack(k)); if(n)return n; }
   return null;
 }
 /* can stop i of this region be played now? */
@@ -84,6 +87,12 @@ function islPlayable(pack,i){
 function islCount(){
   let n=0,all=0;
   for(const p of PUZZLE_PACKS){ all+=p.stages.length; p.stages.forEach((s,i)=>{if(islStopDone(p,i))n++;}); }
+  /* a finished island is six stops without making its boards to count them */
+  if(typeof islesState==="function")islesState().list.forEach((q,k)=>{
+    if(!isleLand(k))return;
+    all+=CC_ISLEGEN.STOPS;
+    for(let i=0;i<CC_ISLEGEN.STOPS;i++)if(isleDone(k)||starsGet("pack_isle"+(k+1)+"_"+i)>0)n++;
+  });
   return [n,all];
 }
 
@@ -113,23 +122,29 @@ function renderIsland(el){
     a.appendChild(islEl("span",null,"The path starts after the Academy's six basic lessons."));
     sec.appendChild(a);
   }
-  const next=islNext();
-  PUZZLE_PACKS.forEach((p,k)=>sec.appendChild(islRegion(p,k,next)));
-  const end=islEl("div","isl-end");
-  end.appendChild(islEl("span","isl-eem","🚀"));
-  end.appendChild(islEl("span",null,"More of the island is on its way."));
-  sec.appendChild(end);
+  /* one road at a time: the big island's, or one the boat found (isles.js) */
+  if(typeof isleStrip==="function")isleStrip(sec);
+  const next=islNext(), own=typeof isleShown==="function"?isleShown():null;
+  if(own)sec.appendChild(islRegion(own,own.isle,own.stages.map((s,i)=>[own,i]).find(n=>!islStopDone(n[0],n[1]))||null));
+  else{
+    PUZZLE_PACKS.forEach((p,k)=>sec.appendChild(islRegion(p,k,next)));
+    const end=islEl("div","isl-end");
+    end.appendChild(islEl("span","isl-eem","⛵"));
+    end.appendChild(islEl("span",null,typeof isleMore==="function"?isleMore():""));
+    sec.appendChild(end);
+  }
   el.appendChild(sec);
   requestAnimationFrame(()=>islFaces(sec));
 }
 function islRegion(p,k,next){
   const done=islRegionDone(p), shut=islShut(p);
-  const reg=islEl("div","isl-reg"+(done?" done":shut?" shut":" open"));
-  reg.dataset.pack=p.id;
+  const isle=p.isle!=null;                            // a whole island of its own (isles.js)
+  const reg=islEl("div","isl-reg"+(done?" done":shut?" shut":" open")+(isle?" isle":""));
+  reg.dataset.pack=isle?"isle-"+p.land:p.id;
   /* the region's name, its stars, and what it teaches */
   const hd=islEl("div","isl-rh");
   const pill=islEl("span","isl-rn");
-  pill.appendChild(islEl("span",null,"Region")); pill.appendChild(islEl("span",null,String(k+1)));
+  pill.appendChild(islEl("span",null,isle?"Island":"Region")); pill.appendChild(islEl("span",null,String(k+1)));
   hd.appendChild(pill);
   const nm=islEl("b","isl-rt");
   nm.appendChild(islEl("span","isl-rem",p.em)); nm.appendChild(islEl("span",null,p.name));
@@ -188,8 +203,10 @@ function islRegion(p,k,next){
       map.appendChild(tag);
     }
   });
-  /* the region's end: a trophy once it is all done */
-  const e=islEl("span","isl-goal"+(done?" done":""),done?"🏆":"🏁");
+  /* the region's end: a trophy once it is all done. An island's is its
+     souvenir, a shape in the mist until the road has been walked. */
+  const e=islEl("span","isl-goal"+(done?" done":"")+(isle?" isl-gift":""),isle?null:done?"🏆":"🏁");
+  if(isle)e.innerHTML=isleGiftHTML(p.land,!done);
   e.setAttribute("aria-hidden","true");
   e.style.left=(pts[n][0]*100)+"%"; e.style.top=pts[n][1]+"px";
   map.appendChild(e);
@@ -267,7 +284,12 @@ function islFocus(){
   const pl=$("projList"), c=pl&&pl.querySelector(".isl-stop.now");
   if(!c)return;
   const pr=pl.getBoundingClientRect(), cr=c.getBoundingClientRect();
-  pl.scrollTop=Math.max(0,pl.scrollTop+cr.top-pr.top-pr.height*.42);
+  /* in sight from the top of the page, or from the strip of islands (isles.js):
+     then that is what to show, not a strip cut in half */
+  const y=pl.scrollTop+cr.top-pr.top, strip=pl.querySelector(".isle-strip");
+  const tops=[0]; if(strip)tops.push(pl.scrollTop+strip.getBoundingClientRect().top-pr.top-8);
+  const top=tops.find(t=>y+cr.height+14<t+pr.height);
+  pl.scrollTop=top!=null?top:Math.max(0,y-pr.height*.42);
 }
 function islToVillage(){
   if(typeof hubPage==="function")hubPage("village");

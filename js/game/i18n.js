@@ -1297,6 +1297,16 @@ const HE={
 "🌙 The builders put it up at 4 a.m.":"🌙 הבונים מקימים אותו ב-4 לפנות בוקר.",
 "Stopped at":"עצר בשעה","Done at":"סיים בשעה","Coins":"מטבעות","✅ All night":"✅ כל הלילה",
 "Fix the program":"לתקן את התוכנית","Give it a new job":"לתת לו עבודה חדשה",
+/* 🎒 a bag the build site has no use for (fullbag.js) */
+"Sell the rest":"למכור את השאר","From now on it sells the rest.":"מעכשיו הוא מוכר את השאר.",
+"The build site has everything it needs. It can sell the rest.":"באתר הבנייה כבר יש הכול. הוא יכול למכור את השאר.",
+"The boat is full. It can sell the rest.":"הסירה מלאה. הוא יכול למכור את השאר.",
+"The build site needs no more wood.":"אתר הבנייה לא צריך עוד עץ.","The build site needs no more stone.":"אתר הבנייה לא צריך עוד אבן.",
+"The build site needs no more iron.":"אתר הבנייה לא צריך עוד ברזל.","The build site needs no more crystals.":"אתר הבנייה לא צריך עוד קריסטלים.",
+"The build site needs no more water.":"אתר הבנייה לא צריך עוד מים.","The build site needs no more of it.":"אתר הבנייה לא צריך עוד מזה.",
+"The boat needs no more wood.":"הסירה לא צריכה עוד עץ.","The boat needs no more stone.":"הסירה לא צריכה עוד אבן.",
+"The boat needs no more iron.":"הסירה לא צריכה עוד ברזל.","The boat needs no more crystals.":"הסירה לא צריכה עוד קריסטלים.",
+"The boat needs no more water.":"הסירה לא צריכה עוד מים.","The boat needs no more of it.":"הסירה לא צריכה עוד מזה.",
 "Collect it all":"לאסוף הכול","Last night's report":"הדוח של אתמול בלילה",
 "Nothing to carry":"אין מה לסחוב","kept in its bag":"נשאר בתיק",
 "→ build site":"→ אתר הבנייה","→ market":"→ שוק","→ bank":"→ בנק",
@@ -1612,6 +1622,97 @@ const HE={
 "A puzzle from a friend":"חידה מחבר",
 "A friend sent you this puzzle. Can you solve it?":"חבר שלח לך את החידה הזאת. תצליח לפתור אותה?",
 "🧩 It's waiting on the Play tab.":"🧩 היא מחכה לך בלשונית „לשחק”.",
+/* ---- ⛵ the harbour, the boat and the islands it finds (isles.js). One-word
+   names — Harbour, Voyage, Windmill — are in SCOPED ---- */
+"The Harbour":"הנמל",
+"Your village is complete, and past the shore there is a whole sea. Build a harbour, fill the boat, and see which islands are out there.":
+  "הכפר שלך גמור, ומעבר לחוף יש ים שלם. תבנה נמל, תמלא את הסירה, ותגלה אילו איים מחכים שם.",
+"Build the Harbour":"לבנות את הנמל",
+"It stands on the shore: 🚶 Walk To 🏗️ and ⤵️ Drop, like every building.":"הוא עומד על החוף: 🚶 לך אל 🏗️ ו-⤵️ הנח, כמו בכל מבנה.",
+"The programs that built the village can build this too: 🏗️ is where the harbour goes now.":
+  "התוכניות שבנו את הכפר יכולות לבנות גם אותו: 🏗️ הוא עכשיו המקום של הנמל.",
+"Your robots have a boat now. Fill it, and it finds new islands!":"לרובוטים שלך יש עכשיו סירה. ממלאים אותה, והיא מוצאת איים חדשים!",
+"The Boat":"הסירה","Load the boat":"להעמיס את הסירה","Show the boat":"להראות את הסירה","My islands":"האיים שלי",
+"🚶 Walk To 🏗️ and ⤵️ Drop: the crane puts it on board.":"🚶 לך אל 🏗️ ו-⤵️ הנח: המנוף מעמיס את זה על הסירה.",
+"After that ⤵️ Drop, add 🚶 Walk To 🏪 and one more ⤵️ Drop: what the boat doesn't need gets sold, and the robot never stops.":
+  "אחרי ה-⤵️ הנח הזה, תוסיף 🚶 לך אל 🏪 ועוד ⤵️ הנח: מה שהסירה לא צריכה נמכר, והרובוט אף פעם לא עוצר.",
+"Where to now?":"לאן עכשיו?","Where to first?":"לאן קודם?",
+"⛵ The boat is full! It sails at 4 a.m. Come back in the morning to see which island it found.":
+  "⛵ הסירה מלאה! היא מפליגה ב-4 לפנות בוקר. תחזור בבוקר לראות איזה אי היא מצאה.",
+"⛵ The boat is full! It sails as soon as one of your islands is finished.":"⛵ הסירה מלאה! היא תפליג ברגע שתסיים אחד מהאיים שלך.",
+"The boat is full":"הסירה מלאה","It sails as soon as one of your islands is finished.":"היא תפליג ברגע שתסיים אחד מהאיים שלך.",
+"Sails at 4 a.m.":"מפליגה ב-4 לפנות בוקר","The boat sails at 4 a.m.":"הסירה מפליגה ב-4 לפנות בוקר",
+"The boat is full. Come back in the morning to see which island it found.":"הסירה מלאה. תחזור בבוקר לראות איזה אי היא מצאה.",
+"Come back in the morning to see which island it found.":"תחזור בבוקר לראות איזה אי היא מצאה.",
+"The boat found:":"הסירה מצאה:","NEW ISLAND!":"אי חדש!","Take me there":"להפליג לשם",
+"Six new stops, and a souvenir at the end of the road.":"שש תחנות חדשות, ומזכרת בסוף הדרך.",
+"ISLAND COMPLETE!":"האי הושלם!","Your souvenir":"המזכרת שלך","Put it in my world":"לשים אותה בעולם שלי",
+"🎁 It stands in your world now!":"🎁 עכשיו היא עומדת בעולם שלך!",
+"🎁 Back on the shelf. Put it up again any time.":"🎁 היא חזרה למדף. אפשר לשים אותה שוב מתי שרוצים.",
+"The next stop on the Island Path.":"התחנה הבאה בשביל האי.",
+"Your islands":"האיים שלך","The Big Island":"האי הגדול",
+"When your village is complete, the robots build a harbour. Then a boat finds new islands.":
+  "כשהכפר שלך יהיה גמור, הרובוטים יבנו נמל. אחר כך סירה תמצא איים חדשים.",
+"Your robots are building a harbour. Then a boat finds new islands.":"הרובוטים שלך בונים נמל. אחר כך סירה תמצא איים חדשים.",
+"The boat in your harbour finds new islands.":"הסירה בנמל שלך מוצאת איים חדשים.",
+"→ the boat":"→ הסירה",
+"The boat already had all of what it brought, so its bag stayed full.":"בסירה כבר היה כל מה שהוא הביא, אז התיק שלו נשאר מלא.",
+"The boat is full. Its job is done: give it a new one.":"הסירה מלאה. העבודה שלו נגמרה: תן לו עבודה חדשה.",
+"Each new robot costs a bit more than the last one.":"כל רובוט חדש עולה קצת יותר מהקודם.",
+/* the nine lands */
+"Crystal Island":"אי הקריסטלים","Crystals to collect, one loop after another.":"קריסטלים לאסוף, לולאה אחרי לולאה.",
+"Key Island":"אי המפתחות","Locked doors, and keys you have to go and find.":"דלתות נעולות, ומפתחות שצריך ללכת למצוא.",
+"Windy Island":"אי הרוח","One-way tiles: here the wind decides.":"משבצות חד־כיווניות: כאן הרוח מחליטה.",
+"Forest Island":"אי היער","Trees in rows, in stairs and in circles.":"עצים בשורות, במדרגות ובמעגלים.",
+"Portal Island":"אי השערים","Walls with no way through, and portals that know one.":"קירות שאין בהם מעבר, ושערים שמכירים אחד.",
+"Bridge Island":"אי הגשרים","Holes in the ground, and the blocks that fill them.":"בורות באדמה, והקוביות שממלאות אותם.",
+"Foggy Island":"אי הערפל","You can't count your steps here. Ask, and then decide.":"כאן אי אפשר לספור צעדים. שואלים, ואז מחליטים.",
+"Builders' Island":"אי הבנאים","Patterns to build, one tile after another.":"תבניות לבנות, משבצת אחרי משבצת.",
+"Rocky Island":"אי הסלעים","Winding roads, and a loop hiding in every one.":"דרכים מתפתלות, ובכל אחת מסתתרת לולאה.",
+/* what the robot says there, and the 💡 */
+"The 🚪 is locked. Take me over the 🔑 first, and then to the 🚩.":"ה-🚪 נעולה. קודם תעביר אותי על ה-🔑, ואז אל ה-🚩.",
+"Two locked doors! Each 🚪 opens with the 🔑 of its own colour. Take me to the 🚩.":
+  "שתי דלתות נעולות! כל 🚪 נפתחת עם ה-🔑 בצבע שלה. תביא אותי אל ה-🚩.",
+"There is no way through this wall. Lead me into the 🌀: I come out of the other one, still facing the same way.":
+  "אין מעבר בקיר הזה. תוביל אותי לתוך ה-🌀: אני יוצא מהשני, ועדיין מסתכל לאותו כיוון.",
+"Two pairs of 🌀! I go into one and come out of the other one of the same colour. Take me to the 🚩.":
+  "שני זוגות של 🌀! אני נכנס לאחד ויוצא מהשני באותו צבע. תביא אותי אל ה-🚩.",
+"It is windy here: I can leave an ➡️ arrow tile only the way it points. Take me to the 🚩.":
+  "יש כאן רוח: ממשבצת של חץ ➡️ אני יכול לצאת רק לכיוון שהוא מראה. תביא אותי אל ה-🚩.",
+"I can't walk over a 🕳️. But a block I carry there and drop in fills it. Take me to the 🚩.":
+  "אני לא יכול ללכת על 🕳️. אבל קובייה שאני סוחב לשם ומניח בפנים ממלאת אותו. תביא אותי אל ה-🚩.",
+"This program should chop every 🌳, but one thing in it is wrong. Find it and fix it.":
+  "התוכנית הזאת אמורה לכרות את כל ה-🌳, אבל דבר אחד בה לא נכון. תמצא אותו ותתקן.",
+"Go over the way with your finger: to the 🔑, then through the 🚪. Which steps come back again and again?":
+  "תעבור על הדרך עם האצבע: אל ה-🔑, ואז דרך ה-🚪. אילו צעדים חוזרים שוב ושוב?",
+"Read the steps before the 🌀 and the steps after it as one long row. Which of them come back again and again?":
+  "תקרא את הצעדים שלפני ה-🌀 ואת הצעדים שאחריו כמו שורה אחת ארוכה. אילו מהם חוזרים שוב ושוב?",
+"An arrow that points away from where you want to go is as good as a wall. Look for the way where every arrow agrees with you.":
+  "חץ שמראה לכיוון אחר הוא בשבילך כמו קיר. תחפש את הדרך שבה כל החיצים מסכימים איתך.",
+"Every hole is the same job: pick up, face the hole, drop, walk over. Write it for one hole, then repeat it.":
+  "כל בור הוא אותה עבודה: להרים, לפנות אל הבור, להניח, לעבור מעליו. תכתוב את זה לבור אחד, ואז תחזור על זה.",
+/* the names of their stops */
+"The Glitter Trail":"שביל הנצנצים","Crystal Stairs":"מדרגות קריסטל","Pick and Go":"אוספים והולכים","The Treasure Walk":"מסלול האוצר",
+"The Miner's Round":"הסיבוב של הכורה","Shiny Steps":"צעדים נוצצים","The Deep Cave":"המערה העמוקה","Sparkle by Sparkle":"נצנוץ אחרי נצנוץ",
+"The Old Gate":"השער הישן","A Key in the Grass":"מפתח בדשא","The Locked Garden":"הגן הנעול","Who Locked This?":"מי נעל פה?",
+"The Rusty Lock":"המנעול החלוד","The Quiet Room":"החדר השקט","The Long Way to the Key":"הדרך הארוכה למפתח","The Magic Word":"מילת הקסם",
+"The North Wind":"רוח צפונית","A Strong Breeze":"משב חזק","The Windy Pass":"מעבר הרוח","Blown Off Course":"הרוח לקחה אותי",
+"The Whirlwind":"מערבולת הרוח","Tailwind":"רוח גבית","Follow the Arrows":"לפי החיצים","The Weather Vane":"שבשבת הרוח",
+"The Lumber Trail":"שביל החוטבים","Into the Woods":"אל תוך היער","Between the Pines":"בין האורנים","The Old Forest":"היער העתיק",
+"The Woodcutter's Round":"הסיבוב של חוטב העצים","Look Out Below!":"זהירות למטה!","The Shady Path":"השביל המוצל","Tree by Tree":"עץ אחרי עץ",
+"Through the Wall":"דרך הקיר","Here and There":"פה ושם","The Other Side":"הצד השני","One Step, Far Away":"צעד אחד, רחוק מאוד",
+"In and Out":"נכנסים ויוצאים","The Swirl":"המערבולת","A Hole in the Air":"חור באוויר","The Shortcut":"קיצור הדרך",
+"Stepping Stones":"אבני דריכה","Over the River":"מעל הנהר","The Broken Bridge":"הגשר השבור","Dry Feet":"רגליים יבשות",
+"The Deep Ditch":"התעלה העמוקה","One Block at a Time":"קובייה אחרי קובייה","The Careful Crossing":"מעבר זהיר","The Bridge Builder":"בונה הגשרים",
+"Brick by Brick":"לבנה אחרי לבנה","The Brick Stairs":"מדרגות הלבנים","The Mason's Round":"הסיבוב של הבנאי","A Pattern in the Grass":"תבנית בדשא",
+"The Little Wall":"החומה הקטנה","The Endless Row":"השורה בלי סוף","Lay and Step":"מניחים וצועדים","The Brick Carpet":"שטיח הלבנים",
+"The Stone Stairs":"מדרגות האבן","The Winding Road":"הדרך המתפתלת","Round the Rocks":"מסביב לסלעים","The Goat Path":"שביל העיזים",
+"The Long Ridge":"הרכס הארוך","The Quarry Road":"הדרך למחצבה","The Lookout":"נקודת התצפית","Zig and Zag":"זיג וזג",
+"Feel the Wall":"למשש את הקיר","The Misty Maze":"המבוך בערפל","Follow the Wall":"לאורך הקיר","The Hidden Way":"הדרך הנסתרת",
+"Look Before You Build":"קודם בודקים, אחר כך בונים","A Question at Every Step":"שאלה בכל צעד","Here? Or Here?":"פה? או פה?","The Patchy Field":"השדה המנומר",
+"Lights in the Fog":"אורות בערפל","What Glitters There?":"מה נוצץ שם?","The Foggy Round":"סיבוב בערפל","The Lost Crystals":"הקריסטלים האבודים",
+"One Thing Wrong":"דבר אחד לא בסדר","The Sneaky Bug":"הבאג הערמומי","So Near!":"ממש קרוב!","So Close!":"כל כך קרוב!",
+"Not Quite Right":"לא בדיוק","The Stubborn Bug":"הבאג העקשן","Something's Off":"משהו פה מוזר","A Tiny Mistake":"טעות קטנטנה",
 /* ---- ⭐ three stars a level (stars.js); the ones with a number are in HE_T ---- */
 "As short as it gets!":"הכי קצר שאפשר!",
 "All 3 stars!":"כל 3 הכוכבים!",
@@ -1672,6 +1773,7 @@ const HE_N={
   "Holds {n}":"עד {n}",
   "One every {n} min":"אחת כל {n} דקות",
   "/min {n}":"{n} לדקה",
+  "Free ×{n}":"חינם ×{n}",
   /* 🧩 a friend's Daily Puzzle (daily.js) */
   "A friend solved it in {n} blocks. Can you?":"חבר פתר אותה ב-{n} בלוקים. תצליח גם אתה?",
   /* a pack's size, on its row in My Challenges and on a friend's card */
@@ -1701,6 +1803,8 @@ const HE_N={
   "Stage {n} of {n}":"שלב {n} מתוך {n}",
   "Everything is here — it just needs {n} robots.":"הכול כבר כאן — חסרים רק {n} רובוטים.",
   "{n} from the bank went to the build site.":"{n} מהבנק הלכו לאתר הבנייה.",
+  "{n} bags stay full":"{n} תיקים נשארים מלאים",
+  "{n} robots sell the rest from now on.":"{n} רובוטים מוכרים מעכשיו את השאר.",
   /* a row of what a building needs: still missing, and where more of it is */
   "{n} more":"עוד {n}","{n} in the bank":"{n} בבנק","{n} in bags":"{n} בתיקים",
   "Send {n} from the bank":"לשלוח {n} מהבנק",
@@ -1803,10 +1907,18 @@ const SCOPED=[
                       "Builders' Camp":"מחנה הבונים","Sawmill":"מנסרה","Charging Station":"תחנת טעינה",
                       "Forge":"נפחייה","Robot Factory":"מפעל רובוטים","Town Hall":"בניין העירייה"}],
   /* 🏝️ the Island Path's region pill and today's boxes: one-word labels */
-  [".isl-sec,#questList .td-sec",{"Region":"אזור","stops":"תחנות"}],
+  [".isl-sec,#questList .td-sec",{"Region":"אזור","Island":"אי","stops":"תחנות"}],
+  /* ⛵ the boat (isles.js) */
+  [".isle-strip",   {"Full":"מלאה"}],
+  [".isle-voy",     {"Voyage":"הפלגה"}],
+  [".isle-won,#buildBar",
+                     {"Crystal Tree":"עץ הקריסטלים","Treasure Chest":"תיבת אוצר","Windmill":"טחנת רוח","Treehouse":"בית עץ",
+                      "Portal Ring":"טבעת השער","Stone Arch":"קשת אבן","Lighthouse":"מגדלור","Little Castle":"טירה קטנה",
+                      "Stone Robot":"רובוט אבן","Souvenirs":"מזכרות","Free":"חינם"}],
   [".vil-sec,#vilCard,#ccCele .cc-title,#questList .nt-rep,.isl-sec",
                      {"Builders' Camp":"מחנה הבונים","Sawmill":"מנסרה","Charging Station":"תחנת טעינה",
                       "Forge":"נפחייה","Robot Factory":"מפעל רובוטים","Town Hall":"בניין העירייה",
+                      "Harbour":"הנמל",
                       "Journey":"המסע","robots":"רובוטים","Robots":"רובוטים","Built":"נבנו"}],
   /* The three preview poses. "Chop" is already a block label — the
      imperative "כרות" a child taps to make the robot swing — and a row of
@@ -2585,8 +2697,13 @@ const HE_RAW={
    the ENTIRE node matches it; {1} {2} in the Hebrew pick captures by
    position, for the places where Hebrew wants them in a different order. */
 const HE_T={
+  "{s}'s bag stays full":"התיק של {1} נשאר מלא",
+  "{s} sells the rest from now on.":"{1} מוכר מעכשיו את השאר.",
 /* 🏝️ the Island Path (island.js): a shut region names the one before it */
 "🏝️ First finish {s}.":"🏝️ קודם תסיים את {1}.",
+/* ⛵ the bar's next stop, on an island the boat found; one more of a souvenir */
+"The next stop on {s}.":"התחנה הבאה ב{1}.",
+"😕 Need {n} 🪙 for one more.":"😕 צריך {1} 🪙 לעוד אחת.",
 "📜 Task done: {s} — tap ⚡ to claim!":"📜 משימה הושלמה: {1} — לחץ על ⚡ כדי לקבל!",
 "Tap blocks below to program {s}!":"לחץ על בלוקים למטה כדי לתכנת את {1}!",
 /* ---- academy ---- */

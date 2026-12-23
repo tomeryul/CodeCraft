@@ -81,6 +81,7 @@ const ICONS={/* ---- v3: the last of the UI emoji ---- */
 "🧱":W('<rect x="3.4" y="6.2" width="17.2" height="11.6" rx="1.8" fill="#c96f45"/><path d="M3.4 10.1 H20.6 M3.4 13.9 H20.6 M9.2 6.2 V10.1 M15 6.2 V10.1 M6.3 10.1 V13.9 M12 10.1 V13.9 M17.7 10.1 V13.9 M9.2 13.9 V17.8 M15 13.9 V17.8" stroke="#f0e2d2" stroke-width="1.5" stroke-linecap="round"/>'),
 "🔑":W('<circle cx="8.2" cy="8.4" r="4.6" fill="none" stroke="#ffd66b" stroke-width="2.6"/><path d="M11.2 11.6 L19.6 20 M16.4 16.8 L18.8 14.4 M13.8 14.2 L16.2 11.8" stroke="#ffd66b" stroke-width="2.6" stroke-linecap="round"/>'),
 "🚪":W('<rect x="5.2" y="2.9" width="13.6" height="18.2" rx="1.9" fill="#a8642f"/><rect x="7.4" y="5.1" width="9.2" height="13.8" rx="1.2" fill="#c07c3f"/><circle cx="14.9" cy="12" r="1.35" fill="#ffd66b"/>'),
+"💨":W('<g fill="none" stroke="#a9d8ff" stroke-width="2.4" stroke-linecap="round"><path d="M3 9.2 h10.6 a2.9 2.9 0 1 0 -2.7-3.9"/><path d="M5.6 13.2 h13 a2.7 2.7 0 1 1 -2.5 3.7"/><path d="M3 17.2 h7.6 a2.1 2.1 0 1 1 -1.9 2.9"/></g>'),
 "🌀":W('<path d="M12 3.2 a8.8 8.8 0 1 1 -8.8 8.8 a6.9 6.9 0 0 1 6.9-6.9 a5.2 5.2 0 0 1 5.2 5.2 a3.6 3.6 0 0 1 -3.6 3.6 a2.2 2.2 0 0 1 -2.2-2.2" fill="none" stroke="#5ab8ff" stroke-width="2.5" stroke-linecap="round"/>'),
 "🔘":W('<circle cx="12" cy="12" r="9" fill="#5b6178"/><circle cx="12" cy="12" r="5.4" fill="#e8ecf5"/>'),
 "➡️":W('<path d="M4 12 H18.4 M13.4 7 L18.6 12 L13.4 17" stroke="'+CC+'" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'),

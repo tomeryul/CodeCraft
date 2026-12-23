@@ -67,21 +67,38 @@ function shopKindPic(em,kind){
   CC_RIG.drawStill(g,21,39,.36,.35,ROBOT_COLORS[robots.length%ROBOT_COLORS.length],CC_RIG.pose("idle",0,0,{fs:0}),{t:0,kind,noShadow:true});
   g.restore();
 }
+/* What the next one costs. The first four robots are at the price on the row,
+   since the journey and the village are built on them; from the fifth on each
+   costs two fifths more than the one before it, and so does each bag of the
+   same robot after its first, by half. MEASURED (v284): at flat prices a
+   player had twenty thousand coins on the sixth day and nothing to want, and
+   the fleet had no size at which it was a fleet. */
+const ROBOT_FLAT=4, ROBOT_CLIMB=1.4, BAG_CLIMB=1.5, round10=n=>Math.round(n/10)*10;
+const robotPrice=k=>round10(ROBOT_KINDS[k].price*Math.pow(ROBOT_CLIMB,Math.max(0,robots.length-ROBOT_FLAT+1)));
+function bagPrice(r){
+  const n=Math.round((r.cap-kindOf(r).bag-(typeof villageBag==="function"?villageBag():0))/4);
+  return round10(60*Math.pow(BAG_CLIMB,Math.max(0,n)));
+}
 function renderShop(){
-  const r=R(), el=$("shopItems");
+  const r=R(), el=$("shopItems"), bagP=bagPrice(r);
   const stashSum=Object.keys(stash).reduce((s,k2)=>s+stash[k2]*RES[k2].price,0);
-  const items=Object.keys(ROBOT_KINDS).map(k=>{const K=ROBOT_KINDS[k];return{kind:k,em:"🤖",b:K.name+" — "+K.price+" 🪙",s:KIND_LINE[k],
-     can:coins>=K.price,fn(){coins-=K.price;const p=robotSpot(),nr=makeRobot(p.x,p.y,null,k);if(typeof villageBag==="function")nr.cap+=villageBag();robots.push(nr);selRobot=robots.length-1;checkUnlocks();
+  const items=Object.keys(ROBOT_KINDS).map(k=>{const K=ROBOT_KINDS[k], P=robotPrice(k);return{kind:k,em:"🤖",b:K.name+" — "+hudNum(P)+" 🪙",s:KIND_LINE[k],
+     can:coins>=P,fn(){coins-=P;const p=robotSpot(),nr=makeRobot(p.x,p.y,null,k);if(typeof villageBag==="function")nr.cap+=villageBag();robots.push(nr);selRobot=robots.length-1;checkUnlocks();
        /* it has no program: it says so itself, over the world (firststeps.js) */
        if(typeof fsWelcome==="function")fsWelcome(nr);else toast("🤖 "+nr.name+" joined your team!");}};}).concat([
-    {em:"🎒",b:"Bigger Bag +4 — 60 🪙",s:esc(r.name)+" carries "+r.cap+" now. Fewer trips home!",
-     can:coins>=60,fn(){coins-=60;r.cap+=4;toast("🎒 "+r.name+" bag upgraded to "+r.cap+"!");}},
+    {em:"🎒",b:"Bigger Bag +4 — "+hudNum(bagP)+" 🪙",s:esc(r.name)+" carries "+r.cap+" now. Fewer trips home!",
+     can:coins>=bagP,fn(){coins-=bagP;r.cap+=4;toast("🎒 "+r.name+" bag upgraded to "+r.cap+"!");}},
     {em:"🚀",b:"Speed Boost — 80 🪙",s:esc(r.name)+" runs code 25% faster. (x"+r.speed.toFixed(2)+" now, max x2)",
      can:coins>=80&&r.speed<2,fn(){coins-=80;r.speed=Math.min(2,r.speed*1.25);toast("🚀 "+r.name+" is faster!");}},
     {em:"🏦",b:"Sell the Bank — +"+stashSum+" 🪙",go:"Sell",s:"Bank: "+RES.wood.em+stash.wood+" "+RES.stone.em+stash.stone+" "+RES.iron.em+stash.iron+" "+RES.crystal.em+stash.crystal+(stash.water?" "+RES.water.em+stash.water:"")+" — or keep it and let robots 🔨 Build from it!",
      can:stashSum>0,fn(){coins+=stashSum;totals.earned+=stashSum;stash={wood:0,stone:0,iron:0,crystal:0,water:0};toast("💰 Bank sold for "+stashSum+" 🪙");sfxCoins(null,stashSum);checkUnlocks();}},
   ]);
   el.innerHTML="";
+  /* said once the prices have moved: a row that asked for 100 yesterday */
+  if(robots.length>=ROBOT_FLAT){
+    const n=document.createElement("div");n.className="shop-note";n.textContent="Each new robot costs a bit more than the last one.";
+    el.appendChild(n);
+  }
   for(const it of items){
     const d=document.createElement("div");d.className="shopitem";
     d.innerHTML='<div class="em">'+it.em+'</div><div class="tx"><b>'+it.b+'</b><small>'+it.s+'</small></div>';

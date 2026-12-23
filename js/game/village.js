@@ -91,7 +91,10 @@ function villageState(){
 }
 const villageIsOpen=()=>!!villageState().open;
 const villageCount=()=>villageState().n;
-function villageCur(){ return VILLAGE[villageState().n]||null; }
+/* stage i: one of the six, and past them the harbour and its boat (isles.js),
+   which ask the site for things in the same shape */
+function vilAt(i){ return VILLAGE[i]||(i===VILLAGE.length&&typeof isleStage==="function"?isleStage():null); }
+function villageCur(){ return vilAt(villageState().n); }
 function villageHas(id){
   const i=VILLAGE.findIndex(s=>s.id===id);
   return i>=0&&villageState().n>i;
@@ -155,13 +158,14 @@ function villageSiteKey(){
 function villageSync(){
   const v=villageState();
   if(!v.open)return;
+  const past=v.n>=VILLAGE.length&&typeof isleSync==="function";   // the site is on the shore now
   const seen={}; let site=-1;
   for(const [k,o] of [...objects]){
     if(o.type==="vill"){
       const i=VILLAGE.findIndex(s=>s.id===o.id);
       if(i<0||i>=v.n||seen[o.id]){objects.delete(k);continue;}
       seen[o.id]=1;
-    }else if(o.type==="site"){
+    }else if(o.type==="site"&&!past){
       if(site>=0||v.n>=VILLAGE.length){objects.delete(k);continue;}
       site=k;
     }
@@ -170,7 +174,8 @@ function villageSync(){
     const s=VILLAGE[i]; if(seen[s.id])continue;
     const p=villageSpot(i); if(p)objects.set(key(p.x,p.y),{type:"vill",id:s.id});
   }
-  if(v.n<VILLAGE.length&&site<0){
+  if(past)isleSync();
+  else if(v.n<VILLAGE.length&&site<0){
     const p=villageSpot(v.n); if(p)objects.set(key(p.x,p.y),{type:"site"});
   }
 }
@@ -188,13 +193,14 @@ function villageDrop(r,ax,ay){
     const give=Math.min(r.inv[res]||0,left[res]);
     if(give>0){r.inv[res]-=give;v.got[res]=(v.got[res]||0)+give;n+=give;}
   }
-  if(!n){r.blocked=true;if(typeof sfxIf==="function")sfxIf(r,"miss");return 0;}
+  if(!n){r.blocked=true;if(typeof sfxIf==="function")sfxIf(r,"miss");fbLeft(r);return 0;}
   r.pop=1;
   if(typeof todayEv==="function")todayEv("site",null,n);   // 📜 today's tasks (today.js)
   if(typeof addPop==="function")addPop(ax,ay,"🏗️ +"+n);
   if(typeof burst==="function")burst(ax,ay,"stone");
   if(typeof sfxIf==="function")sfxIf(r,"build");
   villageCheck();
+  fbLeft(r);                               // 🎒 what it did not want (fullbag.js)
   if(typeof updateHud==="function")updateHud();
   return n;
 }
@@ -250,6 +256,7 @@ function villageReady(){ const v=villageState(); return !!(v.open&&villageCur()&
 function villageDue(){
   const v=villageState();
   if(!v.open||!villageCur()||!v.ready)return false;
+  if(v.n>=VILLAGE.length)return isleDue(v.ready);
   if(window.ccBuildNow)return true;
   /* the Camp: at once — but never inside a night's sample, where a
      building's coins and XP would be extrapolated as if a robot earned
@@ -269,12 +276,13 @@ function villageCheck(){
     if(typeof saveSoon==="function")saveSoon();
     if(!villageDue()){
       if(!villageNow()&&(typeof nightBusy==="undefined"||!nightBusy))
-        worldNews("🌙 Everything is here! The builders put it up at 4 a.m. Come back in the morning to see it standing.",true,Infinity);
+        worldNews(v.n<VILLAGE.length?"🌙 Everything is here! The builders put it up at 4 a.m. Come back in the morning to see it standing.":isleFullNews(),true,Infinity);
       villageLive(true); villageCardLive();
       return false;
     }
   }
   if(!villageDue())return false;
+  if(v.n>=VILLAGE.length)return isleBuilt();
   /* went up because a night passed: the report says so first. The Camp
      only when the night itself filled it (it is put up by villageWake) */
   const overnight=!window.ccBuildNow&&(v.n>0||villageMorning);
@@ -346,6 +354,7 @@ function villagePerk(st){
 function villageStep(){
   const st=villageCur();
   if(!villageIsOpen()||!st)return null;
+  if(villageCount()>=VILLAGE.length)return isleStep();
   const short=!Object.keys(villageLeft(st)).length&&!villageFleetOk(st);
   const ready=villageReady();
   return {id:"village",em:ready?"🌙":st.em,title:ready?"Goes up at 4 a.m.: "+st.name:st.title,
@@ -385,7 +394,7 @@ function villageOnHand(k){
 /* building i's rows. One already standing has everything; one still to
    come has had nothing delivered, but what you hold counts all the same. */
 function villageNeeds(i){
-  const st=VILLAGE[i]; if(!st)return [];
+  const st=vilAt(i); if(!st)return [];
   const v=villageState(), built=v.open&&i<v.n, now=v.open&&i===v.n, out=[];
   for(const k in st.need){
     const need=st.need[k], got=built?need:now?Math.min(need,v.got[k]||0):0, h=villageOnHand(k);
@@ -426,7 +435,8 @@ function vnGift(st){
 function villageNeedsHTML(i){
   let h='<div class="vn-list"><div class="vn-h">What it needs</div>';
   for(const r of villageNeeds(i))h+=vnRow(r);
-  return h+'</div>'+vnGift(VILLAGE[i]);
+  const st=vilAt(i);
+  return h+'</div>'+(st.perk?vnGift(st):"");      // a voyage pays with an island, and says so itself
 }
 /* text set only when it changed: the language layer rewrites what it
    translates, so the English last written is kept beside it to compare */
@@ -471,12 +481,12 @@ function villageCode(){
    card under it shows that building — what it will need, what it gives —
    so "what comes next, and next after that" has an answer too. */
 let vilSel=null, vilSelN=-1;
-/* the building the page shows: the one picked on the strip, otherwise the
-   one being built; -1 once the village is complete and none is picked */
+/* the building the page shows: the one picked on the strip, otherwise what
+   is on the site: the one being built, or past the sixth the harbour */
 function villageSel(){
   const v=villageState();
-  if(vilSel!=null&&vilSel>=0&&vilSel<VILLAGE.length)return vilSel;
-  return v.n<VILLAGE.length?v.n:-1;
+  if(vilSel!=null&&vilSel>=0&&vilAt(vilSel))return vilSel;
+  return vilAt(v.n)?v.n:-1;
 }
 function villageRows(){
   const el=$("projList"); if(!el)return;
@@ -496,7 +506,11 @@ function villageSec(){
     h+='<button type="button" class="vil-dot'+c+(i===sel?" sel":"")+'" data-i="'+i+'" aria-label="'+s.name+
        '" aria-pressed="'+(i===sel?"true":"false")+'">'+s.em+'</button>';
   });
+  /* ⚓ the harbour is not one of the six: it joins the strip once they stand */
+  const har=v.open&&v.n>=VILLAGE.length&&vilAt(v.n);
+  if(har)h+='<button type="button" class="vil-dot now'+(sel===v.n?" sel":"")+'" data-i="'+v.n+'" aria-label="Harbour" aria-pressed="'+(sel===v.n)+'">⚓</button>';
   h+='</div>';
+  if(har)h+='<div class="vil-crown"><span aria-hidden="true">🏆</span><b>Your village is complete!</b></div>';
   if(!v.open){
     const jn=typeof journeyProgress==="function"?journeyProgress():0;
     const jt=typeof JOURNEY!=="undefined"?JOURNEY.length:9;
@@ -537,10 +551,14 @@ function villageSec(){
   on("vilShop",()=>{ $("projects").classList.remove("open"); if(typeof openShop==="function")openShop(); });
   on("vilSite",()=>{ $("projects").classList.remove("open"); villageCardOpen(); });
   on("vilCode",villageCode);
+  on("vilIsles",()=>isleGo());
+  sec.querySelectorAll(".isle-opt").forEach(b=>b.addEventListener("click",()=>{ isleChoose(b.dataset.act.slice(3)); villageLive(true); }));
+  if(sel>=VILLAGE.length)islePaint(sec);
   return sec;
 }
 /* the card for building i: built, being built, or still to come */
 function villagePlan(i){
+  if(i>=VILLAGE.length)return islePlanHTML();
   const v=villageState(), s=VILLAGE[i], now=i===v.n, built=i<v.n;
   let h='<div class="ord-card vil-card'+(built?" built":now?" now":" later")+'">'+
      '<div class="ord-top"><span class="ord-shape">Stage '+(i+1)+' of '+VILLAGE.length+'</span>'+
@@ -572,7 +590,7 @@ function villageShape(){
   const v=villageState(), st=villageCur();
   if(!v.open)return "shut|"+(typeof journeyProgress==="function"?journeyProgress():0);
   if(!st)return "done|"+villageSel();
-  return [v.n,villageSel(),villageFleetOk(st)?1:0,villageBankHas()?1:0,v.ready?1:0].join("|");
+  return [v.n,villageSel(),villageFleetOk(st)?1:0,villageBankHas()?1:0,v.ready?1:0,v.n>=VILLAGE.length?isleShape():""].join("|");
 }
 function villageLive(force){
   const p=$("projects");
@@ -605,10 +623,11 @@ function vcEl(){
 }
 function villageCardIsOpen(){ const el=$("vilCard"); return !!el&&el.classList.contains("open"); }
 function vcHTML(i){
-  const v=villageState(), st=VILLAGE[i], built=i<v.n;
+  if(i>=VILLAGE.length&&isleHarbour())return isleCardHTML();   // ⛵ the boat (isles.js)
+  const v=villageState(), st=vilAt(i), built=i<v.n;
   let h='<div class="vc-head"><span class="vil-em" aria-hidden="true">'+st.em+'</span>'+
     '<div class="vil-hd"><b id="vcName">'+st.name+'</b>'+
-    (built?'<small class="vc-ok">Already built</small>':'<small>Stage '+(i+1)+' of '+VILLAGE.length+'</small>')+'</div>'+
+    (built?'<small class="vc-ok">Already built</small>':'<small>'+(i<VILLAGE.length?'Stage '+(i+1)+' of '+VILLAGE.length:'Being built now')+'</small>')+'</div>'+
     '<button type="button" class="vc-x" data-act="x" aria-label="Close">✕</button></div>';
   if(built){
     h+=vnGift(st)+'<div class="vil-btns"><button type="button" class="vc-btn" data-act="page">🏘️ All buildings</button></div>';
@@ -617,10 +636,10 @@ function vcHTML(i){
   if(i===v.n&&villageReady()){
     h+='<div class="vc-night"><span class="vc-moon" aria-hidden="true">🌙</span>'+
       '<div class="vil-hd"><b>Goes up at 4 a.m.</b><small>The builders work at night. Come back in the morning: it will be standing.</small></div></div>'+
-      vnGift(st)+'<div class="vil-btns"><button type="button" class="vc-btn" data-act="page">🏘️ All buildings</button></div>';
+      fbCardHTML()+vnGift(st)+'<div class="vil-btns"><button type="button" class="vc-btn" data-act="page">🏘️ All buildings</button></div>';
     return h;
   }
-  h+=villageNeedsHTML(i)+'<div class="vil-btns">';
+  h+=(i===v.n?fbCardHTML():"")+villageNeedsHTML(i)+'<div class="vil-btns">';
   if(villageBankHas())h+='<button type="button" class="vc-btn main" data-act="bank"><span aria-hidden="true">🏦</span> <span class="t"></span></button>';
   if(!villageFleetOk(st))h+='<button type="button" class="vc-btn" data-act="shop">🛒 Buy a robot</button>';
   h+='<button type="button" class="vc-btn" data-act="code">🧩 Code</button>'+
@@ -630,13 +649,13 @@ function vcHTML(i){
   return h;
 }
 function vcShape(i){
-  const v=villageState(), st=VILLAGE[i];
-  return [i,v.n,villageBankHas()?1:0,villageFleetOk(st)?1:0,villageStep()?villageStep().hint:"",v.ready?1:0].join("|");
+  const v=villageState(), st=vilAt(i);
+  return [i,v.n,villageBankHas()?1:0,villageFleetOk(st)?1:0,villageStep()?villageStep().hint:"",v.ready?1:0,i>=VILLAGE.length?isleShape():"",i===v.n?fbShape():""].join("|");
 }
 function vcRender(force){
   const el=vcEl(), i=vcI; if(i<0)return;
   const sh=vcShape(i);
-  if(force||el.dataset.shape!==sh){el.dataset.shape=sh;el.innerHTML=vcHTML(i);}
+  if(force||el.dataset.shape!==sh){el.dataset.shape=sh;el.innerHTML=vcHTML(i);if(i>=VILLAGE.length)islePaint(el);}
   if(i>=villageCount())vnFill(el,i);
   vnBankBtn(el.querySelector('[data-act="bank"]'));
 }
@@ -645,7 +664,10 @@ function vcClick(e){
   const a=b.dataset.act;
   if(a==="x"){villageCardClose();return;}
   if(a==="bank"){villageFromBank();if(villageCardIsOpen())vcRender(true);return;}
+  if(a.slice(0,3)==="to-"){isleChoose(a.slice(3));vcRender(true);return;}
   villageCardClose();
+  if(a==="rest"||a==="restcode"){fbCard(a);return;}
+  if(a==="isles"){isleGo();return;}
   if(a==="shop"&&typeof openShop==="function")openShop();
   else if(a==="code")villageCode();
   else if(a==="page")villageGo();
@@ -672,7 +694,7 @@ function vcRest(el){
 function villageCardOpen(i,sx,sy){
   const v=villageState(); if(!v.open)return false;
   if(i==null||i<0)i=v.n;
-  if(i>=VILLAGE.length){villageGo();return false;}   // the village is complete: the page says so
+  if(!vilAt(i)){villageGo();return false;}
   if(typeof closeObjMenu==="function")closeObjMenu();
   if(sx==="journey"){
     const j=document.querySelector("#journey .j-btn"), jr=j&&j.getBoundingClientRect();
@@ -711,7 +733,7 @@ function villageCardClose(){
 function villageCardAway(tx,ty){
   if(!villageCardIsOpen())return;
   const o=inB(tx,ty)?objects.get(key(tx,ty)):null;
-  if(!(o&&(o.type==="site"||o.type==="vill")))villageCardClose();
+  if(!(o&&(o.type==="site"||o.type==="vill"||o.type==="boat")))villageCardClose();
 }
 /* anything that covers the world closes it */
 function vcCovered(){
@@ -722,7 +744,7 @@ function vcCovered(){
 }
 function villageCardLive(){
   if(!villageCardIsOpen())return;
-  if(vcCovered()||!villageIsOpen()||vcI>=VILLAGE.length){villageCardClose();return;}
+  if(vcCovered()||!villageIsOpen()||!vilAt(vcI)){villageCardClose();return;}
   vcRender(false);
 }
 /* a press anywhere outside it that is not the world (the tab bar, the top
@@ -743,7 +765,6 @@ document.addEventListener("keydown",e=>{
    site shows what it will become, faintly, behind its scaffold, and a bar
    under it fills as the robots deliver. */
 function villageDraw(o,x,y,t,es,bare){
-  const cx=(x+.5)*TILE;
   if(o.type==="vill"){
     const s=VILLAGE_BY[o.id]; if(!s)return;
     standPic(s.em,"vill",x,y,bare);
@@ -751,12 +772,17 @@ function villageDraw(o,x,y,t,es,bare){
     return;
   }
   const st=villageCur(); if(!st)return;
+  if(villageCount()>=VILLAGE.length){isleDraw(o,x,y,t,bare);return;}
   ctx.globalAlpha=.3;
   standPic(st.em,"vill",x,y,true);
   ctx.globalAlpha=1;
   standPic("🏗️","site",x,y,bare);
-  const pr=villageProg(st), f=pr[1]?pr[0]/pr[1]:0;
-  const bw=TILE*.84, bx=cx-bw/2, by=(y+1)*TILE-4;
+  villageBar(x,y);
+}
+/* the bar under what is being filled: how much of it is there */
+function villageBar(x,y){
+  const pr=villageProg(villageCur()), f=pr[1]?pr[0]/pr[1]:0;
+  const bw=TILE*.84, bx=(x+.5)*TILE-bw/2, by=(y+1)*TILE-4;
   ctx.fillStyle="rgba(20,14,45,.6)";rr(ctx,bx-1,by-1,bw+2,7,3.5);ctx.fill();
   ctx.fillStyle="#ffd66b";rr(ctx,bx,by,Math.max(4,bw*f),5,2.5);ctx.fill();
 }
@@ -798,6 +824,7 @@ function villageTick(){
   }
   if(vFor!==player){vFor=player;villageSync();}
   else if(villageCur()&&villageSiteKey()<0)villageSync();
+  if(v.n>=VILLAGE.length)isleTick();
   villageCheck();
   villageLive(false);
   villageCardLive();

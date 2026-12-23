@@ -2066,7 +2066,7 @@ function packEnter(pack,i){
   stage.id="pack_"+pack.id+"_"+i; // per-level program storage
   mgEnter(stage);
   mgState.packCtx={packId:pack.id,i,total:pack.stages.length,name:pack.name,em:pack.em,stages:pack.stages,
-    community:pack.community||null,coins:pack.coins||0,xp:pack.xp||0};
+    community:pack.community||null,isle:pack.isle==null?null:pack.isle,coins:pack.coins||0,xp:pack.xp||0};
   mgState.proj.name=pack.name+" — Level "+(i+1)+"/"+pack.stages.length;
   $("mgTitle").textContent=(pack.em||"🎬")+" "+mgState.proj.name;
   /* ⭐ what this level's stars ask for (stars.js). mgEnter already fitted
@@ -2087,7 +2087,7 @@ function packStageSolved(){
       stars+'<span>Next</span> <b>'+esc((nx.em?nx.em+" ":"")+(nx.name||""))+'</b>',"Next level ▶",
       {alt:"Not now",onClose:why=>{
         if(why!=="cta"||mgState!==st)return;
-        const go=()=>packEnter({id:c.packId,name:c.name,em:c.em,stages:c.stages,community:c.community,coins:c.coins,xp:c.xp},next);
+        const go=()=>packEnter({id:c.packId,name:c.name,em:c.em,stages:c.stages,community:c.community,isle:c.isle,coins:c.coins,xp:c.xp},next);
         /* ⚡ the next chapter level is a new level like any other (power.js);
            a community pack was paid for once, at its row, and your own are yours */
         const chap=typeof puzzlePack==="function"&&puzzlePack(c.packId);
@@ -2106,6 +2106,7 @@ function packStageSolved(){
       if(c.xp)addXP(c.xp);
       qProg("proj");updateHud();saveNow();
     }
+    if(c.isle!=null&&typeof isleWon==="function"&&isleWon(c,stars,earned))return;   // ⛵ an island's last stop (isles.js)
     mgWinCard(c.em||"🎬","CHAPTER COMPLETE!",c.name,
       stars+(earned?"+"+earned+" 🪙 +"+c.xp+" ⭐ — ":"")+"You cleared all "+c.total+" levels! 🎉","Awesome! 🎉",
       {onClose:mgLeaveAfter(mgState)});
@@ -3309,7 +3310,7 @@ function mgLookDraw(g,cell,T,wear,CW){
     g.fillStyle="#fff";rr(g,bx,by,bw,bh,bh/2);g.fill();
     const tx=Math.max(bx+bh/2,Math.min(bx+bw-bh/2,cx));
     g.beginPath();g.moveTo(tx-4,by+bh-1);g.lineTo(tx+4,by+bh-1);g.lineTo(tx,by+bh+5);g.closePath();g.fill();
-    g.fillStyle="#241b45";g.fillText(said.txt,bx+bw/2,by+bh/2+1);
+    g.fillStyle="#241b45";g.direction=sayDir(said.txt);g.fillText(said.txt,bx+bw/2,by+bh/2+1);g.direction="ltr";
     g.textBaseline="alphabetic";
   }
   return true;

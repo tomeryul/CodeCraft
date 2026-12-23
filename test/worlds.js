@@ -483,7 +483,9 @@ const ups = p => p.net.log.filter(l => l.m === 'POST' && l.p === '/rest/v1/saves
   await hide(q, false); await ready(q); await play(q);
   await p.evaluate(() => { touchedAt = Date.now() - 60000; });
   await q.evaluate(() => { touchedAt = Date.now(); saveAway = false; coins = 98654321; saveNow(); }); await wait(300);
-  await p.evaluate(() => saveAuto()); await until(p, () => !started, null, 4000);
+  /* its own autosave may have seen it first, and then the page is already on
+     its way back to ▶ Play with none of its scripts there */
+  await p.evaluate(() => { if (typeof saveAuto === 'function') saveAuto(); }).catch(() => {}); await ready(p);
   x = await p.evaluate(k => ({ started, there: JSON.parse(localStorage.getItem(k)).coins }), SAVE);
   ck('of two windows side by side the one nobody touches stops', x.started === false && x.there === 98654321, x);
   await p.close();

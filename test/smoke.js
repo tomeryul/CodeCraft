@@ -1074,7 +1074,9 @@ async function ev(expr) {
     const p=pathTo(r,r.x+2,r.y);
     out.pathRoutesAround=!!p&&!p.some(s=>s.x===r.x+1&&s.y===r.y);
     // every solid piece is a real building material, every walkable one is ground/flat
-    out.solidIds=DECOR.filter(d=>d.solid).map(d=>d.id).length;
+    out.solidIds=DECOR.filter(d=>d.solid&&!d.gift).map(d=>d.id).length;
+    // ...and a souvenir from an island (isles.js) stands on its tile like a building
+    out.giftsSolid=DECOR.filter(d=>d.gift).length>0&&DECOR.filter(d=>d.gift).every(d=>d.solid);
     out.costClean=DECOR.every(d=>!('solid' in d.cost));
     objects=new Map();
     return JSON.stringify(out);
@@ -1084,7 +1086,7 @@ async function ev(expr) {
     SO.wallBlocks === true && SO.stayedPut === true, solid);
   check("...and 'blocked 🚧' senses it, so programs can route around", SO.wallSensed === true && SO.pathRoutesAround === true, solid);
   check("paths, floors and doorways stay walkable", SO.pathWalkable === true && SO.doorWalkable === true, solid);
-  check("the solid flag lives beside cost, not inside it", SO.costClean === true && SO.solidIds === 20, solid);
+  check("the solid flag lives beside cost, not inside it", SO.costClean === true && SO.solidIds === 20 && SO.giftsSolid === true, solid);
 
   console.log("▶ ❗ is / is not: negating a sensor");
   /* Half of what a program wants to say is negative — "keep going while the

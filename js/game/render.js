@@ -1,6 +1,8 @@
 "use strict";
 /* ---------------- sprites ---------------- */
 const spriteCache=new Map();
+/* Hebrew on a canvas: told nothing, it puts the "!" of a sentence at the wrong end */
+const sayDir=txt=>/[\u0590-\u05ff]/.test(txt)?"rtl":"ltr";
 function sprite(ch,size){
   const s=Math.round(size), k=ch+"@"+s;
   let c=spriteCache.get(k);
@@ -49,12 +51,12 @@ function treeKind(x,y){
   return n;
 }
 /* the long shade of whatever has a picture: [picture, width, height, feet] */
-const CAST={tree:1,sprout:.7,rock:1,iron:1,crystal:.7,home:1,market:1,chest:.9,gift:.7,flower:.5,site:.9,vill:1};
+const CAST={tree:1,sprout:.7,rock:1,iron:1,crystal:.7,home:1,market:1,chest:.9,gift:.7,flower:.5,site:.9,vill:1,souv:.9};
 /* how wide each is drawn and where its feet are, in tiles. A house is
    bigger than a robot; it stands on its own tile and rises over the one
    behind, like a tree. */
 const STAND={tree:[.9,.87],rock:[1,.86],iron:[1.02,.86],crystal:[1.04,.86],home:[1.46,.95],market:[1.36,.95],chest:[1,.87],
-  gift:[.86,.84],flower:[.84,.86],site:[1.24,.92],vill:[1.5,.95]};
+  gift:[.86,.84],flower:[.84,.86],site:[1.24,.92],vill:[1.5,.95],boat:[1.34,.86],souv:[1.12,.93]};
 const FEET=.9;                 // in every square picture the ground is this far down it
 const standOf=type=>STAND[type]||[.88,.86];
 const casts=new Map();
@@ -75,6 +77,17 @@ function standPic(ch,type,x,y,bare){
   if(!bare)castShade(CC_SPRITES.name(ch),w,w,FEET,fx,fy,CAST[type]||.6);
   ctx.drawImage(sp,fx-sp.lw/2,fy-w*(FEET-.5)-sp.lw/2,sp.lw,sp.lw);
 }
+/* the same by the picture's own name, for what has no emoji of its own: the
+   harbour, the boat and the souvenirs (isles.js). A tall one is 4/3 as high. */
+const named=new Map();
+function standName(n,type,x,y,bare){
+  const [wt,ft]=standOf(type), w=wt*TILE, k=n+"@"+type; let c=named.get(k);
+  if(c===undefined)named.set(k,c=CC_SPRITES.tall(n,w));
+  if(!c)return;
+  const foot=c.lh>w*1.1?60/64:FEET, fx=(x+.5)*TILE, fy=(y+ft)*TILE;
+  if(!bare)castShade(n,w,c.lh,foot,fx,fy,CAST[type]||.6);
+  ctx.drawImage(c,fx-w/2,fy-c.lh*foot,w,c.lh);
+}
 const talls=new Map();
 function tallPic(n){let c=talls.get(n);if(!c)talls.set(n,c=CC_SPRITES.tall(n,TREE_W));return c;}
 /* a grown tree, with the wind in it: it sways from its foot */
@@ -93,7 +106,10 @@ function treePic(x,y,t,bare){
    reaches, in tiles, and how strong */
 const LIT={home:[[-.21,.3,.5,.5],[.2,.3,.5,.5],[0,.16,.45,.25]],market:[[-.12,.32,.75,.6],[.24,.26,.4,.35]],
   vcamp:[[0,.2,.9,.9]],vsawmill:[[0,.28,.7,.7]],vcharger:[[0,.45,.9,.9,"120,230,255"]],vforge:[[0,.2,.95,1,"255,150,70"]],
-  vfactory:[[-.14,.24,.7,.8],[.18,.24,.7,.8]],vhall:[[-.2,.26,.55,.8],[.2,.26,.55,.8],[0,.6,.5,.7]]};
+  vfactory:[[-.14,.24,.7,.8],[.18,.24,.7,.8]],vhall:[[-.2,.26,.55,.8],[.2,.26,.55,.8],[0,.6,.5,.7]],
+  /* the harbour and the souvenirs (isles.js) */
+  vharbour:[[-.08,.33,.7,.8]],g_wind:[[0,.42,.5,.7]],g_forest:[[.08,.5,.6,.8]],g_fog:[[0,.92,1.5,1],[0,.36,.4,.6]],
+  g_build:[[0,.74,.45,.7],[-.3,.55,.45,.7],[.3,.55,.45,.7]],g_gem:[[0,.8,1.1,.6,"120,230,255"]],g_portal:[[0,.6,1,.7,"120,180,255"]]};
 const SMOKES={home:[.2,.84],vforge:[.2,.86],vfactory:[.26,.86]};
 function lightUp(n,type,x,y){
   if(!window.CC_AIR)return;
@@ -381,12 +397,14 @@ function draw(t){
   function drawObj(o,x,y,bare){
     // the Robot Village: its build site and its buildings (village.js)
     if(o.type==="site"||o.type==="vill"){if(typeof villageDraw==="function")villageDraw(o,x,y,t,es,bare);return;}
+    if(o.type==="boat"){if(typeof isleDraw==="function")isleDraw(o,x,y,t,bare);return;}
     if(o.type==="tree"&&o.stage>=2){treePic(x,y,t,bare);return;}
     let ch=null,sz=es;
     if(o.type==="tree")ch=o.stage===0?"🌱":"🌿";
     else if(o.type==="item"){ch=RES[o.item].em;sz=es*.6;}
     else if(o.type==="proj"){ch=o.em;sz=es*1.2;}
     else if(o.type==="decor"){ // player-placed build-mode piece
+      if(DECOR_BY[o.deco]&&DECOR_BY[o.deco].gift){isleGiftDraw(o,x,y,t,bare);return;}   // a souvenir (isles.js)
       if(window.CC_DECOR){
         const ly=CC_DECOR.layer(o.deco);
         if(ly==="ground"||ly==="roof")return;       // handled in their own passes
@@ -434,7 +452,8 @@ function draw(t){
     const fy=Math.round(r.ry)+1;if(fy>=H)return;
     for(let x=Math.floor(r.rx);x<=Math.ceil(r.rx);x++){
       const o=x>=0&&x<W?objects.get(key(x,fy)):null;
-      if(!o||!(o.type==="home"||o.type==="market"||o.type==="vill"||(o.type==="tree"&&o.stage>=2)))continue;
+      if(!o||!(o.type==="home"||o.type==="market"||o.type==="vill"||(o.type==="tree"&&o.stage>=2)||
+         (o.type==="decor"&&DECOR_BY[o.deco]&&DECOR_BY[o.deco].gift)||(o.type==="site"&&typeof isleHarbour==="function"&&isleHarbour())))continue;
       const L=liftOf(x,fy);if(L)ctx.translate(0,-L);
       drawObj(o,x,fy,true);
       if(L)ctx.translate(0,L);
@@ -545,7 +564,7 @@ function draw(t){
         ctx.fillStyle="#fff";
         rr(ctx,bx,by,sw2+16,20,9);ctx.fill();
         ctx.beginPath();ctx.moveTo(cx-4,by+19);ctx.lineTo(cx+5,by+19);ctx.lineTo(cx,by+26);ctx.closePath();ctx.fill();
-        ctx.fillStyle="#241b45";ctx.fillText(r.say.txt,cx,by+14);
+        ctx.fillStyle="#241b45";ctx.direction=sayDir(r.say.txt);ctx.fillText(r.say.txt,cx,by+14);ctx.direction="ltr";
       }
     }
     /* 💢 says "stuck" after the fact; while a bump, a teeter or a bag that

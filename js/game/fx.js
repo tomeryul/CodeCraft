@@ -98,6 +98,7 @@ const HELD=[];
 let heldT=0;
 function calmNow(){
   if(typeof mgState!=="undefined"&&mgState)return false;            // in a level
+  if(typeof buildMode!=="undefined"&&buildMode)return false;        // a piece in the hand (build.js)
   if(document.querySelector("#oops,.sheet.open,#shopWrap.open,#agegate.open,#ccCele,#pwDlg,#shareCard"))return false;
   const sp=$("splash"); if(sp&&!sp.classList.contains("hide"))return false;
   return true;
@@ -130,9 +131,9 @@ function newsLeave(){ document.querySelectorAll("#toasts .toast.news").forEach(t
 /* After the surface that just closed has finished leaving. Scheduled once,
    not restarted: confetti adds and removes nodes for seconds, and a timer
    pushed back on every one of them never fired. */
-function heldSoon(){
+function heldSoon(ms){
   if(heldT)return;
-  heldT=setTimeout(()=>{heldT=0;heldFlush();},700);
+  heldT=setTimeout(()=>{heldT=0;heldFlush();},ms||700);
 }
 function heldFlush(){
   if(!HELD.length||!calmNow())return;

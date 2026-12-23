@@ -237,7 +237,7 @@ CC_ERR.booted=true;
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0
    &&!(typeof isNative==="function"&&isNative())){
   navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>{
-    const check=()=>{ try{ reg.update(); }catch(e){} };
+    const check=()=>{ try{ reg.update().catch(()=>{}); }catch(e){} };   // offline is no news
     check();
     document.addEventListener("visibilitychange",()=>{ if(!document.hidden)check(); });
     window.addEventListener("focus",check);

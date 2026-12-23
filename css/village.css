@@ -159,6 +159,24 @@ body:has(#vilCard.open) #coach{visibility:hidden;}
 /* the one gold thing on the card: sending what the bank already holds */
 .vc-btn.main{color:var(--accent-text);background:var(--accent2);border-color:transparent;}
 .vc-how{font-size:var(--fs-xs);font-weight:var(--fw-medium);color:var(--ink2);line-height:1.4;}
+/* 🎒 why nothing comes, first on the card: a bag the site has no use for, the
+   two blocks that put it right and the button that writes them (fullbag.js).
+   No box of its own: a hairline under it. */
+.fb-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:0 0 12px;border-bottom:1px solid var(--hair);}
+.fb-row:last-child{padding-bottom:0;border-bottom:0;}   /* nothing under it to be parted from */
+.fb-row .vil-hd{flex:1;}
+.fb-em{flex:0 0 auto;display:inline-flex;}
+.fb-em .ui-emoji{width:30px;height:30px;}
+.fb-do{flex:0 0 100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;}
+html.he .fb-do{direction:rtl;}              /* the two blocks are read in the order they run */
+.fb-bl{display:inline-flex;flex-wrap:wrap;gap:6px;}
+.fb-b{display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 9px;box-sizing:border-box;border-radius:var(--r-ctl);
+  background:var(--c-basic);border-bottom:3px solid var(--c-basic-d);color:#fff;
+  font-size:var(--fs-sm);font-weight:var(--fw-bold);line-height:1;white-space:nowrap;}
+.fb-b .ui-emoji{width:16px;height:16px;}
+.fb-b > span{display:inline-flex;align-items:center;}
+.fb-go{min-height:44px;padding:0 18px;border-radius:999px;font-family:inherit;font-size:var(--fs-sm);}
+.fb-go:active{transform:scale(.96);}
 @media (prefers-reduced-motion:reduce){
   #vilCard,#vilCard.open{transform:none;}
 }
