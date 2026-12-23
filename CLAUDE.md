@@ -790,7 +790,10 @@ level hands out a variable, `wedLvVars`), and a new If on a board asks
 row of faces (`wedChips`, drawn once by `drawStill` and cached), ▶▶ ALL
 runs or stops every robot with a program, and the map rings where the
 Walk To being edited goes (`wedAimDraw` under the robots, `wedAimLabel`
-over them, only on the Blocks tab and not while running).
+over them, only on the Blocks tab and not while running). Its header is 88
+tall and a page's 71, because a face has a name under it: in 71 the faces
+stood 3px under the sheet's grip ("really crammed", v291). The plates and the
+three buttons are one line, ten clear pixels under the grip at the least.
 
 **In Hebrew the world's program reads right to left** (`direction:rtl` on
 `#programEl`, world only, v247): a block is a sentence, the way a rule is,
@@ -1634,6 +1637,17 @@ A Rest of n is `n*REST_TICKS` ticks and its clip is exactly that long
 (`r.anim.ms`; it was one tick under a 1.4s clip, so the robot walked off
 asleep), and a clip of standing work (`STAND_CLIPS`, `render.js`) ends
 the moment the robot sets off walking; only a kept moment rides a walk.
+
+**The map says what came in, never what is being done** (v291, the owner: "I
+can see that from the robot's animation"). A dark badge with the tool stood
+over the robot's head and the tool again over the tree it swung at; both are
+gone, and a swing that gave nothing yet is only the chips and the knock. What
+came in is a number and the game's own drawing of it, `addPop(x,y,"+1 🪵")`:
+pieces with a space between them, each one with art drawn as art (`popBits`,
+render.js), a resource as big as it lies on the ground. No words: they had no
+Hebrew there. `sprite()` takes a picture from `CC_SPRITES`, then from the
+pages' icons (`CC_ICONS`, ui-icons.js), so nothing on the map is the phone's
+emoji font; `test/robot-life.js` listens to every `fillText`.
 
 **🚶 Walk To searches the whole map, on foot** (`walkNearest`,
 `interpreter.js`): one breadth-first walk out from the robot over what IT

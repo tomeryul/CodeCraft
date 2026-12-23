@@ -279,8 +279,23 @@ async function boot(b, lang) {
     out.add = !!document.querySelector('#robotChips .rchip.face.add');
     faces[2].click(); await w(200);
     out.sel = selRobot;
+    /* the sheet's grip has clear air round it (v291): the faces stood 3px
+       under it, level with the green lights, while every page has 10 */
+    const ed = $('editor').getBoundingClientRect(), hd = document.querySelector('#editor .v5-head'), g = getComputedStyle(hd, '::before');
+    const gripEnd = hd.getBoundingClientRect().top + parseFloat(g.top) + parseFloat(g.height);
+    const top = e => e.getBoundingClientRect().top, vis = [...hd.querySelectorAll('.iconbtn')].filter(e => e.offsetParent);
+    const plates = [...document.querySelectorAll('#robotChips .rchip.face:not(.add) .rf')];
+    out.air = { grip: g.width, clear: Math.round(Math.min(...vis.map(top), ...plates.map(top)) - gripEnd),
+      level: plates.concat(vis).every(e => Math.abs(top(e) - top(vis[0])) < 1.1),
+      names: Math.round(hd.getBoundingClientRect().bottom - Math.max(...[...document.querySelectorAll('#robotChips .rn')].map(e => e.getBoundingClientRect().bottom))) };
     out.selFace = document.querySelectorAll('#robotChips .rchip.face.sel').length === 1 &&
       document.querySelectorAll('#robotChips .rchip.face')[2].classList.contains('sel');
+    /* the one being programmed is in the row's sight, whichever it is */
+    const row2 = $('robotChips'); row2.style.maxWidth = '120px'; out.inSight = [];
+    for (let i = 0; i < 4; i++) { selRobot = i; updateChips();
+      const a = row2.getBoundingClientRect(), s = row2.querySelector('.sel').getBoundingClientRect();
+      out.inSight.push(s.left >= a.left - 1 && s.right <= a.right + 1); }
+    row2.style.maxWidth = '';
     selRobot = 0; updateChips(); renderProgram();
     // ALL: three robots with programs, one without
     robots.forEach((r, i) => { r.program = i < 3 ? [{ t: 'forever', uid: 7000 + i, body: [{ t: 'rest', n: 2, uid: 7100 + i }] }] : []; stopRobot(r); });
@@ -302,6 +317,8 @@ async function boot(b, lang) {
   });
   ck('four robots are four faces, each drawn by the rig', F.n === 4 && F.drawn && F.add, F);
   ck('all four faces fit the row on a phone (two name chips used to)', F.fit, F);
+  ck('nothing stands close under the grip, and the faces and the buttons are one line', F.air.grip === '36px' && F.air.clear >= 10 && F.air.level && F.air.names >= 6, F.air);
+  ck('the robot being programmed is always in sight in a row that scrolls', F.inSight.every(Boolean), F.inSight);
   ck('a tap on a face programs that robot', F.sel === 2 && F.selFace, F);
   ck('▶▶ ALL shows with two robots or more', F.shown && F.label === 'Run every robot', F);
   ck('…runs every robot that has a program, and lights their faces', F.running === 'true,true,true,false' &&

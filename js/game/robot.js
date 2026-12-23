@@ -140,7 +140,7 @@ function hitNode(r,a,k,o){
   r.again=o.hp>0;                       // still standing: the same block swings again (tickRobot)
   const tree=o.type==="tree";
   const hit=()=>{r.pop=1;burst(a.x,a.y,tree?"leaf":o.type==="crystal"?"sparkle":"stone");sfxIf(r,tree?"chop":o.type==="crystal"?"gem":"mine");};
-  if(o.hp>0){atContact(r,()=>{hit();addPop(a.x,a.y,tree?"🪓":"⛏️");});return;}
+  if(o.hp>0){atContact(r,hit);return;}      // the chips and the knock say it: no picture of the tool
   const got=NODE_YIELD[o.type];
   r.fell={k,n:(NODE_HP[o.type]||1)-1};
   objects.delete(k);
@@ -153,8 +153,7 @@ function hitNode(r,a,k,o){
   const lucky=bagCount(r)<r.cap&&Math.random()<skills[sk].lvl*.06;
   if(lucky){r.inv[got]++;totals.collected++;}
   nodeGhost(k,o,atContact(r,()=>{
-    hit();addPop(a.x,a.y,"+1 "+RES[got].em);
-    if(lucky)addPop(a.x,a.y,"✨ +1 "+RES[got].em);
+    hit();addPop(a.x,a.y,(lucky?"✨ +2 ":"+1 ")+RES[got].em);
     /* the last swing: down it comes, and into the bag */
     if(o.type!=="crystal")sfxIf(r,tree?"fell":"crumble",{at:.05});
     sfxIf(r,"get",{n:bagCount(r)-1,at:tree?.62:.4});

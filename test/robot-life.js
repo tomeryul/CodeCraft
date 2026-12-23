@@ -257,13 +257,14 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     const o={}, sleep=ms=>new Promise(f=>setTimeout(f,ms));
     at(20,20,1);
     objects.set(key(21,20),{type:'tree',stage:2,hp:2});
-    pops.length=0; const p0=0;
+    pops.length=0; parts.length=0;
     doAction(r,{t:'chop'});
     const due=contactIn(r);
     o.due=Math.round(due);
-    o.notYet=pops.length===p0;
+    o.notYet=parts.length===0&&!r.pop;
     await sleep(due+80);
-    o.landed=pops.length>p0;
+    o.landed=parts.length>0;
+    o.quiet=pops.length===0;                             // a swing that gave nothing yet says nothing
     /* the last hit: off the map at once, still drawn until the axe lands */
     await sleep(700);
     pops.length=0; const p1=0, wood=r.inv.wood;
@@ -286,11 +287,64 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     return JSON.stringify(o); })()`).then(JSON.parse);
   ck('the chips and the sound of a chop wait for the axe (' + C.due + 'ms)', C.notYet && C.due > 100, C);
   ck('...and come when it lands', C.landed, C);
+  ck('...with no picture of the axe over the tree', C.quiet, C);
   ck('the contact is the clip\'s own hit', C.atHit, C);
   ck('the felled tree is in the bag at once, and still drawn until the axe lands', C.taken && C.ghost && C.noPopYet, C);
   ck('...then fades', C.ghostGone, C);
   ck('inside a night nothing waits', C.nightNow, C);
   ck('a log put down appears when the hands let go', C.dropHidden, C);
+
+  /* v291, the owner's phone: a log came up as an emoji, the axe stood in a
+     badge over the robot's head and again over the tree it was swinging at */
+  console.log('▶ what is gathered is the game\'s own drawing, and what it does is only seen');
+  const ART = await pg.evaluate(`(async()=>{ ${field}
+    const o={said:[],emoji:[],tools:[],blank:[],drawn:{}}, sleep=ms=>new Promise(f=>setTimeout(f,ms));
+    const E=/\\p{Extended_Pictographic}/u, P=CanvasRenderingContext2D.prototype, keep={f:P.fillText,s:P.strokeText,sprite};
+    P.fillText=function(s,...a){if(E.test(String(s)))o.emoji.push(String(s));return keep.f.call(this,s,...a);};
+    P.strokeText=function(s,...a){if(E.test(String(s)))o.emoji.push(String(s));return keep.s.call(this,s,...a);};
+    const TOOL=/🪓|⛏|🪣|✋|⤵|🔨|✊/u;
+    window.sprite=function(ch,z){if(TOOL.test(ch))o.tools.push(ch);const c=keep.sprite(ch,z);if(z===POP_RES||z===POP_IC)o.drawn[ch]=c;return c;};
+    const k=key(21,20), put=v=>()=>objects.set(k,v), bag=(res,n)=>()=>{r.inv[res]=n;};
+    const acts=[
+      ['a swing',{t:'chop'},put({type:'tree',stage:2,hp:3}),0],
+      ['wood',{t:'chop'},put({type:'tree',stage:2,hp:1}),1],
+      ['stone',{t:'mine'},put({type:'rock',hp:1}),1],
+      ['iron',{t:'mine'},put({type:'iron',hp:1}),1],
+      ['crystal',{t:'mine'},put({type:'crystal',hp:1}),1],
+      ['a log on the grass',{t:'collect'},put({type:'item',item:'wood',n:3}),1],
+      ['a gift',{t:'collect'},put({type:'gift'}),1],
+      ['water',{t:'scoop'},()=>{terrain[k]=T_WATER;},1],
+      ['the bank',{t:'drop'},()=>{objects.set(k,{type:'chest'});r.inv.wood=2;},1],
+      ['the bank from afar',{t:'bankAll'},bag('iron',2),1],
+      ['a sale',{t:'drop'},()=>{objects.set(k,{type:'market'});r.inv.wood=5;},1],
+      ['a call on the radio',{t:'broadcast',opt:'tree'},put({type:'tree',stage:2}),1],
+      ['planted from the bank',{t:'build',opt:'sapling'},()=>{stash.wood=3;},1],
+    ];
+    for(const [name,b,before,pop] of acts){
+      objects=new Map(); terrain[k]=T_GRASS; for(const q in r.inv)r.inv[q]=0;
+      at(20,20,1); r.energy=100; r.cap=20; r.anim=null; r.say=null; pops.length=0; fxDue.length=0;
+      before(); doAction(r,b); draw(performance.now());
+      await sleep(contactIn(r)+40); fxFlush(); draw(performance.now());
+      o.said.push([name,pops.map(p=>p.txt).join(' | ')]);
+      if((pops.length>0)!==!!pop)o.blank.push(name);
+      if(pops.length)await sleep(60),draw(performance.now());
+    }
+    await sleep(200);
+    /* a picture that is there: not an empty square waiting for its art */
+    o.empty=Object.keys(o.drawn).filter(ch=>{const c=o.drawn[ch],d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;
+      for(let i=3;i<d.length;i+=4)if(d[i]>40)n++;return n<c.width*c.height*.08;});
+    o.has=Object.keys(o.drawn).join(' '); delete o.drawn;
+    /* what the phone's font would have drawn is still not what sprite() gives */
+    o.art=['🪵','🪨','⛓️','💎','💧','🪙','🏦','📡','🔨','✨','🎁','📦','🏗️','🆘'].filter(c=>!CC_SPRITES.has(c)&&!CC_ICONS.has(c));
+    /* two said at once over one tile stand one over the other */
+    pops.length=0; addPop(5,5,'🏦 −1 🪵'); addPop(5,5,'✨ +1 🪵'); o.stack=pops.map(p=>p.up).join(); pops.length=0;
+    P.fillText=keep.f; P.strokeText=keep.s; window.sprite=keep.sprite;
+    return JSON.stringify(o); })()`).then(JSON.parse);
+  ck('no pop and nothing else on the map is written in the phone\'s emoji', ART.emoji.length === 0 && ART.art.length === 0, ART);
+  ck('no tool is drawn over a robot at work or over what it works on', ART.tools.length === 0, ART);
+  ck('each of them says what came in, and a swing that gave nothing is silent', ART.blank.length === 0, ART);
+  ck('every picture in a pop is really drawn (' + ART.has + ')', ART.empty.length === 0 && /🪵/.test(ART.has) && /💎/.test(ART.has) && /🏦/.test(ART.has), ART);
+  ck('two pops over one tile do not lie on each other', ART.stack === '0,1', ART);
 
   ck('no page errors', errs.length === 0, errs);
   await b.close();

@@ -313,7 +313,7 @@ function doAction(r,b){
       else objects.set(k,{type:"chest"});
       if(!r.blocked){
         r.energy-=bcost;r.tired=false;
-        if(fromBank>0)addPop(a.x,a.y,"🏦 from bank");
+        if(fromBank>0)addPop(a.x,a.y,"🏦 −"+fromBank+" "+RES[need[0]].em);
         atContact(r,()=>{sfxIf(r,b.opt==="sapling"?"leaf":"build");});r.pop=1;addXP(5);qProg("build",b.opt);skillXP("build",5);
         burst(a.x,a.y,b.opt==="sapling"?"leaf":"stone");
         if(Math.random()<skills.build.lvl*.05){
@@ -321,7 +321,7 @@ function doAction(r,b){
           if(b.opt==="sapling")r.inv.wood+=1;
           else if(b.opt==="bridge")r.inv.stone+=2;
           else r.inv.wood+=5;
-          addPop(a.x,a.y,"✨ free build!");
+          addPop(a.x,a.y,"✨ +"+need[1]+" "+RES[need[0]].em);
         }
       }
       break;}
@@ -463,7 +463,13 @@ function coinFlash(){
   c.classList.remove("flash");void c.offsetWidth;c.classList.add("flash");
 }
 const pops=[];
-function addPop(x,y,txt){pops.push({x,y,txt,t0:performance.now()});if(pops.length>40)pops.shift();}
+/* words and pictures with a space between them (popBits, render.js); two said
+   at once over one tile stand one above the other */
+function addPop(x,y,txt){
+  const t0=performance.now();
+  pops.push({x,y,txt,t0,up:pops.filter(p=>p.x===x&&p.y===y&&t0-p.t0<300).length});
+  if(pops.length>40)pops.shift();
+}
 /* world-space particles */
 const parts=[];
 const BURSTS={

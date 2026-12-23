@@ -241,6 +241,31 @@ function svgFor(ch){
   if(window.CC_SPRITES){const s=CC_SPRITES.svg(ch)||CC_SPRITES.svg(base)||CC_SPRITES.svg(base+VS);if(s)return s;}
   return null;
 }
+/* The same icons on a canvas. The world's own things are CC_SPRITES; what
+   only the pages used to draw (the 🏦, the 📡, a tool) came out on the map
+   in the phone's emoji font. sprite() in js/game/render.js asks here for
+   what CC_SPRITES does not have. A canvas has no currentColor: white. */
+const imgs={};
+function iconImg(ch){
+  if(!imgs[ch]){
+    const i=imgs[ch]=new Image();
+    i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgFor(ch)
+      .replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" ').replace(/currentColor/g,'#fff'));
+  }
+  return imgs[ch];
+}
+window.CC_ICONS={
+  has:ch=>{const b=String(ch).replace(/\uFE0F/g,'');return !!(ICONS[ch]||b&&(ICONS[b]||ICONS[b+VS]));},
+  /* the shape sprite() hands out: a square 1.3 of the size, the art in its middle */
+  canvas(ch,s){
+    if(!this.has(ch))return null;
+    const c=document.createElement('canvas'), R=3;
+    c.lw=Math.ceil(s*1.3);c.width=c.height=c.lw*R;
+    const i=iconImg(ch), off=(c.lw-s)/2*R, put=()=>c.getContext('2d').drawImage(i,off,off,s*R,s*R);
+    if(i.complete&&i.naturalWidth)put();else i.addEventListener('load',put,{once:true});
+    return c;
+  }
+};
 const SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,PRE:1,svg:1,SVG:1,CANVAS:1,INPUT:1};
 /* A <pre> or a field is code or the player's own text. walk() skips them
    on the way down, but a text node that ARRIVES inside one reaches
