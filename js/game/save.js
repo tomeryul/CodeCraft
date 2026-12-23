@@ -14,7 +14,8 @@ function buildSave(){
     robots:robots.map(r=>({x:r.x,y:r.y,dir:r.dir,kind:r.kind||"robo",name:r.name,color:r.color,inv:r.inv,cap:r.cap,speed:r.speed,energy:r.energy,program:packProg(r),vars:r.vars,hat:r.hat,outfit:r.outfit,shoes:r.shoes,
       py:typeof pyKept==="function"?pyKept(r):undefined,      // the Python as the player typed it, notes and all
       run:r.running?1:0})),                                    // 🌙 running when the game closed: it works the night (night.js)
-    objects:[...objects.entries()].map(([k2,o])=>{
+    /* the other five tiles of a big building are worked out from its own (town.js) */
+    objects:[...objects.entries()].filter(([,o])=>!o.p).map(([k2,o])=>{
       const c={...o};
       if(c.growAt!==undefined){c.growIn=Math.max(0,c.growAt-now);delete c.growAt;} // timers as ms-remaining
       if(c.type==="item"&&c.until!==undefined){c.goneIn=Math.max(0,c.until-now);delete c.until;}

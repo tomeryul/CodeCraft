@@ -166,13 +166,39 @@ async function walk(b, lang) {
   await pg.evaluate(() => { if (!R().running) startRobot(R()); for (let i = 0; i < 12 && !(villageState().got.wood > 0); i++) fast(5); }); await wait(200);
   const s7 = await strip(pg), g7 = await pg.evaluate(() => villageState().got);
   say('and the strip counts what was brought', g7.wood > 0 && /\/30/.test(s7), { s7, g7 });
-  await pg.evaluate(() => { for (let i = 0; i < 40 && !villageState().n; i++) fast(5); });
+  await pg.evaluate(() => { for (let i = 0; i < 40 && !villageState().ready; i++) fast(5); });
   const cd6 = await untilCard(pg, 5000);
-  say('until it stands, and that has a card where the player is looking', he ? /נבנה/.test(cd6) : /BUILT/i.test(cd6), cd6);
+  say('until everything is there, and that is said where the player is looking', he ? /הכול כאן/.test(cd6) : /EVERYTHING IS HERE/i.test(cd6), cd6);
 
-  if (he) say('not one English word on a strip or a card on the way', ![s0, c1, cd1, cd2, s5, cd3, o0.bar, cd4, cd5, s6, s7, cd6].some(eng),
-    [s0, c1, cd1, cd2, s5, cd3, o0.bar, cd4, cd5, s6, s7, cd6].filter(eng));
   const said = await pg.evaluate(() => __said.filter(s => /📣|💎|📈|🌙|📻/.test(s)));
+
+  /* ---- they put it off: the strip is the way to making it ---- */
+  await pg.evaluate(() => document.querySelector('#ccCele button').click()); await wait(700);
+  await pg.tap('#works .iconbtn.x'); await wait(700);
+  await pg.evaluate(() => $('codeBtn').click()); await wait(1100);
+  const s8 = await strip(pg), n8 = await next(pg);
+  say('put off, the strip is the way to it', n8 && n8.at === 'way' && n8.inView && n8.hit && (he ? /להכין/.test(s8) : /Make/.test(s8)), { s8, n8 });
+  await pg.touchscreen.tap(n8.x, n8.y); await wait(800);
+  /* a child who tries the answers from the left until one is right */
+  let made = '', tries = 0;
+  for (; tries < 60 && !(await pg.evaluate(() => townPlacing())); tries++) {
+    made += ' ' + await pg.evaluate(() => $('works').innerText.replace(/[\s]+/g, ' '));
+    if (await pg.locator('#wkGo').isVisible()) { await pg.tap('#wkGo'); await wait(450); continue; }
+    const left = await pg.evaluate(() => { const b = [...document.querySelectorAll('#wkAns button')], i = b.findIndex(x => x.getAttribute('aria-pressed') === 'true'); return (i + 1) % b.length; });
+    await pg.locator('#wkAns button').nth(left).tap(); await wait(450);
+  }
+  say('the building is made by trying: a wrong answer costs nothing', tries < 40 && await pg.evaluate(() => townPlacing()), tries);
+  const pl = await pg.evaluate(() => $('townCard').innerText.replace(/\s+/g, ' '));
+  await pg.tap('#tcGo');
+  const cd7 = await untilCard(pg, 6000);
+  say('one tap puts it down, it goes up, and that has a card', (he ? /נבנה/ : /BUILT/i).test(cd7) && await pg.evaluate(() => villageState().n === 1 && !!townFind('camp')), cd7);
+  await wait(700); await pg.tap('#ccCele button'); await wait(900);
+  const rm = await pg.evaluate(() => ({ id: roomIs(), txt: document.querySelector('#room') ? $('room').innerText.replace(/\s+/g, ' ') : '' }));
+  say('and its button goes inside', rm.id === 'camp', rm);
+  await pg.evaluate(() => roomClose()); await wait(600);
+
+  const all = [s0, c1, cd1, cd2, s5, cd3, o0.bar, cd4, cd5, s6, s7, cd6, s8, pl, cd7, rm.txt];
+  if (he) say('not one English word on a strip or a card on the way', !all.some(eng), all.filter(eng));
   say('and the market said nothing over any of it: no rush, no seam, no prices', said.length === 0, said);
   say('no page errors', errs.length === 0, errs.slice(0, 3));
   await pg.close();

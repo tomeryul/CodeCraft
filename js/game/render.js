@@ -105,12 +105,11 @@ function treePic(x,y,t,bare){
    its width from the middle and up from its feet; then how far the light
    reaches, in tiles, and how strong */
 const LIT={home:[[-.21,.3,.5,.5],[.2,.3,.5,.5],[0,.16,.45,.25]],market:[[-.12,.32,.75,.6],[.24,.26,.4,.35]],
-  vcamp:[[0,.2,.9,.9]],vsawmill:[[0,.28,.7,.7]],vcharger:[[0,.45,.9,.9,"120,230,255"]],vforge:[[0,.2,.95,1,"255,150,70"]],
-  vfactory:[[-.14,.24,.7,.8],[.18,.24,.7,.8]],vhall:[[-.2,.26,.55,.8],[.2,.26,.55,.8],[0,.6,.5,.7]],
+  /* the village's own buildings are lit in town-art.js */
   /* the harbour and the souvenirs (isles.js) */
   vharbour:[[-.08,.33,.7,.8]],g_wind:[[0,.42,.5,.7]],g_forest:[[.08,.5,.6,.8]],g_fog:[[0,.92,1.5,1],[0,.36,.4,.6]],
   g_build:[[0,.74,.45,.7],[-.3,.55,.45,.7],[.3,.55,.45,.7]],g_gem:[[0,.8,1.1,.6,"120,230,255"]],g_portal:[[0,.6,1,.7,"120,180,255"]]};
-const SMOKES={home:[.2,.84],vforge:[.2,.86],vfactory:[.26,.86]};
+const SMOKES={home:[.2,.84]};
 function lightUp(n,type,x,y){
   if(!window.CC_AIR)return;
   const L=liftOf(x,y), [wt,ft]=standOf(type), w=wt*TILE, fx=(x+.5)*TILE, fy=(y+ft)*TILE-L, S=CC_AIR.seen;
@@ -337,7 +336,10 @@ function draw(t){
   /* foam: two rings off every coast, following its curve (it was a straight
      white bar along the north and west side of each water tile) */
   CC_LAND.foam(ctx,cx0,cy0,cx1,cy1,t);
-  homeFence(x0,y0,x1,y1);
+  /* the line round the house is there until the village is: then the paths to
+     its doors say where home is (town.js) */
+  if(villageIsOpen()&&villageCount())townPathDraw();
+  else homeFence(x0,y0,x1,y1);
   /* What stands on the map, row by row from the back. A row's paths and
      floors, then what stands on it, then the lip of any terrace in the row
      in front that stands higher: its lifted top covers the bottom of this
@@ -345,11 +347,17 @@ function draw(t){
      painted over it (frontLip). */
   const es=TILE*.88;
   const tNow=performance.now();
+  /* a building of the village is drawn whole from one tile, and reaches three
+     rows up from it and nearly two tiles to each side (town.js): the ones whose
+     own tile is just out of view are drawn all the same */
+  const town=townMains().filter(m=>m.x>=x0-2&&m.x<=x1+2&&m.y>=y0&&m.y<=y1+3&&!(m.x>=x0&&m.x<=x1&&m.y<=y1));
   for(let y=y0;y<=y1;y++){
     for(let x=x0;x<=x1;x++)groundDecor(x,y);
     for(let x=x0;x<=x1;x++)standing(x,y);
+    for(const m of town)if(m.y===y)standing(m.x,y);
     frontLip(y,x0,x1);
   }
+  for(const m of town)if(m.y>y1)standing(m.x,m.y);
   // player-built ground layer (paths / wooden floors) — under what stands
   function groundDecor(x,y){
     const o=objects.get(key(x,y));
@@ -473,12 +481,28 @@ function draw(t){
     const fy=Math.round(r.ry)+1;if(fy>=H)return;
     for(let x=Math.floor(r.rx);x<=Math.ceil(r.rx);x++){
       const o=x>=0&&x<W?objects.get(key(x,fy)):null;
-      if(!o||!(o.type==="home"||o.type==="market"||o.type==="vill"||(o.type==="tree"&&o.stage>=2)||
+      if(!o||!(o.type==="home"||o.type==="market"||(o.type==="tree"&&o.stage>=2)||
          (o.type==="decor"&&DECOR_BY[o.deco]&&DECOR_BY[o.deco].gift)||(o.type==="site"&&typeof isleHarbour==="function"&&isleHarbour())))continue;
       const L=liftOf(x,fy);if(L)ctx.translate(0,-L);
       drawObj(o,x,fy,true);
       if(L)ctx.translate(0,L);
     }
+  }
+  /* The same for a building of the village, which is three tiles tall: what
+     stands in the two rows behind it is behind it. Only the piece of it over
+     whoever stands there is put back, a box round (cx, feet), so nothing in
+     front of the building is painted over. True when there was one. */
+  function townFront(rx,ry,cx,feet,tall){
+    let hid=false;
+    for(const m of townMains()){
+      const back=m.y-1-Math.round(ry);                 // rows from its back row
+      if(back<1||back>2||Math.abs(m.x-rx)>2.3)continue;
+      const L=liftOf(m.x,m.y);
+      ctx.save();ctx.beginPath();ctx.rect(cx-TILE*.8,feet-tall,TILE*1.6,tall+TILE*.25);ctx.clip();
+      ctx.translate(0,-L);drawObj(m.o,m.x,m.y,true);ctx.restore();
+      hid=true;
+    }
+    return hid;
   }
   // roof layer — drawn above walls so buildings read as solid structures
   if(window.CC_DECOR)for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
@@ -492,6 +516,7 @@ function draw(t){
   drawTeamLayer(t,x0,y0,x1,y1);
   /* where the 🚶 Walk To being edited goes (world-editor.js) */
   if(typeof wedAimDraw==="function")wedAimDraw(t);
+  townAimDraw(t);                          // a building being given its place (town.js)
   // animals
   for(const a of animals){
     a.rx=lerp(a.rx,a.x,.08);a.ry=lerp(a.ry,a.y,.08);
@@ -499,6 +524,7 @@ function draw(t){
     const La=liftAt(a.rx,a.ry);
     ctx.drawImage(sp,(a.rx+.5)*TILE-sp.lw/2,(a.ry+.5)*TILE-La-sp.lw/2-Math.abs(Math.sin(t/300+a.x))*3,sp.lw,sp.lw);
     frontLip(Math.round(a.ry),Math.floor(a.rx+.1),Math.floor(a.rx+.9),La,true);
+    townFront(a.rx,a.ry,(a.rx+.5)*TILE,(a.ry+.9)*TILE-La,TILE*.9);
   }
   // robots
   /* nearer the camera (further down the map) is drawn later, so in front;
@@ -557,6 +583,11 @@ function draw(t){
       ctx.restore();
     }
     tallFront(r);
+    /* and behind a building it shows through it, as faintly as through a cliff */
+    if(townFront(r.rx,r.ry,cx,gy,gy-hy0+6)){
+      ctx.save();ctx.globalAlpha=LIP_GHOST;look.noShadow=true;
+      B.draw(ctx,P,cx+B.st.nx,gy+B.st.ny,rs,look);ctx.restore();
+    }
     /* what floats over the head — the name, a speech bubble, a badge — rides
        up with a jump, or the jump hides behind its own name tag */
     const hy=hy0-Math.max(0,P.lift||0)*rs;

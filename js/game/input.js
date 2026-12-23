@@ -100,6 +100,7 @@ function handleTap(sx,sy){
   const [tx,ty,wx,wy]=screenTile(sx,sy);
   if(typeof villageCardAway==="function")villageCardAway(tx,ty);   // the build card: any tap but its own building closes it
   if(!inB(tx,ty)){closeObjMenu();return;}
+  if(typeof townTap==="function"&&townTap(tx,ty))return;           // a building is being given its place (town.js)
   if(buildMode){buildTap(tx,ty);return;} // manual build mode owns taps (place/remove decor)
   // relocating a build: second tap drops it on an empty walkable tile
   if(movingObj){

@@ -26,9 +26,10 @@
    six), and a robot carrying to a build site stops when the site has all
    it needs — the trap a child should see and fix.
 
-   The building on a site that got everything stands the next morning
-   (village.js villageDue), so one building a day, and the report shows
-   the ones that went up overnight.
+   A site that got everything in the night is the player's in the morning:
+   the report says so and is the way to the making of the building
+   (village.js villageMake). What goes up by itself is the harbour, and the
+   boat that sails (isles.js).
    ===================================================================== */
 
 const NIGHT_H0=6;                         // the night's hours at the start
@@ -395,7 +396,8 @@ function nightReport(el){
     c.appendChild(m);
     w.appendChild(c);
   }
-  /* a site that filled after dawn: it goes up the next night */
+  /* a site that has everything: the building is made by the player, now or
+     from the hour a new one can be (village.js villageCanMake) */
   const rs=R.ready&&typeof VILLAGE_BY!=="undefined"&&VILLAGE_BY[R.ready];
   if(rs&&typeof villageCur==="function"&&villageCur()&&villageCur().id===R.ready){
     const c=nightEl("div","nt-built nt-soon");
@@ -404,7 +406,14 @@ function nightReport(el){
     const t=nightEl("div","nt-nm");
     t.appendChild(nightEl("span",null,rs.name)); t.appendChild(nightEl("span",null,"has everything"));
     m.appendChild(t);
-    m.appendChild(nightEl("div","nt-job","🌙 The builders put it up at 4 a.m."));
+    const can=typeof villageCanMake==="function"&&villageCanMake();
+    m.appendChild(nightEl("div","nt-job",can?villageMakeSay():"🌙 You can make it from 4 a.m."));
+    if(can){
+      const go=nightEl("button","nt-fix"); go.type="button"; go.id="ntMake";
+      go.appendChild(nightEl("span",null,"🔨")); go.appendChild(nightEl("span",null,villageMade()?"Choose its place":"Make it"));
+      go.addEventListener("click",()=>{ nightState().seen=1; if(typeof pwSync==="function")pwSync(); villageMake(); });
+      m.appendChild(go);
+    }
     c.appendChild(m);
     w.appendChild(c);
   }

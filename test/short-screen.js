@@ -361,13 +361,14 @@ async function sideways(b) {
   const up = pg => pg.evaluate(() => {
     const t = document.getElementById('turn'), all = [[2, 2], [innerWidth - 3, 2], [2, innerHeight - 3], [innerWidth - 3, innerHeight - 3], [innerWidth / 2, innerHeight / 2]];
     const inside = [...t.children].map(e => e.getBoundingClientRect()).every(r => r.width > 40 && r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth);
-    return { shown: t.offsetWidth > 0, covers: all.every(([x, y]) => { const e = document.elementFromPoint(x, y); return !!e && t.contains(e); }), inside, words: t.innerText.replace(/\n+/g, ' ').trim() };
+    const shown = t.offsetWidth > 0;
+    return { shown, agree: window.sideways === undefined || sideways === shown, covers: all.every(([x, y]) => { const e = document.elementFromPoint(x, y); return !!e && t.contains(e); }), inside, words: t.innerText.replace(/\n+/g, ' ').trim() };
   });
   const EN = 'Turn your phone Your robot is lying on its side.', HE = 'תסובב את הטלפון הרובוט שלך שוכב על הצד.';
   const bad = [], shown = [];
   for (const [w, h, he] of [[844, 340, 1], [667, 331, 0], [956, 372, 1], [568, 232, 0], [1005, 352, 1]]) {
     const pg = await bare(w, h, { he }), r = await up(pg);
-    if (!(r.shown && r.covers && r.inside && r.words === (he ? HE : EN))) bad.push([w + 'x' + h, r]);
+    if (!(r.shown && r.agree && r.covers && r.inside && r.words === (he ? HE : EN))) bad.push([w + 'x' + h, r]);
     await pg.context().close();
   }
   L.push(['a phone on its side is asked to be turned, over everything, in its own language', !bad.length, bad]);
@@ -376,7 +377,7 @@ async function sideways(b) {
   await first.context().close();
   for (const [who, w, h, touch] of [['a phone', 390, 664, true], ['a phone with its keyboard up', 390, 300, true], ['a big phone unfolded, typing', 690, 440, true],
     ['a tablet', 1180, 746, true], ['a small tablet on its side', 960, 540, true], ['a laptop', 1280, 720, false], ['a low window on a laptop', 844, 340, false]]) {
-    const pg = await bare(w, h, { touch }), r = await up(pg); if (r.shown) shown.push([who, w + 'x' + h]); await pg.context().close();
+    const pg = await bare(w, h, { touch }), r = await up(pg); if (r.shown || !r.agree) shown.push([who, w + 'x' + h, r.agree]); await pg.context().close();
   }
   L.push(['nobody else is: a tablet, a laptop, a phone being typed on', !shown.length, shown]);
 

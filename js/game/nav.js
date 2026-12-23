@@ -25,7 +25,7 @@ if(window.__nav)return; window.__nav=1;
 /* every sheet there is: "go home" closes each of these. delacc was missing,
    so the delete-account page survived going home and sat under whatever
    opened next (docs/design-audit.md, bug 1). */
-const SHEETS=["editor","mentor","quests","hub","projects","guide","funcLib","orders","style","maker","report","settings","delacc"];
+const SHEETS=["editor","mentor","quests","hub","projects","guide","funcLib","orders","style","maker","works","report","settings","delacc"];
 const has=n=>typeof window[n]==="function";
 
 const ICON_BACK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" '+
@@ -70,6 +70,8 @@ function navBack(){
     }
     if(has("makerClose")){ makerClose(); if(has("sfx"))sfx("back"); return; }
   }
+  /* the workshop is reached from the world only: one step back is the world */
+  if($("works")&&$("works").classList.contains("open")){ navHome(); return; }
   /* in the same task as the close, so the menu takes the page's place
      instead of rising after it has sunk (see swap below) */
   swapBack=true;
@@ -234,7 +236,9 @@ function fit(id){
   const sheet=$(id); if(!sheet)return;
   const head=sheet.querySelector(".m-head"); if(!head)return;
 
-  if(!head.querySelector(".iconbtn.back") && id!=="hub"){
+  /* the workshop is one screen of one size, with nothing behind it but the
+     world: its ✕ is the only way it needs */
+  if(id!=="works"&&!head.querySelector(".iconbtn.back") && id!=="hub"){
     const b=document.createElement("button");
     b.className="iconbtn back"; b.id=id+"Back";
     b.title="Back"; b.setAttribute("aria-label","Back");
@@ -246,7 +250,7 @@ function fit(id){
      setting a size itself: that keeps one source of truth, so the camera
      offset in render.js and the size a challenge restores on exit all
      stay in step with what the player last chose. */
-  if(!head.querySelector(".iconbtn.size")){
+  if(id!=="works"&&!head.querySelector(".iconbtn.size")){
     const b=document.createElement("button");
     b.className="iconbtn size"; b.id=id+"Size";
     b.title="Shrink or expand"; b.setAttribute("aria-label","Shrink or expand");

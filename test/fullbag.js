@@ -108,7 +108,7 @@ async function trap(b) {
   const m = await world(pg, 8, 'villageReady()');
   const Z = await pg.evaluate(() => ({ got: player.village.got, ready: villageReady(), bar: journeyNext().title, stuck: fbAll().length }));
   ck(`pointed at the stone, it brings all twenty (${m.toFixed(1)} minutes)`, Z.got.stone === 20 && Z.ready, Z);
-  ck('the bar is about the building again', /Goes up at 4 a\.m\.: Sawmill/.test(Z.bar) && !Z.stuck, Z);
+  ck('the bar is about the building again', /Make the Sawmill/.test(Z.bar) && !Z.stuck, Z);
   ck('no script error', errs.length === 0, errs);
 }
 
@@ -141,7 +141,7 @@ async function who(b) {
   const D = await pg.evaluate(() => { const r = robots[0], v = player.village; GIVE(r, LOOP('tree', 'chop', 'site')); r.inv.wood = r.cap; v.got = { wood: 50, stone: 20 }; v.ready = Date.now(); villageDrop(r, r.x, r.y); updateHud();
     villageCardOpen(); const c = document.getElementById('vilCard'), k = [...c.children].map(e => e.className);
     const o = { stuck: fbAll().length, bar: journeyNext().title, order: k, go: !!c.querySelector('.fb-go') }; villageCardClose(); v.ready = 0; v.got = { wood: 50 }; return o; });
-  ck('a site that has it all: the bar says when it goes up, and the bag is on the card, under it', D.stuck === 1 && /Goes up at 4 a\.m\./.test(D.bar) && D.go &&
+  ck('a site that has it all: the bar says it can be made, and the bag is on the card, under it', D.stuck === 1 && /Make the Sawmill/.test(D.bar) && D.go &&
     D.order.indexOf('vc-night') === 1 && D.order.indexOf('fb-row') === 2, D);
 
   say('more than one, and a program with nowhere to put it');

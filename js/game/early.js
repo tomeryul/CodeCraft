@@ -59,8 +59,13 @@ speak();
 /* Is the card up that asks to turn the phone (css/art.css, "held sideways")?
    Nothing is fitted to that shape, drawn or said while it is: what was on the
    screen has to be there, as it was, when the phone stands up again. The first
-   listener there is for a page that changed its size, because the others ask */
-const turn=$("#turn"), side=()=>{ window.sideways=!!turn&&turn.offsetWidth>0; };
+   listener there is for a page that changed its size, because the others ask.
+   Asked of the page's own size, in the numbers of that rule, and never of the
+   card: Safari may run this before its stylesheets are in, when every element
+   shows, and a card that "was up" then left an upright phone with an empty sea
+   for a world until it was turned (v287 to v289) */
+const finger=matchMedia("(pointer:coarse)"), side=()=>{ const w=innerWidth, h=innerHeight;
+  window.sideways=!!$("#turn")&&finger.matches&&h<=450&&w>=520&&w<=1040&&w*10>=h*17; };
 addEventListener("resize",side); side();
 
 addEventListener("click",e=>{

@@ -51,8 +51,9 @@ const CONTROLS = ['button', 'link', 'textbox', 'combobox', 'slider', 'tab', 'che
            to stay as they are: a robot's own name (the player chose it), a
            routine's name as it is written in code (A(), B()), "3D", and a
            language written in its own tongue (the English | עברית switch
-           on the first screen, marked lang="en" so VoiceOver reads it in
-           an English voice). */
+           on the first screen, and the answers of the village's workshop,
+           which are code: marked lang="en" so VoiceOver reads them in an
+           English voice). */
         if (lang === 'he') {
           if (at.lang === 'en') continue;
           const robotNames = await pg.evaluate(() => robots.map(r => r.name));
@@ -86,6 +87,14 @@ const CONTROLS = ['button', 'link', 'textbox', 'combobox', 'slider', 'tab', 'che
     await pg.evaluate(() => { shareCloseCard(); navHome(); hubOpen(); hubPage('mine'); }); await scan('my challenges');
     await pg.evaluate(() => { navHome(); if (typeof settingsOpen === 'function') settingsOpen(); }); await scan('settings');
     await pg.evaluate(() => { navHome(); if (typeof styleOpen === 'function') styleOpen(); }); await scan('style');
+
+    /* a building of the village: its card, the making of it, its place, a room */
+    await pg.evaluate(() => { navHome(); player.fresh = false; player.village = { open: 1, n: 3, got: Object.assign({}, VILLAGE[3].need) }; villageSync(); HELD.length = 0;
+      villageState().ready = Date.now(); villageCardOpen(); }); await wait(300); await scan('a building that can be made');
+    await pg.evaluate(() => { villageCardClose(); workOpen('forge'); }); await wait(300); await scan('the workshop');
+    await pg.evaluate(() => { navHome(); townPlace('new', 'forge'); }); await scan('a place on the map');
+    await pg.evaluate(() => { townPlaceEnd(); roomOpen('camp'); }); await wait(500); await scan('a room');
+    await pg.evaluate(() => roomClose()); await wait(500);
 
     /* the scan has to have looked at something for "none were bad" to mean anything */
     ck(`${lang}: the scan read the controls on ten screens`, seen > 200, seen);

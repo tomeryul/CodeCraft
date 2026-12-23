@@ -34,6 +34,9 @@ const OK = /^(CodeCraft|Byte|Robo|Python|AI|2D|3D|HTML|CSS|px|English|kid|exampl
 const FIRST = prog => `player.journey={claimed:{academy:1}};player.village={};player.orders=0;robots.length=1;selRobot=0;stopRobot(robots[0]);` +
   `robots[0].program=${prog};reUid(robots[0].program);$('editor').classList.add('open');setTab('blocks');renderProgram();fsSync()`;
 
+/* the n-th building's site with everything on it, ready to be made */
+const SITE = n => `player.village={open:1,n:${n},got:Object.assign({},VILLAGE[${n}].need),ready:Date.now()};villageSync();while(robots.length<4)robots.push(makeRobot(homePos.x+2,homePos.y+1))`;
+
 const PAGES = [
   ['the world', 'navHome()'],
   ['the menu', 'hubOpen()'],
@@ -91,6 +94,18 @@ const PAGES = [
   ['the first order', "player.orders=0;player.sold={wood:9};market.order=null;newOrder();ordersOpen()"],
   ['a spread order', "player.orders=4;market.order=null;for(let i=0;i<60&&!(market.order&&market.order.shape!=='bulk'&&Object.keys(market.order.need).length>1);i++){market.order=null;newOrder();}ordersOpen()"],
   ['the day sheet', "navHome();powerSheet()"],
+  /* the player makes a building, gives it its place and goes in (workshop.js,
+     town.js, rooms.js). Every sentence of every part is read in test/town.js */
+  ...['camp', 'sawmill', 'charger', 'forge', 'factory', 'hall'].flatMap((id, n) => [
+    ['the making of it: ' + id, `${SITE(n)};workOpen('${id}');document.querySelector('#wkAns [data-k="'+(WORKS['${id}'].parts[0].ok?0:1)+'"]').click()`],
+    ['the room: ' + id, `player.village={open:1,n:6,got:{}};islesState().free={gem:1};villageSync();roomOpen('${id}')`]]),
+  ['a building that is made', `${SITE(3)};villageState().mk=6;workOpen('forge')`],
+  ['its place', `${SITE(3)};townPlace('new','forge')`],
+  ['its place, too close to home', `${SITE(3)};townPlace('new','forge');townTap(homePos.x+1,homePos.y+1)`],
+  ['another place for it', "player.village={open:1,n:6,got:{}};villageSync();townPlace('move','hall')"],
+  ['the village page, a building to make', `${SITE(3)};hubOpen();hubPage('village')`],
+  ['the village page, one that waits for tomorrow', `${SITE(3)};villageState().up=Date.now();hubOpen();hubPage('village')`],
+  ['the bar, a building to make', `${SITE(3)};JOURNEY.forEach(s=>journeyState().claimed[s.id]=1);navHome();renderJourney()`],
   /* the cards. Nobody had walked them in Hebrew: "Day 2 of your adventure!" met
      every Hebrew player on every morning, in English */
   ...[['a lesson won', 'academyEnter(0);academySolved(mgState.proj)'], ['the Academy done', 'academyEnter(5);academySolved(mgState.proj)'],
@@ -102,8 +117,10 @@ const PAGES = [
     ['the daily gift', "player.lastGift='';dailyGift()"],
     ['loops, for who gathered and never sold', 'unlocks.loops=false;totals={collected:10,earned:0,laps:0,bags:0};checkUnlocks();totals.earned=9'],
     ['a building to come', 'player.village={open:1,n:1,got:{wood:4}};villageSync();villageCardOpen()'],
+    ['a building the robots brought everything for', `${SITE(3)};villageFull(villageCur())`],
+    ['one that waits for tomorrow', `${SITE(3)};villageState().up=Date.now();villageCardOpen()`],
+    ['one that can be made', `${SITE(3)};villageCardOpen()`],
     ['a building that goes up', 'window.ccBuildNow=1;player.village={open:1,n:1,got:{}};villageSync();villageState().got=Object.assign({},villageCur().need);villageCheck();window.ccBuildNow=0'],
-    ['a building that stands', 'player.village={open:1,n:3,got:{}};villageSync();villageCardOpen(0)'],
     ['a mode still shut', "player.village={open:1,n:0,got:{}};hubOpen();powerLocked('cyber')"],
     ['the third stop', 'todayDone()'], ['the harbour', 'player.village={open:1,n:6,got:{}};villageSync();isleOpened()'],
     ['an island found', "islesState().h=1;islesState().list=[{t:'gem',r:1}];isleFoundCard(0)"],
@@ -131,7 +148,7 @@ const PAGES = [
     const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
     while ((n = w.nextNode())) {
       const p = n.parentElement;
-      if (!p || !vis(p) || p.closest('script,style,pre,code,textarea,#pyCode,#pyGut,.mono,svg,#delWho')) continue;
+      if (!p || !vis(p) || p.closest('script,style,pre,code,textarea,#pyCode,#pyGut,.mono,svg,#delWho,#wkAns')) continue;
       const t = n.nodeValue.replace(/\s+/g, ' ').trim();
       if (t && english(t).length) found.push(where + ': "' + t.slice(0, 70) + '"');
     }
@@ -226,7 +243,7 @@ const PAGES = [
   for (const [name, js] of PAGES) {
     await pg.evaluate(() => { document.querySelectorAll('#ccCele').forEach(e => e.remove()); $('shopWrap').classList.remove('open');
       if (window.shareCloseCard) shareCloseCard();
-      powerDialogClose(); villageCardClose(); HELD.length = 0;
+      powerDialogClose(); villageCardClose(); townPlaceEnd(true); roomClose(); HELD.length = 0;
       if (mgState) mgExit(false); navHome(); if ($('editor').classList.contains('max')) $('edMax').click(); });
     await wait(300);
     await pg.evaluate(js); await wait(900);

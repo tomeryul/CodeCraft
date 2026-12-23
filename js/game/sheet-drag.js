@@ -174,10 +174,12 @@ function openSheets(){ return document.querySelectorAll(".sheet.open").length; }
    drift apart. */
 function sizeCtl(el){
   if(el.id==="maker")return el.querySelector(".m-head .iconbtn.size");
+  if(el.id==="works")return null;            // one screen, one size (workshop.js)
   return $("edMax");
 }
 function isFull(el){
   if(el.id==="maker")return el.classList.contains("wide");
+  if(el.id==="works")return true;
   const ed=$("editor");
   return !!ed&&ed.classList.contains("max");
 }

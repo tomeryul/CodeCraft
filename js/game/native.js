@@ -109,6 +109,10 @@ function nativeBack(){
   if(typeof shareCardOpen==="function"&&shareCardOpen()){shareCloseCard();return true;}
   /* ⚡ the energy cards (power.js) are dialogs over everything: Back shuts them */
   if(typeof powerDialogOpen==="function"&&powerDialogOpen()){powerDialogClose();return true;}
+  /* inside a building (rooms.js): Back is its door */
+  if(typeof roomIs==="function"&&roomIs())return roomClose();
+  /* a building being given its place (town.js): it goes back where it was */
+  if(typeof townPlacing==="function"&&townPlacing()){townPlaceEnd();return true;}
   /* the village's build card is over the world: Back puts it away */
   if(typeof villageCardIsOpen==="function"&&villageCardIsOpen()){villageCardClose();return true;}
   /* the world editor's ＋ picker is over the program: Back puts it away */
