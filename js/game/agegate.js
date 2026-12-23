@@ -95,7 +95,7 @@ function ageGateShow(done,ask){
     // At launch the session is still only a line in the storage (sbUser is
     // read after this), and it has to go from there too: it was not, and the
     // next thing the game did was sign them in with it (until v282).
-    if(!ok&&typeof sbDrop==="function"){ if(sbUser)sbLogout(); else sbDrop(); }
+    if(!ok&&typeof sbDrop==="function"){ if(sbUser)sbOut(); else sbDrop(); }   // at once: Log out sends the world up first
     ageGateHide();
     sfx("on");
     if(done)done();

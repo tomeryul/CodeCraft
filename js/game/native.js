@@ -50,17 +50,25 @@ function nativePlugin(name){
    read path in the game is unchanged and synchronous. The native copy is
    only ever consulted when the fast one has vanished. */
 let mirrorT=null, mirrorQ={};
-function nativeMirror(key,value){
+function nativeMirror(key,value,now){
   const P=nativePlugin("Preferences"); if(!P)return;
   mirrorQ[key]=value;
   clearTimeout(mirrorT);
-  mirrorT=setTimeout(()=>{
+  const go=()=>{
     const q=mirrorQ; mirrorQ={};
     for(const k in q){
       if(q[k]===null)P.remove({key:k}).catch(()=>{});
       else P.set({key:k,value:q[k]}).catch(()=>{});
     }
-  },800);
+  };
+  if(now)go(); else mirrorT=setTimeout(go,800);    // `now`: the page is about to start again
+}
+/* A key that is meant to be gone: from the device's copy too, now and not in
+   0.8 seconds, because the page is about to start again and look for it. */
+function nativeForget(key){
+  const P=nativePlugin("Preferences"); if(!P)return Promise.resolve();
+  delete mirrorQ[key];
+  return Promise.race([P.remove({key}).catch(()=>{}),new Promise(r=>setTimeout(r,1500))]);
 }
 /* Runs before the splash lets anyone in. If the device threw away the web
    copy but the native one is still there, put it back and start again —
@@ -68,7 +76,7 @@ function nativeMirror(key,value){
 async function nativeRestore(){
   const P=nativePlugin("Preferences"); if(!P)return false;
   let restored=false;
-  for(const key of [SAVE_KEY,AGE_KEY,SB_AUTH_KEY]){
+  for(const key of [SAVE_KEY,KEPT_KEY,AGE_KEY,SB_AUTH_KEY]){
     try{
       if(localStorage.getItem(key)!==null)continue;
       const r=await P.get({key});
@@ -231,8 +239,8 @@ function nativeInit(){
     // and a phone call that was declined never hides the page, so it is
     // here that a silenced speaker is noticed (js/game/sound.js, `back`)
     App.addListener("appStateChange",s=>{
-      if(s&&!s.isActive&&typeof saveAuto==="function")saveAuto();
-      if(s&&s.isActive)CC_SOUND.back();
+      if(s&&!s.isActive)saveLeave();
+      if(s&&s.isActive){saveBack();CC_SOUND.back();}
     });
   }
   const SB=nativePlugin("StatusBar");

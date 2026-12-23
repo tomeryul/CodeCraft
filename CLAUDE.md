@@ -266,6 +266,60 @@ bar counts the lessons left. The line under ▶ Play (`splashBack`, `boot.js`)
 says one true thing — the lesson, the robots that worked, a new day — and
 nothing when nothing waits. The robot that waves is the player's own.
 
+## 🌍 A world is never lost
+
+Since v283 (`test/worlds.js`). Eight ways to lose a world were tried on v282
+and all eight lost it: one thing in the save the game could not read, a save
+cut off in the middle, an autosave during a sign-in, a phone that woke after
+another device had played, a second tab, a file that was no world, a New
+World, and (in the app) a New World that brought the old one back.
+
+**A save is read piece by piece** (`applySave`, `save.js`). It was one `try`
+round a hundred and thirty lines, so an order with no list was "there is no
+save", and a new world went over the real one eight seconds later. Each piece
+is a `savePart` now: what does not read is left as in a new game and named in
+`saveLost`. `load()` then says what the save came to (`loadHow`): whole; part;
+"day", when what a world IS (`SAVE_HEAVY`) is gone and yesterday's copy is
+better; "shut". A new field in the save is read with `saveNum`, `isTable` or
+in a part of its own, and one the pages draw from `player` gets its shape in
+`savePlayer` — the suite breaks every place of a full save seven ways and the
+game has to open, draw every screen, run every block and write a whole save
+again. (It found a robot with a speed of −3: the world's clock ran on the spot
+and the game hung for good.)
+
+**What gives up its place is kept** (`js/game/worlds.js`, `codecraft_kept_v1`):
+the raw text, never a copy made by reading it, since the point is that a later
+version may read what this one could not (`worldMend` tries once a version).
+Three beside how the last day was left. They stand on Me ▸ Account & save, and
+going back to one keeps the one it replaces. Anything new that replaces a world
+calls `worldKeep` (or `worldAside`) first. What did not open is said once,
+after ▶ Play, on a card that says where the world is and never what was wrong.
+
+**Which copy is the newer is not read off two clocks.** Every copy that goes
+up has its moment (`updated_at`), and a world remembers the one it last wrote
+or read (`cloudTag`, saved as `cloudAt`): another moment there means another
+device wrote. This device's own earlier ones do not (`cloudWere`): a question
+asked while a copy is on its way up is answered with the one before it, and a
+phone that woke took itself for the old one. `cloudAdopt`'s comment holds the
+rules. A device nobody has touched for two minutes gives way to the one being
+played (`cloudBehind`: back to ▶ Play); two being played each go on, and what
+one writes over is kept. The app on a phone is days behind the site: a world
+with a block it does not know opens in part there, and its half never goes up
+over the whole (`cloudShut`).
+
+**Nothing is written while the page is away** (`saveLeave`, `saveBack`): the
+world stands still then, and a tab or a phone that wakes looks round first. The
+whole world goes to the account at most every 45 seconds and on leaving
+(`cloudSoon`), not every eight. A write answers 201 with NOTHING in it, and
+`sbRest` read that as JSON: every sign-up and every published level said it had
+failed when it had not. A fake server in a suite answers the same way.
+
+The service worker's update waits for a child who is playing (`boot.js`).
+`saveOff` before any reload that follows a change to the save, or the page
+writes itself back on the way out. Safari clears a site not opened for a week;
+that is said on Account & save (`worldNote`), and only an account or a copy
+helps.
+
 ## 👣 A new player's first hour in the world
 
 Walked tap by tap as a new player (v280, `js/game/firststeps.js`,

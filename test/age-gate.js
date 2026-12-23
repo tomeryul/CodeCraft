@@ -203,6 +203,11 @@ const thisYear = new Date().getFullYear();
   await answer(pg,9);
   ck('answering under the cutoff logs the account out', await pg.evaluate(()=>sbUser===null&&localStorage.getItem('codecraft_auth_v1')===null) && pg.sent.length===0, pg.sent);
   await pg.context().close();
+  pg = await open(); await pg.tap('#playBtn'); await wait(2000);
+  await pg.evaluate(()=>{ sbUser={email:'x@y.z',uid:'u1',access:'t',refresh:'r',exp:Date.now()+3600000}; saveOwner='u1'; saveNow(); ageAsk(()=>{}); });
+  await wait(400); await answer(pg,9); await wait(300);
+  ck('and so in the game, with a world waiting to go up: none of it goes', await pg.evaluate(()=>sbUser===null) && pg.sent.length===0, pg.sent);
+  await pg.context().close();
 
   // The whole single-player game must be identical either way, so measure it
   // the same way on both sides of the cutoff and compare, rather than guessing
@@ -220,11 +225,11 @@ const thisYear = new Date().getFullYear();
                academy:typeof academyComplete==='function' };
     });
     if(ok===false){
-      const kicked = await p.evaluate(()=>{
+      const kicked = await p.evaluate(async ()=>{
         saveNow();   // make sure a local save exists, rather than racing the autosave
         sbUser={email:"x@y.z",uid:"u1",access:"t",refresh:"r",exp:Date.now()+3600000};
         localStorage.setItem(SB_AUTH_KEY,'{"x":1}');
-        sbLogout();
+        await sbLogout();
         return { user:sbUser, stored:localStorage.getItem(SB_AUTH_KEY), save:!!localStorage.getItem(SAVE_KEY) };
       });
       ck('logging out leaves the progress on the device alone', kicked.user===null && kicked.stored===null && kicked.save===true, kicked);

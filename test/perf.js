@@ -32,8 +32,11 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     await new Promise(r => setTimeout(r, ms)); CC_RIG.drawStill = o; return n;
   }, ms);
   console.log('▶ the splash robot is drawn only where it can be seen');
+  /* the question comes on the first screen only to whoever is signed in from
+     before there was one (agegate.js) */
+  await pg.evaluate(() => ageGateShow(() => {})); await wait(400);
   const SB = { underGate: await splashDraws(600) };
-  await pg.evaluate(() => ageSet(true)); await wait(400);
+  await pg.evaluate(() => { $('agegate').classList.remove('open'); ageSet(true); }); await wait(400);
   SB.onSplash = await splashDraws(600);
   await pg.evaluate(() => $('playBtn').click()); await wait(1600);
   SB.afterPlay = await splashDraws(600);

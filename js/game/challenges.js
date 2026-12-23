@@ -116,7 +116,18 @@ function sbDrop(){
   try{localStorage.removeItem(SB_AUTH_KEY);}catch(_){}
   if(typeof nativeMirror==="function")nativeMirror(SB_AUTH_KEY,null);
 }
-function sbLogout(){sbDrop();renderAuthBox();if(typeof renderSplashAuth==="function")renderSplashAuth();}
+/* signed out here and now, and nothing more goes up */
+function sbOut(){sbDrop();renderAuthBox();if(typeof renderSplashAuth==="function")renderSplashAuth();}
+/* Log out: the last minute goes up first, since a brother who signs in next puts
+   his own world on this screen. The button says so at once, and a server that
+   does not answer does not keep you in. */
+async function sbLogout(){
+  const b=document.querySelector("#authBox .authbtn.out");
+  if(b){b.disabled=true;b.textContent="One moment…";}
+  if(started)saveNow();
+  await Promise.race([cloudNow(),new Promise(r=>setTimeout(r,2500))]);
+  sbOut();
+}
 
 /* ---- staying signed in ----
    An access token lasts an hour; the refresh token lasts until the player
@@ -149,19 +160,93 @@ async function sbRest(path,opts){
   if(o.body&&!o.method)o.method="POST";
   const res=await fetch(SB.url+"/rest/v1/"+path,o);
   if(!res.ok){const d=await res.json().catch(()=>({}));const e=new Error(d.message||("error "+res.status));e.status=res.status;throw e;}
-  return res.status===204?null:res.json();
+  /* what was only written (return=minimal) is answered 201 with nothing in it.
+     That was read as JSON and failed, so every world that went up right after a
+     sign-up was followed by "couldn't reach the cloud" */
+  const t=await res.text();
+  return t?JSON.parse(t):null;
 }
-/* ---- cloud player save (Supabase 'saves' table, one row per user) ---- */
-async function cloudLoad(){
+/* ---- cloud player save (Supabase 'saves' table, one row per user) ----
+   Every copy that goes up carries the moment it went (updated_at), and the
+   world on this device remembers which one it last wrote or read (cloudTag,
+   saved as cloudAt). Another moment there means another device has played. */
+let cloudTag=null;
+let cloudTry=null;                               // the last one sent: ours, even when the answer never came (a phone put away)
+const cloudWere=new Set();                       // and those before it: a question asked as a copy goes up is answered with the last one
+const tagOf=s=>Date.parse(s||"")||null;          // "…Z" and "…+00:00" are one moment
+const cloudOurs=t=>{if(t===cloudTry)cloudTag=t;return t===cloudTag||cloudWere.has(t);};
+const cloudMine=()=>!!(sbUser&&sbReady()&&saveOwner===sbUser.uid);
+async function cloudRow(){
   if(!sbUser||!sbReady())return null;
-  const rows=await sbRest("saves?select=data&user_id=eq."+encodeURIComponent(sbUser.uid),{method:"GET"});
-  return (rows&&rows[0])?rows[0].data:null;
+  const rows=await sbRest("saves?select=data,updated_at&user_id=eq."+encodeURIComponent(sbUser.uid),{method:"GET"});
+  return (rows&&rows[0]&&rows[0].data)?{data:rows[0].data,tag:tagOf(rows[0].updated_at)}:null;
 }
-async function cloudSave(data){
+async function cloudLoad(){const r=await cloudRow();return r?r.data:null;}
+/* which copy is there, without fetching the whole of it */
+async function cloudStamp(){
+  const rows=await sbRest("saves?select=updated_at&user_id=eq."+encodeURIComponent(sbUser.uid),{method:"GET"});
+  return (rows&&rows[0])?tagOf(rows[0].updated_at):null;
+}
+async function cloudSave(data,last){
   if(!sbUser||!sbReady())return;
+  const at=Date.now(), body=JSON.stringify({user_id:sbUser.uid,data,updated_at:new Date(at).toISOString()});
+  cloudWere.add(cloudTag).add(at); cloudTry=cloudSent=at;
   await sbRest("saves?on_conflict=user_id",{method:"POST",
     headers:Object.assign(sbHeaders(true),{Prefer:"resolution=merge-duplicates,return=minimal"}),
-    body:JSON.stringify({user_id:sbUser.uid,data,updated_at:new Date().toISOString()})});
+    body,keepalive:!!last&&body.length<60000});    // sent on the way out: it outlives the page, if it is small enough
+  cloudTag=at;
+}
+/* ---- when it goes up ----
+   At most once in CLOUD_MS while playing, and as the player leaves. It was the
+   whole world every eight seconds: fifty megabytes an hour of a child's data. */
+const CLOUD_MS=45000;
+let cloudT=null, cloudSent=0;
+function cloudSoon(){
+  // cloudHold: while cloudAdopt decides which world the account keeps, this
+  // device's must not go up over it; nor may one that is not the account's
+  if(!cloudMine()||cloudHold||cloudT)return;
+  cloudT=setTimeout(()=>{cloudT=null;cloudPush().catch(()=>{});},Math.max(4000,cloudSent+CLOUD_MS-Date.now()));
+}
+/* now, if anything is waiting to go */
+function cloudNow(){
+  if(!cloudT)return Promise.resolve();
+  clearTimeout(cloudT);cloudT=null;
+  return cloudPush(true).catch(()=>{});
+}
+async function cloudPush(last){
+  if(!cloudMine()||cloudHold)return;
+  cloudSent=Date.now();                            // also when it comes to nothing: not again in a second
+  const uid=sbUser.uid, data=buildSave();
+  /* something this device never saw is in the account: it was played on another
+     one meanwhile. If nobody has touched this one for a while, it was only left
+     open, and the other is where the player is. Otherwise this one is being
+     played now: it goes on, and what is there is kept here (worlds.js) instead
+     of being written over. (Two devices' clocks never quite agree: a screen that
+     was touched this minute is never taken away for what a clock says.) */
+  const there=await cloudStamp();
+  if(there&&!cloudOurs(there)){
+    if(cloudTag&&there>touchedAt&&Date.now()-touchedAt>120000){if(!last)cloudBehind();return;}
+    const row=await cloudRow();
+    if(row)worldKeep("device",JSON.stringify(row.data));
+  }
+  if(!cloudMine()||cloudHold||sbUser.uid!==uid)return;
+  await cloudSave(data,last);
+}
+/* Back from a sleep (saveBack, save.js): was the account played elsewhere? No
+   answer in four seconds is a no; the next one to go up asks again. */
+async function cloudMoved(){
+  if(!cloudMine()||cloudHold||!cloudTag)return false;
+  try{
+    const there=await Promise.race([cloudStamp(),new Promise(r=>setTimeout(r,4000,null))]);
+    return !!there&&!cloudOurs(there);
+  }catch(_){return false;}
+}
+/* This device holds yesterday: start again, and ▶ Play brings the account's
+   world (cloudAdopt). Nothing more is written from here. */
+function cloudBehind(){
+  saveOff=true;
+  try{sessionStorage.setItem("cc_moved","1");}catch(_){}
+  location.reload();
 }
 /* ---- which world an account plays ----
    Run when a session starts: on ▶ Play with a session kept from before,
@@ -169,36 +254,65 @@ async function cloudSave(data){
    inside the game used to set the session and nothing else, so the next
    autosave sent THIS device's world up over the one in the account.
 
-   - The account has a world, and this device's copy of it is newer (the
-     app was closed before the last change went up): this device's copy is
-     kept, and sent up.
+   - The account has a world, and this device's copy of it holds something
+     newer that never went up (it was played with no internet): this device's
+     copy is kept, and sent up. So it is when nobody else has written there.
    - The account has a world otherwise: it replaces the one on screen.
    - The account has none yet (it is new): the world on screen becomes its
      world — unless that world belongs to a DIFFERENT account, which stays
      theirs, so this one starts fresh.
-   Nothing goes up while this is being decided (cloudHold, save.js). */
-let cloudHold=false;
-function localSavedAt(uid){
-  try{const d=JSON.parse(localStorage.getItem(SAVE_KEY));return (d&&d.owner===uid&&d.savedAt)||0;}catch(_){return 0;}
-}
+   Nothing goes up while this is being decided (cloudHold). Which world is on
+   screen, whose it is and when it was played is read off the world itself
+   (saveOwner, saveAt), never off the storage: an autosave used to land there
+   while the answer was on its way, and a guest's world then passed for the
+   account's own newest one and was sent up over it.
+
+   Whichever world has to go is kept on this device (worldKeep, worlds.js), when
+   it holds anything the other does not.
+
+   And one from the account that does not open whole here stays there untouched:
+   the app on a phone can be days behind the site, and its half of a world went
+   up over the whole of it. `cloudShut` is which copy it was, and in which
+   version; until one of the two changes, this device plays on by itself. */
+let cloudHold=false, cloudShut=null;
 async function cloudAdopt(){
   if(!sbUser||!sbReady())return "none";
   const uid=sbUser.uid;
+  let held=false;
   cloudHold=true;
   try{
-    const cloud=await cloudLoad();
+    const row=await cloudRow();
     if(!sbUser||sbUser.uid!==uid)return "none";
-    if(cloud){
-      if(localSavedAt(uid)>(cloud.savedAt||0)){ saveOwner=uid; await cloudSave(buildSave()); return "kept"; }
-      if(applySave(cloud)){ isNew=false; saveOwner=uid; refreshAllUI(); }
+    const mine=saveOwner===uid, here=()=>JSON.stringify(buildSave());
+    if(row){
+      const cloud=row.data, raw=JSON.stringify(cloud), copy=row.tag+CC_BUILD;
+      if(mine&&cloudShut===copy){ held=true; return "shut"; }       // as it was the last time
+      const seen=!!row.tag&&row.tag===cloudTag;                     // nobody has written there since this device did
+      const unsent=!cloudTag||!!cloudShut||saveAt-cloudTag>60000;   // more than a moment here never went up
+      const lost=saveLost.filter(n=>!SAVE_LIGHT.includes(n));       // what is here did not open whole (load, save.js)
+      if(mine&&!cloudShut&&(unsent&&saveAt>(+cloud.savedAt||0)?!lost.some(n=>SAVE_HEAVY.includes(n)):seen&&!lost.length)){
+        if(!seen&&cloudTag)worldKeep("device",raw);
+        await cloudSave(buildSave());
+        return "kept";
+      }
+      const shut=how=>{ held=true; cloudShut=copy; worldKeep("bad",raw); loadHow=how; };
+      if(!saveReads(cloud)){ shut("cloud"); return "shut"; }
+      /* what goes: a guest's world, another account's, this account's own with
+         play in it that never went up — or one a New World elsewhere replaced */
+      if(!mine||unsent||cloud.seed!==seed)worldKeep(!mine?"account":cloud.seed!==seed?"reset":"device",here());
+      applySave(cloud);
+      isNew=false; saveOwner=uid; cloudTag=row.tag; cloudShut=null; loadHow="whole";
+      cloudSent=Date.now();                                         // it has only just come from there
+      if(saveLost.some(n=>!SAVE_LIGHT.includes(n)))shut("part");
+      refreshAllUI();
       return "loaded";
     }
-    if(saveOwner&&saveOwner!==uid){ newGame(); isNew=true; refreshAllUI(); }
-    saveOwner=uid;
+    if(saveOwner&&saveOwner!==uid){ worldKeep("account",here()); newGame(); isNew=true; refreshAllUI(); }
+    saveOwner=uid; cloudTag=null;
     await cloudSave(buildSave());
     return "new";
   }finally{
-    cloudHold=false;
+    cloudHold=held;
     if(typeof saveNow==="function")saveNow();
   }
 }
@@ -239,7 +353,7 @@ function renderAuthBox(){
       d.innerHTML='<span class="pico">'+em+'</span><span class="at-t"><b></b><span></span></span>';
       d.querySelector("b").textContent=title; d.querySelector(".at-t span").textContent=sub;
       box.appendChild(d); return d; };
-    const me=row("authme","👤",who,"Signed in · your world is saved online.");
+    const me=row("authme","👤",who,cloudMine()&&!cloudHold?"Signed in · your world is saved online.":"Signed in · playing on this device for now.");
     me.querySelector("b").title=who;
     const out=document.createElement("button");out.className="authbtn out";out.textContent="Log out";
     out.addEventListener("click",sbLogout);
@@ -282,6 +396,7 @@ function renderAuthBox(){
     msg("⏳ Loading your world…");
     try{ await cloudAdopt(); }catch(_){ toast("⚠️ Couldn't reach the cloud — playing on this device."); }
     renderAuthBox(); renderProjects(); toast(hi);
+    worldTell(()=>{});                       // when the account's world did not open whole (worlds.js)
     if(typeof renderSplashAuth==="function")renderSplashAuth();
   };
   authKeys($("authUser"),$("authPass"),$("authLogin"));
