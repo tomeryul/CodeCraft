@@ -116,6 +116,19 @@ async function open(he) {
     else ck('build project ' + r.id + ': no solution, so no 💡', !r.btn, r);
   }
 
+  /* rung 3 draws a block of the stored solution, which holds only what the run
+     reads: two of the build projects said "Build undefined" (v288) */
+  const said = await pg.evaluate(() => {
+    const bad = [], look = (name, sol) => {
+      applyProg(mgRobot, Array.isArray(sol) ? { main: sol, routines: {} } : sol); renderList(mgRobot.program, $('programEl'));
+      if (/undefined|null|NaN|\[object/.test($('programEl').textContent)) bad.push([name, $('programEl').textContent.replace(/\s+/g, ' ').slice(0, 90)]);
+    };
+    __L.forEach((L, k) => { __enter(k); look(L.s.name, mgState.proj.sol); });
+    PROJECTS.filter(p => p.sol).forEach(p => { mgEnter(p); look(p.id, p.sol); mgExit(false); });
+    return bad;
+  });
+  ck('every block of every solution is drawn in words, so a hint never says "undefined"', !said.length, said);
+
   console.log('\n— the Bug Hunt: the hint points at the bug, and following it wins');
   const bugs = await pg.evaluate(() => __L.map((L, k) => [L, k]).filter(([L]) => L.pk.id === 'bugs').map(([L, k]) => {
     __enter(k);

@@ -481,9 +481,9 @@ does its own) or the designer (`mgEnterCreator` calls `acadOff`), which is
 the one screen that keeps its tabs. The bubble says the level's `desc` and
 "❓ question", folded at three lines with a "More" (`lvSayFold`; a Cyber
 level's words run to eight, and took the board's room) that a tap on the
-bubble opens (`lvSayFlip`, the board refits to what is left); the Tower's
-camera row and the Cyber Lab's codes-tried line are counted in the board's
-room (`acadBoardRoom`). The 💡 (`#mgHintBtn`) moves into
+bubble opens (`lvSayFlip`, the board refits to what is left); the Cyber
+Lab's codes-tried line is counted in the board's room (`acadBoardRoom`), the
+Tower's camera stands in the corners of its sky. The 💡 (`#mgHintBtn`) moves into
 the bubble and its card takes the program's place (`.hn-pop`, the board
 keeps its size: `mgFitBoard` reads `--acad-h` while a card is up); ↺ ↻
 (`.ed-btns`) move up into the header beside a 🐍 (`#edPy`) that swaps the
@@ -493,8 +493,8 @@ tab handler in `hud.js` keeps `#boardTab` inline `flex` whatever tab is
 asked for, so a `setTab("blocks")` from a hint or the time machine never
 stops the board drawing. `acadOn()` is true for both, so `acadMiss`,
 `acadRun`, the resize fit and the palette's scroll-into-view all apply.
-The strip under a level's board scrolls (variables, a bug level's way back,
-costs). `test/comfort.js`.
+The strip under a level's board scrolls (a bug level's way back, costs).
+`test/comfort.js`.
 
 **In a level a new 🔁 Repeat or ❓ If takes the next blocks** (`addBlock`
 in editor.js; the world has its ＋ seams): it is picked as it lands
@@ -529,10 +529,9 @@ landed is let go, or its bar lies over the rows it was put between.
 **Every block a level hands out is on screen** (v275, the owner: "make the
 UI/UX more comfortable"). A level's palette used to stop at 132px and
 scroll, and on 21 of 50 levels at 440 (25 at 390) blocks were under a fold
-nobody saw — 7 of the Algorithms chapter's 15. The palette is whole now,
-as in a lesson. The board's room still counts only `LV_ROOM_PAL` of it, so
-no board got smaller for it; where the rest does not fit under the whole
-board (the Algorithms chapter and the Cyber Lab at 390, one level at 440)
+nobody saw — 7 of the Algorithms chapter's 15. The palette is whole, as in a
+lesson, or it is not there at all (`.lv-away`, below): never cut. Where it does
+not fit under the whole board (the Algorithms chapter and the Cyber Lab at 390)
 the level opens the way writing looks, board stepped back (`lvFitDesk`,
 `lvMini(true,true)` with no slide), and ▶ makes it whole as ever.
 `test/level-desk.js` §11.
@@ -574,6 +573,42 @@ board's top edge (its antenna, in row 0) is drawn on a strip of its own that
 sits on that edge and steps back with it (`mgOver`): the board stays whole
 cells. `test/level-desk.js`.
 
+**The program has the room** (v288, `test/code-room.js`). The owner, for the
+second time: "in some of the levels you see nothing of the code you have to
+write, because there is no room for it … nobody will play this". His phone is
+one of the tallest there are, and it was after a run that MISSED: a row and a
+half of a program of six, between a whole board and four rows of blocks; in 43
+of 71 lessons and levels less than three rows. v275 had made the palette whole
+there, and v286 had made room again but asked how short the phone was, so only
+short ones got it. **Now the program is asked, never the phone: does it fit its
+well (`lvOver`)?** Where it does not, what is not needed just then steps aside:
+
+- while it is WRITTEN (`.lv-mini`), the words: the bubble folds into its own
+  button beside the small board (`.lv-hush`), and is back with the whole one;
+- while it is WATCHED (the board whole: ▶, ⏭, after a miss, a level that opens
+  with a program in it), the blocks (`.lv-away`, `lvAway`), and "＋ Add a block"
+  (`#lvBlocks`) stands in the desk's head. That, or a tap on the program, brings
+  them back. Never in the first six lessons, whose words speak of "a block
+  below", and what the robot has to SAY brings its words back (`acadCant`).
+
+A program that fits moves nothing. The whole board leaves the program a little
+more than half of what the two share, three rows at the least (`see` in
+`acadBoardRoom`). And nothing on this screen has a row of its own that could
+stand in another's: a function's tabs are in the desk's head beside the count, a
+run's variables are signs on the board's front edge (`#mgVars`; `#varWatch` is
+the world's), the Tower's camera is in its sky. A new line over the program is a
+row of the program's: the suite writes every level's own answer in, runs it,
+misses, and counts the rows that are left, on his phone first; it counts a 🐍
+lesson's lines and the designer's rows too, and runs in the pull request checks.
+**So look at a level after a miss, with its answer written, not as it opens.**
+
+A − or a + moves nothing (three quick taps on a + used to land on three
+different rows): a number is set where it is seen and tried again. Any other tap
+on the program steps the board back, and the row that was tapped stands still
+under the finger while the desk opens round it (`lvKeep`). The list goes by
+itself in two cases only: to the block that is running, and to the one the robot
+asks about after a miss (the third thing `acadWhy` returns).
+
 **Every minigame has the desk** (v260: "not in all the parts of the
 minigames' code", with a lesson on screen). The desk is the class `.desk`,
 not `.acad-lv`: `acadLayout` puts it on an Academy lesson and `lvOne` on
@@ -607,15 +642,15 @@ languages.**
 
 **`.snug` goes by the room there is, not by the phone** (`acadSnug` in
 academy.js, under `SNUG_ROOM`). Air gives way, never a control's 44px: a row's
-padding, the desk's empty head (a function's tabs stand in it), the Tower's
-camera row (in the corners of its sky). It is one or the other: every block
-under the whole board, or the level opens with the board stepped back
-(`lvFitDesk`, a lesson too). What is still missing the small board gives
-(`lvSqueeze`, down to `LV_MINI_LEAST`), then the words fold at two lines
-(`.lv-lean`), and what even that leaves, in an iPhone SE's browser, fades at
-the edge (`.lv-more`). Where the program would have less than three rows while
-it is written, the words step aside (`.lv-hush`, `LV_WELL`) and are back on ▶;
-the board is not fitted while they are away, or it comes back another size.
+padding, the strip under the board (`lvStrip`). It is one or the other: every
+block under the whole board, or the level opens with the board stepped back
+(`lvFitDesk`, a lesson too). What is still missing the small board gives, for
+the blocks and then for three rows of the program (`lvSqueeze`, down to
+`LV_MINI_LEAST`), then the words fold at two lines (`.lv-lean`), and what even
+that leaves, in an iPhone SE's browser, fades at the edge (`.lv-more`). The
+board is not fitted while the words or the blocks are aside (`acadBoardRoom`
+puts them back to measure), or it comes back another size. `.snug` is for air:
+what the PROGRAM needs is asked on every phone ("The program has the room").
 
 **The board does not move, not on ▶ and not on a miss.** Three things moved it.
 Words measured in the task that wrote them are not the words that will stand
@@ -1141,7 +1176,10 @@ the finger (`::before`). `CC_PY.sg()` is what the suite reads.
 Blocks tab's palette is flat and never cut, as in a level (it was 407px in
 a 301px box); the Board tab's tool number is a Design-tab row; the Design
 tab has no run row (`.on-design`, set by the tab handler in hud.js) —
-Publish is its one commit and ▶ is a tab away, with the board.
+Publish is its one commit and ▶ is a tab away, with the board. On a page
+under 720 tall the designer stands as tall as a level and its air goes to the
+program (v288): it had a row and a half there and a block cut; now three rows
+and every block.
 
 ## 📤 Send to a friend
 

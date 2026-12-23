@@ -780,11 +780,24 @@ body.sheets-full #maker.sized,
    the categories). It was 407px of palette in a 301px box, so Logic and
    Functions were under the fold with nothing saying so. */
 #editor.mk #palette{flex:0 0 auto;max-height:none;overflow:visible;display:flex;flex-wrap:wrap;
-  gap:8px;align-content:flex-start;padding:8px 0 4px;}
+  gap:6px;align-content:flex-start;padding:8px 0 4px;}
 #editor.mk #palette .pcat,#editor.mk #palette .pcat .row{display:contents;}
 #editor.mk #palette .pcat h4{display:none;}
-#editor.mk #palette .pblk{margin:0;}
+#editor.mk #palette .pblk{margin:0;padding-left:9px;padding-right:9px;}      /* as on a level's desk (academy.css) */
 #editor.mk #blocksTab #programWrap{flex:1 1 0;min-height:96px;}
+/* A short screen: the air round the program goes to the program. In an iPhone's
+   browser it had a row and a half between its tabs and eighteen blocks, and the
+   last of those was cut (v288) */
+@media (max-height:720px){
+  #editor.mk.max{height:calc(100dvh - var(--sat) - 6px);max-height:none;}      /* the strip of world over it is no use to a level */
+  #editor.sheet.mk > .v5-head{height:60px;padding-top:12px;padding-bottom:4px;}
+  #editor.mk #blocksTab .v5-edrow{margin:4px 0 6px;}
+  #editor.mk #blocksTab #programWrap{padding:6px 9px;}
+  #editor.mk #palette{padding:7px 0 2px;}
+  #editor.mk #actionBar{padding-top:5px;padding-bottom:6px;}
+  #editor.mk #tabs{padding-top:5px;padding-bottom:calc(6px + var(--sab));}
+  #editor.mk #tabs button{padding:5px 0 4px;gap:3px;}
+}
 /* The Design tab is the level's settings: there is no board on it to run,
    step or reset, and the green ▶ stood beside Publish as a second commit.
    ▶ is one tab away, where the board is. */

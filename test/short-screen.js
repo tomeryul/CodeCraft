@@ -1,4 +1,4 @@
-/* v286: a short screen (academy.js acadSnug / lvFitDesk / lvSqueeze / lvTight,
+/* v286: a short screen (academy.js acadSnug / lvFitDesk / lvSqueeze / lvOver,
    world-editor.js wedWatch, render.js camEye, css/academy.css "a short
    screen"). An iPhone's page is 844 tall in the app and 664 in its browser,
    where most players meet the game; in the app its notch and home bar take 81
@@ -12,8 +12,9 @@
       words over it do.
    3. A miss with several inputs is said once, by the robot, in its bubble.
    4. Where a long palette leaves the program a slit, the words step aside
-      while it is written, and are back with the whole board. The 🐍 listing
-      and a function's tabs share the screen, they do not lie on each other.
+      while it is written, and are back with the whole board (on every phone
+      since v288: test/code-room.js counts the rows). The 🐍 listing and a
+      function's tabs share the screen, they do not lie on each other.
    5. The world: the robot a child is told to watch is in sight over the
       editor; ▶ gives it half the screen with ■ and the tabs standing still,
       and the program is back when it is written again.
@@ -179,11 +180,18 @@ async function level(b) {
   const pg = await open(b, '390x664'), L = [];
   await pg.evaluate(async () => { T.over(); packEnter(PUZZLE_PACKS.find(p => p.id === 'algo'), 0); await T.rest(); });
   const words = () => pg.evaluate(() => ({ hush: $('editor').classList.contains('lv-hush'), seen: getComputedStyle($('mgSayMain').closest('.say-t')).visibility === 'visible',
-    mini: $('editor').classList.contains('lv-mini'), well: T.well(), cut: T.cut(), board: T.board() }));
+    mini: $('editor').classList.contains('lv-mini'), away: $('editor').classList.contains('lv-away'), well: T.well(), cut: T.cut(), board: T.board() }));
   const o = await words();
   L.push(['it opens with its words up, to be read', !o.hush && o.seen, o]);
   await pg.evaluate(async () => { lvMini(false); await T.rest(); });
   const whole = await words();
+  /* fifteen blocks do not fit under the whole board: it is one or the other, and
+     what the empty program says is about the button that is there (v288) */
+  const none = await pg.evaluate(() => ({ pal: $('palette').offsetHeight, add: $('lvBlocks').offsetHeight, says: $('programEl').innerText.trim() }));
+  L.push(['the board made whole, the blocks step aside for a button, and the empty program says so', whole.away && !none.pal && none.add >= 40 && /Add a block/.test(none.says) && !/below/.test(none.says), { whole, none }]);
+  await tapOn(pg, '#lvBlocks'); await pg.evaluate(() => T.rest());
+  const bk = await words();
+  L.push(['the button brings them back', !bk.away && bk.mini && !bk.cut.length, bk]);
   await tapOn(pg, '#palette .pblk[data-t="move"]'); await pg.evaluate(() => T.rest());
   await tapOn(pg, '#palette .pblk[data-t="move"]'); await pg.evaluate(() => T.rest());
   const w = await words();

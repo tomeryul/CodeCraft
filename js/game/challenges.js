@@ -1371,7 +1371,7 @@ function mgFitBoard(aspect,cols,rows,flat){
   }
   const want=making
     ? Math.min(natural,Math.max(dockH+2,Math.round(room*(half?.35:.5))))
-    : (one&&one.classList.contains("acad"))?64     // one screen: the time machine's whole row, always (academy.js)
+    : (one&&one.classList.contains("acad"))?lvStrip()     // one screen: the time machine's whole row, always (academy.js)
     : Math.min(Math.round(room*.30),64);
   const capH=Math.max(72,room-want);
   if(flat)aspect=Math.max(flat,Math.min(aspect,capH/Math.max(1,panel.clientWidth)));
@@ -2567,11 +2567,11 @@ function mgVarsUI(){
   const el=$("mgVars");if(!el||(mgState&&mgState.sim))return;
   const v=(mgRobot&&mgRobot.vars)||{},ks=Object.keys(v);
   const rb=mgState&&mgState.robot; // `held` lives on the BOARD state, not on mgRobot
-  // bail only when there is genuinely nothing to show — a carried block counts even
-  // when the program hasn't set any variables yet
-  if(!ks.length&&!(rb&&rb.held!=null)){el.innerHTML="";return;}
-  el.innerHTML=ks.slice(0,8).map(k=>'<span class="vchip">📦 '+esc(k)+" = "+esc(String(v[k]))+"</span>").join("")+
+  /* a carried block is worth a chip too, before the program has set a variable.
+     Written only when it says something else: this is asked at every step */
+  const h=ks.slice(0,8).map(k=>'<span class="vchip">📦 '+esc(k)+" = "+esc(String(v[k]))+"</span>").join("")+
     (rb&&rb.held!=null?'<span class="vchip">✊ holding '+rb.held+"</span>":"");
+  if(el._h!==h){ el._h=h; el.innerHTML=h; }
 }
 // how many steps each input cost — the same program, bigger rows
 function mgCostUI(){

@@ -412,7 +412,9 @@ async function toWorld(pg,he){
     const wait=ms=>new Promise(r=>setTimeout(r,ms));
     CC_CYBER.enter(CC_CYBER.levels[0]); await wait(400);
     const bar=document.getElementById('cyBar');
-    const under=bar&&bar.previousElementSibling&&bar.previousElementSibling.id==='mgCanvas';
+    /* (a run's variables are between them in the page and take no room, v288) */
+    let up=bar&&bar.previousElementSibling; if(up&&up.id==='mgVars'&&!up.offsetHeight)up=up.previousElementSibling;
+    const under=!!up&&up.id==='mgCanvas';
     const text=bar?bar.textContent:'(none)';
     mgExit(false); await wait(300);
     return { there:!!bar, under, text, goneAfterExit:!document.getElementById('cyBar') };

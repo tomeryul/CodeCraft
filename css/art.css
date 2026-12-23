@@ -126,8 +126,11 @@
     radial-gradient(58% 46% at 50% 58%,rgba(186,160,255,.42),rgba(150,120,240,.12) 60%,rgba(150,120,240,0) 100%),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 300' preserveAspectRatio='none'%3E%3Cg fill='%23fff' opacity='.09'%3E%3Cellipse cx='40' cy='262' rx='120' ry='26'/%3E%3Cellipse cx='20' cy='242' rx='54' ry='26'/%3E%3Cellipse cx='92' cy='246' rx='40' ry='22'/%3E%3Cellipse cx='350' cy='276' rx='130' ry='24'/%3E%3Cellipse cx='330' cy='256' rx='46' ry='24'/%3E%3Cellipse cx='384' cy='250' rx='44' ry='28'/%3E%3Cellipse cx='200' cy='296' rx='170' ry='20'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='28' cy='120' r='1.1' opacity='.5'/%3E%3Ccircle cx='66' cy='176' r='.8' opacity='.4'/%3E%3Ccircle cx='362' cy='110' r='1.2' opacity='.5'/%3E%3Ccircle cx='338' cy='168' r='.8' opacity='.4'/%3E%3Ccircle cx='12' cy='60' r='.9' opacity='.4'/%3E%3Ccircle cx='378' cy='44' r='.9' opacity='.4'/%3E%3Ccircle cx='190' cy='18' r='.8' opacity='.35'/%3E%3C/g%3E%3C/svg%3E") center bottom/100% 100% no-repeat,
     linear-gradient(180deg,#2a2058,#3d3083 46%,#5b49ac);
-  /* and on behind the desk's round corners */
-  box-shadow:0 20px 0 #6a59b3;}
+  /* and on behind the desk's round corners, and as far as the desk has still to
+     come up while it slides (--lv-sky, academy.js lvMove): the same box again,
+     lower, in thirds because the small board's is not as tall as the way */
+  box-shadow:0 20px 0 #6a59b3,0 calc(var(--lv-sky,0px)/3) 0 #6a59b3,0 calc(var(--lv-sky,0px)*2/3) 0 #6a59b3,
+    0 var(--lv-sky,0px) 0 #6a59b3;}
 #editor.acad #mgSay{box-shadow:0 6px 16px rgba(18,8,54,.32);}
 
 /* the Tower's camera row: quiet, on the sky itself — no box round it, and no

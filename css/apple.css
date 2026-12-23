@@ -129,7 +129,8 @@ b,strong{font-weight:var(--fw-bold);}
   #bottombar #codeBtn,#bottombar #buildBtn,#buildBar,#actionBar,
   #objMenu,#shopWrap,#splashAuth,#splashAuth .sp-card,
   #ticker .tk,#ticker .tk-order,#ticker .tk-panel,
-  #mgBrickStp,#coach,.toast,.iconbtn,#tabbar,.me-card,#langPick{
+  #mgBrickStp,#coach,.toast,.iconbtn,#tabbar,.me-card,#langPick,
+  #t3Bar .t3btn,#t3Bar .t3h{      /* the Tower's camera, on its scene (academy.css) */
     background-color:var(--panel,#241c46) !important;
   }
   .me-card{background-image:none !important;}

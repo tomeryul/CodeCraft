@@ -32,6 +32,9 @@ jobs:
           node test/privacy.js
           node test/native.js
           node test/accounts.js
+          # the program a child writes has room in every level: it was lost once,
+          # by a change that looked right on another phone (v288)
+          node test/code-room.js
 
   android:
     name: Android APK

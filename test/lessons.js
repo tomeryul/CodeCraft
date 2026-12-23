@@ -294,7 +294,13 @@ async function open(b, LANG, vp) {
     await tap('#runBtn'); await done(); await wait(300);
     const m6 = await page.evaluate(() => ({ s: $('mgSayMain').textContent, trees: mgState.robot.trees.size, cut: mgState.robot.cut.size }));
     ck(`${name}: following the lesson chops two trees and no flower`, m6.trees === 1 && m6.cut === 0, m6);
-    for (let i = 0; i < 3; i++) await tap('#programEl .blk.c-loops .pbtn[data-p="inc"]', { w: 160 });
+    await wait(500);
+    ck(`${name}: the number it asks for is in sight, wherever the run left the list`, await seen('#programEl .blk.c-loops .pbtn[data-p="inc"]'));
+    /* three quick taps in one place: nothing moves under the finger (v288) */
+    const plus = await page.locator('#programEl .blk.c-loops .pbtn[data-p="inc"]').boundingBox();
+    for (let i = 0; i < 3; i++) { await page.touchscreen.tap(plus.x + plus.width / 2, plus.y + plus.height / 2); await wait(110); }
+    const n6 = await page.evaluate(() => [mgRobot.program[0].n, $('editor').classList.contains('lv-mini')]);
+    ck(`${name}: + tapped three times is three more`, n6[0] === 6 && !n6[1], n6);
     await tap('#runBtn'); await done(); await wait(700);
     const w6 = await page.evaluate(() => { const c = $('ccCele'); return c && { t: c.innerText.replace(/\s+/g, ' ').trim(), got: c.querySelectorAll('.acad-b').length,
       labels: [...c.querySelectorAll('.acad-b')].map(e => e.getAttribute('aria-label')) }; });

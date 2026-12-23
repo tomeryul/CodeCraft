@@ -74,14 +74,17 @@ function nudgeTarget(){
   /* a lesson is one screen now (academy.js): the blocks are already there */
   if(empty&&tab!=="blocks"&&!ed.classList.contains("acad"))
     return {el:document.querySelector('#tabs button[data-tab="blocks"]'),txt:"Tap 🧩 Blocks",start:true};
-  if(empty)return {el:$("palette").querySelector(".pblk"),txt:"Tap this block",start:true};
+  /* the blocks may have stepped aside for the program (academy.js lvAway): then
+     the button in their place is the next tap */
+  const pal=q=>$("palette").offsetParent?$("palette").querySelector(q):$("lvBlocks");
+  if(empty)return {el:pal(".pblk"),txt:"Tap this block",start:true};
   /* a 🔁 or ❓ with nothing in it is not ready: what goes inside, or the loop
      itself when it has stopped taking blocks */
   const bare=typeof acadBare==="function"?acadBare():null;
   if(bare){
     if(selBlock!==bare)return {el:document.querySelector('#programEl .blk[data-uid="'+bare.uid+'"]'),txt:"Tap it to fill it",start:false};
     const t=(ACAD_FILL[mgState.proj.id]||[])[bare.t==="if"?1:0];
-    return {el:t&&$("palette").querySelector('.pblk[data-t="'+t+'"]'),txt:"Put this inside",start:false};
+    return {el:t&&pal('.pblk[data-t="'+t+'"]'),txt:"Put this inside",start:false};
   }
   return {el:$("runBtn"),txt:"Ready? Press ▶ Run",start:false};
 }
