@@ -288,6 +288,28 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ck('a tap anywhere else in the world closes it', away.tapAway, away);
   ck('✕, Back and Escape each close it', away.x && away.back && away.esc, away);
   ck('a page opening over the world hides it at once, and the next tick closes it', away.sheetHides && away.sheet, away);
+  /* the world's news came down over the site the camera had just gone to, and
+     on a short screen over the card's own name (v286) */
+  const news = await pg.evaluate(async () => {
+    const w = ms => new Promise(r => setTimeout(r, ms)), out = {};
+    const lane = () => [...document.querySelectorAll('#toasts .toast')].map(e => e.textContent).join('|');
+    const clear = () => { HELD.length = 0; document.querySelectorAll('#ccCele,#toasts .toast').forEach(e => e.remove()); };
+    clear(); for (let i = 0; i < 30 && heldT; i++) await w(100); clear();      // what the walk so far still had to say
+    worldNews('before the card', true); await w(100);
+    villageCardOpen(); await w(100); out.leaves = !/before/.test(lane());
+    worldNews('while it is read', true);
+    whenCalm('t:reward', () => { out.reward = villageCardIsOpen(); }, Infinity, true);
+    await w(1700); out.waits = !/while/.test(lane()) && HELD.some(h => /while/.test(h.key));
+    villageCardClose();
+    for (let i = 0; i < 40 && !out.said; i++) {      // the walk's own cards come first: each is put away
+      document.querySelectorAll('#ccCele').forEach(e => e.remove());
+      await w(100); out.said = /while/.test(lane());
+    }
+    document.querySelectorAll('#toasts .toast').forEach(e => e.remove());
+    return out;
+  });
+  ck('the news leaves when the card opens, waits behind it and is said after; a reward does not wait',
+    news.leaves && news.waits && news.said && news.reward === true, news);
   ck('a building that stands opens a card of what it gave, with no rows', away.built, away);
 
   console.log('▶ the page: tap any building to see what it needs');

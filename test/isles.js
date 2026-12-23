@@ -264,6 +264,9 @@ async function island(b) {
   await press(pg); await wait(1200);
   const B = await pg.evaluate(() => ({ build: buildMode, cat: buildCat, sel: buildSel, bar: document.getElementById('buildBar').innerText.replace(/\s+/g, ' '), level: !!mgState }));
   ck('"Put it in my world" is the world, in Build, with it in the hand', B.build && !B.level && B.cat === 'gifts' && B.sel === 'g_wind' && /Windmill/.test(B.bar) && /Free/.test(B.bar), B);
+  /* the camera is still coming back from the level on a slow machine, and a
+     tile found under a moving picture is another tile by the time it is tapped */
+  await pg.waitForFunction(() => { const c = cam.x.toFixed(1) + ',' + cam.y.toFixed(1), still = window.__cam === c; window.__cam = c; return still; }, null, { polling: 250 });
   const at = await pg.evaluate(() => { for (let sy = 230; sy < 460; sy += 20) for (let sx = 100; sx < 300; sx += 20) { const t = screenTile(sx, sy), x = Array.isArray(t) ? t[0] : t.x, y = Array.isArray(t) ? t[1] : t.y;
     if (inB(x, y) && !objects.has(key(x, y)) && terrain[key(x, y)] !== T_WATER && !robots.some(q => q.x === x && q.y === y)) return [sx, sy, x, y]; } return null; });
   await pg.touchscreen.tap(at[0], at[1]); await wait(500);

@@ -107,7 +107,7 @@ async function boot(b, locale) {
     const R = await __night(away, from);
     const ms = performance.now() - t0;
     const by = n => R.bots.find(x => x.name === robots[n].name) || null;
-    return { ms, hours: R.hours, cap: R.cap, nb: R.bots.length, idle: R.idle, coins: coins - c0, rc: R.coins,
+    return { now: Date.now(), ms, hours: R.hours, cap: R.cap, nb: R.bots.length, idle: R.idle, coins: coins - c0, rc: R.coins,
       earned: totals.earned - e0, got: totals.collected - k0, tot: R.tot,
       b0: by(0), b1: by(1), b2: by(2), idleStill: robots[3].x === idlePos[0] && robots[3].y === idlePos[1] && !robots[3].running,
       sound: typeof sfx === 'function' && !/function\(\)\{\}/.test(String(window.sfx).replace(/\s/g, '')),
@@ -123,7 +123,8 @@ async function boot(b, locale) {
   ck('a program that came to an end is named as the reason', N.b1 && N.b1.stop && N.b1.stop.why === 'ended', N.b1);
   ck('a bag that filled and was never emptied is named as the reason', N.b2 && N.b2.stop && N.b2.stop.why === 'bag', N.b2);
   ck('a stop has a time between going and coming back',
-    [N.b1, N.b2].every(x => x && x.stop.at >= Date.now() - 9.6 * 3600000 - 60000 && x.stop.at <= Date.now()), [N.b1, N.b2]);
+    /* by the page's clock, which says nine in the morning: read off this one it failed from nine past nine on */
+    [N.b1, N.b2].every(x => x && x.stop.at >= N.now - 9.6 * 3600000 - 60000 && x.stop.at <= N.now), [N.now, N.b1, N.b2]);
   ck('the resting robot did not move', N.idleStill, N);
   ck('the world\'s sounds and the HUD are back on after the night', N.sound && N.busy === false, N);
   ck('a night is worked out quickly (under 4 s even here)', N.ms < 4000, Math.round(N.ms));

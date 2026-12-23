@@ -92,7 +92,12 @@ b,strong{font-weight:var(--fw-bold);}
     animation-duration:.01ms !important;
     animation-iteration-count:1 !important;
     animation-delay:0s !important;
-    transition-duration:.01ms !important;
+    /* none at all, never "a hundredth of a millisecond": that is still a
+       transition, on every property of every element, so each change was one
+       frame late for whoever measured it. A level sized its board from the
+       room it had before (72px where 175 fitted), on every phone set to
+       reduce motion (v286) */
+    transition-duration:0s !important;
     transition-delay:0s !important;
     scroll-behavior:auto !important;
   }
@@ -605,6 +610,13 @@ body:not(:has(#mgCreatorBar.on)) :is(#mgStatus,#t3EdRow,#t3Warn,#t3Hint){display
 /* One side inset for every page's list: 14px. Style's content ran to the
    sheet's edges (2px), Orders sat at 6, Settings 13, the menu 16. */
 #hubBody,#settingsList,#styleBody,#ordBody{padding-left:14px;padding-right:14px;}
+/* a laptop's window: a page's rows stand in a column a person reads, not one
+   line 1300px long with its button at the far end; the page still scrolls
+   from anywhere (v286) */
+@media (min-width:1000px){
+  :is(#hubBody,#projList,#authBox,#settingsList,#questList,#statsBox,#guideBody,#funcLibBody,#ordBody,#styleBody){
+    padding-left:max(14px,calc(50% - 480px));padding-right:max(14px,calc(50% - 480px));}
+}
 
 /* ---- the rest of the sheets ---- */
 /* a card's side buttons (load into A or B, delete; edit, delete): 36px from
@@ -639,7 +651,7 @@ body:not(:has(#mgCreatorBar.on)) :is(#mgStatus,#t3EdRow,#t3Warn,#t3Hint){display
 /* …and the block round them does not grow by their height: its own
    padding gives way, so a 🔁 Repeat is 44 tall beside a ⬆️ Move's 40 */
 #editor .blk:has(> .pbtn){padding-top:3px;padding-bottom:3px;}
-#editor.acad-lv .v5-head .iconbtn{width:44px;height:44px;}
+#editor.acad .v5-head .iconbtn{width:44px;height:44px;}
 #editor #palette .pblk{min-height:44px;}
 /* the bar under a picked block: six equal buttons, the line saying where
    the next block goes on a row of its own over them */

@@ -301,7 +301,7 @@ function fsTarget(inside){
   const box=fsFind(curList(),s.id==="loop"?fsLoop:fsFullIf,true);
   return box&&document.querySelector('#programEl .wscoop[data-o="'+box.b.uid+'"]');
 }
-let fsAt="", fsKey="", fsReveal=0;
+let fsAt="", fsKey="", fsLast="", fsReveal=0;
 function fsPoint(el){
   if(el===fsPulse&&(!el||el.isConnected))return;
   if(fsPulse)fsPulse.classList.remove("fs-next");
@@ -314,6 +314,13 @@ function fsPoint(el){
      one tap, with a target of its own in between. */
   const D=el?el.dataset:{}, seam=el&&el.closest("[data-at]");
   fsKey=el?(wedMode||"")+" "+(D.t||D.v||D.o||D.uid||(seam?seam.dataset.at:el.id)):"";
+  /* A NEXT tap in the program brings the sheet back up from watching. Not the
+     same one drawn again: ▶ on a program that is not done yet is still worth
+     watching (world-editor.js wedWatch) */
+  if(fsKey){
+    if(fsKey!==fsLast&&el.closest("#programEl")&&typeof wedWatch==="function")wedWatch(false);
+    fsLast=fsKey;
+  }
   if(!fsReveal)fsReveal=requestAnimationFrame(()=>{
     fsReveal=0;
     if(fsKey===fsAt)return;

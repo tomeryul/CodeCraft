@@ -299,7 +299,10 @@ function mirrorSize(){
    real editor in the document, so every lookup by id still finds the
    real one. Decided before the first paint: when the editor did not
    close after all (one lesson straight into the next), the copy goes
-   without ever being drawn.
+   without ever being drawn, and it goes BEFORE the next level is put
+   up (ghostOff): what a level adds under its board, the Tower's camera
+   and the Cyber Lab's line of codes, had just been taken off the real
+   editor, was found in the copy, and was never made for the new level.
    ===================================================================== */
 let ghost=null;
 function edGhost(){
@@ -327,8 +330,9 @@ function edGhost(){
   }
   ghost=g;
   requestAnimationFrame(()=>{
+    if(ghost!==g)return;        // the next level has already sent it away
     ghost=null;
-    if(ed.classList.contains("open")){ g.parentNode.removeChild(g); return; }   // the editor stayed: nothing to cover
+    if(ed.classList.contains("open")){ g.remove(); return; }   // the editor stayed: nothing to cover
     /* the real one is the world's editor by now, making the same exit
        underneath: seen through a fading copy, it was two editors at once */
     const vis=ed.style.visibility;
@@ -346,6 +350,7 @@ function edGhost(){
     }
     /* out to the world: the closed place the stylesheet gives the editor —
        down on a phone, off to the side on a desktop — on its own curve */
+    if(reduced()){ drop(); return; }      // no way out to watch, and no transitionend to wait for
     const ms=(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--dur-move"))||.28)*1000;
     const tm=setTimeout(drop,ms+150);
     g.addEventListener("transitionend",e=>{ if(e.target===g&&e.propertyName==="transform"){ clearTimeout(tm); drop(); } });
@@ -362,6 +367,10 @@ window.edGhostUp=()=>!!ghost;
 const exitLevel=window.mgExit;
 if(typeof exitLevel==="function")
   window.mgExit=function(reopen){ try{edGhost();}catch(_){} return exitLevel.apply(this,arguments); };
+function ghostOff(){ if(ghost){ const g=ghost; ghost=null; g.remove(); } }
+const enterLevel=window.mgEnter;
+if(typeof enterLevel==="function")
+  window.mgEnter=function(){ ghostOff(); return enterLevel.apply(this,arguments); };
 
 function wire(){
   SHEETS.forEach(fit);

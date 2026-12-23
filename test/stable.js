@@ -119,6 +119,24 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ck('its camera row, legend and all, is whole under the board', T.under && T.legend && T.row, T);
   ck('and the board is no thumbnail', T.h >= 125, T);
   ck('the desk starts under the camera row', T.deskBelow, T);
+  /* Straight from one level into the next. The copy a level leaves with
+     (nav.js edGhost) held the last level's camera row under the same id, so
+     the next Tower level was never given one, nor the Cyber Lab its line of
+     codes until the board had been sized without it. */
+  const N = await pg.evaluate(async () => {
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const has = id => !!$('editor').querySelector('#' + id), tall = () => $('mgCanvas').offsetHeight;
+    t3Enter(TOWER_LEVELS[0]); await wait(600); mgExit(false); t3Enter(TOWER_LEVELS[1]);
+    const out = { copies: document.querySelectorAll('.ed-ghost').length };
+    await wait(600); out.camera = has('t3Bar'); mgExit(false); await wait(500);
+    CC_CYBER.enter(CC_CYBER.levels[2]); await wait(700); out.alone = [tall(), has('cyBar')];
+    mgExit(false); CC_CYBER.enter(CC_CYBER.levels[1]); await wait(500);
+    mgExit(false); CC_CYBER.enter(CC_CYBER.levels[2]); await wait(700); out.next = [tall(), has('cyBar')];
+    mgExit(false); await wait(300);
+    return out;
+  });
+  ck('a level straight after a level has its camera row, its line of codes and its whole board',
+     N.copies === 0 && N.camera && N.next[1] && String(N.next) === String(N.alone), N);
 
   console.log('▶ designing, the board you design is the big thing');
   /* The box of tools used to get up to 70% of the tab: at half height a

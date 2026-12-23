@@ -1274,6 +1274,15 @@ function mgFitBoard(aspect,cols,rows,flat){
   const cv=$("mgCanvas"), panel=cv&&cv.parentNode; if(!panel)return;
   const t=Date.now();
   if(t-mgFitAt<250&&mgFitW)return;
+  /* while a level's words stand aside for its program (academy.js .lv-hush)
+     the board is still the size it is with them there: nothing to measure
+     again, and a first measure is taken with them back */
+  const ed=$("editor");
+  if(ed&&ed.classList.contains("lv-hush")){
+    if(mgFitW)return;
+    ed.classList.remove("lv-hush"); mgFitBoard(aspect,cols,rows,flat); ed.classList.add("lv-hush");
+    return;
+  }
   mgFitAt=t;
   /* the panel takes its natural height now, so the room to fit into is the
      scrollport's — the visible part of the board tab */
@@ -1303,7 +1312,9 @@ function mgFitBoard(aspect,cols,rows,flat){
   for(const el of panel.children){
     // the rotate buttons beside a Tower board share the board's row
     if(el===cv||el.id==="mgOver"||el.id==="mgRead"||el.id==="mgHintBtn"||!el.offsetParent||el.classList.contains("t3side-btn"))continue;
-    used+=el.getBoundingClientRect().height+mg(el);
+    /* whole pixels: a chip whose ▶ is an eighth of a pixel taller than its ○
+       took a pixel off every cell of the board at the first step of a run */
+    used+=Math.round(el.getBoundingClientRect().height)+mg(el);
   }
   /* What is left after the fixed rows is shared. The reading area keeps a
      line of itself on screen — but only as much as it actually has to say,
@@ -2579,7 +2590,8 @@ function mgCostUI(){
 // the per-case ✓/✗ strip above the board (only when there's more than one case)
 function mgCaseStrip(){
   const el=$("mgCases");if(!el)return;
-  const st=mgState, cs=(st&&st.cases)||[];
+  const st=mgState, cs=(st&&st.cases)||[], say=$("mgSay");
+  if(say)say.classList.toggle("over-cases",cs.length>1);      // the bubble over it has no tail then (academy.css)
   if(!st||cs.length<2){el.style.display="none";el.innerHTML="";return;}
   el.style.display="";
   el.innerHTML=cs.map((c,i)=>{
@@ -2991,12 +3003,15 @@ function mgFinish(){
   if(window.tmDone)tmDone(st);
   mgLookEnd(passed===total);
   if(passed===total){mgSuccess();return;}
-  if(total>1){
-    const c=st.cases[st.failAt];
-    const on=(c&&c.hidden)?"the secret test":mgCaseLabel(c,st.failAt);
-    bigToast("🧪 Passed "+passed+"/"+total+" — failed on "+on+". One program has to solve them all!");
-    if(!(typeof acadMiss==="function"&&acadMiss(st)))toast(st.failMsg);
-  }else if(!(typeof acadMiss==="function"&&acadMiss(st)))toast(st.failMsg);   // a lesson's robot says it instead
+  const c=st.cases[st.failAt], on=(c&&c.hidden)?"the secret test":mgCaseLabel(c,st.failAt);
+  const tried=total>1?"🧪 Passed "+passed+"/"+total+" — failed on "+on+".":"";
+  /* the robot says it, all of it, in its bubble (academy.js). With several
+     inputs two toasts used to lie over that bubble as well, one of them its own
+     sentence again (v286); the designer has no bubble, and keeps them */
+  if(!(typeof acadMiss==="function"&&acadMiss(st,tried))){
+    if(tried)bigToast(tried+" One program has to solve them all!");
+    toast(st.failMsg);
+  }
   sfx("lose");
   if(typeof ccFeel==="function")ccFeel("error");
   if(window.hintFailed)hintFailed();   // 💡 after a second miss, the hint says it is there

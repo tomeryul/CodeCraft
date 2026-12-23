@@ -33,6 +33,15 @@
   .hub-tile.ht-art .ht-foot{padding:0 9px 0 4px;}
 }
 
+/* a tablet, a laptop's window: four to a row, so a page's places are all on
+   screen. Two to a row they grew with the window, and at 1280 the Play page
+   was one picture with seven more under the fold (v286) */
+@media (min-width:700px){
+  .hub-grid:has(>.ht-art){grid-template-columns:repeat(4,1fr);gap:10px;}
+  .hub-tile.ht-art.ht-wide{grid-column:span 2;align-content:stretch;}
+  .hub-tile.ht-wide .ht-pic{aspect-ratio:auto;object-fit:cover;}      /* as tall as the tiles beside it */
+}
+
 /* ---- the title screen ---- */
 /* The same evening in plain colours, for the seconds before it is painted
    (scene-art.js, title): the sky, and the hill they stand on, whose top is

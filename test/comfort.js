@@ -118,7 +118,9 @@ const tap = async (pg, sel) => {
   /* a maze: "1 more step" only where the way to the 🚩 is open */
   const R3 = await pg.evaluate(() => {
     const st = mgState; st.robot.x = 1; st.robot.y = 1; st.robot.dir = 1;   // facing the wall at (2,1), the 🚩 at (4,1)
-    acadMiss(st); return $('mgSayMain').textContent;
+    acadMiss(st);
+    const m = $('mgSayMain');      // its emoji are pictures already (wordsNow, v286)
+    return m.textContent + [...m.querySelectorAll('[data-e]')].map(e => e.dataset.e).join('');
   });
   ck('a wall between the robot and the 🚩: no "more steps" promise', !/more step/.test(R3) && /🚩/.test(R3), R3);
 

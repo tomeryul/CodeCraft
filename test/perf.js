@@ -205,6 +205,23 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ck('the variable watch is not rebuilt while its values stand still', V.varWrites === 0 && /x = 3/.test(V.shown), V);
   ck('and it is when a value changes', /x = 4/.test(V.updated), V);
 
+  console.log('▶ a step of a run asks the stylesheets nothing new');
+  /* A :has() that reads a style or a [hidden] is asked again each time one is
+     written ANYWHERE under it, and a step writes a dozen. One that read a
+     style and a dozen that read whether the function tabs are hidden made a
+     step on a board cost seven times, then three and a half times, what it
+     had (v286). A class put on where the thing is shown costs nothing. The
+     world's own editor (#editor:not(.mg)) asks it of its first steps. */
+  const asks = [];
+  for (const f of fs.readdirSync(path.join(ROOT, 'css')).filter(f => /\.css$/.test(f))) {
+    const css = fs.readFileSync(path.join(ROOT, 'css', f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    for (const m of css.matchAll(/([^{}]*:has\([^{}]*)\{/g)) for (const sel of m[1].split(/,(?![^(]*\))/)) {
+      if (/\[style/.test(sel.slice(sel.indexOf(':has('))) || (/:has\(.*\[hidden/.test(sel) && !/#editor:not\(\.mg\)/.test(sel)))
+        asks.push(f + ': ' + sel.trim());
+    }
+  }
+  ck('no :has() reads a style, and none on a board reads what is hidden', asks.length === 0, asks);
+
   ck('no uncaught exceptions', errs.length === 0, errs.slice(0, 3));
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   await b.close();

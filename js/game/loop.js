@@ -111,7 +111,11 @@ function updateExecHighlight(){
   /* r.peek: the time machine is standing on an earlier step of a board run */
   const on=(r.running||r.peek)&&r.curUid?document.querySelector('#programEl .blk[data-uid="'+r.curUid+'"]'):null;
   $("programEl").querySelectorAll(".blk.exec").forEach(el=>{if(el!==on)el.classList.remove("exec");});
-  if(on&&!on.classList.contains("exec"))on.classList.add("exec");
+  if(on&&!on.classList.contains("exec")){
+    on.classList.add("exec");
+    /* watched through a short list, the block that runs is the one in it */
+    if($("editor").classList.contains("watch")&&typeof wedReveal==="function")wedReveal(on);
+  }
   if(typeof rulesExec==="function")rulesExec(r);   // the rule that is running now (rules.js)
   /* rebuilt only when a value changed: this runs three times a second */
   const vw=$("varWatch"), ks=Object.keys(r.vars||{});

@@ -269,6 +269,7 @@ function renderRoutineTabs(){
       : !!(typeof unlocks!=="undefined"&&unlocks.vars))
     || ROUTINE_IDS.some(id=>countBlocks(routineOf(r,id).body)>0);
   el.hidden=!fnOn;
+  $("editor").classList.toggle("has-fns",fnOn);   // for the stylesheets: a :has() that reads this costs every step of a run
   if(!fnOn){ if(edTarget!=="main"){edTarget="main";selBlock=null;elseSel=null;} el.innerHTML=""; return; }
   const inCur=uid=>uid!=null&&!!byUid(curList(),uid);
   const tab=(id,label,list)=>{

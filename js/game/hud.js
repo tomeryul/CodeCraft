@@ -108,6 +108,7 @@ function updateFab(){
   const live=(typeof mgState!=="undefined"&&mgState)?!!mgState.running:!!r.running;
   $("editor").classList.toggle("running",live);
   if(typeof wedRunAllSync==="function")wedRunAllSync();   // ▶▶ ALL beside it (world-editor.js)
+  if(typeof wedWatchSync==="function")wedWatchSync(live);  // and the room the world has while it runs
 }
 /* typed Python with a mistake in it is answered before anything runs
    (pyHold in pyedit.js) — never skipped past to run the older blocks */
@@ -117,8 +118,9 @@ $("fabRun").addEventListener("click",()=>{
   const r=R();
   if(r.running){sfx("off");stopRobot(r);} else if(!runHeld())startRobot(r);
 });
-$("runBtn").addEventListener("click",()=>{if(runHeld())return;if(mgState)mgRun();else startRobot(R());});
-$("stopBtn").addEventListener("click",()=>{sfx("off");if(mgState)mgStop();else stopRobot(R());});
+/* in the world ▶ is watching and ■ is writing again (wedWatch, world-editor.js) */
+$("runBtn").addEventListener("click",()=>{if(runHeld())return;if(mgState){mgRun();return;}startRobot(R());if(R().running)wedWatch(true);});
+$("stopBtn").addEventListener("click",()=>{sfx("off");if(mgState){mgStop();return;}stopRobot(R());wedWatch(false);});
 $("mgStepBtn").addEventListener("click",()=>{if(!(mgState&&mgState.running)&&runHeld())return;mgStep();});
 $("mgSpeedBtn").addEventListener("click",()=>mgSpeedCycle());
 $("mgResetBtn").addEventListener("click",()=>{

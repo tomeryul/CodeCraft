@@ -595,7 +595,8 @@ const _mgDraw=window.mgDraw;
 window.mgDraw=function(){
   if(!t3On())return _mgDraw();
   if($("boardTab").style.display==="none")return;
-  const cv=$("mgCanvas"), sc=t3Scene();
+  const cv=$("mgCanvas"), sc=t3Scene(), ov=$("mgOver");
+  if(ov&&!ov.hidden)ov.hidden=true;      // the last board's antenna, over a flat board's top edge (challenges.js)
   if(!sc)return;
   if(window.mgSlab)mgSlab(cv,false);     // a view of the sky does not stand on soil
   /* a level's scene is as wide as the screen (v272): held to .72 it was a

@@ -356,7 +356,10 @@ function nightClock(t){
   try{ return d.toLocaleTimeString(typeof lang!=="undefined"&&lang==="he"?"he-IL":undefined,{hour:"numeric",minute:"2-digit"}); }
   catch(_){ const two=x=>(x<10?"0":"")+x; return d.getHours()+":"+two(d.getMinutes()); }
 }
+/* a night's length is said in hours: "23 h 36 min" ran out of the header on a
+   360px phone, and nobody asks for the 36 */
 function nightAway(ms){
+  if(ms>=3*3600000)return Math.round(ms/3600000)+" h";
   const m=Math.round(ms/60000), h=Math.floor(m/60), mm=m%60;
   return h?(mm?h+" h "+mm+" min":h+" h"):mm+" min";
 }

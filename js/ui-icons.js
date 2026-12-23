@@ -282,16 +282,23 @@ function walk(node){
 const css=document.createElement('style');
 css.textContent='.ui-emoji{display:inline-flex;width:1.18em;height:1.18em;vertical-align:-0.21em;flex:0 0 auto;}.ui-emoji svg{width:100%;height:100%;display:block;}';
 document.head.appendChild(css);
+let mo=null;
+function seen(muts){
+  for(const mu of muts){
+    if(mu.type==='characterData'){processText(mu.target);continue;}
+    for(const n of mu.addedNodes)walk(n);
+  }
+}
 function start(){
   RX=buildRX();
   walk(document.body);
-  new MutationObserver(muts=>{
-    for(const mu of muts){
-      if(mu.type==='characterData'){processText(mu.target);continue;}
-      for(const n of mu.addedNodes)walk(n);
-    }
-  }).observe(document.body,{childList:true,subtree:true,characterData:true});
+  mo=new MutationObserver(seen);
+  mo.observe(document.body,{childList:true,subtree:true,characterData:true});
 }
+/* what has been written so far, now and not when this task ends (see
+   i18nNow in js/game/i18n.js): a line with an emoji in it is taller than the
+   same line with the picture */
+window.iconsNow=()=>{ if(mo)seen(mo.takeRecords()); };
 if(document.readyState!=='complete')document.addEventListener('DOMContentLoaded',start);
 else start();
 })();

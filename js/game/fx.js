@@ -103,12 +103,19 @@ function calmNow(){
   const sp=$("splash"); if(sp&&!sp.classList.contains("hide"))return false;
   return true;
 }
+/* News waits for a building's card too: it came down over the site the camera
+   had just gone to, and on a short screen over the card's own name (v286). A
+   reward does not wait for it, since it may be that building going up. */
+function newsCalm(){
+  const c=$("vilCard");
+  return calmNow()&&!(c&&c.classList.contains("open"));
+}
 /* run(now) if the player is calm and nothing is queued, otherwise in its
    turn. `key` replaces an older copy of the same message; `ttl` ms it
    stays worth saying (Infinity for a reward); a `reward` (a card) goes
    first; `gap` is how long it holds the lane before the next one. */
 function whenCalm(key,run,ttl,reward,gap){
-  if(calmNow()&&!HELD.length&&!heldT){run();return;}
+  if((reward?calmNow():newsCalm())&&!HELD.length&&!heldT){run();return;}
   for(let i=HELD.length-1;i>=0;i--)if(HELD[i].key===key)HELD.splice(i,1);
   HELD.push({key,run,at:performance.now(),ttl:ttl==null?60000:ttl,reward:!!reward,gap:gap||1100});
   const news=HELD.filter(h=>!h.reward);
@@ -141,6 +148,7 @@ function heldFlush(){
   for(let i=HELD.length-1;i>=0;i--)if(t-HELD[i].at>HELD[i].ttl)HELD.splice(i,1);
   if(!HELD.length)return;
   const r=HELD.findIndex(h=>h.reward);
+  if(r<0&&!newsCalm())return;                                        // (villageCardClose calls again)
   const h=HELD.splice(r>=0?r:0,1)[0];
   h.run();
   // the next one waits its turn; a card instead holds calm off until it closes

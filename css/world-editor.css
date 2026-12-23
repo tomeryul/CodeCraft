@@ -412,3 +412,19 @@ html.he #rulesEl .rl-arr{transform:scaleX(-1);}
 /* the block a tapped rule opened, flashing once where it is */
 #programEl .blk.rl-flash{animation:rlFlash .7s var(--ease-settle) 2;}
 @keyframes rlFlash{from{box-shadow:0 0 0 0 rgba(255,214,107,.95);}to{box-shadow:0 0 0 12px rgba(255,214,107,0);}}
+
+/* ---------------- ▶ gives the world the room (v286) ----------------
+   world-editor.js wedWatch. In a phone's browser the half sheet is four
+   fifths of the page (codecraft-v4.css: never under 520px, or there is
+   nothing to write in). While the robot is being watched it is a half. Only
+   its top edge moves; the rows at its foot slide the other way and so stand
+   still, over the program, and --w-fill is what the sheet uncovers under
+   itself on the way down. */
+@media (max-width:919px) and (max-height:780px){
+  #editor.watch:not(.mg):not(.max):not(.focused){height:max(372px,58dvh);}
+  /* one row of the program is left, the one that runs: whole, with no fade over it */
+  #editor.watch:not(.mg) #programWrap{-webkit-mask-image:none !important;mask-image:none !important;}
+}
+#editor.wmove{box-shadow:0 -10px 40px rgba(0,0,0,.5),0 var(--w-fill,0px) 0 0 var(--panel);}
+#editor.wmove > :is(#actionBar,#tabs){position:relative;z-index:2;background:var(--panel);}
+#editor.wmove > #tabs{background:#1b1435;}

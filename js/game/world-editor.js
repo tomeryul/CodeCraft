@@ -196,7 +196,9 @@ function wedKeepInView(b){
    already: a list that scrolls by itself is a jump. */
 function wedReveal(el,top){
   const box=el&&el.closest("#wedPickBody,#programWrap"); if(!box)return;
-  const r=el.getBoundingClientRect(), w=box.getBoundingClientRect(), pad=top?10:Math.min(48,Math.max(8,(w.height-r.height)/3));
+  const r=el.getBoundingClientRect(), w=box.getBoundingClientRect(), room=w.height-r.height;
+  /* where the list is hardly taller than the row (wedWatch) the row stands in its middle */
+  const pad=top?10:room<24?Math.max(0,room/2):Math.min(48,Math.max(8,room/3));
   const d=top||r.top<w.top+pad?r.top-w.top-pad:r.bottom>w.bottom-pad?r.bottom-w.bottom+pad:0;
   if(Math.abs(d)<2)return;
   let still=false; try{still=matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(_){}
@@ -557,8 +559,71 @@ function wedRunAll(){
   }else ready.forEach(r=>stopRobot(r));
   if(typeof ccFeel==="function")ccFeel("commit");
   wedRunAllSync();
+  if(R().running)wedWatch(true);
 }
 (function(){ const b=$("runAllBtn"); if(b)b.addEventListener("click",wedRunAll); })();
+
+/* ---------------- ▶ gives the world the room (v286) ----------------
+   The half sheet is never under 520px, because under that there is no
+   program to write in (codecraft-v4.css). In a phone's browser the page is
+   some 660 tall, so that is four fifths of the screen, and the moment a
+   child's first program runs was watched through a slit. ▶ is watching: the
+   sheet steps down to a true half, the way a level's board comes back whole
+   on its ▶ (academy.js lvMini). A tap in the program is writing and brings it
+   back; so do ■, the end of the run once it has been seen, and the next step
+   pointing into the program (firststeps.js fsPoint). Where half is a half
+   already — a phone 780 tall or more — nothing moves. */
+const WATCH_AT=window.matchMedia?matchMedia("(max-width:919px) and (max-height:780px)"):{matches:false};
+const WATCH_REST=1500;      // what the run left behind is looked at before the sheet comes up
+let watchT=0, watchMv=[];
+function wedWatch(on){
+  const ed=$("editor"), C=ed.classList;
+  clearTimeout(watchT); watchT=0;
+  on=!!on&&wedOn()&&C.contains("open")&&!C.contains("max")&&!C.contains("focused")&&WATCH_AT.matches;
+  if(C.contains("watch")===on)return;
+  /* where its top edge is on screen, mid-slide included */
+  const y0=ed.getBoundingClientRect().top;
+  watchMv.forEach(a=>a.cancel()); watchMv=[];
+  C.toggle("watch",on);
+  const d=y0-ed.getBoundingClientRect().top;
+  let still=false; try{still=matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(_){}
+  if(Math.abs(d)<1||still||!C.contains("open")||!ed.animate)return;
+  /* only the top edge moves: ■ and the tabs stay under the finger, so they
+     slide the other way, and what the sheet uncovers under itself on the way
+     down is its own colour (--w-fill), never the world */
+  const css=getComputedStyle(document.documentElement);
+  const o={duration:(parseFloat(css.getPropertyValue("--dur-move"))||.28)*1000,
+    easing:css.getPropertyValue("--ease-settle").trim()||"ease-out"};
+  const T=v=>"translateY("+Math.round(v)+"px)";
+  C.add("wmove"); ed.style.setProperty("--w-fill",Math.max(0,Math.ceil(-d))+"px");
+  const a=ed.animate([{transform:T(d)},{transform:T(0)}],o);
+  watchMv=[a].concat(["actionBar","tabs"].map(id=>$(id).animate([{transform:T(-d)},{transform:T(0)}],o)));
+  a.finished.then(()=>{ C.remove("wmove"); ed.style.removeProperty("--w-fill"); },()=>{});
+}
+/* updateFab (hud.js) says whenever the robot sets off or stops */
+function wedWatchSync(live){
+  if(live){ clearTimeout(watchT); watchT=0; return; }
+  if(watchT||!$("editor").classList.contains("watch"))return;
+  const up=()=>{ watchT=0;
+    /* a step's own cheer is still being read (firststeps.js) */
+    if(typeof fsCheerT!=="undefined"&&fsCheerT){ watchT=setTimeout(up,300); return; }
+    wedWatch(false); };
+  watchT=setTimeout(up,WATCH_REST);
+}
+(function(){
+  const ed=$("editor"); if(!ed)return;
+  for(const id of ["blocksTab","rulesTab","pyTab","tabs"])
+    if($(id))$(id).addEventListener("click",()=>{ if(ed.classList.contains("watch"))wedWatch(false); },true);
+  /* it opens at the size a program is written at, whatever it left as, and
+     full size is full size. Checked before it is changed: taking a class off
+     that is not there is a mutation too (v5-ui.js, focus) */
+  let was=false;
+  new MutationObserver(()=>{
+    const C=ed.classList, open=C.contains("open");
+    if(C.contains("watch")&&((open&&!was)||C.contains("max")||C.contains("mg")))C.remove("watch");
+    was=open;
+  }).observe(ed,{attributes:true,attributeFilter:["class"]});
+})();
 
 /* ---------------- where a 🚶 Walk To goes ----------------
    render.js calls this under the robots, every frame the editor is open
