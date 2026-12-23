@@ -21,11 +21,18 @@ function tutSet(step){
   coach.classList.toggle("show",step===1);
 }
 /* the editor was opened (hud.js, the journey card) or a program was run:
-   the way in is known */
+   the way in is known. Whether the line was up at the time does not matter:
+   who found 🧩 Code before it came was told "your robot only moves when you
+   program it" the next day, over two robots at work. */
 function tutFinish(){
   if(tut.done)return;
   tut.done=true;tutSet(0);
   saveSoon();
+}
+/* is there anybody to say it to? */
+function tutWaits(){
+  if(!tut.done&&robots.some(r=>progSize(r)>0))tutFinish();   // a save from before: its robots have programs
+  return !tut.done;
 }
 
 /* ---------------- the lesson nudge ----------------

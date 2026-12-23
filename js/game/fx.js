@@ -154,7 +154,7 @@ function heldWatch(){
     mo.observe(el,{attributes:true,attributeFilter:["class"]}));
   mo.observe(document.body,{childList:true});                        // #ccCele comes and goes
 }
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",heldWatch);
+if(document.readyState!=="complete")document.addEventListener("DOMContentLoaded",heldWatch);
 else heldWatch();
 
 /* A scroller cut at an arbitrary height cuts a line of text in half, and
@@ -207,5 +207,5 @@ function fadeSoon(el){
 }
 function edgeFadeWire(){ ["boardTab","programWrap","palette","designTab","pyTab"].forEach(id=>edgeFade($(id)));
   ["robotChips","chips","routineTabs","pySnips","pyKeys"].forEach(id=>edgeFade($(id),"x")); }
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",edgeFadeWire);
+if(document.readyState!=="complete")document.addEventListener("DOMContentLoaded",edgeFadeWire);
 else edgeFadeWire();

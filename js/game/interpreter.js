@@ -76,7 +76,7 @@ function startRobot(r){
   if(!r.program.length){toast("🧩 "+r.name+" has no program yet! Open the Code editor.");return;}
   r.frames=[{blocks:r.program,i:0,reps:1}];r.running=true;r.wait=0;r.path=null;r.blocked=false;r.again=false;r.fell=null;
   sfx("run");updateChips();updateFab();
-  if(tut.step===1)tutFinish();
+  tutFinish();
   if(hasLoop(r.program))qProg("loop");
   if(robots.filter(x=>x.running).length>=2)qProg("duo");
 }

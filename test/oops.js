@@ -43,6 +43,8 @@ const world = async pg => { await pg.evaluate(() => { document.querySelectorAll(
   await pg.evaluate(() => { $('toasts').innerHTML = ''; }); };
 /* a mistake in the draw loop: every frame, from now on */
 const breakDraw = pg => pg.evaluate(() => { const was = draw; window.draw = t => { was(t); robots[99].x; }; });
+/* the card comes after the fifth fault in 1.5 seconds, and faults come a frame at a time: a busy machine is late with them */
+const cardUp = pg => pg.waitForFunction(() => CC_ERR.isOpen(), null, { timeout: 12000 }).catch(() => {}).then(() => wait(300));
 const seen = pg => pg.evaluate(() => { const o = document.getElementById('oops');
   return { card: o ? o.innerText.replace(/\s+/g, ' ').trim() : null, page: document.body.innerText, title: document.title,
     toasts: [...$('toasts').children].map(t => t.textContent), buttons: o ? [...o.querySelectorAll('button')].map(x => x.textContent) : [],
@@ -83,7 +85,7 @@ part('a game that is stuck says so once, in a child\'s words', async (b, ck) => 
   await pg.evaluate(() => { coins = 777; });
   await breakDraw(pg); await wait(700);
   ck('not at once: half a second of it may pass', (await seen(pg)).card === null);
-  await wait(1900);
+  await cardUp(pg);
   const stuck = await seen(pg);
   ck('one card: what happened, that the world is saved, and what to do',
     stuck.card === 'Oops! The game got stuck Your world is saved. Restart to keep playing. Restart Not now', stuck.card);
@@ -117,17 +119,17 @@ part('a game that is stuck says so once, in a child\'s words', async (b, ck) => 
 part('Restart, Back and Escape', async (b, ck) => {
   let { ctx, pg } = await open(b);
   await pg.evaluate(() => { coins = 4321; });
-  await breakDraw(pg); await wait(2600);
+  await breakDraw(pg); await cardUp(pg);
   await Promise.all([pg.waitForEvent('load'), pg.click('#oops .oo-go')]); await wait(1100);
   ck('Restart starts the game again, with the world it had',
     await pg.evaluate(() => coins === 4321 && !document.getElementById('oops') && CC_ERR.list.length === 0));
   await pg.evaluate(() => $('playBtn').click()); await wait(1200); await world(pg);
-  await breakDraw(pg); await wait(2600);
+  await breakDraw(pg); await cardUp(pg);
   ck('Android\'s Back is its "Not now"', await pg.evaluate(async () => { const up = CC_ERR.isOpen(), took = nativeBack();
     await new Promise(r => setTimeout(r, 400)); return up && took === true && !document.getElementById('oops'); }));
   await ctx.close();
   ({ ctx, pg } = await open(b));
-  await breakDraw(pg); await wait(2600);
+  await breakDraw(pg); await cardUp(pg);
   await pg.keyboard.press('Escape'); await wait(400);
   ck('and so is Escape', (await seen(pg)).card === null);
   await ctx.close();
@@ -137,7 +139,7 @@ part('Restart, Back and Escape', async (b, ck) => {
 part('a world that could not be saved is not called saved', async (b, ck) => {
   const { ctx, pg } = await open(b);
   await pg.evaluate(() => { window.buildSave = () => { throw new Error('boom'); }; });
-  await breakDraw(pg); await wait(2600);
+  await breakDraw(pg); await cardUp(pg);
   const uns = await seen(pg);
   ck('the card leaves that line out', uns.card === 'Oops! The game got stuck Restart to keep playing. Restart Not now', uns.card);
   await ctx.close();
@@ -146,7 +148,7 @@ part('a world that could not be saved is not called saved', async (b, ck) => {
 
 part('in Hebrew', async (b, ck) => {
   const { ctx, pg } = await open(b, { locale: 'he-IL', vp: { width: 320, height: 568 } });
-  await breakDraw(pg); await wait(2600);
+  await breakDraw(pg); await cardUp(pg);
   const he = await seen(pg);
   ck('every word is Hebrew', !!he.card && HEB.test(he.card) && !/[A-Za-z]/.test(he.card) && he.buttons.length === 2, he.card);
   ck('and it fits the smallest phone', await pg.evaluate(() => { const c = document.querySelector('#oops .oo-card'), r = c.getBoundingClientRect();

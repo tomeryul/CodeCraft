@@ -34,7 +34,20 @@
 }
 
 /* ---- the title screen ---- */
-#splash{background:#2c2468;animation:none;}
+/* The same evening in plain colours, for the seconds before it is painted
+   (scene-art.js, title): the sky, and the hill they stand on, whose top is
+   --sp-b from the foot of the screen. For somebody who comes back the place of
+   the line under Play, and of "Signed in as", is kept from the first moment
+   (early.js): Play used to jump by 51px as they arrived, under the finger. */
+#splash{animation:none;--sp-b:calc(168px + 9vh + var(--sp-say,0px) + var(--sp-in,0px));background:
+    linear-gradient(rgba(47,106,85,0) 25%,#2f6a55 50%,#2c2468 75%,#241b56) no-repeat 0 calc(100% + 250px - var(--sp-b))/100% 250px,
+    radial-gradient(108vw 250px at 50% 100%,#5aa845 75%,#9be05a 99.4%,transparent) no-repeat 0 calc(100% + 250px - var(--sp-b))/100% 250px,
+    linear-gradient(#2a1a6a,#4b2c9c,#8a48b8,#e0709c,#ffb27a,#ffdf9c) no-repeat 0 0/100% calc(100% + 34px - var(--sp-b)),
+    #241b56;}
+#splash.back{--sp-say:68px;}
+#splash.back #splashSay{display:flex;align-items:center;justify-content:center;min-height:var(--sp-say);}
+#splash.in{--sp-in:52px;}
+#splash.in #splashAuth{display:flex;flex-direction:column;justify-content:flex-end;min-height:calc(44px + var(--sp-in));}
 #splashArt{position:absolute;top:0;left:0;width:100%;height:100%;z-index:0;display:block;}
 /* the name in the evening sky, the robots on their hill, Play in front of them */
 #splash{justify-content:flex-start;padding-bottom:max(calc(var(--sab) + 16px),9vh);}
@@ -114,6 +127,9 @@
    to want (v272). */
 .pcard.lvl-row:not(.hot) .pdesc{display:none;}
 .pcard.lvl-row.hot .pdesc{-webkit-line-clamp:3;}
+/* the one card at the head of its page says its whole sentence: "the last four
+   lessons are the ones that turn moving a robot into…" stopped there */
+.pcard:is(.acad-card,.guide-row) .pdesc{-webkit-line-clamp:unset;}
 .pcard.lvl-row:not(.hot){align-items:center !important;}
 
 /* ---- the stage a robot is dressed on ---- */

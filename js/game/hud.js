@@ -58,6 +58,7 @@ function updateHud(){
   $("energyChip").classList.toggle("low",en<=30);
   $("energyChip").classList.toggle("crit",en<=20||!!r.tired);
   hudFit();
+  if(typeof shopSync==="function")shopSync();
 }
 /* The pill fits by measuring, not by guessing. A long game brings
    five-digit coins, a 47/112 bag, a three-digit 🪙/min and an order clock
@@ -226,7 +227,7 @@ $("codeBtn").addEventListener("click",()=>{
   $("editor").classList.add("open");
   if(typeof rulesDefaultTab==="function")rulesDefaultTab();   // 📜 rules first, once there is a program (rules.js)
   renderProgram();renderPy();updateUndoBtns();
-  if(tut.step===1)tutFinish();
+  tutFinish();
 });
 $("edClose").addEventListener("click",()=>{
   if(mgState)mgExit(false);

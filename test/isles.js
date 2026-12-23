@@ -142,6 +142,12 @@ async function sea(b) {
   const { pg, errs } = await open(b);
 
   say('a village completed long ago, and a sea past the shore');
+  /* it came down over the program a player was writing (v284) */
+  await pg.evaluate(() => { islesState().o = 0; document.querySelectorAll('#ccCele').forEach(e => e.remove()); $('codeBtn').click(); updateHud(); });
+  await wait(2600);
+  const E = await pg.evaluate(() => ({ told: islesState().o, card: !!$('ccCele'), ed: $('editor').classList.contains('open') }));
+  ck('its card does not come down over the program somebody is writing', E.told === 1 && !E.card && E.ed, E);
+  await pg.evaluate(() => navHome());
   const c1 = await card(pg, /HARBOUR/i);
   ck('a card says there is a new goal, and what for', /A NEW GOAL/i.test(c1) && /The Harbour/i.test(c1) && /boat/.test(c1), c1);
   const S = await pg.evaluate(() => {
@@ -349,6 +355,16 @@ async function boards(b) {
   ck('from the fifth on every price is above the last, and never more than half again', S.list.slice(3).every((p, i) => p > S.list[i + 2] && p <= S.list[i + 2] * 1.5), S.list);
   ck('a robot\'s first bag is 60, and each one after it a bit more', S.bag[0] === 60 && S.bag.every((p, i) => !i || p > S.bag[i - 1]), S.bag);
   ck('the shop\'s row says the price it takes, and that prices climb', S.row.replace(/,/g, '').includes(String(S.price)) && S.paid === S.price && S.now === 6 && S.note, S);
+  /* v285: the shop was asked for its prices once, as it opened. A child with 110
+     coins watched the robots bring in 500 behind it, and every button but the
+     first stayed grey */
+  const row = n => `[...document.querySelectorAll('#shopItems .shopitem')].find(e => e.textContent.includes('${n}')).querySelector('button')`;
+  const L = await pg.evaluate(([t, b]) => { selRobot = 0; robots.length = 1; coins = 110; stash = { wood: 5, stone: 0, iron: 0, crystal: 0, water: 0 }; openShop();
+    window.__b = eval(t); window.__bank = eval(b); const o = { off: __b.disabled, grey: !__b.classList.contains('v5-buy') }; coins = 160; return o; }, [row('Timber'), row('Sell the Bank')]);
+  const lit = await pg.waitForFunction(() => __b.isConnected && !__b.disabled && __b.classList.contains('v5-buy'), null, { timeout: 5000 }).then(() => true, () => false);
+  ck('a price that can be paid by now says so while the shop is open', L.off && L.grey && lit, { L, lit });
+  const K = await pg.evaluate(() => { stash.wood += 4; const c0 = coins; __bank.click(); const o = { got: coins - c0, want: 9 * RES.wood.price, left: stash.wood }; navHome(); return o; });
+  ck('and the bank sells what the robots have put in since', K.got === K.want && K.left === 0, K);
   ck('no script error', errs.length === 0, errs);
   return out;
 }

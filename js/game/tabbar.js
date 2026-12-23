@@ -150,7 +150,7 @@ function wire(){
   /* the first placement does not glide in from the left edge */
   requestAnimationFrame(()=>requestAnimationFrame(()=>{place();bar.classList.add("ready");}));
 }
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",wire);
+if(document.readyState!=="complete")document.addEventListener("DOMContentLoaded",wire);
 else wire();
 
 window.tabSync=sync;

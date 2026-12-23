@@ -121,7 +121,7 @@ function show(){
   if(safe)p.appendChild(el("p","",t("saved")));
   p.appendChild(el("p","",t("how")));
   const b=el("div","oo-btns"), go=el("button","oo-go",t("go"));
-  go.type="button";go.addEventListener("click",()=>location.reload());
+  go.type="button";go.addEventListener("click",()=>{go.disabled=true;fresh();});
   b.appendChild(go);
   /* a game that never started has nothing to go back to */
   if(API.booted){const l=el("button","oo-later",t("later"));l.type="button";l.addEventListener("click",close);b.appendChild(l);}
@@ -132,9 +132,22 @@ function show(){
   setTimeout(()=>{if(card===o)o.classList.add("on");},30);
   try{go.focus({preventScroll:true});}catch(_){}
 }
+/* Opens the game again with the server's files, not with the copy this device
+   keeps (sw.js): a copy with something wrong in it would open wrong every time,
+   and Restart would be a button that does nothing. It goes only once the server
+   has answered: with no internet it is all there is. */
+async function fresh(){
+  try{
+    if(navigator.serviceWorker&&navigator.serviceWorker.controller){
+      const r=await Promise.race([fetch("./sw.js",{cache:"no-store"}),new Promise(ok=>setTimeout(ok,3000))]);
+      if(r&&r.ok)await Promise.all((await caches.keys()).filter(k=>/^codecraft-/.test(k)).map(k=>caches.delete(k)));
+    }
+  }catch(_){}
+  location.reload();
+}
 /* every script has run by now; boot.js says so once ▶ Play works */
 document.addEventListener("DOMContentLoaded",()=>{if(!API.booted)show();});
 
-const API={list,note,booted:false,isOpen:()=>!!card,close};
+const API={list,note,fresh,booted:false,isOpen:()=>!!card,close};
 window.CC_ERR=API;
 })();

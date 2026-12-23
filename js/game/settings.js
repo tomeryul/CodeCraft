@@ -109,14 +109,7 @@ function renderSettings(){
     return;
   }
   settingsRow(el,"\u{1F4E6}","Version "+build,
-    "Tap Update to fetch the newest version of the game.","Update",()=>{
-      const done=()=>location.reload();
-      if(!("serviceWorker" in navigator))return done();
-      navigator.serviceWorker.getRegistrations()
-        .then(rs=>Promise.all(rs.map(r=>r.unregister())))
-        .then(()=>caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))))
-        .then(done).catch(done);
-    });
+    "Tap Update to fetch the newest version of the game.","Update",()=>CC_ERR.fresh());
 }
 
 function openSettings(){ renderSettings(); $("settings").classList.add("open"); }

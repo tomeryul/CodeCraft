@@ -782,7 +782,7 @@ function academySolved(proj){
   const title=proj.id==="t_loop"&&size>0&&did>size?size+" blocks did the work of "+did+"!":won;
   if(next){
     mgWinCard("✅",core?"Lesson "+(i+1)+" of "+ACADEMY_CORE:"Bonus lesson "+(i+1-ACADEMY_CORE)+" of "+(TUTS.length-ACADEMY_CORE),title,
-      acadGot(proj.id,true)+(core?acadPath(i+1):"")+'<span>Next</span> <b>'+esc(next.em+" "+next.name)+'</b>',"Next lesson ▶",
+      acadGot(proj.id,true)+(core?acadPath(i+1):"")+mgNextLine(next.em+" "+next.name),"Next lesson ▶",
       {alt:"Not now",onClose:why=>{ if(why==="cta"&&mgState===st)academyEnter(i+1); }});
   }else{
     mgWinCard("🧠","EVERY LESSON DONE!","You can write real programs now",
@@ -807,7 +807,7 @@ function academyExitToWorld(){
   /* A graduate meets the world with its coach: 🧩 Code, 🚶 Walk To 🌳 → 🪓
      Chop, ▶ Run, each pointed at in turn. It used to start only at boot for
      a returning player, so the players who needed it most never saw it. */
-  if(!tut.done&&academyComplete())
+  if(academyComplete()&&tutWaits())
     setTimeout(()=>{ if(!mgState&&!tut.done&&tut.step===0)tutSet(1); },800);
 }
 // a cohesive "🎓 Academy" section for the Projects sheet — uses the same compact

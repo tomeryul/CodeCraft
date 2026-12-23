@@ -46,7 +46,7 @@ function jProjects(find,page){
    (firststeps.js): it used to be a toast, gone before the second block */
 function jEditor(){
   jGoto(()=>{$("editor").classList.add("open");if(typeof setTab==="function")setTab("blocks");
-    if(typeof tut!=="undefined"&&tut.step===1)tutFinish();
+    tutFinish();
     if(typeof renderProgram==="function"){renderProgram();renderPy();}});
 }
 const jCard=re=>()=>[...document.querySelectorAll("#projList .pcard, #projList .t3card")]

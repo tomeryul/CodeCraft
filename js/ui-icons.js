@@ -292,6 +292,6 @@ function start(){
     }
   }).observe(document.body,{childList:true,subtree:true,characterData:true});
 }
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);
+if(document.readyState!=='complete')document.addEventListener('DOMContentLoaded',start);
 else start();
 })();

@@ -29,6 +29,7 @@
 #oops .oo-btns{display:flex;flex-direction:column;gap:8px;width:100%;margin-top:8px;}
 #oops .oo-btns button{width:100%;min-height:50px;padding:0 16px;border-radius:999px;
   font-family:inherit;font-size:var(--fs-md);font-weight:var(--fw-bold);}
+#oops .oo-btns button:disabled{opacity:.6;}
 #oops .oo-later{background:rgba(255,255,255,.08);color:var(--ink);border:1px solid var(--hair);}
 #oops .oo-btns button:active{transform:scale(.98);transition:transform var(--dur-quick) var(--ease-settle);}
 

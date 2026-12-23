@@ -12,7 +12,7 @@
 
    sw.js itself is deliberately NOT copied. A service worker exists to make
    a website work offline; a packaged app is already local, and pointing a
-   network-first worker at capacitor://localhost only adds a way to fail.
+   worker at capacitor://localhost only adds a way to fail.
    js/game/native.js skips registration when running natively. */
 "use strict";
 const fs = require("fs");

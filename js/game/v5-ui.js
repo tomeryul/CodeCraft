@@ -269,7 +269,8 @@ function shop(){
       });
     };
     tag();
-    new MutationObserver(tag).observe(items,{childList:true,subtree:true});
+    /* and a price can be reached while the shop is open (shopSync, shop.js) */
+    new MutationObserver(tag).observe(items,{childList:true,subtree:true,attributes:true,attributeFilter:["disabled"]});
   }
 }
 
@@ -290,6 +291,6 @@ function wire(){
   try{shop();}catch(_){}
   try{hud();}catch(_){}
 }
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",wire);
+if(document.readyState!=="complete")document.addEventListener("DOMContentLoaded",wire);
 else wire();
 })();

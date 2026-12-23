@@ -266,7 +266,7 @@ function pyTrackSolved(proj){
   saveNow();
   if(next){
     mgWinCard("✅","Lesson "+(i+1)+" of "+PY_TRACK.length,esc(proj.name),
-      '<span>Next</span> <b>'+esc(next.em+" "+next.name)+'</b>',"Next lesson ▶",
+      mgNextLine(next.em+" "+next.name),"Next lesson ▶",
       {alt:"Not now",onClose:why=>{ if(why!=="cta"||mgState!==st)return;
         /* ⚡ a lesson not yet opened is a new level (power.js) */
         if(typeof powerTicket==="function")powerTicket(next.id,()=>pyTrackEnter(nx)); else pyTrackEnter(nx); }});
