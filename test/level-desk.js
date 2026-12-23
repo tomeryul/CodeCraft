@@ -208,15 +208,21 @@ const tapPal = (pg, t) => pg.evaluate(t => document.querySelector('#palette .pbl
   console.log('▶ 6. a Repeat that takes the next blocks');
   const A = await pg.evaluate(async () => {
     const wait = ms => new Promise(r => setTimeout(r, ms));
+    document.querySelectorAll('#ccCele').forEach(e => e.remove());
     mgRobot.program = []; selBlock = null; elseSel = null; programChanged();
     addBlock('move'); addBlock('repeat'); await wait(300);
     const btns = [...document.querySelectorAll('#selActions button')].some(e => e.offsetParent !== null && getComputedStyle(e).display !== 'none');
-    const note = $('insNote'), q = $('selActions').getBoundingClientRect();
-    return { auto: $('selActions').classList.contains('auto'), btns, note: note.textContent, noteShown: getComputedStyle(note).display !== 'none',
-      w: Math.round(q.width), inView: q.left >= 0 && q.right <= innerWidth };
+    /* since v281 the way out is on the place itself, not a line floating over
+       the loop's own − 3 + (editor.js edSlot) */
+    const s = document.querySelector('#programEl .nest > .slot'), w = $('programWrap').getBoundingClientRect(), q = s && s.getBoundingClientRect();
+    const plus = document.querySelector('#programEl .blk.c-loops .pbtn[data-p="inc"]').getBoundingClientRect();
+    const at = document.elementFromPoint(plus.left + plus.width / 2, plus.top + plus.height / 2);
+    return { btns, slot: s && s.innerText.replace(/\s+/g, ' ').trim(), row: q && Math.round(q.height),
+      inView: !!q && q.left >= 0 && q.right <= innerWidth && q.top >= w.top - 1 && q.bottom <= w.bottom + 1,
+      plus: !!(at && at.closest('.pbtn[data-p="inc"]')) };
   });
-  ck('its menu is the one line, the way out', A.auto && !A.btns && A.noteShown && /again when it has all its blocks/.test(A.note), A);
-  ck('and fits on the screen', A.inView && A.w <= 280, A);
+  ck('the place inside it says so, and holds the way out', !A.btns && /new blocks go in here/.test(A.slot) && /Done/.test(A.slot), A);
+  ck('it is on the screen, a block tall, and nothing lies over the loop\'s own +', A.inView && A.row >= 38 && A.row <= 48 && A.plus, A);
   /* leaving the level puts the stars back over the board's place */
   const X = await pg.evaluate(async () => {
     mgExit(false); await new Promise(r => setTimeout(r, 600));

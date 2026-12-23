@@ -72,7 +72,8 @@ const DRIVE = `(id, prog) => {
   r = await drive('t_loop', [B('repeat',{n:5,body:[B('move'),B('chop')]})]);
   ck('🔁 Loop the Forest — one loop clears five trees inside budget', r.solved === true && r.within, r);
 
-  r = await drive('t_if', [B('repeat',{n:5,body:[
+  // six steps since v281: two trees, three flowers a 🪓 must leave alone, a tree (test/lessons.js)
+  r = await drive('t_if', [B('repeat',{n:6,body:[
         B('if',{cond:'treeAhead',body:[B('chop')],els:[]}), B('move')]})]);
   ck('❓ Smart Chopper — If tree ahead → Chop, inside a Repeat', r.solved === true && r.within, r);
 

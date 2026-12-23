@@ -1175,7 +1175,7 @@ function mgFitBoard(aspect,cols,rows,flat){
   let used=mg(cv)+(parseFloat(tab.paddingTop)||0)+(parseFloat(tab.paddingBottom)||0);
   for(const el of panel.children){
     // the rotate buttons beside a Tower board share the board's row
-    if(el===cv||el.id==="mgRead"||el.id==="mgHintBtn"||!el.offsetParent||el.classList.contains("t3side-btn"))continue;
+    if(el===cv||el.id==="mgOver"||el.id==="mgRead"||el.id==="mgHintBtn"||!el.offsetParent||el.classList.contains("t3side-btn"))continue;
     used+=el.getBoundingClientRect().height+mg(el);
   }
   /* What is left after the fixed rows is shared. The reading area keeps a
@@ -1995,6 +1995,10 @@ function mgSeed(rs,proj){
   // tutorial props: choppable trees + collectable gems (Academy stages)
   rs.trees=new Set((proj.trees||[]).map(c=>c[0]+"_"+c[1]));
   rs.items=new Set((proj.items||[]).map(c=>c[0]+"_"+c[1]));
+  /* 🌼 what a 🪓 must leave alone: a Chop that finds no tree cuts the flower
+     in front of it, and the run is over there and then (lesson 6, where it
+     is what makes a question worth asking) */
+  if(proj.flowers){rs.flowers=new Set(proj.flowers.map(c=>c[0]+"_"+c[1]));rs.cut=new Set();}
   // puzzle terrain (walls, pits, …). Absent on every pre-existing project → empty board.
   if(window.CC_TILES)CC_TILES.seed(rs,proj);
   else{rs.tiles=new Map();rs.keys=new Set();rs.open=new Set();}
@@ -2230,7 +2234,7 @@ function mgEnter(proj0){
     if(typeof lessonBtn==="function")lessonBtn(false);
     renderLessonCard(proj);
   }
-  selBlock=null;elseSel=null;
+  selBlock=null;elseSel=null;selHole=null;
   renderPalette();updateChips();renderProgram();renderPy();updateUndoBtns();
   /* ▶ or ■ is this level's own from here: with the world's robot running, every
      level opened on a red Stop that stopped nothing */
@@ -2283,7 +2287,7 @@ function mgExit(reopen){
   $("mgPanel").classList.remove("mk");
   $("editor").classList.remove("mk");
   setTab("blocks");
-  selBlock=null;elseSel=null;
+  selBlock=null;elseSel=null;selHole=null;
   renderPalette();updateChips();updateFab();renderProgram();renderPy();updateUndoBtns();
   saveSoon();
   if(reopen!==false){
@@ -2370,6 +2374,7 @@ function mgStartCase(fast){
   const st=mgState;
   st.frames=[{blocks:mgRobot.program,i:0,reps:1}];
   st.steps=0;st.wait=0;st.walk=null;
+  st.broke=null;st.saw={air:0,hit:0,went:0,goal:0};   // academy.js acadMiss reads it
   mgRobot.vars={};mgRobot.say=null;mgRobot.curUid=null;
   st.running=true;mgRobot.running=true;
   clearInterval(st.timer);st.timer=null;
@@ -2394,7 +2399,10 @@ function mgStep(){
   const st=mgState;
   if(!st.running){                       // first tap: set the run up, then advance once
     const prog=mgRobot.program;
-    if(!progSize(mgRobot)){toast(st.proj.pyl?"🐍 Type your program first!":"🧩 Add some blocks first!");return;}
+    if(!progSize(mgRobot)){
+      if(st.proj.pyl||typeof acadCant!=="function"||!acadCant("empty"))toast(st.proj.pyl?"🐍 Type your program first!":"🧩 Add some blocks first!");
+      return;}
+    if(typeof edRun==="function")edRun();
     setTab("board");
     if(typeof lvMini==="function")lvMini(false);   // the board is whole again to watch the run (academy.js)
     if(window.hintRunStart)hintRunStart();
@@ -2473,12 +2481,16 @@ function mgRun(){
   const prog=mgRobot.program;
   /* a 🐍 Python lesson has no blocks to add, and its budget is lines */
   const py=!!mgState.proj.pyl;
-  if(!prog.length){toast(py?"🐍 Type your program first!":"🧩 Add some blocks first!");if(typeof nudgeEmptyRun==="function")nudgeEmptyRun();return;}
+  /* the robot says it in its own bubble (academy.js); a toast only where
+     there is no bubble, or where the program is typed */
+  const cant=(why,a,b)=>!py&&typeof acadCant==="function"&&acadCant(why,a,b);
+  if(!prog.length){if(!cant("empty"))toast(py?"🐍 Type your program first!":"🧩 Add some blocks first!");if(typeof nudgeEmptyRun==="function")nudgeEmptyRun();return;}
   const n=progSize(mgRobot);
-  if(n>mgState.proj.maxBlocks){toast(py?"🚫 Too long ("+n+"/"+mgState.proj.maxBlocks+") — let a loop do the repeating! 🔁"
+  if(n>mgState.proj.maxBlocks){if(!cant("many",n,mgState.proj.maxBlocks))toast(py?"🚫 Too long ("+n+"/"+mgState.proj.maxBlocks+") — let a loop do the repeating! 🔁"
     :"🚫 Too many blocks ("+n+"/"+mgState.proj.maxBlocks+") — squeeze more into loops! 🔁");return;}
   if(typeof acadRun==="function")acadRun();   // a lesson's bubble goes back to the lesson's words
   mgState.runSize=n;                    // what this run is worth in ⭐ (stars.js)
+  if(typeof edRun==="function")edRun();   // a block picked by hand is let go (editor.js)
   setTab("board"); // watch the robot build
   if(typeof lvMini==="function")lvMini(false);   // the board is whole again to watch the run (academy.js)
   if(window.hintRunStart)hintRunStart();
@@ -2540,8 +2552,9 @@ function mgTick(){
     // A runaway on one input means THAT input failed — not that the whole run is
     // void. Go through mgFinish so the remaining cases still get their turn.
     if(st.cases&&st.cases.length>1){mgFinish();return;}
-    toast("♾️ Your program ran too long — something is looping forever!");return;
+    if(!(typeof acadCant==="function"&&acadCant("long")))toast("♾️ Your program ran too long — something is looping forever!");return;
   }
+  if(st.broke){mgFinish();return;}      // the 🌼 it cut on the last action: nothing after that counts
   if(st.wait>0){st.wait--;mgRec(st,null,null);mgDraw();return;} // ⏱️ Wait holds the robot still for n ticks
   let guard=0;
   while(guard++<60){
@@ -2631,7 +2644,7 @@ function mgTick(){
     else if(b.t==="move")mgMoveAhead(st,rb);
     // 🚶 Walk To takes one tile a tick, so the same block stays current
     // until it arrives
-    else if(b.t==="goNear"&&mgWalkTick(st,b,fr)){mgRec(st,b,was);mgLookAct(st,b.t,was);mgSound(st,b,null);mgDraw();mgVarsUI();return;}
+    else if(b.t==="goNear"&&mgWalkTick(st,b,fr)){mgWent(st,rb,was);mgRec(st,b,was);mgLookAct(st,b.t,was);mgSound(st,b,null);mgDraw();mgVarsUI();return;}
     else if(b.t==="turnL")rb.dir=(rb.dir+3)%4;
     else if(b.t==="turnR")rb.dir=(rb.dir+1)%4;
     else if(b.t==="build"){const kk=rb.x+"_"+rb.y;if(!rb.bricks.has(kk)){rb.bricks.add(kk);rb.brickNo[kk]=rb.nextNo++;snd="brick";}else snd="miss";}
@@ -2648,17 +2661,22 @@ function mgTick(){
     else if(b.t==="chop"){ // fell a tree on the tile the robot stands on, else the one it faces
       const kk=rb.x+"_"+rb.y, ka=(rb.x+DX[rb.dir])+"_"+(rb.y+DY[rb.dir]);
       const hit=rb.trees&&(rb.trees.has(kk)?kk:rb.trees.has(ka)?ka:null);
-      if(hit){rb.trees.delete(hit);snd="chop";}else snd="miss";}
+      if(hit){rb.trees.delete(hit);snd="chop";}
+      else{ snd="miss";
+        if(rb.flowers&&rb.flowers.has(ka)){rb.flowers.delete(ka);rb.cut.add(ka);st.broke=b.uid;} }
+      mgSaw(st,hit?"hit":"air");}
     else if(b.t==="collect"){ // gather a gem on the current tile, else the one ahead
       const kk=rb.x+"_"+rb.y, ka=(rb.x+DX[rb.dir])+"_"+(rb.y+DY[rb.dir]);
       const hit=rb.items&&(rb.items.has(kk)?kk:rb.items.has(ka)?ka:null);
-      if(hit){rb.items.delete(hit);snd="get";}else snd="miss";}
+      if(hit){rb.items.delete(hit);snd="get";}else snd="miss";
+      mgSaw(st,hit?"hit":"air");}
     else if(b.t==="read")mgRobot.vars[b.name]=mgReadSrc(st,b.src);
     else if(b.t==="setVar")mgRobot.vars[b.name]=resolveVal(mgRobot,b.val);
     else if(b.t==="changeVar")mgRobot.vars[b.name]=(Number(mgRobot.vars[b.name])||0)+changeBy(mgRobot,b);
     else if(b.t==="say")mgRobot.say={txt:String(resolveVal(mgRobot,b.val)).slice(0,24),until:1e18};
     else if(b.t==="wait")st.wait=Math.max(0,(b.n|0)-1); // this tick counts as the first
     // any remaining world-only action is a harmless no-op on the challenge grid
+    mgWent(st,rb,was);
     fr.i++;
     // one action, one step on the time machine's track — taken before the
     // goal is judged, so the step that wins a level is on it too
@@ -2673,16 +2691,32 @@ function mgTick(){
     return;
   }
 }
+/* what this run did, counted: how often a 🪓 or ✋ found something or only air,
+   how many cells it walked, whether it was ever on the 🚩. The rules never read
+   it; the robot does, to say what went wrong (academy.js acadMiss). */
+function mgSaw(st,k){ if(st.saw)st.saw[k]++; }
+function mgWent(st,rb,was){
+  if(rb.x===was.x&&rb.y===was.y)return;
+  mgSaw(st,"went");
+  const g=st.proj.goal; if(g&&rb.x===g[0]&&rb.y===g[1])mgSaw(st,"goal");
+}
 // Sensors a challenge robot can actually answer. The world robot keeps its own
 // CONDS list (blocks.js) — mixing them would put dead sensors in both palettes.
 const CHALLENGE_CONDS=["blocked","wallAhead","pitAhead","doorAhead","keyAhead","gateAhead","onPlate","brickHere","onTarget","holding","treeAhead"];
-// Only the sensors THIS level can answer, so the tap-to-cycle list stays short and
-// a player never meets a condition that can never be true. Reads proj (stable), not
-// the mutating robot state, so the list doesn't change mid-run.
+// Only the sensors THIS level can answer, so the picker stays short and a player
+// never meets a condition that can never be true. Reads proj (stable), not the
+// mutating robot state, so the list doesn't change mid-run. A brick, a target and
+// a full hand are asked about only where there can be one (v281): lesson 6 has
+// trees and flowers, and offered three questions about bricks beside its own.
 function mgCondList(){
   if(!mgState)return CONDS;
   const p=mgState.proj, has=c=>(p.tiles||[]).some(t=>t[2]===c);
-  const L=["blocked","brickHere","onTarget","holding"];
+  const may=t=>(p.allowed||CHALLENGE_BLOCKS).indexOf(t)>=0;
+  const any=k=>[p].concat(p.cases||[]).some(o=>(o[k]||[]).length>0);   // on the board, or on one of its inputs
+  const L=["blocked"];
+  if(any("initial")||may("build")||may("drop"))L.push("brickHere");
+  if(any("cells"))L.push("onTarget");
+  if(may("pickUp"))L.push("holding");
   if(has("wall"))L.push("wallAhead");
   if(has("pit"))L.push("pitAhead");
   if(has("door"))L.push("doorAhead");
@@ -2765,10 +2799,10 @@ function mgCheck(st){
     const rb=st.robot,gt=st.proj.goalType;
     let ok=false;
     if(gt==="reach")ok=!!(st.proj.goal&&rb.x===st.proj.goal[0]&&rb.y===st.proj.goal[1]);
-    else if(gt==="chop")ok=!!(rb.trees&&rb.trees.size===0);
+    else if(gt==="chop")ok=!!(rb.trees&&rb.trees.size===0)&&!(rb.cut&&rb.cut.size);
     else if(gt==="collect")ok=!!(rb.items&&rb.items.size===0);
     return {ok,msg:gt==="reach"?"🚩 Not on the flag yet — guide the robot onto it, then run again!":
-      gt==="chop"?"🌳 Trees still standing — make sure the robot chops every one!":
+      gt==="chop"?(rb.cut&&rb.cut.size?"🌼 That was a flower — only chop the trees!":"🌳 Trees still standing — make sure the robot chops every one!"):
       "💎 Gems left behind — collect them all!"};
   }
   // Paint mode with per-cell target numbers: numbered cells must hold that exact
@@ -3189,6 +3223,27 @@ function mgFlag(g,cx,cy,cell,t){
 }
 /* the ground of the board on screen, kept (mgDraw) */
 const mgTurf={k:"",c:null};
+/* The robot stands taller than its tile, and the canvas ends where the top
+   row does: on the second screen a new player sees (lesson 2 starts in that
+   corner) its antenna was cut off. The board is not given a margin for it —
+   it is fitted, tapped, shaded and tested in whole cells — so what reaches
+   past the edge is the same drawing again, on a strip that stands on the
+   board's top edge, and only while the robot is up there. */
+function mgOver(cell,T,wear,CW,dpr){
+  const cv=$("mgCanvas"), L=mgLk; let o=$("mgOver");
+  if(!L||L.st!==mgState||L.y+L.ny>.9){ if(o)o.hidden=true; return; }
+  if(!o){ o=document.createElement("canvas");o.id="mgOver";o.setAttribute("aria-hidden","true");cv.parentNode.insertBefore(o,cv); }
+  /* as far up as the bubble's words, never over them */
+  const h=Math.ceil(Math.min(cell*.3,22)), W=Math.round(CW*dpr), H=Math.round(h*dpr);
+  o.hidden=false;
+  if(o.width!==W||o.height!==H){o.width=W;o.height=H;o.style.width=CW+"px";o.style.height=h+"px";}
+  const x=cv.offsetLeft+(cv.offsetWidth-CW)/2, y=cv.offsetTop-h;
+  if(o._x!==x||o._y!==y){o._x=x;o._y=y;o.style.left=x+"px";o.style.top=y+"px";}
+  const g=o.getContext("2d");
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);
+  g.setTransform(dpr,0,0,dpr,0,h*dpr);
+  mgLookDraw(g,cell,T,wear,CW);
+}
 function mgDraw(){
   if(!mgState||mgState.sim||!mgState.robot)return;   // a state with no board yet has nothing to draw
   if($("boardTab").style.display==="none")return; // board hidden — nothing to draw
@@ -3274,6 +3329,10 @@ function mgDraw(){
   }
   if(st.robot.trees)for(const k of st.robot.trees){const q=k.split("_");shade(+q[0],+q[1],.36,.22);spr("🌳",+q[0],+q[1],.98,-cell*.05);}
   if(st.robot.items)for(const k of st.robot.items){const q=k.split("_");shade(+q[0],+q[1],.2,.22);spr("💎",+q[0],+q[1],.66,Math.sin(T/300+(+q[0]))*2-cell*.04);}
+  /* a flower the 🪓 cut: its petals on the grass where it stood */
+  if(st.robot.cut)for(const k of st.robot.cut){const q=k.split("_"),px=(+q[0]+.5)*cell,py=(+q[1]+.84)*cell;
+    [[-.24,.02,.5],[-.1,.08,-.4],[.05,0,.2],[.17,.07,-.7],[.27,-.02,.9],[-.02,-.06,.1]].forEach(([dx,dy,a],i)=>{
+      g.fillStyle=i%2?"#ff9dbf":"#ff7fa8";g.beginPath();g.ellipse(px+dx*cell,py+dy*cell,cell*.06,cell*.034,a,0,7);g.fill();});}
   // ---- robot — the open-world look ----
   const rb=st.robot;
   /* the board robot wears what the player's own robot wears, so a hat you
@@ -3288,6 +3347,11 @@ function mgDraw(){
       drawBoardBrick(g,cxp-hs/2,hy,hs,true,rb.held);
     }
   }
+  mgOver(cell,T,wear,CW,dpr);
+  /* flowers stand along the near edge of their tile, so the robot walks
+     behind them and never on them */
+  if(rb.flowers)for(const k of rb.flowers){const q=k.split("_"),s=sprite("🌼",cell*.62);
+    g.drawImage(s,(+q[0]+.5)*cell-s.lw/2,(+q[1]+.97)*cell-s.lw*.89,s.lw,s.lw);}
 }
 /* Which bands of the list to build. The list is one page of the menu at a
    time (hub.js sets window.projWant to that page's bands), and building all

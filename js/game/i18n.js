@@ -569,7 +569,7 @@ const HE={
 "Tap blocks below to program":"לחץ על בלוקים למטה כדי לתכנת את",
 "Try:":"נסה:",
 "new blocks go in here":"בלוקים חדשים נכנסים לכאן",
-"runs when the condition is false":"רץ כשהתנאי לא מתקיים",
+"when the answer is no":"כשהתשובה לא",
 "Main":"ראשי",
 
 /* ---- the world's block editor (world-editor.js) ---- */
@@ -838,7 +838,7 @@ const HE={
   "תלחץ ▶. הוא צריך לעבור את כל ארבע השורות כדי לנצח.",
 "Add ✋ Collect to pick it up.":"תוסיף ✋ אסוף כדי להרים אותו.",
 "Add 🪓 Chop.":"תוסיף 🪓 כרות.",
-"Add ⬆️ Move blocks to finish the trip.":"תוסיף בלוקים של ⬆️ זוז כדי לסיים את הדרך.",
+"Add ⬆️ Move blocks to finish the trip.":"תוסיף בלוקים של ⬆️ קדימה כדי לסיים את הדרך.",
 /* ---- challenges ---- */
 "Big House":"בית גדול",
 "Race Car":"מכונית מרוץ",
@@ -1135,7 +1135,7 @@ const HE={
 "Algorithms":"אלגוריתמים",
 "publish challenges & sync progress":"לפרסם אתגרים ולסנכרן התקדמות",
 "Six quick lessons take you from your first Move to loops & conditions — then four more teach variables, functions and algorithms.":
-  "שישה שיעורים קצרים לוקחים אותך מהזוז הראשון ללולאות ותנאים — ואז עוד ארבעה מלמדים משתנים, פונקציות ואלגוריתמים.",
+  "שישה שיעורים קצרים לוקחים אותך מהצעד הראשון ללולאות ותנאים — ואז עוד ארבעה מלמדים משתנים, פונקציות ואלגוריתמים.",
 /* ---- academy names ---- */
 "Turn & Go":"לפנות וללכת",
 "Function (A)":"פונקציה (A)",
@@ -1637,6 +1637,11 @@ const HE_N={
   "Lesson {n} of {n}":"שיעור {n} מתוך {n}",
   "Bonus lesson {n} of {n}":"שיעור בונוס {n} מתוך {n}",
   "Almost! {n} more steps to the 🚩.":"כמעט! עוד {n} צעדים עד ה-🚩.",
+  "{n} more steps, then turn me to the 🚩.":"עוד {n} צעדים, ואז תסובב אותי אל ה-🚩.",
+  "{n} 🌳 left!":"נשארו {n} 🌳!",
+  "Walk me {n} more steps first.":"קודם תזיז אותי עוד {n} צעדים.",
+  "That's {n} blocks. I can only take {n}!":"זה {n} בלוקים. אני יכול לקבל רק {n}!",
+  "{n} blocks did the work of {n}!":"{n} בלוקים עשו עבודה של {n}!",
   "Lesson {n}":"שיעור {n}",
   "basics {n}/{n}":"יסודות {n}/{n}",
   "A ({n} blocks)":"A ({n} בלוקים)",
@@ -1690,6 +1695,8 @@ const SCOPED=[
   ["#routineTabs",   {"inputs":"קלטים"}],
   /* the head of a level's desk: "4 / 11 blocks", the number its own node */
   ["#lvCount",       {"blocks":"בלוקים"}],
+  /* the row that says where the next block goes (editor.js edSlot) */
+  [".slot",          {"Done":"סיימתי"}],
   /* 🚚 Move here relocates a piece; the global "Move" is the block, קדימה */
   ["#objMenu",       {"Move":"להזיז"}],
   [".sk-nm",         {"Woodcutting":"כריתת עצים","Mining":"כרייה","Agility":"זריזות","Building":"בנייה","Trading":"מסחר"}],
@@ -1888,50 +1895,50 @@ const HE_RAW={
 "A job you write once and give a name. Tap the 🔧 A tab to write inside it.":
   "עבודה שכותבים פעם אחת ונותנים לה שם. לחץ על הלשונית 🔧 A כדי לכתוב בתוכה.",
 "A whole forest — and you get 4 blocks. 🔄 While 🌳 tree ahead → 🪓 Chop, ⬆️ Move. It keeps going until the trees run out, so you never have to count them.":
-  "יער שלם — ויש לך 4 בלוקים. 🔄 כל עוד 🌳 עץ לפנים ← 🪓 כרות, ⬆️ זוז. זה ממשיך עד שהעצים נגמרים, אז אף פעם לא צריך לספור אותם.",
+  "יער שלם — ויש לך 4 בלוקים. 🔄 כל עוד 🌳 עץ לפנים ← 🪓 כרות, ⬆️ קדימה. זה ממשיך עד שהעצים נגמרים, אז אף פעם לא צריך לספור אותם.",
 "Add a 🔁 Repeat block and set its number to 5.":"תוסיף בלוק 🔁 חזור ותקבע את המספר שלו ל-5.",
 "Add a 🔄 While block and set its question to “🌳 tree ahead”.":
   "תוסיף בלוק 🔄 כל עוד ותקבע את השאלה שלו ל„🌳 עץ לפנים”.",
 "Add ↪️ Turn Right so it faces the flag.":"תוסיף ↪️ פנה ימינה כדי שיפנה אל הדגל.",
 "Add ⬆️ Move blocks to walk to the next pair, then 🔧 Call A again — three times in all.":
-  "תוסיף בלוקים של ⬆️ זוז כדי ללכת לזוג הבא, ואז 🔧 קרא ל-A שוב — שלוש פעמים בסך הכול.",
+  "תוסיף בלוקים של ⬆️ קדימה כדי ללכת לזוג הבא, ואז 🔧 קרא ל-A שוב — שלוש פעמים בסך הכול.",
 "After the loop, 💬 Say count.":"אחרי הלולאה, 💬 אמור את count.",
 "Cuts down the 🌳 tree the robot is facing. If there is no tree there it just does nothing.":
   "כורת את 🌳 העץ שהרובוט פונה אליו. אם אין שם עץ, פשוט לא קורה כלום.",
 "Drag ⬆️ Move and 🪓 Chop INSIDE the loop — blocks inside are indented.":
-  "תגרור את ⬆️ זוז ואת 🪓 כרות לתוך הלולאה — הבלוקים שבפנים מוזחים פנימה.",
+  "תגרור את ⬆️ קדימה ואת 🪓 כרות לתוך הלולאה — הבלוקים שבפנים מוזחים פנימה.",
 "Five trees, but only 4 blocks! Put ⬆️ Move and 🪓 Chop INSIDE a 🔁 Repeat so one small loop does the work of many.":
-  "חמישה עצים, אבל רק 4 בלוקים! שים את ⬆️ זוז ואת 🪓 כרות בתוך 🔁 חזור, כך שלולאה קטנה אחת עושה את העבודה של הרבה.",
+  "חמישה עצים, אבל רק 4 בלוקים! שים את ⬆️ קדימה ואת 🪓 כרות בתוך 🔁 חזור, כך שלולאה קטנה אחת עושה את העבודה של הרבה.",
 "Go back to 🧩 Main and add 🔧 Call, set to A.":"תחזור אל 🧩 ראשי ותוסיף 🔧 קרא, מכוון ל-A.",
 "How many 🧱 blocks are in the row?":"כמה 🧱 בלוקים יש בשורה?",
 "Inside A, write the little job: 🧱 Build, ⬆️ Move, ⬆️ Move, 🧱 Build.":
-  "בתוך A, תכתוב את העבודה הקטנה: 🧱 בנה, ⬆️ זוז, ⬆️ זוז, 🧱 בנה.",
-"Inside it put 🪓 Chop then ⬆️ Move.":"בתוכו שים 🪓 כרות ואז ⬆️ זוז.",
+  "בתוך A, תכתוב את העבודה הקטנה: 🧱 בנה, ⬆️ קדימה, ⬆️ קדימה, 🧱 בנה.",
+"Inside it put 🪓 Chop then ⬆️ Move.":"בתוכו שים 🪓 כרות ואז ⬆️ קדימה.",
 "Inside it, add ❓ If and set the question to “🌳 tree ahead”.":
   "בתוכו, תוסיף ❓ אם ותקבע את השאלה ל„🌳 עץ לפנים”.",
 "Picks up the 💎 gem the robot is on, or the one right in front of it.":
   "מרים את 💎 האבן שהרובוט עומד עליה, או את זו שממש לפניו.",
-"Put a 🔁 Repeat around everything so the robot walks the whole row.":
-  "שים 🔁 חזור סביב הכול כדי שהרובוט יעבור את כל השורה.",
+"Put a 🔁 Repeat around everything and set its number to 6, so the robot walks the whole row.":
+  "שים 🔁 חזור סביב הכול ותקבע את המספר שלו ל-6, כדי שהרובוט יעבור את כל השורה.",
 "Put 🪓 Chop INSIDE the If, and ⬆️ Move after it — so it only chops when there is something to chop.":
-  "שים 🪓 כרות בתוך האם, ואת ⬆️ זוז אחריו — כך שהוא כורת רק כשיש מה לכרות.",
+  "שים 🪓 כרות בתוך ❓ אם, ואת ⬆️ קדימה אחריו — כך שהוא כורת רק כשיש מה לכרות.",
 "Reach the 💎 gem and use ✋ Collect to pick it up — the same way you gather crystals and resources.":
   "תגיע אל 💎 האבן ותשתמש ב-✋ אסוף כדי להרים אותה — בדיוק כמו שאוספים גבישים וחומרים.",
 "Robots do exactly what your code says. Add ⬆️ Move blocks until the robot reaches the 🚩 flag, then press ▶ to run.":
-  "רובוטים עושים בדיוק מה שהקוד שלך אומר. תוסיף בלוקים של ⬆️ זוז עד שהרובוט מגיע אל 🚩 הדגל, ואז תלחץ ▶ להרצה.",
+  "רובוטים עושים בדיוק מה שהקוד שלך אומר. תוסיף בלוקים של ⬆️ קדימה עד שהרובוט מגיע אל 🚩 הדגל, ואז תלחץ ▶ להרצה.",
 "Six quick lessons take you from your first Move to loops &amp; conditions — then four more teach variables, functions and algorithms.":
-  "שישה שיעורים קצרים לוקחים אותך מהזוז הראשון ללולאות ותנאים — ואז עוד ארבעה מלמדים משתנים, פונקציות ואלגוריתמים.",
+  "שישה שיעורים קצרים לוקחים אותך מהצעד הראשון ללולאות ותנאים — ואז עוד ארבעה מלמדים משתנים, פונקציות ואלגוריתמים.",
 "Tap the 🔧 A tab at the top of the Blocks screen.":"לחץ על הלשונית 🔧 A בראש מסך הבלוקים.",
 "Tap ⬆️ Move at the bottom to add it to your program.":
-  "לחץ על ⬆️ זוז למטה כדי להוסיף אותו לתוכנית שלך.",
+  "לחץ על ⬆️ קדימה למטה כדי להוסיף אותו לתוכנית שלך.",
 "The flag is around a corner! Use ↪️ Turn Right to change the way the robot faces, then ⬆️ Move toward the 🚩.":
-  "הדגל מעבר לפינה! תשתמש ב-↪️ פנה ימינה כדי לשנות את הכיוון שאליו הרובוט פונה, ואז ⬆️ זוז אל 🚩.",
+  "הדגל מעבר לפינה! תשתמש ב-↪️ פנה ימינה כדי לשנות את הכיוון שאליו הרובוט פונה, ואז ⬆️ קדימה אל 🚩.",
 "The 🧩 counter shows blocks used / allowed. A loop is how you do a lot of work with few blocks.":
   "המונה 🧩 מראה בלוקים בשימוש / מותרים. לולאה היא איך שעושים הרבה עבודה עם מעט בלוקים.",
 "Three pairs of 🧱 blocks, spaced unevenly — so one 🔁 Repeat can't do it. Teach the robot the little job ONCE inside 🔧 A, then call it three times.":
   "שלושה זוגות של 🧱 בלוקים, במרווחים לא שווים — אז 🔁 חזור אחד לא יספיק. תלמד את הרובוט את העבודה הקטנה פעם אחת בתוך 🔧 A, ואז תקרא לה שלוש פעמים.",
-"Trees are scattered with gaps. 🔁 Repeat: ❓ If 🌳 tree ahead → 🪓 Chop, then ⬆️ Move. The robot decides for itself!":
-  "העצים מפוזרים עם פערים. 🔁 חזור: ❓ אם 🌳 עץ לפנים ← 🪓 כרות, ואז ⬆️ זוז. הרובוט מחליט בעצמו!",
+"Trees and flowers in one row, and 🪓 Chop cuts both! 🔁 Repeat: ❓ If 🌳 tree ahead → 🪓 Chop, then ⬆️ Move. The robot looks before it chops.":
+  "עצים ופרחים באותה שורה, ו-🪓 כרות חותך את שניהם! 🔁 חזור: ❓ אם 🌳 עץ לפנים ← 🪓 כרות, ואז ⬆️ קדימה. הרובוט מסתכל לפני שהוא כורת.",
 "Walk the row and count the 🧱 blocks, then 💬 Say the answer. The robot has to work it out — you can't just look and type the number.":
   "תעבור את השורה ותספור את 🧱 הבלוקים, ואז 💬 אמור את התשובה. הרובוט צריך להבין את זה — אי אפשר פשוט להסתכל ולהקליד את המספר.",
 "Walk up to the 🌳 tree and use 🪓 Chop to clear it — exactly how your robots gather wood out in the world.":
@@ -1944,9 +1951,9 @@ const HE_RAW={
   "למדת לזוז, לפנות, לכרות, לאסוף, לולאות ותנאים. ארבעה שיעורים קשים יותר מחכים מתי שתרצה — 🔄 כל עוד, 🔢 משתנים, 🔧 פונקציות ו-🧠 אלגוריתמים הם איך שבונים דברים שחושבים.",
 "❓ How do I do this?":"❓ איך עושים את זה?",
 "How do I do this?":"איך עושים את זה?",
-"⬆️ Move toward the 💎 gem.":"⬆️ זוז לכיוון 💎 האבן.",
+"⬆️ Move toward the 💎 gem.":"⬆️ קדימה לכיוון 💎 האבן.",
 "⬆️ Move until the robot is standing right next to the 🌳 tree.":
-  "⬆️ זוז עד שהרובוט עומד ממש ליד 🌳 העץ.",
+  "⬆️ קדימה עד שהרובוט עומד ממש ליד 🌳 העץ.",
 "🎓 Academy complete — the world is yours! Four advanced lessons are waiting.":
   "🎓 האקדמיה הושלמה — העולם שלך! ארבעה שיעורים מתקדמים מחכים.",
 "🎓 Academy — learn the basics":"🎓 אקדמיה — ללמוד את היסודות",
@@ -1954,7 +1961,7 @@ const HE_RAW={
 "💬 Say 4 passes the first row and fails the other three. That failure IS the lesson.":
   "💬 אמור 4 עובר בשורה הראשונה ונכשל בשלוש האחרות. הכישלון הזה הוא השיעור.",
 "🔁 Repeat 8 times: ❓ If 🧱 block here → ➕ Change count by 1, then ⬆️ Move.":
-  "🔁 חזור 8 פעמים: ❓ אם 🧱 בלוק כאן ← ➕ שנה את count ב-1, ואז ⬆️ זוז.",
+  "🔁 חזור 8 פעמים: ❓ אם 🧱 בלוק כאן ← ➕ שנה את count ב-1, ואז ⬆️ קדימה.",
 "🔁 Repeat needs a number: “do this 5 times”. 🔄 While needs a question: “keep going until there are none left”.":
   "🔁 חזור צריך מספר: „תעשה את זה 5 פעמים”. 🔄 כל עוד צריך שאלה: „תמשיך עד שלא נשאר אף אחד”.",
 "🔢 Set a variable — call it count — to 0.":"🔢 קבע משתנה — תקרא לו count — ל-0.",
@@ -2026,7 +2033,7 @@ const HE_RAW={
 "A hole in the ground! ✊ Lift the block, face the hole and ⤵️ Drop it IN — now you can walk over it.":
   "חור באדמה! ✊ הרם את הבלוק, תפנה אל החור ו-⤵️ הנח אותו פנימה — עכשיו אפשר לעבור מעליו.",
 "A long wall — but only 6 blocks. Put ⬆️ Move inside a 🔁 Repeat and let the loop do the walking.":
-  "קיר ארוך — אבל רק 6 בלוקים. שים את ⬆️ זוז בתוך 🔁 חזור ותן ללולאה ללכת במקומך.",
+  "קיר ארוך — אבל רק 6 בלוקים. שים את ⬆️ קדימה בתוך 🔁 חזור ותן ללולאה ללכת במקומך.",
 "A wall with no way round it — but two 🌀 portals of the same colour are a pair. Step on one, come out the other.":
   "קיר שאי אפשר לעקוף — אבל שני 🌀 שערים באותו צבע הם זוג. תדרוך על אחד, תצא מהשני.",
 "A ➡️ one-way tile only lets you leave the way it points. Step on it, then turn to face that way.":
@@ -2038,7 +2045,7 @@ const HE_RAW={
 "Four different mazes, one program, only 6 blocks. Don't count steps — teach the robot to feel the wall and follow it round.":
   "ארבעה מבוכים שונים, תוכנית אחת, רק 6 בלוקים. אל תספור צעדים — תלמד את הרובוט למשש את הקיר וללכת סביבו.",
 "Only 5 blocks! Don't count steps — let the robot FEEL: ♾️ Forever ❓ If 🚧 blocked → ↪️ Turn, else ⬆️ Move.":
-  "רק 5 בלוקים! אל תספור צעדים — תן לרובוט להרגיש: ♾️ לתמיד ❓ אם 🚧 חסום ← ↪️ פנה, אחרת ⬆️ זוז.",
+  "רק 5 בלוקים! אל תספור צעדים — תן לרובוט להרגיש: ♾️ לתמיד ❓ אם 🚧 חסום ← ↪️ פנה, אחרת ⬆️ קדימה.",
 "Search the row for the 7 and 💬 Say WHERE it was, not what it was. 📖 Read can tell the robot its own column.":
   "תחפש את ה-7 בשורה ו-💬 אמור איפה הוא היה, לא מה הוא היה. 📖 קרא יכול להגיד לרובוט באיזו עמודה הוא נמצא.",
 "The real thing: put ANY row in order, smallest first. 🔧 Routine A already holds a Swap — it trades the block under you with the one in front. Your job is the algorithm: walk the row comparing each block with the next, swap when they're the wrong way round, walk back to the start, and do that enough times.":
@@ -2097,9 +2104,9 @@ const HE_RAW={
 "🌉 Bridge builder: collect 10 stone, walk to a river, and use Build → bridge to cross into new lands!":
   "🌉 בונה גשרים: תאסוף 10 אבן, תלך לנהר, ותשתמש בבנה ← גשר כדי לעבור לארצות חדשות!",
 "🌱 Tree planter: Repeat 5 → Build sapling → Move. Plant a forest, then harvest it later — renewable resources!":
-  "🌱 שותל עצים: חזור 5 ← בנה שתיל ← זוז. תשתול יער, ותקצור אותו אחר כך — חומרים מתחדשים!",
+  "🌱 שותל עצים: חזור 5 ← בנה שתיל ← קדימה. תשתול יער, ותקצור אותו אחר כך — חומרים מתחדשים!",
 "🌲 Wood farm: Forever → Face Nearest tree → If tree ahead: Collect, else Move. Watch it harvest forever!":
-  "🌲 חוות עץ: לתמיד ← פנה לעץ הקרוב ← אם עץ לפנים: אסוף, אחרת זוז. תראה אותו קוצר בלי סוף!",
+  "🌲 חוות עץ: לתמיד ← פנה לעץ הקרוב ← אם עץ לפנים: אסוף, אחרת קדימה. תראה אותו קוצר בלי סוף!",
 "🎒 A robot's bag is full! Sell at the market 🏪 or Drop into a chest 📦.":
   "🎒 התיק של רובוט מלא! תמכור בשוק 🏪 או תפיל לתוך תיבה 📦.",
 "🏭 Full factory: harvester bot fills its bag → Go Home → face the chest → Drop → back to work. Sell the chest storage in the shop!":
@@ -2129,7 +2136,7 @@ const HE_RAW={
 "✋ Collect grabs whatever is directly in FRONT of your robot: full-grown trees 🌳 → wood, rocks 🪨 → stone, ⛓️ iron, 💎 crystal.\n\nFace the thing first (turn blocks), and make sure your bag isn't full — check 🎒 at the top!":
   "✋ אסוף לוקח כל מה שנמצא ממש לפני הרובוט שלך: עצים בוגרים 🌳 ← עץ, סלעים 🪨 ← אבן, ⛓️ ברזל, 💎 גביש.\n\nקודם תפנה אל הדבר (בלוקי פנייה), ותוודא שהתיק לא מלא — תבדוק 🎒 למעלה!",
 "❓ If blocks let robots make decisions!\n\nExample: If tree ahead → Collect. Otherwise the robot skips it.\n\nCombine with Forever for smart bots:\n♾️ Forever\n  ❓ If tree ahead → ✋ Collect\n  ⬆️ Move\n\nThat robot harvests every tree it walks past!":
-  "❓ בלוקי אם נותנים לרובוטים להחליט!\n\nדוגמה: אם עץ לפנים ← אסוף. אחרת הרובוט מדלג עליו.\n\nתשלב עם לתמיד לרובוטים חכמים:\n♾️ לתמיד\n  ❓ אם עץ לפנים ← ✋ אסוף\n  ⬆️ זוז\n\nהרובוט הזה קוצר כל עץ שהוא עובר לידו!",
+  "❓ בלוקי אם נותנים לרובוטים להחליט!\n\nדוגמה: אם עץ לפנים ← אסוף. אחרת הרובוט מדלג עליו.\n\nתשלב עם לתמיד לרובוטים חכמים:\n♾️ לתמיד\n  ❓ אם עץ לפנים ← ✋ אסוף\n  ⬆️ קדימה\n\nהרובוט הזה קוצר כל עץ שהוא עובר לידו!",
 "⭐ Ways to grow:\n• 🏝️ Today — three stops a day on the Island Path; 5 days in a week open the weekly chest\n• ⭐ Level up — every action gives XP; levels give coins and 🎩 hats for your robots (🛒 → Style)\n• 🏅 Skills — the more you chop/mine/build/sell, the better you get at it!\n• 🎁 Daily gift — a present every day you play\n• 🎁 Treasure chests are hidden FAR from home… send an explorer robot!":
   "⭐ דרכים להתקדם:\n• 🏝️ היום — שלוש תחנות ביום בשביל האי; 5 ימים בשבוע פותחים את התיבה השבועית\n• ⭐ עלייה ברמה — כל פעולה נותנת נקודות ניסיון; רמות נותנות מטבעות ו-🎩 כובעים לרובוטים שלך (🛒 ← סטייל)\n• 🏅 מיומנויות — ככל שתכרות/תכרה/תבנה/תמכור יותר, ככה תשתפר!\n• 🎁 מתנה יומית — מתנה בכל יום שאתה משחק\n• 🎁 תיבות אוצר מוסתרות רחוק מהבית… תשלח רובוט חוקר!",
 "🌊 At a river you can 🪣 Scoop water 💧 (face the water first!). To cross, collect 2 stone and 🔨 Build → bridge. Chain bridges to reach islands full of treasure.":
@@ -2161,7 +2168,7 @@ const HE_RAW={
 "🏗️ Build Projects (on the Play tab, once your robots build the ⛺ Builders\' Camp) are coding challenges a few levels above normal play!\n\nYou get a blueprint and a tiny block budget — the only way to fit is smart loops (even loops inside loops!). Finished builds appear near home (tap one to 🚚 Move or 🗑 Delete it).\n\n✏️ Make your OWN: paint a blueprint, set the map size 📐 and budget, use ANY blocks (loops, variables, conditions!), solve it, and 🌍 Publish it for other players to try!":
   "🏗️ פרויקטי בנייה (בלשונית לשחק, אחרי שהרובוטים בונים את ⛺ מחנה הבונים) הם אתגרי קוד כמה רמות מעל המשחק הרגיל!\n\nמקבלים תוכנית בנייה ותקציב בלוקים קטנטן — הדרך היחידה להיכנס בו היא לולאות חכמות (אפילו לולאות בתוך לולאות!). מבנים שגמרת מופיעים ליד הבית (לחץ על אחד כדי 🚚 להזיז או 🗑 למחוק אותו).\n\n✏️ תכין משלך: תצייר תוכנית בנייה, תקבע את גודל המפה 📐 ואת התקציב, תשתמש בכל בלוק (לולאות, משתנים, תנאים!), תפתור, ו-🌍 תפרסם לשחקנים אחרים!",
 "🧭 Smart blocks (finish Errands on the 🏝️ Island Path to get them):\n• Face Nearest — auto-aims at the closest tree/rock/iron/crystal\n• Go Home — pathfinds back to base, walking around obstacles\n• Sell All — sells your bag when near the market\n• 🏦 Bank All — stores your whole bag in the Bank\n\nThe ultimate combo: Forever → Face Nearest tree → If tree ahead: Collect, else Move → If bag full: Go Home + Sell All.":
-  "🧭 בלוקים חכמים (מסיימים את שליחויות ב-🏝️ שביל האי כדי לקבל אותם):\n• פנה לקרוב — מכוון לבד אל העץ, הסלע, הברזל או הגביש הכי קרוב\n• חזור הביתה — מוצא את הדרך חזרה לבסיס ועוקף מכשולים\n• מכור הכול — מוכר את התיק כשאתה ליד השוק\n• 🏦 הפקד הכול — שומר את כל התיק בבנק\n\nהשילוב המנצח: לתמיד ← פנה לעץ הקרוב ← אם עץ לפנים: אסוף, אחרת זוז ← אם התיק מלא: חזור הביתה + מכור הכול.",
+  "🧭 בלוקים חכמים (מסיימים את שליחויות ב-🏝️ שביל האי כדי לקבל אותם):\n• פנה לקרוב — מכוון לבד אל העץ, הסלע, הברזל או הגביש הכי קרוב\n• חזור הביתה — מוצא את הדרך חזרה לבסיס ועוקף מכשולים\n• מכור הכול — מוכר את התיק כשאתה ליד השוק\n• 🏦 הפקד הכול — שומר את כל התיק בבנק\n\nהשילוב המנצח: לתמיד ← פנה לעץ הקרוב ← אם עץ לפנים: אסוף, אחרת קדימה ← אם התיק מלא: חזור הביתה + מכור הכול.",
 "🧠 Memory blocks (finish Algorithms on the 🏝️ Island Path to get them):\n• 📦 Set x = 5 — store a number or text\n• ➕ Change x by 1 — count things!\n• 🔢 Count i from 1 to N — a loop where i goes UP each time\n• 💬 Say — your robot shows the value in a speech bubble\n\nTry: Set c = 0 → Forever → Collect → Change c by 1 → Say c. A robot that counts its harvest!\n\nIn Python: for i in range(1, 6): — you're writing real code!":
   "🧠 בלוקי זיכרון (מסיימים את אלגוריתמים ב-🏝️ שביל האי כדי לקבל אותם):\n• 📦 קבע x = 5 — לאחסן מספר או טקסט\n• ➕ שנה את x ב-1 — לספור דברים!\n• 🔢 ספור i מ-1 עד N — לולאה שבה i עולה בכל פעם\n• 💬 אמור — הרובוט שלך מציג את הערך בבועת דיבור\n\nתנסה: קבע c = 0 ← לתמיד ← אסוף ← שנה את c ב-1 ← אמור c. רובוט שסופר את היבול שלו!\n\nבפייתון: for i in range(1, 6): — אתה כותב קוד אמיתי!",
 "🪓 Different jobs, different tools!\n• 🪓 Chop — trees (into wood)\n• ⛏️ Mine — rocks, iron & crystal\n• 🪣 Scoop — water from a river\n• ✋ Collect — does the right thing to whatever is in front (and picks up dropped items)\n\nBig things take a few swings, and your robot keeps at it until the job is done: one 🪓 Chop brings down one tree.":
@@ -2348,7 +2355,7 @@ const HE_RAW={
 ". If it takes you two sentences, you have two levels — and that is good news, see rule 5.":
   ". אם צריך לזה שני משפטים, יש לך שני שלבים — וזה דווקא טוב, ראה כלל 5.",
 ". A generous budget lets the player paste \"move, build\" twenty times. A tight one forces them to find the pattern — which was the whole point.":
-  ". תקציב נדיב נותן לשחקן להדביק „זוז, בנה” עשרים פעמים. תקציב צמוד מכריח אותו למצוא את הדפוס — וזו בדיוק הנקודה.",
+  ". תקציב נדיב נותן לשחקן להדביק „קדימה, בנה” עשרים פעמים. תקציב צמוד מכריח אותו למצוא את הדפוס — וזו בדיוק הנקודה.",
 "(move a block, move the start) and run the same program again. What happens next is rule number seven…":
   "(תזיז בלוק, תזיז את ההתחלה) ותריץ את אותה תוכנית שוב. מה שקורה אחר כך הוא כלל מספר שבע…",
 "is directions you memorised.":"הוא הוראות ששיננת.",
@@ -2398,8 +2405,8 @@ const HE_RAW={
 "Walk me onto it, then ✋ Collect.":"תביא אותי אליו, ואז ✋ אסוף.",
 "5 trees, but only 4 blocks!":"5 עצים, ורק 4 בלוקים!",
 "Put ⬆️ Move and 🪓 Chop inside a 🔁 Repeat.":"תשים ⬆️ קדימה ו-🪓 כרות בתוך 🔁 חזור.",
-"Only chop where there is a 🌳!":"תכרות רק איפה שיש 🌳!",
-"Inside a 🔁 Repeat, ask ❓ If there is a tree ahead.":"בתוך 🔁 חזור, תשאל ❓ אם יש עץ מלפנים.",
+"Chop the 🌳, but not the 🌼!":"תכרות את ה-🌳, אבל לא את ה-🌼!",
+"Put ❓ If inside a 🔁 Repeat, and 🪓 Chop inside the ❓ If.":"תשים ❓ אם בתוך 🔁 חזור, ו-🪓 כרות בתוך ה-❓ אם.",
 "Clear the whole forest!":"תפנה את כל היער!",
 "🔄 While there is a 🌳 ahead: 🪓 Chop, then ⬆️ Move.":"🔄 כל עוד יש 🌳 מלפנים: 🪓 כרות, ואז ⬆️ קדימה.",
 "How many 🧱 are in the row?":"כמה 🧱 יש בשורה?",
@@ -2409,7 +2416,66 @@ const HE_RAW={
 "Count the 🧱 on every row!":"תספור את ה-🧱 בכל שורה!",
 "One program has to get all four rows right.":"תוכנית אחת צריכה להצליח בכל ארבע השורות.",
 "Almost! 1 more step to the 🚩.":"כמעט! עוד צעד אחד עד ה-🚩.",
-"The 🚩 is not in front of me. ↪️ Turn me first!":"ה-🚩 לא מולי. קודם ↪️ תסובב אותי!",
+/* what the robot says when a run misses (academy.js acadWhy): what happened,
+   then what to do about it */
+"I walked past the 🚩!":"עברתי את ה-🚩!",
+"The 🚩 is behind me!":"ה-🚩 מאחוריי!",
+"Turn me the other way.":"תסובב אותי לצד השני.",
+"The 🚩 is on my right.":"ה-🚩 מימין לי.",
+"↪️ Turn me right first!":"↪️ קודם תסובב אותי ימינה!",
+"The 🚩 is on my left.":"ה-🚩 משמאל לי.",
+"↩️ Turn me left first!":"↩️ קודם תסובב אותי שמאלה!",
+"1 more step, then turn me to the 🚩.":"עוד צעד אחד, ואז תסובב אותי אל ה-🚩.",
+"My 🔁 Repeat is empty!":"ה-🔁 חזור שלי ריק!",
+"My ❓ If is empty!":"ה-❓ אם שלי ריק!",
+"One of my loops is empty!":"אחת הלולאות שלי ריקה!",
+"Tap it, then tap the blocks that go inside.":"תלחץ על הבלוק, ואז על מה שנכנס בתוכו.",
+"Oh no, that was a 🌼!":"אוי, זה היה 🌼!",
+"❓ If can look first: is there a 🌳 ahead?":"❓ אם בודק קודם: יש 🌳 לפניי?",
+"Put 🪓 Chop inside the ❓ If.":"תשים 🪓 כרות בתוך ה-❓ אם.",
+"My ❓ has to ask about the 🌳. Tap its question.":"ה-❓ שלי צריך לשאול על ה-🌳. תלחץ על השאלה שלו.",
+"Only 🪓 Chop when the answer is yes.":"🪓 כרות רק כשהתשובה היא כן.",
+"My loop walks, but it never chops!":"הלולאה שלי הולכת, אבל לא כורתת!",
+"Put 🪓 Chop inside it too.":"תשים בה גם 🪓 כרות.",
+"My loop chops, but it never walks!":"הלולאה שלי כורתת, אבל לא הולכת!",
+"Put ⬆️ Move inside it too.":"תשים בה גם ⬆️ קדימה.",
+"My question is not about the 🌳!":"השאלה שלי היא לא על ה-🌳!",
+"Tap it and pick the 🌳.":"תלחץ עליה ותבחר את ה-🌳.",
+"No 🌳 ahead, so I stood still!":"לא היה 🌳 לפניי, אז נשארתי במקום!",
+"My question is the wrong way round!":"השאלה שלי הפוכה!",
+"Tap it and pick “When yes”.":"תלחץ עליה ותבחר „כשהתשובה כן”.",
+"No 🌳 ahead, so my loop stopped!":"לא היה 🌳 לפניי, אז הלולאה נעצרה!",
+"🪓 Chop first, then ⬆️ Move.":"קודם 🪓 כרות, ואז ⬆️ קדימה.",
+"⬆️ Move goes after the ❓ If, not inside it.":"⬆️ קדימה בא אחרי ה-❓ אם, לא בתוכו.",
+"1 🌳 left!":"נשאר עוד 🌳 אחד!",
+"Make the number on my 🔁 Repeat bigger.":"תגדיל את המספר ב-🔁 חזור שלי.",
+"Walk me 1 more step first.":"קודם תזיז אותי עוד צעד אחד.",
+"I 🪓 chopped too soon!":"🪓 כרתתי מוקדם מדי!",
+"I ✋ reached too soon!":"✋ ניסיתי לאסוף מוקדם מדי!",
+"First walk me up to the 🌳, then 🪓 Chop.":"קודם תביא אותי עד ה-🌳, ואז 🪓 כרות.",
+"First walk me up to the 💎, then ✋ Collect.":"קודם תביא אותי עד ה-💎, ואז ✋ אסוף.",
+"I'm next to the 🌳!":"אני ממש ליד ה-🌳!",
+"Now 🪓 Chop it.":"עכשיו 🪓 כרות.",
+"The 💎 is right here!":"ה-💎 ממש כאן!",
+"Now ✋ Collect it.":"עכשיו ✋ אסוף.",
+"The 🌳 is still too far.":"ה-🌳 עוד רחוק מדי.",
+"I can't reach the 💎 yet.":"אני עוד לא מגיע ל-💎.",
+"Let a 🔁 Repeat do it again and again.":"תן ל-🔁 חזור לעשות את זה שוב ושוב.",
+"🌼 That was a flower — only chop the trees!":"🌼 זה היה פרח — לכרות רק את העצים!",
+/* ▶ that cannot run (acadCant) */
+"No blocks yet, so I don't know what to do!":"עוד אין בלוקים, אז אני לא יודע מה לעשות!",
+"Take some out and press ▶ again.":"תוציא כמה ותלחץ שוב על ▶.",
+"I go round and round and never stop!":"אני מסתובב ומסתובב ולא עוצר!",
+"One of my loops never ends.":"אחת הלולאות שלי לא נגמרת אף פעם.",
+/* the win card's title: what the child can do now (ACAD_WON) */
+"You wrote your first program!":"כתבת את התוכנית הראשונה שלך!",
+"You can steer a robot!":"הצלחת לנווט רובוט!",
+"You can chop wood!":"למדת לכרות עצים!",
+"You can pick things up!":"למדת לאסוף דברים!",
+"A few blocks can do a lot of work!":"כמה בלוקים יכולים לעשות המון עבודה!",
+"It stops by itself: no counting!":"הוא עוצר לבד, בלי לספור!",
+"Your robot can remember a number!":"הרובוט שלך יודע לזכור מספר!",
+"Written once, used three times!":"נכתב פעם אחת, עבד שלוש פעמים!",
 "I'm not on the 🚩 yet.":"אני עוד לא על ה-🚩.",
 "Change your blocks and press ▶ again.":"תשנה את הבלוקים ותלחץ שוב על ▶.",
 "There is still a 🌳 to chop.":"נשאר עוד 🌳 לכרות.",
@@ -2420,12 +2486,14 @@ const HE_RAW={
 "Walk to the 🌳 and 🪓 chop it":"תגיע ל-🌳 ו-🪓 תכרות אותו",
 "Reach the 💎 and ✋ collect it":"תגיע ל-💎 ו-✋ תאסוף אותו",
 "5 trees, 4 blocks: use 🔁 Repeat":"5 עצים, 4 בלוקים: תשתמש ב-🔁 חזור",
-"🪓 Chop only where there is a 🌳: use ❓ If":"🪓 תכרות רק איפה שיש 🌳: תשתמש ב-❓ אם",
+"🪓 Chop the 🌳, leave the 🌼: use ❓ If":"🪓 תכרות את ה-🌳, לא את ה-🌼: תשתמש ב-❓ אם",
 "👇 Tap a block below to add it.":"👇 לחץ על בלוק למטה כדי להוסיף אותו.",
 "➕ More blocks":"➕ עוד בלוקים",
 "Four harder lessons wait in the Academy, whenever you want them.":"ארבעה שיעורים קשים יותר מחכים באקדמיה, מתי שתרצה.",
 "Program robots. Build your world.":"תכנת רובוטים. בנה את העולם שלך.",
 "Tap this block":"לחץ על הבלוק הזה",
+"Put this inside":"תכניס את זה פנימה",
+"Tap it to fill it":"לחץ עליו כדי למלא אותו",
 "Ready? Press ▶ Run":"מוכן? לחץ על ▶ הרצה",
 /* ---- 🐍 the Python track (pytrack.js). What a lesson says ABOUT code is
    written in pytrack.js in both languages, like PY_MSG; only the words with
@@ -2679,7 +2747,6 @@ const HE_T={
 "🎁 Day {s} of your adventure! Daily gift: +{s} 🪙":
   "🎁 יום {1} של ההרפתקה שלך! מתנה יומית: +{2} 🪙",
 "new blocks → inside {s}":"בלוקים חדשים ← בתוך {1}",
-"Tap {s} again when it has all its blocks.":"לחץ שוב על {1} כשיש בו את כל הבלוקים.",
 "📋 Copied {s}":"📋 הועתק {1}",
 "🪙/min {s}":"🪙 לדקה {1}",
 "tap {s} then add blocks inside":"לחץ על {1} ואז תוסיף בלוקים בפנים",

@@ -3493,9 +3493,10 @@ async function ev(expr) {
   const AC = JSON.parse(acad);
   check("Academy defines a full ladder of stages", AC.count === 10, acad);
   // The six basics, then four that teach While, variables, functions and
-  // algorithms. A lesson never takes away a block an earlier one taught, so
-  // the allowed set only ever grows.
-  check("stages unlock a growing block set", AC.grows === "[1,3,4,4,5,6,7,10,12,12]", AC.grows);
+  // algorithms. A lesson never takes away a block an earlier one taught, but
+  // for lesson 6 (v281): with a Turn in hand its flowers can be walked round
+  // and the ❓ If it teaches is never asked (test/lessons.js tries them all).
+  check("stages unlock a growing block set", AC.grows === "[1,3,4,4,5,4,7,10,12,12]", AC.grows);
   check("the advanced half is present, and teaches the real thing",
     AC.advIds === "t_while,t_var,t_func,t_algo", AC.advIds);
   check("graduation still means the six basics, not all ten",

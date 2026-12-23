@@ -55,12 +55,19 @@ const TUTS=[
    steps:["Add a 🔁 Repeat block and set its number to 5.",
           "Drag ⬆️ Move and 🪓 Chop INSIDE the loop — blocks inside are indented.",
           "5 trees, 3 blocks. That is the whole idea of a loop."]},
-  {id:"t_if",tut:true,em:"❓",name:"Smart Chopper",diff:3,coins:0,xp:40,maxBlocks:6,gw:6,gh:3,
-   allowed:["move","turnL","turnR","chop","repeat","if"],start:{x:0,y:1,dir:1},trees:[[1,1],[3,1],[5,1]],goalType:"chop",
-   brief:"🪓 Chop only where there is a 🌳: use ❓ If",
-   desc:"Trees are scattered with gaps. 🔁 Repeat: ❓ If 🌳 tree ahead → 🪓 Chop, then ⬆️ Move. The robot decides for itself!",
+  /* The flowers are what the question is for. The row was three trees with
+     gaps, and a 🪓 on an empty tile costs nothing, so lesson 5's program
+     (Repeat 5: Chop, Move) won it: a child graduated from a block they had
+     never used. A 🪓 cuts a 🌼 too, and that ends the run. In five blocks
+     no program without an ❓ If clears this row (test/lessons.js tries every
+     one), and no Turn is handed out, because none is needed. */
+  {id:"t_if",tut:true,em:"❓",name:"Smart Chopper",diff:3,coins:0,xp:40,maxBlocks:5,gw:7,gh:3,
+   allowed:["move","chop","repeat","if"],start:{x:0,y:1,dir:1},
+   trees:[[1,1],[2,1],[6,1]],flowers:[[3,1],[4,1],[5,1]],goalType:"chop",
+   brief:"🪓 Chop the 🌳, leave the 🌼: use ❓ If",
+   desc:"Trees and flowers in one row, and 🪓 Chop cuts both! 🔁 Repeat: ❓ If 🌳 tree ahead → 🪓 Chop, then ⬆️ Move. The robot looks before it chops.",
    teach:[{em:"❓",name:"If",txt:"Asks a question RIGHT NOW, and only runs the blocks inside when the answer is yes."}],
-   steps:["Put a 🔁 Repeat around everything so the robot walks the whole row.",
+   steps:["Put a 🔁 Repeat around everything and set its number to 6, so the robot walks the whole row.",
           "Inside it, add ❓ If and set the question to “🌳 tree ahead”.",
           "Put 🪓 Chop INSIDE the If, and ⬆️ Move after it — so it only chops when there is something to chop."]},
 
@@ -120,6 +127,27 @@ const TUTS=[
           "Nothing about your program mentions 4, or 3, or 1 — that's what makes it an algorithm."]},
 ];
 for(const t of TUTS)if(!t.cells)t.cells=[]; // engine expects a (possibly empty) blueprint list
+/* The win card's title: what the child can do now that they could not a
+   minute ago, and the block that does it. Every lesson used to end on the
+   same card with the lesson's own name on it. */
+const ACAD_WON={
+  t_move:   ["You wrote your first program!",["move"]],
+  t_turn:   ["You can steer a robot!",["turnL","turnR"]],
+  t_chop:   ["You can chop wood!",["chop"]],
+  t_collect:["You can pick things up!",["collect"]],
+  t_loop:   ["A few blocks can do a lot of work!",["repeat"]],
+  t_if:     ["The world is yours!",["move","turnL","turnR","chop","collect","repeat","if"]],
+  t_while:  ["It stops by itself: no counting!",["whileLoop"]],
+  t_var:    ["Your robot can remember a number!",["setVar","changeVar","say"]],
+  t_func:   ["Written once, used three times!",["call"]],
+};
+/* the blocks a lesson taught, as the blocks they are in the palette */
+function acadGot(id,names){
+  const w=ACAD_WON[id]; if(!w)return "";
+  return '<div class="acad-got'+(names?"":" few")+'">'+w[1].map(t=>{const d=DEFS[t];
+    return '<span class="acad-b c-'+d.cat+'"'+(names?"":' role="img" aria-label="'+esc(d.lbl)+'"')+'><span class="ic">'+d.ic+'</span>'+
+      (names?'<span>'+d.lbl+'</span>':'')+'</span>';}).join("")+'</div>';
+}
 /* The first six lessons are the ones that must be finished before the open
    world makes any sense: move, turn, chop, collect, loop, if. The last four —
    while, variables, functions, algorithms — are what a player needs to write
@@ -173,7 +201,7 @@ const ACAD_SAY={
   t_chop:   ["Chop down the 🌳!","Walk me up next to it, then 🪓 Chop."],
   t_collect:["Grab the 💎!","Walk me onto it, then ✋ Collect."],
   t_loop:   ["5 trees, but only 4 blocks!","Put ⬆️ Move and 🪓 Chop inside a 🔁 Repeat."],
-  t_if:     ["Only chop where there is a 🌳!","Inside a 🔁 Repeat, ask ❓ If there is a tree ahead."],
+  t_if:     ["Chop the 🌳, but not the 🌼!","Put ❓ If inside a 🔁 Repeat, and 🪓 Chop inside the ❓ If."],
   t_while:  ["Clear the whole forest!","🔄 While there is a 🌳 ahead: 🪓 Chop, then ⬆️ Move."],
   t_var:    ["How many 🧱 are in the row?","Count them in a 🔢 variable, then 💬 Say it."],
   t_func:   ["Build three pairs of 🧱!","Write the job once in 🔧 A, then call it three times."],
@@ -269,8 +297,14 @@ function acadBoardRoom(){
   const v=Math.max(floor,Math.min(h,Math.round(avail*.62),avail-need))+"px";
   if(bt.style.getPropertyValue("--acad-h")!==v){ bt.style.setProperty("--acad-h",v); if(window.mgFitReset)mgFitReset(); }
 }
-function acadSay(main,sub,miss){
+/* `still`: what makes these words true. "My 🔁 Repeat is empty!" stood over a
+   Repeat that had been filled; the moment it is not true any more the lesson's
+   own words come back (acadFresh, from programChanged) */
+let acadStill=null;
+function acadFresh(){ if(acadStill&&acadOn()&&!mgState.running&&!acadStill())acadIntro(); }
+function acadSay(main,sub,miss,still){
   const m=$("mgSayMain"), s=$("mgSaySub"), box=$("mgSay"); if(!m||!s)return;
+  acadStill=still||null;
   if(m.textContent!==main)m.textContent=main;
   if(s.textContent!==(sub||""))s.textContent=sub||"";
   box.classList.toggle("miss",!!miss);
@@ -319,39 +353,132 @@ function acadCard(open){
   if(open){ const l=$("mgLesson"); if(l){l.classList.remove("hid");l.scrollTop=0;} }
   if(typeof nudgeHide==="function")nudgeHide();
 }
-/* A run that missed, in the robot's words. Returns true when it said
-   something, so the engine's toast can stay quiet. */
+/* ---------------- what the robot says when a run misses ----------------
+   One thing, the first that is wrong, in words a seven year old can act on.
+   "There is still a 🌳 to chop" said the same to a child who swung three
+   tiles too early, to one whose 🔁 was one short and to one who put ⬆️ Move
+   inside the ❓ If. The robot was there: it knows how far it stands from the
+   🌳, whether its 🪓 only ever met air, and what is inside its loop. So it
+   says that. Every line is true of any board (a level has walls), and what
+   reads the shape of the program is for the lessons alone, where there is
+   one idea to have; a level has its 💡 for that.
+   test/lessons.js breaks every lesson the ways a child does and holds the
+   robot to the right one. */
+const ACAD_AGAIN="Change your blocks and press ▶ again.";
+const ACAD_LOOP={repeat:1,forever:1,whileLoop:1,countLoop:1};
+/* every block of the program with the containers round it, outermost first */
+function acadProg(){
+  const out=[], go=(l,up)=>{ for(const b of l||[]){ out.push({b,up});
+    if(b.body)go(b.body,up.concat([[b,"body"]])); if(b.els)go(b.els,up.concat([[b,"els"]])); } };
+  if(mgRobot){ go(mgRobot.program,[]); for(const id of ROUTINE_IDS)go(routineOf(mgRobot,id).body,[]); }
+  return out;
+}
+/* the first loop or question with nothing inside it, or undefined; and what
+   goes in there in each lesson, [in the loop, in the ❓] (tutorial.js) */
+function acadBare(){
+  const x=acadProg().find(x=>x.b.body&&!x.b.body.length&&!(x.b.els&&x.b.els.length));
+  return x&&x.b;
+}
+const ACAD_FILL={t_loop:["chop"],t_if:["if","chop"],t_while:["chop","chop"],t_var:["if","changeVar"],t_algo:["if","changeVar"]};
+/* n cells in a straight line from where the robot stands, all of them free */
+function acadFree(st,x,y,dx,dy,n){
+  for(let k=1;k<=n;k++)if(!mgWalkable(st,x+dx*k,y+dy*k))return false;
+  return true;
+}
+/* how far straight ahead the nearest of these is: 0 under the robot, 1 in
+   front of it, -1 when there is none that way */
+function acadAhead(st,set){
+  const r=st.robot, fx=DX[r.dir], fy=DY[r.dir];
+  for(let k=0;k<60;k++){
+    const x=r.x+fx*k, y=r.y+fy*k;
+    if(set.has(x+"_"+y))return k;
+    if(k&&!mgWalkable(st,x,y))return -1;
+  }
+  return -1;
+}
+/* [what happened, what to do about it], or null: nothing worth saying */
+function acadWhy(st){
+  const p=st.proj, r=st.robot, gt=p.goalType, all=acadProg();
+  const one=!st.cases||st.cases.length<=1, saw=(one&&st.saw)||{};
+  const has=t=>all.some(x=>x.b.t===t);
+  const holds=(L,t)=>all.some(x=>x.b.t===t&&x.up.some(u=>u[0]===L));
+  /* a loop with nothing in it: whatever else is wrong, that is */
+  const bare=acadBare();
+  if(bare)return [bare.t==="repeat"?"My 🔁 Repeat is empty!":bare.t==="if"?"My ❓ If is empty!":"One of my loops is empty!",
+    "Tap it, then tap the blocks that go inside."];
+  if(gt==="reach"&&p.goal&&r){
+    const dx=p.goal[0]-r.x, dy=p.goal[1]-r.y, q=(r.dir+1)%4;
+    const on=dx*DX[r.dir]+dy*DY[r.dir], side=dx*DX[q]+dy*DY[q];      // ahead of it, to its right
+    const free=(x,y,d,n)=>acadFree(st,x,y,DX[d],DY[d],Math.abs(n));
+    /* only where the way to the 🚩 is open: the robot never sends a child
+       into a wall */
+    if(!side&&on>0&&free(r.x,r.y,r.dir,on))
+      return [on===1?"Almost! 1 more step to the 🚩.":"Almost! "+on+" more steps to the 🚩.",ACAD_AGAIN];
+    if(!side&&on<0&&free(r.x,r.y,(r.dir+2)%4,on))
+      return saw.goal?["I walked past the 🚩!",ACAD_AGAIN]:["The 🚩 is behind me!","Turn me the other way."];
+    if(!on&&side&&free(r.x,r.y,side>0?q:(r.dir+3)%4,side))
+      return side>0?["The 🚩 is on my right.","↪️ Turn me right first!"]:["The 🚩 is on my left.","↩️ Turn me left first!"];
+    if(p.tut&&on>0&&side&&free(r.x,r.y,r.dir,on)&&free(r.x+DX[r.dir]*on,r.y+DY[r.dir]*on,side>0?q:(r.dir+3)%4,side))
+      return [on===1?"1 more step, then turn me to the 🚩.":on+" more steps, then turn me to the 🚩.",ACAD_AGAIN];
+    return ["I'm not on the 🚩 yet.",ACAD_AGAIN];
+  }
+  const wood=gt==="chop"&&r&&r.trees, gem=gt==="collect"&&r&&r.items;
+  if(!wood&&!gem)return null;
+  const act=wood?"chop":"collect", left=wood?r.trees.size:r.items.size, d=acadAhead(st,wood?r.trees:r.items);
+  const L=all.map(x=>x.b).find(b=>ACAD_LOOP[b.t]);
+  const asks=b=>(b.t==="if"||b.t==="whileLoop")&&typeof b.cond!=="object"&&condBase(b.cond)==="treeAhead";
+  if(wood&&r.cut&&r.cut.size){
+    const at=all.find(x=>x.b.uid===st.broke), q=at?at.up.filter(u=>u[0].t==="if"||u[0].t==="whileLoop"):[];
+    return ["Oh no, that was a 🌼!",
+      !has("if")&&!has("whileLoop")?"❓ If can look first: is there a 🌳 ahead?":
+      !q.length?"Put 🪓 Chop inside the ❓ If.":
+      !q.some(u=>asks(u[0]))?"My ❓ has to ask about the 🌳. Tap its question.":"Only 🪓 Chop when the answer is yes."];
+  }
+  if(p.tut&&wood&&L){
+    if(!holds(L,"chop"))return ["My loop walks, but it never chops!","Put 🪓 Chop inside it too."];
+    if(!holds(L,"move"))return ["My loop chops, but it never walks!","Put ⬆️ Move inside it too."];
+    const q=all.map(x=>x.b).find(b=>(b.t==="if"||b.t==="whileLoop")&&holds(b,"chop")&&!asks(b));
+    if(q)return ["My question is not about the 🌳!","Tap it and pick the 🌳."];
+    if(all.some(x=>x.b.t==="if"&&holds(x.b,"chop")&&asks(x.b)&&condNeg(x.b.cond)))
+      return ["My question is the wrong way round!","Tap it and pick “When yes”."];
+    /* every ⬆️ Move is inside the ❓: with no 🌳 ahead it stands still */
+    if(L.t!=="whileLoop"&&all.every(x=>x.b.t!=="move"||x.up.some(u=>u[0].t==="if"&&u[1]==="body")))
+      return ["No 🌳 ahead, so I stood still!","⬆️ Move goes after the ❓ If, not inside it."];
+    /* ⬆️ Move, then 🪓 Chop: the 🌳 it was looking at is gone, so the 🔄 ends */
+    if(L.t==="whileLoop"&&saw.hit&&left>1)return ["No 🌳 ahead, so my loop stopped!","🪓 Chop first, then ⬆️ Move."];
+    if(L.t==="repeat"&&!L.src&&d>0)
+      return [left===1?"1 🌳 left!":left+" 🌳 left!","Make the number on my 🔁 Repeat bigger."];
+  }
+  const near=d===0||d===1, go=d-1;       // steps to where a 🪓 or a ✋ reaches it
+  const walk=go===1?"Walk me 1 more step first.":"Walk me "+go+" more steps first.";
+  if(one&&saw.air&&!saw.hit&&d>=0)       // it swung at nothing, and only at nothing
+    return [wood?"I 🪓 chopped too soon!":"I ✋ reached too soon!",near?(wood?"First walk me up to the 🌳, then 🪓 Chop.":"First walk me up to the 💎, then ✋ Collect."):walk];
+  if(near&&!has(act))return wood?["I'm next to the 🌳!","Now 🪓 Chop it."]:["The 💎 is right here!","Now ✋ Collect it."];
+  if(d>1&&!L)return [wood?"The 🌳 is still too far.":"I can't reach the 💎 yet.",walk];
+  if(wood)return [left===1?"There is still a 🌳 to chop.":left+" 🌳 left!",
+    p.tut&&left>1&&!L&&(p.allowed||[]).indexOf("repeat")>=0?"Let a 🔁 Repeat do it again and again.":ACAD_AGAIN];
+  return ["The 💎 is still here. ✋ Collect it!",ACAD_AGAIN];
+}
+/* Returns true when the robot said it, so the engine's toast stays quiet. */
 function acadMiss(st){
   if(!acadOn()||!st||st!==mgState)return false;
-  const p=st.proj, r=st.robot, gt=p.goalType;
-  const again="Change your blocks and press ▶ again.";
-  if(gt==="reach"&&p.goal&&r){
-    const gx=p.goal[0], gy=p.goal[1], dx=gx-r.x, dy=gy-r.y;
-    const fx=DX[r.dir], fy=DY[r.dir];
-    /* a level has walls: "1 more step" or "turn me" is only said where the
-       line to the 🚩 is open, so the robot never sends a child into one */
-    let open=dx===0||dy===0;
-    if(open&&typeof mgWalkable==="function")
-      for(let k=1,n=Math.abs(dx)+Math.abs(dy),sx=Math.sign(dx),sy=Math.sign(dy);k<=n&&open;k++)
-        open=mgWalkable(st,r.x+sx*k,r.y+sy*k);
-    if(!open){ acadSay("I'm not on the 🚩 yet.",again,true); return true; }
-    /* straight ahead: how many more steps */
-    const ahead=(dx===0||dy===0)&&(dx*fx+dy*fy)>0&&(dx*fy===dy*fx);
-    if(ahead){
-      const n=Math.abs(dx)+Math.abs(dy);
-      acadSay(n===1?"Almost! 1 more step to the 🚩.":"Almost! "+n+" more steps to the 🚩.",again,true);
-      return true;
-    }
-    if(dx===0||dy===0){ acadSay("The 🚩 is not in front of me. ↪️ Turn me first!",again,true); return true; }
-    acadSay("I'm not on the 🚩 yet.",again,true); return true;
-  }
-  if(gt==="chop"){ acadSay("There is still a 🌳 to chop.",again,true); return true; }
-  if(gt==="collect"){ acadSay("The 💎 is still here. ✋ Collect it!",again,true); return true; }
-  if(st.failMsg){ acadSay(st.failMsg,again,true); return st.cases&&st.cases.length<=1; }
+  const w=acadWhy(st);
+  if(w){ acadSay(w[0],w[1],true,acadBare()?()=>!!acadBare():null); return true; }
+  if(st.failMsg){ acadSay(st.failMsg,ACAD_AGAIN,true); return st.cases&&st.cases.length<=1; }
   return false;
 }
 /* a new run starts from the lesson's own words */
 function acadRun(){ if(acadOn())acadIntro(); }
+/* ▶ that cannot run: the robot says why, where a toast used to lie over its
+   own words. Returns false where there is no bubble to say it in. */
+function acadCant(why,n,max){
+  if(!acadOn())return false;
+  const rep=((mgState.proj.allowed||CHALLENGE_BLOCKS).indexOf("repeat")>=0);
+  if(why==="empty")acadSay("No blocks yet, so I don't know what to do!","👇 Tap a block below to add it.",true,()=>!progSize(mgRobot));
+  else if(why==="many")acadSay("That's "+n+" blocks. I can only take "+max+"!",rep?"Let a 🔁 Repeat do it again and again.":"Take some out and press ▶ again.",true,()=>progSize(mgRobot)>max);
+  else acadSay("I go round and round and never stop!","One of my loops never ends.",true);
+  return true;
+}
 function acadOff(){
   const ed=$("editor"); if(!ed)return;
   ed.classList.remove("acad","acad-core","ls-pop","acad-lv","lv-py","hn-pop","lv-mini","desk");
@@ -536,11 +663,17 @@ function lvSelPlace(){
   /* the block as far as it is in view: one scrolled away keeps its bar at
      the edge of the program, pointing the way */
   const top=Math.max(r.top,wr.top), bottom=Math.min(r.bottom,wr.bottom);
-  let y=top-br.top-h-gap, below=false;
-  if(y<0){ y=bottom-br.top+gap; below=true; }
-  y=Math.max(0,Math.min(y,br.height-h));
   const cx=r.left+Math.min(r.width,wr.width)/2-br.left;
   const x=Math.max(6,Math.min(br.width-bw-6,cx-bw/2));
+  /* over the block or under it: where it lies on fewer other buttons. Over
+     the first block of a loop it lay on the loop's own − 3 +, with 🗑 where
+     the + had just been */
+  const over=top-br.top-h-gap, under=bottom-br.top+gap;
+  const lies=y=>{ let n=0; for(const c of bk.querySelectorAll("#programWrap .blk:not(.sel) > .pbtn,#programWrap .slot-ok,#palette .pblk")){
+    const q=c.getBoundingClientRect(), t=q.top-br.top, l=q.left-br.left;
+    if(q.width&&t<y+h&&t+q.height>y&&l<x+bw&&l+q.width>x&&(c.closest("#palette")||(q.bottom>wr.top&&q.top<wr.bottom)))n++; } return n; };
+  const below=over<0||(under+h<=br.height&&lies(under)<lies(over));
+  const y=Math.max(0,Math.min(below?under:over,br.height-h));
   bar.style.top=Math.round(y+bk.scrollTop)+"px";
   bar.style.left=Math.round(x)+"px";
   bar.style.setProperty("--tx",Math.round(Math.max(18,Math.min(bw-18,cx-x)))+"px");
@@ -574,22 +707,30 @@ if($("palette"))$("palette").addEventListener("click",e=>{
   if(!acadOn())return;
   /* a block tapped in is writing: a level's board steps back (lvMini) */
   if(e.target.closest&&e.target.closest(".pblk"))lvMini(true);
+  lvFollow();
+});
+/* What was just written is in sight, and so is the slot that says where the
+   next block goes (editor.js edSlot), which stands right under it: after a tap
+   on the palette, on an Else, and after a 🗑. Only as far as it takes. */
+function lvFollow(){
+  if(!acadOn())return;
   requestAnimationFrame(()=>{
-    const w=$("programWrap"), b=w&&w.querySelector(".blk.new"); if(!b)return;
-    const wr=w.getBoundingClientRect(), br=b.getBoundingClientRect();
+    const w=$("programWrap"); if(!w)return;
+    const el=w.querySelector(".slot")||w.querySelector(".blk.new"); if(!el)return;
+    const wr=w.getBoundingClientRect(), br=el.getBoundingClientRect();
     let d=br.bottom-wr.bottom+8;
     if(d<=0)return;
     /* a block that went into a 🔁 Repeat (editor.js addBlock) keeps the
        loop's own row in view with it, where both fit: the gold frame is
        how the child knows where the blocks are going */
-    const host=selBlock&&selBlock.body&&w.querySelector('.blk[data-uid="'+selBlock.uid+'"]');
+    const host=elseSel?w.querySelector(".elserow.sel"):selBlock&&selBlock.body&&w.querySelector('.blk[data-uid="'+selBlock.uid+'"]');
     if(host){ const top=host.getBoundingClientRect().top-wr.top-4;
       if(top<d&&br.bottom-wr.top-top+8<=wr.height)d=Math.max(top,0); }
     if(d<=0)return;
     const still=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
     w.scrollBy({top:d,behavior:still?"auto":"smooth"});
   });
-});
+}
 // jump to the first stage the player hasn't cleared yet (or the first, on replay)
 function academyStart(){
   player.academy=player.academy||{};
@@ -616,16 +757,20 @@ function academySolved(proj){
   if(acadOn())acadSay("I did it! 🎉","",false);
   if(i===ACADEMY_CORE-1){
     mgWinCard("🎓","ACADEMY COMPLETE!","The world is yours!",
-      acadPath(ACADEMY_CORE)+'<span>Four harder lessons wait in the Academy, whenever you want them.</span>',"Let's play! 🎉",{onClose:leave});
+      acadGot(proj.id,false)+acadPath(ACADEMY_CORE)+'<span>Four harder lessons wait in the Academy, whenever you want them.</span>',"Let's play! 🎉",{onClose:leave});
     return;
   }
   /* the first six count toward the world, and say so: "Lesson 1 of 10"
      read as ten lessons before anything else, and the last four are a
      bonus the player is offered, not a wall */
-  const core=i<ACADEMY_CORE;
+  const core=i<ACADEMY_CORE, won=(ACAD_WON[proj.id]||[esc(proj.name)])[0];
+  /* what the loop was worth, in the numbers of the run that won it: its
+     actions (the last tick is the one that found nothing left to do) */
+  const did=(st.steps|0)-1, size=st.runSize|0;
+  const title=proj.id==="t_loop"&&size>0&&did>size?size+" blocks did the work of "+did+"!":won;
   if(next){
-    mgWinCard("✅",core?"Lesson "+(i+1)+" of "+ACADEMY_CORE:"Bonus lesson "+(i+1-ACADEMY_CORE)+" of "+(TUTS.length-ACADEMY_CORE),esc(proj.name),
-      (core?acadPath(i+1):"")+'<span>Next</span> <b>'+esc(next.em+" "+next.name)+'</b>',"Next lesson ▶",
+    mgWinCard("✅",core?"Lesson "+(i+1)+" of "+ACADEMY_CORE:"Bonus lesson "+(i+1-ACADEMY_CORE)+" of "+(TUTS.length-ACADEMY_CORE),title,
+      acadGot(proj.id,true)+(core?acadPath(i+1):"")+'<span>Next</span> <b>'+esc(next.em+" "+next.name)+'</b>',"Next lesson ▶",
       {alt:"Not now",onClose:why=>{ if(why==="cta"&&mgState===st)academyEnter(i+1); }});
   }else{
     mgWinCard("🧠","EVERY LESSON DONE!","You can write real programs now",

@@ -307,9 +307,31 @@ Blocks drew nothing until the first run, and the board then grew. The
 stylesheet shows `#blocksTab` too. `acadBoardRoom` sets the board's share
 (`--acad-h`) from the board's own cells, the time machine's strip included,
 and never lets the palette be cut: every block a lesson hands out is on
-screen (one flat row, no category names). A run that misses is answered by
-the robot in the bubble (`acadMiss`: how many steps short, "turn me first",
-what is left to chop or collect), never by a toast as well.
+screen (one flat row, no category names).
+
+**A run that misses is answered with what went wrong, by the robot** (v281,
+`acadWhy` in academy.js; walked as a new player, every miss had been told the
+same sentence). It was there, so it knows: how many steps short, the 🚩 on its
+right, a 🪓 that only ever met air and how many steps too soon, a loop that
+chops and never walks, a ❓ that is not about the 🌳. The interpreter counts
+what a run saw for it (`st.saw`, `mgSaw`) and no rule reads that. One thing at
+a time, first what happened and then what to do; never a toast as well; ▶ on
+no blocks, too many or an endless loop goes through the same bubble
+(`acadCant`). Words that stop being true go when the program changes
+(`acadStill`). `test/lessons.js` breaks every lesson the ways a child does and
+holds the robot to the right line in both languages: a new line needs its row
+there, and two lines may not differ by an emoji alone (`norm()` drops them).
+
+**Lesson 6 has flowers, because a question needs a reason.** Its row was trees
+with gaps, a 🪓 on nothing costs nothing, and lesson 5's program won it: a child
+graduated from ❓ If without using one. `proj.flowers`: a 🪓 with no tree to take
+cuts the 🌼 in front of it (`robot.cut`), and the run ends there (`st.broke`).
+The suite tries all 82,882 programs of five blocks without an ❓ If. No Turn is
+handed out: with one, five blocks can side-step the flowers.
+
+**The win card says what was learned** (`ACAD_WON`): the thing the child can do
+now, and the block that does it, drawn as the block. Lesson 5's is the numbers
+of the run that won it, "3 blocks did the work of 10!".
 
 **A level is one screen too** (v256, chosen by the owner from mock-ups):
 `lvOne()` (academy.js), called at the end of `mgEnter`, puts `.acad` and
@@ -337,9 +359,33 @@ costs). `test/comfort.js`.
 
 **In a level a new 🔁 Repeat or ❓ If takes the next blocks** (`addBlock`
 in editor.js; the world has its ＋ seams): it is picked as it lands
-(`selAuto`), its bar shows only "Tap Repeat again when it has all its
-blocks." (`#selActions.auto`), and a tap on it or on the program's empty
-space lets go.
+(`selAuto`), and at the end of its blocks stands the SLOT (`edSlot`), a dashed
+row "new blocks go in here" with ✓ Done on it. Where the next block goes is
+said where it goes, once, and never by a line that floats over the loop's own
+− 3 +. Done, or a tap on the block itself, goes back to the loop it sits in
+(`selDone`): "repeat: if: chop, done; move" is how the program reads, and doing
+exactly what the old line said put the Move after the 🔁. 🗑 keeps the place of
+the block it took (`selHole`, the same slot), and the next blocks go on from
+there like a caret. ↑ ↓ move a block one line as the program is read, into and
+out of loops (`moveSel`). ▶ lets go of a block picked by hand (`edRun`). An ❓ If
+tapped in asks its question at once (`wedAsk`), of what this board can answer
+(`mgCondList`). In a lesson a double tap deletes nothing, and the first ❓ If
+has no Else to read.
+
+**A carried block lands where the line stands** (v281, `dropPlaces` and
+`computeDrop` in dragdrop.js, `test/carry.js`), in the world, a level and an
+open rule. On a row the row says: a plain block's top half is before it, its
+bottom half after it; a loop's middle is inside it, at the end, and its bottom
+edge is the first thing in it. Anywhere else it is the nearest line, and lines
+that all but touch (the end of a loop, the place after it) are told apart by
+how far in the block is held: straight down keeps it as deep as it was. "Not
+on a row" used to mean the end of the program, so every gap between two rows
+sent the block there. The block in the hand is as wide as its words, or it lies
+over the line. A block let go where it was is no move and no undo. An Else is a
+place too (`data-els`: the row, or the world's "＋ Else"); an empty one in a
+level is ONE row, "Else · when the answer is no", which opens its slot when
+tapped (`lvFollow` brings the slot into sight). On a board a block that has
+landed is let go, or its bar lies over the rows it was put between.
 
 **Every block a level hands out is on screen** (v275, the owner: "make the
 UI/UX more comfortable"). A level's palette used to stop at 132px and
@@ -381,10 +427,13 @@ where it was and its palette the other way, and the palette (above the
 program well) and the action bar (above the desk) cover what overhangs;
 going down, `--lv-fill` paints what the desk and the well uncover in their
 own colour. A picked block's actions float over it (`lvSelPlace`, called
-from `updateSelUI`): above the block, or under it where there is no room,
-with a tail; hidden while it runs, slides or a block is carried; the line
-under them only for `.auto`. The program's click listener is a CAPTURE one —
-a block's own tap handler stops the click. `test/level-desk.js`.
+from `updateSelUI`): above the block or under it, whichever lies on fewer
+other buttons, with a tail; hidden while it runs, slides or a block is
+carried; no line under them. The program's click listener is a CAPTURE one —
+a block's own tap handler stops the click. What of the robot stands past the
+board's top edge (its antenna, in row 0) is drawn on a strip of its own that
+sits on that edge and steps back with it (`mgOver`): the board stays whole
+cells. `test/level-desk.js`.
 
 **Every minigame has the desk** (v260: "not in all the parts of the
 minigames' code", with a lesson on screen). The desk is the class `.desk`,

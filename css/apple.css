@@ -647,9 +647,6 @@ body:not(:has(#mgCreatorBar.on)) :is(#mgStatus,#t3EdRow,#t3Warn,#t3Hint){display
 #selActions .note{order:-1;flex:1 0 100%;min-width:0;text-align:start;}
 #selActions .note:empty{display:none;}
 #selActions button{flex:1 1 0;min-width:44px;height:46px;padding:0 6px;font-size:var(--fs-lg);}
-/* a 🔁 Repeat or ❓ If that took the next blocks by itself (editor.js
-   addBlock) says only that — move, copy and delete are for a block the
-   child picked */
-#selActions.auto button{display:none;}
-#selActions.auto{padding-top:4px;}
-#selActions.auto .note{font-size:var(--fs-sm);color:var(--ink2);}
+/* an Else is picked to add into or paste into: it cannot be moved, copied
+   or taken out, and five of the six buttons did nothing on it */
+#selActions.els button:not(#pasteBlk),#selActions.els button:disabled{display:none;}

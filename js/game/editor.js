@@ -1,10 +1,44 @@
 "use strict";
 /* ---------------- editor UI ---------------- */
 let selBlock=null, elseSel=null;
-/* the container addBlock picked by itself: its bar says only where the
-   next block goes (updateSelUI); the move/copy/delete row is for a block
-   the child picked */
+/* the container that is taking the blocks: a new 🔁 Repeat or ❓ If in a level
+   (addBlock). It has no bar of actions, which is for a block the child
+   picked; at the end of its blocks is the slot, saying the next one goes
+   there, with ✓ Done on it (edSlot) */
 let selAuto=null;
+/* the place a deleted block left, in a level: {own,w,i} — the block it was in
+   (null: the program), which of its lists, and where. The next block goes
+   there, so a wrong ↩️ is put right by 🗑 and one tap; it used to go to the
+   end of the program, and the child had to find out how to carry it back.
+   And the one after that goes after it: the place moves on, like a caret. */
+let selHole=null;
+/* the next block goes at i in o's list w (o null: the program). At the end of
+   a loop that is the loop taking blocks; at the end of the program it is
+   where blocks go anyway. */
+function holeSet(o,w,i){
+  selHole=null;
+  if(i<(o?o[w]:curList()).length)selHole={own:o?o.uid:null,w:o?w:null,i};
+  else if(o&&w==="els")elseSel=o;
+  else if(o){selBlock=o;selAuto=o.uid;}
+}
+/* the block a block sits in, and in which of its lists; null at the top */
+function ownerOf(list,blk,own,w){
+  for(const b of list){
+    if(b===blk)return own?{b:own,w}:null;
+    for(const k of ["body","els"])if(b[k]){const f=ownerOf(b[k],blk,b,k);if(f!==undefined)return f;}
+  }
+  return undefined;
+}
+function edLevel(){return typeof mgState!=="undefined"&&!!mgState;}
+/* ✓ Done, or a tap on the container itself: the next block goes after it. In
+   the loop it sits in, if it sits in one: "repeat: if: chop, done; move" is
+   how the program reads, and the Move used to land after the 🔁 instead. */
+function selDone(){
+  const o=selBlock?ownerOf(curList(),selBlock):elseSel?ownerOf(curList(),elseSel):null;
+  selBlock=null;elseSel=null;selAuto=null;
+  if(o&&edLevel()){ if(o.w==="els")elseSel=o.b; else{selBlock=o.b;selAuto=o.b.uid;} }
+  renderProgram();
+}
 function findList(list,blk){
   for(let i=0;i<list.length;i++){
     if(list[i]===blk)return {list,i};
@@ -92,7 +126,10 @@ function moveBlock(dragUid,mode,anchorUid,which){
     if(!g)prog.push(dragBlk);
     else g.list.splice(mode==="before"?g.i:g.i+1,0,dragBlk);
   }
-  selBlock=dragBlk;elseSel=null;
+  /* in the world the block stays picked; on a board its bar would float over
+     the rows it was just put between, so there it lands and is let go */
+  selBlock=edLevel()?null:dragBlk;elseSel=null;selHole=null;
+  lastAdded=dragUid;
   programChanged();
   return true;
 }
@@ -115,7 +152,7 @@ function restoreProgram(r,json,toStack){
     r.routines[id]=(s.routines&&s.routines[id])||{params:[],body:[]};
     reUid(routineOf(r,id).body);
   }
-  selBlock=null;elseSel=null;programChanged();
+  selBlock=null;elseSel=null;selHole=null;programChanged();
 }
 function doUndo(){const r=R();if(r.hist&&r.hist.length)restoreProgram(r,r.hist.pop(),(r.redoS=r.redoS||[]));}
 function doRedo(){const r=R();if(r.redoS&&r.redoS.length)restoreProgram(r,r.redoS.pop(),(r.hist=r.hist||[]));}
@@ -128,9 +165,9 @@ $("undoBtn").addEventListener("click",()=>{if((R().hist||[]).length)sfx("undo");
 /* in a level a tap on the program's empty space lets go of the selection,
    so a loop that took the last blocks lets the next one land after it */
 $("programWrap").addEventListener("click",e=>{
-  if(typeof mgState==="undefined"||!mgState||(!selBlock&&!elseSel))return;
-  if(e.target.closest(".blk,button,input,select,.wgap"))return;
-  selBlock=null;elseSel=null;renderProgram();
+  if(!edLevel()||(!selBlock&&!elseSel&&!selHole))return;
+  if(e.target.closest(".blk,button,input,select,.wgap,.slot"))return;
+  selBlock=null;elseSel=null;selHole=null;renderProgram();
 });
 $("redoBtn").addEventListener("click",()=>{if((R().redoS||[]).length)sfx("undo");doRedo();});
 function programChanged(){
@@ -139,6 +176,7 @@ function programChanged(){
     if(mgState.running)mgStop();
     mgUpdateCount();
     renderProgram();renderPy();updateUndoBtns();
+    if(typeof acadFresh==="function")acadFresh();   // what the robot said about the last run may not be so any more
     return;
   }
   if(r.running){stopRobot(r);toast("⏹ "+r.name+" stopped — program changed");}
@@ -152,11 +190,14 @@ function addBlock(t){
   /* in the world a ＋ between two blocks says exactly where (world-editor.js);
      without one — a level, or a test calling this directly — it goes where
      it always went: inside the selected container, else after the selection */
-  const at=(typeof wedTakeIns==="function")?wedTakeIns():null;
-  if(at)at.list.splice(at.i,0,b);
+  const seam=(typeof wedTakeIns==="function")?wedTakeIns():null, hole=seam?null:holeAt(), at=seam||hole;
+  if(at){at.list.splice(at.i,0,b);if(hole)holeSet(hole.o,hole.w,hole.i+1);}
   else if(elseSel){elseSel.els.push(b);}
   else if(selBlock&&selBlock.body){selBlock.body.push(b);}
-  else if(selBlock){const f=findList(curList(),selBlock);if(f)f.list.splice(f.i+1,0,b);else curList().push(b);}
+  else if(selBlock){
+    const f=findList(curList(),selBlock);if(f)f.list.splice(f.i+1,0,b);else curList().push(b);
+    selBlock=b;               // and the one after that goes after this one: two taps used to come out the wrong way round
+  }
   else curList().push(b);
   /* in a level a new 🔁 Repeat or ❓ If takes the blocks that come after it:
      it is selected as it lands, so the next tap goes inside, the way a child
@@ -164,10 +205,55 @@ function addBlock(t){
      landed after the loop, and the child had to tap the loop first — onto
      its middle, where the − sits. A tap on the loop again, or on the empty
      program, lets go (and the world has its ＋ seams instead) */
-  if(!at&&b.body&&typeof mgState!=="undefined"&&mgState){selBlock=b;elseSel=null;selAuto=b.uid;}
+  if(b.body&&edLevel()){selBlock=b;elseSel=null;selAuto=b.uid;selHole=null;}
   programChanged();
   CC_SOUND.blockSound(b);             // its click, and the note it will have when it runs
   if(typeof wedAdded==="function")wedAdded(b);
+}
+/* where the hole is now, as a list and a place in it — or null when there is
+   none, or its block has gone. Asking uses it up. */
+function holeAt(){
+  const h=selHole; selHole=null;
+  if(!h||!edLevel())return null;
+  const o=h.own!=null?byUid(curList(),h.own):null;
+  if(h.own!=null&&!o)return null;
+  const list=o?o[h.w]:curList();
+  return list?{o,w:h.w,list,i:Math.min(h.i,list.length)}:null;
+}
+/* 🗑, and the double tap: the block goes and its place is kept, unless it was
+   the last of the program, where the next block goes anyway */
+function deleteBlock(b){
+  const f=findList(curList(),b); if(!f)return;
+  const o=ownerOf(curList(),b);
+  pushUndo();
+  f.list.splice(f.i,1);
+  selBlock=null;elseSel=null;selHole=null;
+  if(edLevel())holeSet(o&&o.b,o&&o.w,f.i);
+  programChanged();
+  if(typeof lvFollow==="function")lvFollow();
+}
+/* ▶ and ⏭: a block picked by hand is let go, or its bar lies over the loop's
+   own + when the child comes back to change the number. A loop that is still
+   taking blocks goes on taking them, and a hole stays a hole: both are said
+   on the slot. */
+function edRun(){
+  if(!selBlock||selAuto===selBlock.uid)return;
+  selBlock=null; renderProgram();
+}
+/* The slot: where the next block goes, said where it goes. A dashed row the
+   height of a block at the end of the container that is taking blocks, or in
+   the place a deleted one left; its ✓ closes it. The way out of a loop was
+   "Tap Repeat again when it has all its blocks", a line that floated over
+   the loop's own − 3 +. */
+function edSlot(){
+  const s=document.createElement("div"); s.className="slot";
+  s.innerHTML='<span class="slot-t"><span class="ic" aria-hidden="true">👇</span><span>new blocks go in here</span></span>'+
+    '<button type="button" class="slot-ok"><span aria-hidden="true">✓</span><span>Done</span></button>';
+  s.querySelector(".slot-ok").addEventListener("click",e=>{
+    e.stopPropagation(); sfx("tap");
+    if(selHole){selHole=null;renderProgram();}else selDone();
+  });
+  return s;
 }
 // tabs for the main program and each routine, with a dot on whichever is running
 function renderRoutineTabs(){
@@ -196,7 +282,7 @@ function renderRoutineTabs(){
     (edTarget!=="main"?'<button class="rtab rp" data-params="1" title="Edit this function\'s parameters">🏷️ inputs</button>':"")+
     '<button class="rtab rlib" data-lib="1" title="My saved functions">📚</button>';
   el.querySelectorAll(".rtab[data-rt]").forEach(b=>b.addEventListener("click",()=>{
-    edTarget=b.dataset.rt; selBlock=null; elseSel=null;
+    edTarget=b.dataset.rt; selBlock=null; elseSel=null; selHole=null;
     sfx("tap"); renderProgram(); renderPy(); updateSelUI();
   }));
   const pb=el.querySelector("[data-params]");
@@ -275,8 +361,10 @@ function renderProgram(){
 function renderList(list,parent,owner,which,rng){
   const gaps=typeof wedGap==="function"&&wedOn();
   const b0=rng?rng.from:0, b1=rng?rng.to:list.length;
+  const hole=selHole&&edLevel()&&selHole.own===(owner==null?null:owner)&&(owner==null||selHole.w===which)?Math.min(selHole.i,list.length):-1;
   for(let bi=b0;bi<b1;bi++){
     const b=list[bi];
+    if(bi===hole)parent.appendChild(edSlot());
     if(gaps)parent.appendChild(wedGap(owner,which,bi,false));
     const d=DEFS[b.t];
     const row=document.createElement("div");
@@ -303,7 +391,9 @@ function renderList(list,parent,owner,which,rng){
       if(b.src)inner+='<button class="pbtn" data-p="rname">📦 '+esc(b.src)+'</button><button class="pbtn" data-p="rmode">🔢</button>';
       else{
         inner+='<button class="pbtn" data-p="dec">−</button><span class="num">'+b.n+'</span><button class="pbtn" data-p="inc">＋</button>';
-        if(mgState||unlocks.vars)inner+='<button class="pbtn" data-p="rmode">📦</button>'; // challenges: everything unlocked
+        /* "as many times as a variable says": in a level only where it hands
+           one out — in lesson 5 it was a brown box nobody could explain */
+        if(mgState?(typeof wedLvVars!=="function"||wedLvVars(b)):unlocks.vars)inner+='<button class="pbtn" data-p="rmode">📦</button>';
       }
     }
     if(b.t==="countLoop")inner+='<button class="pbtn" data-p="vname">'+esc(b.name)+'</button><span>1→</span><button class="pbtn" data-p="tdec">−</button><span class="num">'+b.to+'</span><button class="pbtn" data-p="tinc">＋</button>';
@@ -480,46 +570,62 @@ function renderList(list,parent,owner,which,rng){
         if(p==="rname")b.src=promptName(b.src);
         programChanged();e.stopPropagation();return;
       }
-      // double-tap deletes — only in the maximized (focused coding) editor
-      if($("editor").classList.contains("max")&&lastTapDel.uid===b.uid&&performance.now()-lastTapDel.t<380){
+      /* double-tap deletes — only in the maximized (focused coding) editor,
+         and never in a lesson: a child taps twice without meaning to, a whole
+         🔁 went with it, and a lesson shows no ↺ to bring it back */
+      if($("editor").classList.contains("max")&&!(edLevel()&&mgState.proj&&mgState.proj.tut)&&
+         lastTapDel.uid===b.uid&&performance.now()-lastTapDel.t<380){
         lastTapDel={uid:0,t:0};
-        pushUndo();
-        const f=findList(curList(),b);
-        if(f)f.list.splice(f.i,1);
-        if(selBlock===b)selBlock=null;
         sfx("gone");
-        programChanged();
+        deleteBlock(b);
         e.stopPropagation();return;
       }
       lastTapDel={uid:b.uid,t:performance.now()};
-      selBlock=(selBlock===b)?null:b;elseSel=null;
-      renderProgram();
       e.stopPropagation();
+      if(edLevel()&&selBlock===b&&selAuto===b.uid){selDone();return;}   // the loop that is taking blocks has them all
+      selBlock=(selBlock===b)?null:b;elseSel=null;selHole=null;
+      renderProgram();
     });
     parent.appendChild(row);
     if(b.body){
       const nest=document.createElement("div");
       nest.className="nest";
-      if(!b.body.length&&!gaps)nest.innerHTML='<div class="hint">'+(b===selBlock?"👇 new blocks go in here":"tap "+d.lbl+" then add blocks inside")+'</div>';
+      const taking=edLevel()&&b===selBlock&&selAuto===b.uid;
+      if(!b.body.length&&!gaps&&!taking&&!(selHole&&selHole.own===b.uid&&selHole.w==="body"))
+        nest.innerHTML='<div class="hint">'+(b===selBlock?"👇 new blocks go in here":"tap "+d.lbl+" then add blocks inside")+'</div>';
       renderList(b.body,nest,b.uid,"body");
+      if(taking)nest.appendChild(edSlot());
       parent.appendChild(nest);
     }
     /* in the world an Else with nothing in it is one slim "＋ Else" row
        that adds into it (world-editor.js wedElse): the bar, the line under
        it and the dashed slot were three things to read under every If */
     if(b.t==="if"&&gaps&&!b.els.length&&typeof wedElse==="function")parent.appendChild(wedElse(b));
+    /* the first ❓ If a child meets (lesson 6) has no Else on it: three rows to
+       read under a question, two of them about something not asked yet */
+    else if(b.t==="if"&&!b.els.length&&edLevel()&&$("editor").classList.contains("acad-core")){}
     else if(b.t==="if"){
+      /* an Else with nothing in it is one slim row that says when it is asked:
+         tap it and the next blocks go in, or let a block go on it (dragdrop.js) */
+      const taking=edLevel()&&elseSel===b, bare=!b.els.length&&!taking;
       const er=document.createElement("div");
       er.className="blk c-logic elserow"+(elseSel===b?" sel":"");
-      er.innerHTML='<span class="ic">↪️</span><span class="lbl">Else</span>';
-      er.addEventListener("click",e=>{elseSel=(elseSel===b)?null:b;selBlock=null;renderProgram();e.stopPropagation();});
+      er.dataset.els=b.uid;
+      er.innerHTML='<span class="ic">↪️</span><span class="lbl">Else</span>'+(bare?'<span class="els-h">when the answer is no</span>':'');
+      er.addEventListener("click",e=>{e.stopPropagation();
+        if(edLevel()&&elseSel===b){selDone();return;}
+        elseSel=(elseSel===b)?null:b;selBlock=null;selHole=null;renderProgram();
+        if(typeof lvFollow==="function")lvFollow();});
       parent.appendChild(er);
-      const en=document.createElement("div");
-      en.className="nest";
-      if(!b.els.length)en.innerHTML='<div class="hint">'+(elseSel===b?"👇 new blocks go in here":"runs when the condition is false")+'</div>';
-      renderList(b.els,en,b.uid,"els");
-      parent.appendChild(en);
+      if(!bare){
+        const en=document.createElement("div");
+        en.className="nest";
+        renderList(b.els,en,b.uid,"els");
+        if(taking)en.appendChild(edSlot());
+        parent.appendChild(en);
+      }
     }
   }
+  if(hole===list.length)parent.appendChild(edSlot());
   if(gaps)parent.appendChild(rng?wedGap(owner,which,b1,false):wedGap(owner,which,list.length,true));
 }

@@ -69,7 +69,7 @@
 .cc-ic{position:absolute;right:2px;bottom:0;width:56px;height:56px;font-size:28px;
   background:radial-gradient(circle at 36% 26%,#6a53c4,#2f2360);border:3px solid #ffd257;
   box-shadow:0 5px 14px rgba(14,6,44,.5),inset 0 1.5px 0 rgba(255,255,255,.3);}
-.cc-title{text-shadow:none;letter-spacing:0;}
+.cc-title{text-shadow:none;letter-spacing:0;text-wrap:balance;}   /* two lines of a size: "…the work of" and a "10!" on its own was a line and a crumb */
 .cc-kick{letter-spacing:.04em;}
 :root[lang="he"] .cc-kick{letter-spacing:0;}
 
