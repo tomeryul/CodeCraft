@@ -54,8 +54,9 @@ nicety — see the comment at the top of that file for why.
 2. **The back button** goes through `navBack()` — the same one step back that
    the `‹` in every sheet header takes — instead of quitting, and only leaves
    the app from the map. It keeps no sheet list of its own, because the one it
-   used to keep went stale as soon as new sheets were added. The age gate
-   deliberately ignores it.
+   used to keep went stale as soon as new sheets were added. The age question
+   deliberately ignores it at launch (a session that was never asked); met
+   inside the game, back leaves it unanswered.
 3. **`target="_blank"`** is intercepted and opened through the native browser,
    or the privacy policy link would be a dead end.
 4. **No service worker.** A packaged app is already local; `www/` deliberately

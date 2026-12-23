@@ -16,10 +16,12 @@ const pg = await (await chromium.launch()).newPage({ viewport:{width:390,height:
 // Hebrew: before goto
 await pg.addInitScript(()=>localStorage.setItem('codecraft_lang','he'));
 await pg.goto('file:///home/user/CodeCraft/index.html'); await wait(1500);
-await pg.selectOption('#ageMonth','6');
-await pg.selectOption('#ageYear', String(new Date().getFullYear()-10));
-await pg.click('#ageGo'); await pg.click('#playBtn'); await wait(2500);
+await pg.click('#playBtn'); await wait(2500);
 ```
+
+The age is asked only where it matters (signing in, Publish, Community):
+`await pg.evaluate(()=>ageSet(true))` answers it for a walk that is about
+something else, `ageSet(false)` for a player under 13.
 
 ## Where a fresh game lands
 

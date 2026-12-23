@@ -84,6 +84,7 @@ function note(err){
 function saved(){
   try{
     if(!API.booted){saveOff=true;return !!localStorage.getItem(SAVE_KEY);}
+    if(!started)return !!localStorage.getItem(SAVE_KEY);     // still on the first screen: as it was
     saveNow();
     return Date.now()-JSON.parse(localStorage.getItem(SAVE_KEY)).savedAt<3000;
   }catch(_){return false;}

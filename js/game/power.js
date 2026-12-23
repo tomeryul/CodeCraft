@@ -321,7 +321,7 @@ function powerTryStep(){
     if(!pwHas(b.id))break;
     for(const m of powerOpensOf(b.id)){
       if(p.tried[m]||powerKept(m))continue;
-      if(m==="community"&&typeof ageOk==="function"&&!ageOk())continue;
+      if(m==="community"&&typeof ageNo==="function"&&ageNo())continue;
       const T=PW_TRY[m], M=PW_MODES[m];
       return {id:"try-"+m,em:M.em,title:T.title,hint:T.hint,
         go:()=>{

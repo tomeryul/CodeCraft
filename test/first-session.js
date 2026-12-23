@@ -49,9 +49,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ck('loading the splash moves almost nothing (layout shift < 0.05)', S.cls < 0.05, S);
 
   console.log('▶ a brand-new player meets the Academy, and nothing else');
-  await pg.selectOption('#ageMonth', '6');
-  await pg.selectOption('#ageYear', String(new Date().getFullYear() - 10));
-  await pg.click('#ageGo'); await wait(400);
+  await wait(400);
   await pg.evaluate(() => { __seen.length = 0; $('playBtn').click(); });
   await wait(10500);   // the old daily gift fired 9s in
   const A = await pg.evaluate(() => ({ lesson: !!mgState && mgState.proj.id === TUTS[0].id,

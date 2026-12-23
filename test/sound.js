@@ -105,9 +105,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 
   // ------------------------------------------------ when it is heard
   console.log('— when');
-  await pg.selectOption('#ageMonth', '6');
-  await pg.selectOption('#ageYear', String(new Date().getFullYear() - 10));
-  await pg.tap('#ageGo'); await wait(300);
+  await wait(300);
   await pg.tap('#playBtn'); await wait(1800);
   const T = (f, a) => pg.evaluate(f, a);
   const heard = () => T(() => CC_SOUND.log.splice(0));

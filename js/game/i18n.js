@@ -1993,6 +1993,8 @@ const HE_RAW={
 "🎁 Starter routines off — players begin from a blank program.":
   "🎁 שגרות פתיחה כבויות — שחקנים מתחילים מתוכנית ריקה.",
 "🎈 Publishing opens up when you're older.":"🎈 פרסום נפתח כשתהיה מבוגר יותר.",
+"🌙 Your robots worked while you were away!":"🌙 הרובוטים שלך עבדו בזמן שלא היית כאן!",
+"🎈 Community opens up when you're older.":"🎈 הקהילה נפתחת כשתהיה מבוגר יותר.",
 "🎬 Add at least one level first!":"🎬 קודם תוסיף לפחות שלב אחד!",
 "💎 Gems left behind — collect them all!":"💎 נשארו אבנים — תאסוף את כולן!",
 "💬 Say your answer at the end — the robot has to tell us the number!":
@@ -2744,6 +2746,7 @@ const HE_T={
 "🤖 {s} joined your team!":"🤖 {1} הצטרף לצוות שלך!",
 /* ---- account, build, editor, journey, tutorial, skills ---- */
 "🎁 Day {s} of your adventure — welcome back!":"🎁 יום {1} של ההרפתקה שלך — ברוך שובך!",
+"🎓 Carry on from lesson {s} — welcome back!":"🎓 ממשיכים משיעור {1} — ברוך שובך!",
 "🎁 Day {s} of your adventure! Daily gift: +{s} 🪙":
   "🎁 יום {1} של ההרפתקה שלך! מתנה יומית: +{2} 🪙",
 "new blocks → inside {s}":"בלוקים חדשים ← בתוך {1}",

@@ -229,12 +229,12 @@ function daySend(date){
   sfx("open");
 }
 /* one arriving (share.js reads the address and calls back) */
-function dayArrive(d,isNewPlayer){
+function dayArrive(d,lesson){
   ccShare.arrive({ic:"🧩",title:DAY_NAME,label:"A puzzle from a friend",go:"▶ Play",meta:dayText(d.date),
     how:d.n?"A friend solved it in "+d.n+" blocks. Can you?":"A friend sent you this puzzle. Can you solve it?",
     play:()=>dayPlay(d.date),
     /* today's waits on the menu; an older one is only in the link */
-    later:()=>{ if(dayOn()&&d.date===dayNow())toast("🧩 It's waiting on the Play tab."); }},isNewPlayer);
+    later:()=>{ if(dayOn()&&d.date===dayNow())toast("🧩 It's waiting on the Play tab."); }},lesson);
 }
 
 /* ---------------- its picture ----------------

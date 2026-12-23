@@ -87,9 +87,6 @@ async function open(b, LANG, vp) {
   pg.on('pageerror', e => errs.push(String(e)));
   await pg.addInitScript(l => { try { localStorage.setItem('codecraft_lang', l); } catch (_) {} }, LANG);
   await pg.goto(APP); await wait(1100);
-  await pg.selectOption('#ageMonth', '6');
-  await pg.selectOption('#ageYear', String(new Date().getFullYear() - 10));
-  await pg.click('#ageGo'); await wait(400);
   await pg.click('#playBtn'); await wait(2000);
   return { pg, errs };
 }

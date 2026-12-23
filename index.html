@@ -393,11 +393,13 @@
   <div id="repBody"></div>
 </div>
 
-<!-- ============ AGE GATE ============ -->
+<!-- ============ AGE GATE ============
+     Asked where the answer matters: signing in, Publish, Community (agegate.js) -->
 <div id="agegate">
-  <div class="age-card">
+  <div class="age-card" role="dialog" aria-modal="true" aria-labelledby="ageTitle" tabindex="-1">
+    <button type="button" id="ageX" aria-label="Close">✕</button>
     <div class="age-bot">🤖</div>
-    <h2>When were you born?</h2>
+    <h2 id="ageTitle">When were you born?</h2>
     <p class="age-sub">We turn this into a yes-or-no straight away and keep only that — the date itself is never saved.</p>
     <div id="ageSelects"></div>
     <button id="ageGo" class="authbtn go">Continue</button>

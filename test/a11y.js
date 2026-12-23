@@ -65,14 +65,15 @@ const CONTROLS = ['button', 'link', 'textbox', 'combobox', 'slider', 'tab', 'che
       }
     };
 
-    await scan('age gate');
-    await pg.selectOption('#ageMonth', '6');
-    await pg.selectOption('#ageYear', String(new Date().getFullYear() - 30));
-    await pg.click('#ageGo'); await scan('splash');
+    await scan('splash');
     await pg.evaluate(() => $('playBtn').click()); await wait(1500);
     await pg.evaluate(() => { const c = document.querySelector('#ccCele .cc-cta'); if (c) c.click(); });
     await scan('world and editor');
     await pg.evaluate(() => { navHome(); hubOpen(); }); await scan('menu');
+    /* the age question, met where an account would be made (agegate.js): a
+       dialog with a name, two lists, Continue and a ✕ */
+    await pg.evaluate(() => { const was = ageBracket; ageBracket = null; ageAsk(() => {}); ageBracket = was; }); await wait(300); await scan('the age question');
+    await pg.evaluate(() => ageGateLeave());
     await pg.evaluate(() => { hubOpen('me'); }); await scan('me');
     await pg.evaluate(() => { navHome(); player.level = 20; if (typeof renderProjects === 'function') renderProjects();
       $('projects').classList.add('open'); }); await scan('projects');
@@ -87,7 +88,7 @@ const CONTROLS = ['button', 'link', 'textbox', 'combobox', 'slider', 'tab', 'che
     await pg.evaluate(() => { navHome(); if (typeof styleOpen === 'function') styleOpen(); }); await scan('style');
 
     /* the scan has to have looked at something for "none were bad" to mean anything */
-    ck(`${lang}: the scan read the controls on nine screens`, seen > 200, seen);
+    ck(`${lang}: the scan read the controls on ten screens`, seen > 200, seen);
     ck(lang === 'en'
          ? 'every control has a name VoiceOver can read'
          : 'no control is still named in English only',

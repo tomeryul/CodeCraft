@@ -91,9 +91,7 @@ const WEIGHTS = ['400', '600', '700'];
       if (!s.head.hasSub) seen.noSub.push(where); }
     s.amber.forEach(t => seen.amber.push(where + ': ' + t)); s.purple.forEach(t => seen.purple.push(where + ': ' + t)); };
   add(await survey('age gate'));
-  await pg.selectOption('#ageMonth', '6');
-  await pg.selectOption('#ageYear', String(new Date().getFullYear() - 30));
-  await pg.click('#ageGo'); await wait(400);
+  await pg.evaluate(() => ageSet(true)); await wait(400);
   add(await survey('splash'));
   await pg.evaluate(() => $('playBtn').click()); await wait(2400);
   /* v253: every mode a village building opens (power.js) is open here, and the bar full — this suite is about those modes, not the gate */
@@ -419,8 +417,7 @@ const WEIGHTS = ['400', '600', '700'];
   he.on('pageerror', e => errs.push(String(e)));
   await he.addInitScript(() => { try { localStorage.setItem('codecraft_lang', 'he'); } catch (_) {} });
   await he.goto(APP); await wait(1100);
-  await he.selectOption('#ageMonth', '6'); await he.selectOption('#ageYear', String(new Date().getFullYear() - 30));
-  await he.click('#ageGo'); await wait(400);
+  await he.evaluate(() => ageSet(true)); await wait(400);
   await he.evaluate(() => $('playBtn').click()); await wait(2400);
   const SH = await he.evaluate(async () => {
     player.fresh = false; coins = 5000; HELD.length = 0; document.querySelectorAll('#ccCele').forEach(e => e.remove());

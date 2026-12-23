@@ -30,9 +30,7 @@ async function open(he) {
   if (he) await pg.addInitScript(() => { try { localStorage.setItem('codecraft_lang', 'he'); } catch (_) {} });
   await pg.route(/supabase\.co/, r => r.abort());
   await pg.goto(APP); await wait(1200);
-  await pg.selectOption('#ageMonth', '6');
-  await pg.selectOption('#ageYear', String(new Date().getFullYear() - 30));
-  await pg.click('#ageGo'); await wait(400);
+  await pg.evaluate(() => ageSet(true)); await wait(400);
   await pg.evaluate(() => $('playBtn').click()); await wait(1800);
   await pg.evaluate(() => {
     document.querySelectorAll('#ccCele').forEach(e => e.remove());

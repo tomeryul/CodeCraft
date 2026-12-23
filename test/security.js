@@ -19,7 +19,7 @@ const ck=(n,ok,d)=>{ok?pass++:fail++; console.log((ok?'  ✅ ':'  ❌ ')+n+(ok?'
   pg.on('dialog',async d=>{ errs.push('DIALOG '+d.message()); await d.dismiss(); });
 
   await pg.goto('file://'+ROOT+'/index.html'); await pg.waitForTimeout(1100);
-  await pg.evaluate(()=>{ ageSet(true); document.getElementById('agegate').classList.remove('open'); });
+  await pg.evaluate(()=>{ ageSet(true); });
   await pg.click('#playBtn').catch(()=>{}); await pg.waitForTimeout(1400);
   await pg.evaluate(()=>{ const c=document.querySelector('#ccCele .cc-cta'); if(c)c.click(); });
   await pg.waitForTimeout(1500);
@@ -101,7 +101,7 @@ const ck=(n,ok,d)=>{ok?pass++:fail++; console.log((ok?'  ✅ ':'  ❌ ')+n+(ok?'
   const csp2=[];
   pg2.on('console',m=>{ if(/Content Security Policy|Refused to/i.test(m.text())) csp2.push(m.text().slice(0,150)); });
   await pg2.goto('file://'+ROOT+'/index.html'); await pg2.waitForTimeout(1100);
-  await pg2.evaluate(()=>{ ageSet(true); document.getElementById('agegate').classList.remove('open'); });
+  await pg2.evaluate(()=>{ ageSet(true); });
   await pg2.click('#playBtn').catch(()=>{}); await pg2.waitForTimeout(1400);
   await pg2.evaluate(()=>{ const c=document.querySelector('#ccCele .cc-cta'); if(c)c.click(); });
   await pg2.waitForTimeout(1500);

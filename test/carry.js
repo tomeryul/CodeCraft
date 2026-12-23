@@ -29,9 +29,6 @@ async function open(b, he) {
   pg.on('pageerror', e => errs.push(String(e)));
   await pg.route(/supabase\.co/, r => r.abort());
   await pg.goto(APP); await wait(1100);
-  await pg.selectOption('#ageMonth', '6');
-  await pg.selectOption('#ageYear', String(new Date().getFullYear() - 10));
-  await pg.click('#ageGo'); await wait(300);
   await pg.evaluate(() => $('playBtn').click()); await wait(1500);
   await pg.evaluate(() => {
     player.academy = player.academy || {}; TUTS.slice(0, ACADEMY_CORE).forEach(t => player.academy[t.id] = 1);

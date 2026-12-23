@@ -51,9 +51,7 @@ async function open(o) {
   await pg.route(/^https?:/, r => { net.push(r.request().url()); r.abort(); });
   await pg.addInitScript(he => { try { localStorage.setItem('codecraft_lang', he ? 'he' : 'en'); } catch (_) {} }, !!o.he);
   await pg.goto(APP + (o.hash || '')); await wait(900);
-  await pg.selectOption('#ageMonth', '6');
-  await pg.selectOption('#ageYear', String(new Date().getFullYear() - 11));   // under 13: no account, no Community
-  await pg.click('#ageGo'); await wait(250);
+  await pg.evaluate(() => ageSet(false)); await wait(250); // under 13: no account, no Community
   if (!o.fresh) await pg.evaluate(GROWN);
   await pg.evaluate(() => $('playBtn').click()); await wait(o.after || 1300);
   net.length = 0;

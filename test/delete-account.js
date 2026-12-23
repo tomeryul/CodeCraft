@@ -21,7 +21,7 @@ const ck=(n,ok,d)=>{ok?pass++:fail++; console.log((ok?'  ✅ ':'  ❌ ')+n+(ok?'
   await pg.goto(APP); await pg.waitForTimeout(1000);
 
   // clear the age gate as an adult — accounts only exist above the cutoff
-  await pg.evaluate(()=>{ ageSet(true); document.getElementById('agegate').classList.remove('open'); });
+  await pg.evaluate(()=>{ ageSet(true); });
 
   // a signed-in player with real local progress
   await pg.evaluate(()=>{

@@ -81,7 +81,7 @@ const GROUPS=[
     {em:"🧊",art:"tower",name:"Tower Mode",tag:"3D",page:"tower",mode:"tower",
      meta:()=>num(()=>TOWER_LEVELS.filter(l=>player.projects[l.id]).length+"/"+TOWER_LEVELS.length)},
     {em:"🌍",art:"community",name:"Community",tag:"2D + 3D",page:"community",mode:"community",
-     show:()=>!has("ageOk")||ageOk()}
+     show:()=>!has("ageNo")||!ageNo()}
   ]},
   {name:"Create",tab:"create",tiles:[
     /* same rule as the Projects card: the creator resumes, so say so */
@@ -399,10 +399,19 @@ function hubPage(key,pointSel,restore){
      never drawn), so its page matched nothing and fell back to the whole
      catalogue under a "Community" title. The menu hides the row; any other
      way in lands on the menu too. */
-  if(key==="community"&&typeof ageOk==="function"&&!ageOk()){hubOpen();return;}
+  if(key==="community"&&has("ageNo")&&ageNo()){hubOpen();return;}
   /* a mode no building has opened: the card that says which one (power.js) */
   const mode=PAGE_MODE[key];
   if(mode&&has("powerModeOpen")&&!powerModeOpen(mode)){powerLocked(mode);return;}
+  /* the first time in, "when were you born?" (agegate.js): nothing is asked
+     of the server before that is answered */
+  if(key==="community"&&has("ageAsked")&&!ageAsked()){
+    ageAsk(ok=>{
+      if(ok){hubPage(key,pointSel,restore);return;}
+      hubOpen(); toast("🎈 Community opens up when you're older.");
+    });
+    return;
+  }
   hubClose();
   if(typeof mgState!=="undefined"&&mgState&&has("mgExit"))mgExit(false);
   $("editor").classList.remove("open");

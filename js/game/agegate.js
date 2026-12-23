@@ -12,6 +12,13 @@
    Tower, the level editor and market orders never look at an account —
    a younger player gets all of it, on the device, with no sign-in.
 
+   So it is asked where an answer changes something, and nowhere else: at
+   the sign-in form, at Publish, at the Community's door (ageAsk). It was
+   the first thing on the first screen until v282, a birthday form in front
+   of a game nobody had seen yet, for a player who may never want any of the
+   three. Until it is answered nothing is sent to the server at all. A
+   session from before there was a question is the one case left at launch.
+
    Two deliberate choices:
 
    - The question is neutral. It asks when you were born, not "are you
@@ -41,6 +48,9 @@ function ageLoad(){
 }
 function ageAsked(){return ageBracket!==null;}
 function ageOk(){return ageBracket==="y";}
+/* said to be under the cutoff. Not the same as !ageOk(): a player who was
+   never asked is neither, and is shown what asks (never what a server sent) */
+function ageNo(){return ageBracket==="n";}
 function ageSet(ok){
   ageBracket=ok?"y":"n";
   try{localStorage.setItem(AGE_KEY,ageBracket);}catch(_){}
@@ -58,7 +68,11 @@ function ageFrom(month,year){
   return a;
 }
 
-function ageGateShow(done){
+/* `ask` is the question met inside the game: the same card over a dimmed
+   screen, with a way to leave it unanswered — ✕, Back, Escape, or a tap
+   beside it — because what it stands in front of can be left too. */
+let ageBack=null;
+function ageGateShow(done,ask){
   const el=$("agegate"); if(!el){if(done)done();return;}
   const yNow=new Date().getFullYear();
   let ys='<option value="">Year</option>';
@@ -78,19 +92,59 @@ function ageGateShow(done){
     ageSet(ok);                                   // the date itself stops here
     // Someone already signed in who turns out to be under the cutoff must not
     // keep using the account. Logging out leaves their progress on the device.
-    if(!ok&&typeof sbUser!=="undefined"&&sbUser&&typeof sbLogout==="function")sbLogout();
-    el.classList.remove("open");
+    // At launch the session is still only a line in the storage (sbUser is
+    // read after this), and it has to go from there too: it was not, and the
+    // next thing the game did was sign them in with it (until v282).
+    if(!ok&&typeof sbDrop==="function"){ if(sbUser)sbLogout(); else sbDrop(); }
+    ageGateHide();
     sfx("on");
     if(done)done();
   };
+  el.classList.toggle("ask",!!ask);
   el.classList.add("open");
+  if(ask){
+    ageBack=document.activeElement;
+    sfx("open");
+    try{el.querySelector(".age-card").focus({preventScroll:true});}catch(_){}
+  }
+}
+function ageGateHide(){
+  const el=$("agegate"); if(!el)return;
+  el.classList.remove("open","ask");
+  if(ageBack&&ageBack.focus)try{ageBack.focus({preventScroll:true});}catch(_){}
+  ageBack=null;
+}
+/* Leaving it unanswered. False when it may not be left: at launch, over a
+   session that was never asked, it is a gate. */
+function ageGateLeave(){
+  const el=$("agegate");
+  if(!el||!el.classList.contains("open")||!el.classList.contains("ask"))return false;
+  ageGateHide();
+  return true;
+}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&ageGateLeave()){e.preventDefault();e.stopPropagation();}},true);
+(function(){
+  const el=$("agegate"), x=$("ageX");
+  if(x)x.addEventListener("click",ageGateLeave);
+  if(el)el.addEventListener("click",e=>{if(e.target===el)ageGateLeave();});
+})();
+
+/* What needs an answer asks here: then(ok) runs at once when it is known,
+   after the question when it is not, and never when the player leaves it. */
+function ageAsk(then){
+  if(ageAsked()){then(ageOk());return;}
+  ageGateShow(()=>then(ageOk()),true);
 }
 
-/* Called from boot before the splash offers anything. */
+/* Called from boot before the splash offers anything. A session kept from
+   before the question existed is asked now: the first thing ▶ Play does with
+   it is go to the server. */
 function ageGateInit(done){
   ageLoad();
-  if(ageAsked()){if(done)done();return;}
-  ageGateShow(done);
+  let session=false;
+  try{session=!!localStorage.getItem(SB_AUTH_KEY);}catch(_){}
+  if(!ageAsked()&&session){ageGateShow(done);return;}
+  if(done)done();
 }
 
 /* The line shown where a sign-in box would otherwise be. It is a full stop,

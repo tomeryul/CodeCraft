@@ -269,7 +269,7 @@ window.mgStatus=function(has,solved,banked){
       "Now write it in 🧩 Blocks and press ▶ — a level counts as a level once you have solved it yourself.");
     return;}
   el.className="t3warn ok";
-  mgSay(el,(typeof ageOk==="function"&&!ageOk())
+  mgSay(el,ageNo()
     ?"✅ Solved — 💾 Save it, or 📤 Send it to a friend."
     :"✅ Solved — 💾 Save it, or 🌍 Publish it for everyone.");
 };

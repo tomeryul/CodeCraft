@@ -47,6 +47,7 @@ function covered(){
   if(OWN.some(isOpen))return true;
   for(const id of ["splash","agegate"]){
     const e=$(id); if(!e)continue;
+    if(e.classList.contains("ask"))continue;       // the question as a card: the page under it keeps its bar
     if(e.classList.contains("open"))return true;
     if(id==="agegate"&&getComputedStyle(e).display!=="none")return true;
   }

@@ -89,9 +89,10 @@ function bridge(seed){
   ck('a back-button handler is installed',
      await pg.evaluate(()=>!!(window.__handlers && window.__handlers.backButton)));
 
-  // the age gate must not be escapable with back
+  // where it is a gate (a session that was never asked) back is no way out of it;
+  // met inside the game, back leaves the question unanswered (test/age-gate.js)
   ck('back does nothing while the age gate is up',
-     await pg.evaluate(()=>{ window.__handlers.backButton();
+     await pg.evaluate(()=>{ ageGateShow(()=>renderSplashAuth()); window.__handlers.backButton();
        return $('agegate').classList.contains('open') && !window.__exited; }));
 
   await pg.selectOption('#ageMonth','6');
@@ -207,6 +208,9 @@ function bridge(seed){
   {
     const ctx2 = await b.newContext({ viewport:{width:420,height:940} });
     await ctx2.addInitScript(bridge());
+    /* a session from before the age question existed: the one player who is
+       still asked at launch */
+    await ctx2.addInitScript(()=>{ try{ localStorage.setItem('codecraft_auth_v1','{"access":"t","refresh":"r","exp":1}'); }catch(_){} });
     const p2 = await ctx2.newPage(); p2.on('pageerror',e=>errs.push(String(e)));
     await p2.goto(APP); await p2.waitForTimeout(700);
     const sp = await p2.evaluate(()=>({
@@ -244,9 +248,7 @@ function bridge(seed){
   await hctx.addInitScript(bridge());
   const hp = await hctx.newPage(); hp.on('pageerror',e=>errs.push(String(e)));
   await hp.goto(APP); await hp.waitForTimeout(900);
-  await hp.selectOption('#ageMonth','6');
-  await hp.selectOption('#ageYear', String(new Date().getFullYear()-30));
-  await hp.click('#ageGo'); await hp.waitForTimeout(300);
+  await hp.evaluate(()=>ageSet(true));
   await hp.click('#playBtn').catch(()=>{}); await hp.waitForTimeout(1400);
   await hp.evaluate(()=>{const c=document.querySelector('#ccCele .cc-cta');if(c)c.click();});
   await hp.waitForTimeout(300);
@@ -332,7 +334,8 @@ function bridge(seed){
   ck('and a muted game does not buzz', web.length===2, web);
   ck('in a plain browser there is no launch screen to lift',
      await pg.evaluate(()=>{ try{ nativeSplashHide(); return true; }catch(e){ return 'threw '+e.message; } })===true);
-  ck('the age gate still works with no bridge present',
+  await pg.evaluate(()=>ageAsk(()=>{})); await pg.waitForTimeout(200);
+  ck('the age question still works with no bridge present',
      await pg.evaluate(()=>document.getElementById('agegate').classList.contains('open')));
 
   // ============================================================ the committed projects

@@ -43,13 +43,12 @@ const ck=(n,ok,d)=>{ok?pass++:fail++; console.log((ok?'  ✅ ':'  ❌ ')+n+(ok?'
   pg = await ctx.newPage(); pg.on('pageerror',e=>errs.push(String(e)));
   const reqs=[]; pg.on('request',r=>{ if(!/^(file|data|blob):/.test(r.url())) reqs.push(r.url()); });
   await pg.goto(APP); await pg.waitForTimeout(1200);
-  ck('a first-time player can reach it from the age gate',
-     await pg.evaluate(()=>{const a=document.querySelector('.age-priv');
+  ck('a first-time player can reach it from the first screen',
+     await pg.isVisible('#splashAuth .sp-priv a[href="./privacy.html"]'));
+  ck('and from the age question, where that is asked',
+     await pg.evaluate(()=>{const a=document.querySelector('#agegate .age-priv');
        return !!a && a.getAttribute('href')==='./privacy.html';}));
-
-  await pg.selectOption('#ageMonth','6');
-  await pg.selectOption('#ageYear', String(new Date().getFullYear()-9));
-  await pg.click('#ageGo'); await pg.waitForTimeout(400);
+  await pg.evaluate(()=>{ ageSet(false); renderSplashAuth(); }); await pg.waitForTimeout(200);
   ck('an under-13 player can reach it from the splash',
      await pg.evaluate(()=>!!document.querySelector('#splashAuth .sp-priv a')));
 
@@ -68,9 +67,11 @@ const ck=(n,ok,d)=>{ok?pass++:fail++; console.log((ok?'  ✅ ':'  ❌ ')+n+(ok?'
      reqs.length===0, reqs.slice(0,5));
 
   // force a save rather than waiting on the 8s autosave, so the check is deterministic
-  const keys = await pg.evaluate(()=>{ saveNow(); return Object.keys(localStorage).sort(); });
-  ck('CLAIM the app stores exactly the two keys the policy names',
-     JSON.stringify(keys)===JSON.stringify(['codecraft_age_v1','codecraft_save_v1']), keys);
+  // and with everything a guest can do that stores something: play, pick a language, be asked their age
+  const keys = await pg.evaluate(()=>{ saveNow(); langSet('en'); ageSet(true); return Object.keys(localStorage).sort(); });
+  const named = [...new Set(page.body.match(/codecraft_\w+/g)||[])].sort();
+  ck('CLAIM the app stores exactly the keys the policy names',
+     keys.length>=3 && JSON.stringify(keys)===JSON.stringify(named), {keys,named});
 
   // static claims about the source
   const src = fs.readdirSync(path.join(ROOT,'js'),{recursive:true})

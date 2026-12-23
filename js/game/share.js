@@ -478,11 +478,11 @@ window.mgExit=function(){
    goes to the first lesson, as they would have; one who plays gets it when
    they come out of the level (lessonAfter). `o`: {ic, title, how, meta,
    label, go, play, later}. */
-function arriveCard(o,isNewPlayer){
+function arriveCard(o,lesson){
   clearHash();
   const later=()=>{
     o.later();
-    if(isNewPlayer&&has("academyStart")&&has("academyComplete")&&!academyComplete())setTimeout(academyStart,300);
+    if(lesson)setTimeout(academyStart,300);
   };
   let chose=false;
   const v=openCard(c=>{
@@ -495,7 +495,7 @@ function arriveCard(o,isNewPlayer){
     const go=el("button","sh-go",o.go||"▶ Play it");go.type="button";
     go.addEventListener("click",()=>{
       chose=true;closeCard();o.play();
-      lessonAfter=!!(isNewPlayer&&has("academyComplete")&&!academyComplete());
+      lessonAfter=!!lesson;
     });
     const no=el("button","sh-alt","Later");no.type="button";
     no.addEventListener("click",()=>{chose=true;closeCard();later();});
@@ -506,7 +506,7 @@ function arriveCard(o,isNewPlayer){
   v._onClose=()=>{ if(!chose){chose=true;later();} };
 }
 /* the level is read, kept, and offered */
-function arrive(lv,isNewPlayer){
+function arrive(lv,lesson){
   keep(lv);
   arriveCard({ic:"📨",title:lv.name,label:"A level from a friend",
     how:lv.pack?"A friend made these levels for you. Can you solve them?":"A friend made this level for you. Can you solve it?",
@@ -514,7 +514,7 @@ function arrive(lv,isNewPlayer){
        the reader's direction ("{n} levels" in i18n.js) */
     meta:lv.pack?"🎬 "+lv.stages.length+" levels":"",
     play:()=>playFriend(lv),
-    later:()=>toast("📨 It's waiting in My Challenges.")},isNewPlayer);
+    later:()=>toast("📨 It's waiting in My Challenges.")},lesson);
 }
 function broken(why){
   clearHash();
@@ -531,16 +531,17 @@ function shareCatch(){
   return decoding;
 }
 /* Called by startGame (boot.js). True when a friend's level is opening —
-   the game then holds back the first lesson and the coach, which would
-   otherwise land on top of it. */
-function shareArrive(isNewPlayer){
+   the game then holds back the lesson (`lesson`: one was waiting for this
+   player, academyWaits) and the coach, which would otherwise land on top
+   of it. */
+function shareArrive(lesson){
   if(decoding)return true;      // it will call back in a moment
   const w=waiting; if(!w)return false;
   waiting=null;
   const day=w.day&&has("dayRead")?dayRead(w.day):null;
   setTimeout(()=>{
-    if(w.lv)arrive(w.lv,isNewPlayer);
-    else if(day)dayArrive(day,isNewPlayer);
+    if(w.lv)arrive(w.lv,lesson);
+    else if(day)dayArrive(day,lesson);
     else broken(w.err);
   },600);
   return !!(w.lv||day);

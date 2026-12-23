@@ -31,6 +31,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
        but Android's force-zoom accessibility setting overrides the tag —
        so the size is the fix, and it is asserted on every field. */
     const gate = await pg.evaluate(() => {
+      ageAsk(() => {});                          // met where an account would be made (agegate.js)
       const s = [...document.querySelectorAll('#ageSelects select')];
       const row = document.getElementById('ageSelects');
       return { fonts: s.map(x => getComputedStyle(x).fontSize),
@@ -41,9 +42,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
       gate.fonts.length === 2 && gate.fonts.every(f => f === '16px'), gate.fonts);
     ck(`${W}: and the bigger pickers still fit the row`, gate.rowFits && gate.page, gate);
 
-    await pg.selectOption('#ageMonth', '6');
-    await pg.selectOption('#ageYear', String(new Date().getFullYear() - 30));
-    await pg.click('#ageGo'); await wait(500);
+    await pg.evaluate(() => { ageGateLeave(); ageSet(true); }); await wait(500);
 
     /* The sign-in form is on Me ▸ Account & save, folded behind its row,
        not on the first screen: open it the way a player would. */

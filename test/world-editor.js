@@ -25,9 +25,6 @@ async function boot(b, lang) {
   pg.on('pageerror', e => errs.push(String(e)));
   if (lang === 'he') await pg.addInitScript(() => localStorage.setItem('codecraft_lang', 'he'));
   await pg.goto(APP); await wait(1100);
-  await pg.selectOption('#ageMonth', '6');
-  await pg.selectOption('#ageYear', String(new Date().getFullYear() - 11));
-  await pg.click('#ageGo'); await wait(400);
   await pg.evaluate(() => $('playBtn').click()); await wait(1500);
   await pg.evaluate(() => {
     player.fresh = false; if (typeof HELD !== 'undefined') HELD.length = 0;

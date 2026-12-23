@@ -208,6 +208,9 @@ right edge as every other row's); the kind of level is one segmented
 control; Publish is the one gold commit, Save and Add level share the row
 under it. The owner called the old one "really bad" (v238) — four nested
 surfaces, bold explanations, steppers out of line; do not bring those back.
+A redraw puts a section where it belongs only when it is not there already
+(`mgDesignLayout`): lifting out the one with the finger on it and putting it
+back dropped the page to its top on every tap (`test/stable.js`).
 
 A new game is quiet on purpose (topic 7): the market sleeps — no orders,
 events, news or ticker — until the Academy is graduated or level 3
@@ -236,6 +239,32 @@ after 7s idle otherwise; the Blocks-tab step is only for a level that still
 has tabs), and the world coach (`tutSet`), one line about the 🧩 Code button,
 when the Academy ends. Opening a lesson must clear the last one's pointer.
 `test/onboarding.js`. From the editor on, the world's own steps point:
+
+## ▶ The first screen, and coming back
+
+Since v282 (`test/comeback.js`, `test/age-gate.js`). ▶ Play is the first tap
+there is. **The age question is asked where an answer changes something**
+(`js/game/agegate.js`): the sign-in form, 📤 Publish, the Community's door. It
+was a birthday form in front of a game nobody had seen yet. `ageAsk(then)` runs
+`then(ok)` at once when it is known, after the card (`#agegate.ask`) when it is
+not, and never when the player leaves it (✕, Back, Escape, a tap beside it).
+There are three states, not two: `ageOk()`, `ageNo()` (said to be under 13) and
+neither, never asked. What is kept FROM a child asks `ageNo()`; what needs an
+account asks `ageAsk`. Nothing goes to the server before an answer, a "no"
+drops a stored session, and only a session from before there was a question is
+asked at launch.
+
+**Nothing is saved before ▶ Play** — every save nobody asked for goes through
+`saveAuto` (`save.js`). Eight seconds on the first screen used to write a world
+(so somebody who only looked came back as a player with no lesson waiting) and
+to stamp the save with now, which threw away the night the robots had worked.
+
+**Closing the game half way through the first six lessons is not leaving them**
+(`academyWaits`): ▶ Play opens the lesson they stopped at. Who has touched the
+world (picked something up, written its robot a program) gets the world, whose
+bar counts the lessons left. The line under ▶ Play (`splashBack`, `boot.js`)
+says one true thing — the lesson, the robots that worked, a new day — and
+nothing when nothing waits. The robot that waves is the player's own.
 
 ## 👣 A new player's first hour in the world
 

@@ -30,9 +30,7 @@ async function boot(b, locale) {
   const errs = [];
   pg.on('pageerror', e => errs.push(String(e)));
   await pg.goto(APP); await wait(1100);
-  await pg.selectOption('#ageMonth', '6');
-  await pg.selectOption('#ageYear', String(new Date().getFullYear() - 30));
-  await pg.click('#ageGo'); await wait(400);
+  await pg.evaluate(() => ageSet(true)); await wait(400);
   await pg.evaluate(() => $('playBtn').click()); await wait(1500);
   return { pg, errs };
 }

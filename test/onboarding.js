@@ -30,9 +30,6 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     pg.on('pageerror', e => errs.push(String(e)));
     if (LANG === 'he') await pg.addInitScript(() => { try { localStorage.setItem('codecraft_lang', 'he'); } catch (_) {} });
     await pg.goto(APP); await wait(1100);
-    await pg.selectOption('#ageMonth', '6');
-    await pg.selectOption('#ageYear', String(new Date().getFullYear() - 10));
-    await pg.click('#ageGo'); await wait(400);
     await pg.click('#playBtn'); await wait(2400);
 
     /* what the nudge is doing right now */
@@ -210,9 +207,6 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
         .observe(document, { childList: true, subtree: true });
     });
     await pg.goto(APP); await wait(1100);
-    await pg.selectOption('#ageMonth', '6');
-    await pg.selectOption('#ageYear', String(new Date().getFullYear() - 10));
-    await pg.click('#ageGo'); await wait(400);
     await pg.click('#playBtn'); await wait(2400);
     const size = () => pg.evaluate(() => { const r = $('mgCanvas').getBoundingClientRect(); return Math.round(r.width) + 'x' + Math.round(r.height) + '@' + Math.round(r.top); });
     const before = await size();
@@ -258,9 +252,6 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   {
     const pg = await b.newPage({ viewport: { width: 393, height: 852 }, hasTouch: true, isMobile: true });
     await pg.goto(APP); await wait(1100);
-    await pg.selectOption('#ageMonth', '6');
-    await pg.selectOption('#ageYear', String(new Date().getFullYear() - 10));
-    await pg.click('#ageGo'); await wait(400);
     await pg.click('#playBtn'); await wait(2400);
     await pg.addStyleTag({ content: ':root{--sab:34px !important;}' });
     const Z = await pg.evaluate(async () => {
@@ -287,29 +278,27 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   }
 
   /* ---------------- the language ----------------
-     It opened in English on every phone, so a child on a Hebrew iPhone met a
-     birthday form they may not read. The device's own language now decides,
-     until the player taps the switch on the first screen. */
+     It opened in English on every phone, so a child on a Hebrew iPhone met
+     words they may not read. The device's own language now decides, until the
+     player taps the switch on the first screen. */
   console.log('▶ the language');
   for (const [loc, want] of [['he-IL', 'he'], ['en-US', 'en'], ['fr-FR', 'en']]) {
     const pg = await b.newPage({ viewport: { width: 393, height: 852 }, locale: loc });
     await pg.goto(APP); await wait(1100);
     const L = await pg.evaluate(() => ({ lang, html: document.documentElement.lang, stored: localStorage.getItem('codecraft_lang'),
-      h: document.querySelector('#agegate h2').innerText, pick: getComputedStyle($('langPick')).display,
+      h: document.querySelector('#splash .tag').innerText, pick: getComputedStyle($('langPick')).display,
       pressed: (document.querySelector('#langPick [aria-pressed="true"]') || {}).dataset }));
     ck(`a ${loc} device opens in ${want}, and nothing is stored for it`,
-      L.lang === want && L.stored === null && (want === 'he' ? /נולדת/.test(L.h) : /born/.test(L.h)), L);
+      L.lang === want && L.stored === null && (want === 'he' ? /רובוטים/.test(L.h) : /robots/.test(L.h)), L);
     ck(`${loc}: the switch is on the first screen, showing ${want}`, L.pick !== 'none' && L.pressed && L.pressed.l === want, L);
     if (loc === 'he-IL') {
       await pg.click('#langPick [data-l="en"]'); await wait(1500);
-      const E = await pg.evaluate(() => ({ lang, stored: localStorage.getItem('codecraft_lang'), h: document.querySelector('#agegate h2').innerText }));
-      ck('a tap on English is remembered, and the gate is in English', E.lang === 'en' && E.stored === 'en' && /born/.test(E.h), E);
+      const E = await pg.evaluate(() => ({ lang, stored: localStorage.getItem('codecraft_lang'), h: document.querySelector('#splash .tag').innerText }));
+      ck('a tap on English is remembered, and the first screen is in English', E.lang === 'en' && E.stored === 'en' && /robots/.test(E.h), E);
       await pg.click('#langPick [data-l="he"]'); await wait(600);
-      const H = await pg.evaluate(() => ({ lang, stored: localStorage.getItem('codecraft_lang'), h: document.querySelector('#agegate h2').innerText }));
-      ck('and a tap on עברית turns the gate Hebrew in place', H.lang === 'he' && H.stored === 'he' && /נולדת/.test(H.h), H);
-      await pg.selectOption('#ageMonth', '6');
-      await pg.selectOption('#ageYear', String(new Date().getFullYear() - 10));
-      await pg.click('#ageGo'); await wait(400);
+      const H = await pg.evaluate(() => ({ lang, stored: localStorage.getItem('codecraft_lang'), h: document.querySelector('#splash .tag').innerText }));
+      ck('and a tap on עברית turns it Hebrew in place', H.lang === 'he' && H.stored === 'he' && /רובוטים/.test(H.h), H);
+      await wait(400);
       await pg.click('#playBtn'); await wait(1200);
       ck('the switch goes with the splash', await pg.evaluate(() => getComputedStyle($('langPick')).display) === 'none');
     }

@@ -27,9 +27,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
      this suite is about the building itself, so the builders work now.
      test/night.js holds the night. */
   await pg.evaluate(() => { window.ccBuildNow = 1; });
-  await pg.selectOption('#ageMonth', '6');
-  await pg.selectOption('#ageYear', String(new Date().getFullYear() - 30));
-  await pg.click('#ageGo'); await wait(400);
+  await pg.evaluate(() => ageSet(true)); await wait(400);
   await pg.evaluate(() => $('playBtn').click()); await wait(1500);
   await pg.evaluate(() => { player.fresh = false; HELD.length = 0; document.querySelectorAll('#ccCele').forEach(e => e.remove());
     if (mgState) mgExit(false); navHome(); });
