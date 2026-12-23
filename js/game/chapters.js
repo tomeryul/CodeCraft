@@ -432,7 +432,7 @@ function bugHuntSync(){
     if(mgState.running)mgStop();
     pushUndo();                        // ↶ takes it back again
     applyProg(mgRobot,mgState.proj.preset);
-    selBlock=null;elseSel=null;
+    selBlock=null;elseSel=null;selHole=null;
     programChanged();
     toast("🐞 The buggy program is back.");
   });

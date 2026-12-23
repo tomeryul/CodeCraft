@@ -35,123 +35,197 @@ function dragHost(row){
   const card=row&&row.closest&&row.closest("#rulesEl .rl-body");
   return card?{wrap:$("rulesEl"),list:card,rule:true}:{wrap:$("programWrap"),list:$("programEl"),rule:false};
 }
-function isDescUid(uid){return !!byUid(dragCtx.b.body||[],uid)||!!byUid(dragCtx.b.els||[],uid);}
 function beginDrag(b,row,x,y,pid){
   /* Where the finger landed ON the block, kept so the block stays under
      that same point for the whole drag. It used to be centred under the
      finger on the first move — grab a block by its right edge and it
      jumped left before it moved anywhere, which is the one thing that
-     breaks the feeling of holding the thing you touched.
-
-     Not clamped: the clone is the same width as the row it came from, so
-     holding the grab point puts it exactly where the original was. A
-     clamp here would re-introduce the jump it exists to remove. */
+     breaks the feeling of holding the thing you touched. */
   const r=row.getBoundingClientRect();
-  const gx=Math.max(0,Math.min(r.width, x-r.left));
+  const rtl=getComputedStyle(row).direction==="rtl";
+  const gs=Math.max(0,Math.min(r.width, rtl?r.right-x:x-r.left));     // from the edge its words start at
   const gy=Math.max(0,Math.min(r.height,y-r.top));
-  dragCtx={b,uid:b.uid,w:row.offsetWidth,h:row.offsetHeight,row,pid,gx,gy,host:dragHost(row)};
+  dragCtx={b,uid:b.uid,row,pid,gx:gs,gy,rtl,sx:x,sy:y,far:false,
+    edge:rtl?-r.right:r.left,x,y,host:dragHost(row)};
   // NOTE: do NOT setPointerCapture here — on iOS capturing a pointer inside a
   // scroll container fires an immediate pointercancel, which kills the drag on
   // the first move. Document-level listeners already receive every move.
   row.classList.add("drag-src");
   const clone=row.cloneNode(true);
   clone.className="blk c-"+DEFS[b.t].cat+" drag-clone";
-  clone.style.width=row.offsetWidth+"px";
+  /* as wide as its words, not as its row: a row wide it lay over the very line
+     that says where it will land. The edge its words start at stays where it
+     was, unless the finger had it by the empty end */
+  clone.style.width="max-content";
+  clone.style.maxWidth=row.offsetWidth+"px";
   /* the world's program reads right to left in Hebrew (world-editor.css);
      the clone leaves that list for <body>, so it takes its direction along */
-  clone.style.direction=getComputedStyle(row).direction;
+  clone.style.direction=rtl?"rtl":"ltr";
   document.body.appendChild(clone);
+  const cw=clone.offsetWidth, keep=Math.min(gs,cw-14);
+  dragCtx.gx=rtl?cw-keep:keep;
   dragCtx.clone=clone;
   dragCtx.host.wrap.classList.add("dragging");
   if(typeof ccFeel==="function")ccFeel("snap");   // it came loose in your fingers
   sfx("pick");
   dragMove(x,y);
+  dragCtx.raf=requestAnimationFrame(dragScroll);
 }
 function dragMove(x,y){
   const c=dragCtx.clone;
+  dragCtx.x=x; dragCtx.y=y;
+  if(Math.abs(y-dragCtx.sy)>12)dragCtx.far=true;
   /* 1:1 with the finger, from the point it grabbed */
   c.style.left=(x-dragCtx.gx)+"px";
   c.style.top=(y-dragCtx.gy)+"px";
-  // auto-scroll the program list when dragging near its top/bottom edge so long
-  // programs stay fully reachable (otherwise you can't reach far-away targets)
-  const wrap=dragCtx.host.wrap, wr=wrap.getBoundingClientRect(), EDGE=44;
-  if(y<wr.top+EDGE)wrap.scrollTop-=9;
-  else if(y>wr.bottom-EDGE)wrap.scrollTop+=9;
   dragCtx.target=computeDrop(x,y);
   paintDrop(dragCtx.target);
 }
+/* Near the top or the bottom edge the list goes on by itself, a frame at a
+   time, faster the nearer the edge: a long program stays reachable. It used to
+   go one step a finger's move, so a finger held still at the edge waited for
+   nothing, and on a half sheet the program is three rows tall. Not before the
+   block has been carried somewhere: a row picked up at the edge stays put. */
+function dragScroll(){
+  if(!dragCtx)return;
+  dragCtx.raf=requestAnimationFrame(dragScroll);
+  if(!dragCtx.far)return;
+  const wrap=dragCtx.host.wrap, wr=wrap.getBoundingClientRect(), EDGE=40, y=dragCtx.y, was=wrap.scrollTop;
+  const up=wr.top+EDGE-y, dn=y-(wr.bottom-EDGE);
+  if(up>0)wrap.scrollTop-=1+6*Math.min(1,up/EDGE);
+  else if(dn>0)wrap.scrollTop+=1+6*Math.min(1,dn/EDGE);
+  if(wrap.scrollTop!==was){ dragCtx.target=computeDrop(dragCtx.x,y); paintDrop(dragCtx.target); }
+}
+/* Every place a carried block could stand, read off the rows on screen: the
+   `rows` themselves (a finger on one is asking about that one) and the `lines`
+   between them, each with where it stands (y) and how far in (x, from the edge
+   the words start at). What the block itself holds is not a place for it. */
+function dropPlaces(){
+  const H=dragCtx.host, rows=[], lines=[];
+  const edge=r=>dragCtx.rtl?-r.right:r.left;
+  const walk=(box,top,own,which,head,foot)=>{
+    let at=top, last=null, inn=null, lr=null;
+    const put=l=>{ if(last)last.after=l; else if(head)head.first=l; lines.push(l); return l; };
+    for(const el of box.children){
+      const r=el.getBoundingClientRect(), u=+(el.dataset.uid||el.dataset.els||0);
+      if(el.dataset.uid){
+        const row={el,r,uid:u};
+        row.before=put({mode:"before",uid:u,el,y:(at+r.top)/2,x:edge(r)});
+        rows.push(row); last=inn=row; lr=r; at=r.bottom;
+      }else if(el.dataset.els){
+        inn={el,r,uid:u,els:true}; rows.push(inn); at=r.bottom;
+      }else if(el.classList.contains("nest")){
+        if(inn&&inn.uid!==dragCtx.uid)walk(el,at,inn.uid,inn.els?"els":"body",inn,r.bottom);
+        at=Math.max(at,r.bottom);
+      }
+    }
+    if(!last&&own!=null){
+      const l=put({mode:"into",uid:own,which,el:head.el,y:(top+foot)/2,x:edge(head.r)});
+      rows.push({r:box.getBoundingClientRect(),only:l});       // the empty inside of a loop
+    }else if(foot!=null&&last)put({mode:"after",uid:last.uid,el:last.el,y:(at+Math.max(at,foot))/2,x:edge(lr)});
+    else if(!H.rule)put({mode:"root-end",el:last&&last.el,y:at+5,x:lr?edge(lr):0});
+    else if(last)put({mode:"after",uid:last.uid,el:last.el,y:at+5,x:edge(lr)});
+  };
+  const root=H.rule?H.list.firstElementChild:H.list;
+  if(root)walk(root,root.getBoundingClientRect().top,null,null,null,null);
+  return {rows,lines};
+}
+/* Where a block let go at (x,y) would land, for moveBlock (editor.js); null
+   when that is where it already is.
+
+   On a row the row says: the top half of a block is before it and the bottom
+   half after it; a loop's top edge is before it, its middle is inside it, after
+   what it holds, and its bottom edge is the first thing in it. An Else is the
+   same, without a before. Anywhere else, the few pixels between two rows and
+   the foot of a loop, it is the nearest line. That used to be "not on a row, so
+   at the end of the program": the line jumped to the bottom at every gap the
+   finger crossed, and a block let go in one went there. Lines that all but
+   touch, the end of a loop and the place after it, are told apart by how far in
+   the block is held: straight down keeps it as deep as it was. */
 function computeDrop(x,y){
-  const H=dragCtx.host;
-  const rows=[...H.list.querySelectorAll(".blk[data-uid]")]
-    .filter(el=>+el.dataset.uid!==dragCtx.uid && !isDescUid(+el.dataset.uid));
-  let hit=null;
-  for(const el of rows){const r=el.getBoundingClientRect();if(y>=r.top&&y<=r.bottom){hit={el,r};break;}}
-  if(!hit){
-    if(rows.length){const fr=rows[0].getBoundingClientRect();if(y<fr.top)return {mode:"before",uid:+rows[0].dataset.uid,el:rows[0]};}
-    if(!H.rule)return {mode:"root-end"};
-    /* past a rule's last block: after the last of its own (not one inside a loop of it) */
-    const top=rows.filter(el=>el.parentNode===H.list.firstElementChild);
-    const last=top[top.length-1];
-    return last?{mode:"after",uid:+last.dataset.uid,el:last}:null;
+  const P=dropPlaces(), hit=P.rows.find(o=>y>=o.r.top&&y<=o.r.bottom&&!(o.els&&y<o.r.top+o.r.height*.28));
+  let t=null;
+  if(hit&&hit.uid===dragCtx.uid&&!hit.els)return null;
+  if(hit&&hit.only)t=hit.only;
+  else if(hit){
+    const rel=(y-hit.r.top)/hit.r.height, b=byUid(curList(),hit.uid);
+    if(hit.els||b.body){
+      t=!hit.els&&rel<.28?hit.before:rel>.72&&hit.first?hit.first
+        :{mode:"into",uid:hit.uid,which:hit.els?"els":"body",el:hit.el};
+    }else t=rel<.5?hit.before:hit.after;
+  }else{
+    let near=null;
+    for(const l of P.lines)if(!near||Math.abs(l.y-y)<Math.abs(near.y-y))near=l;
+    if(!near)return null;
+    const held=dragCtx.edge+(x-dragCtx.sx)*(dragCtx.rtl?-1:1);
+    t=near;
+    if(!(near===P.lines[P.lines.length-1]&&y>near.y+24))
+      for(const l of P.lines)if(Math.abs(l.y-near.y)<=22&&Math.abs(l.x-held)<Math.abs(t.x-held))t=l;
   }
-  const blk=byUid(curList(),+hit.el.dataset.uid), isC=!!blk.body, rel=(y-hit.r.top)/hit.r.height;
-  if(isC){ if(rel<0.28)return {mode:"before",uid:blk.uid,el:hit.el}; if(rel>0.72)return {mode:"after",uid:blk.uid,el:hit.el}; return {mode:"into",uid:blk.uid,el:hit.el}; }
-  return {mode:rel<0.5?"before":"after",uid:blk.uid,el:hit.el};
+  return t&&!dropStays(t)?t:null;
+}
+/* the place it was picked up from is no move, and no step to undo */
+function dropStays(t){
+  const L=curList(), f=findList(L,dragCtx.b); if(!f)return true;
+  if(t.uid===dragCtx.uid)return true;
+  if(t.mode==="root-end")return f.list===L&&f.i===L.length-1;
+  const b=byUid(L,t.uid); if(!b)return true;
+  if(t.mode==="into")return f.list===(t.which==="els"?b.els:b.body)&&f.i===f.list.length-1;
+  const g=findList(L,b);
+  return g.list===f.list&&g.i===f.i+(t.mode==="before"?1:-1);
 }
 function paintDrop(t){
   const H=dragCtx.host;
-  H.list.querySelectorAll(".blk.dz-into").forEach(el=>el.classList.remove("dz-into"));
+  H.list.querySelectorAll(".dz-into").forEach(el=>el.classList.remove("dz-into"));
   let line=$("dropline");
   if(!line){line=document.createElement("div");line.id="dropline";}
   if(line.parentNode!==H.wrap)H.wrap.appendChild(line);
   const wr=H.wrap.getBoundingClientRect(), sc=H.wrap.scrollTop;
   if(!t){line.style.display="none";return;}
-  if(t.mode==="root-end"){
-    const pe=$("programEl").getBoundingClientRect();
-    line.style.display="block";line.style.left="6px";line.style.width="calc(100% - 12px)";
-    line.style.top=(sc+(pe.bottom-wr.top))+"px";return;
-  }
   if(t.mode==="into"){t.el.classList.add("dz-into");line.style.display="none";return;}
-  const r=t.el.getBoundingClientRect();
+  const r=(t.el||H.list).getBoundingClientRect();
+  line.classList.toggle("rtl",!!dragCtx.rtl);
   line.style.display="block";
-  line.style.top=(sc+((t.mode==="before"?r.top:r.bottom)-wr.top))+"px";
+  line.style.top=(sc+t.y-wr.top-2)+"px";
   line.style.left=(r.left-wr.left)+"px";line.style.width=r.width+"px";
 }
 function dragEnd(x,y){
-  const t=dragCtx.target||computeDrop(x,y), ctx=dragCtx;
+  const t=computeDrop(x,y), ctx=dragCtx;
+  dragClear(ctx);
+  dragCtx=null;
+  if(t&&moveBlock(ctx.uid,t.mode,t.uid,t.which)){
+    CC_SOUND.blockSound(byUid(curList(),ctx.uid));
+    if(typeof ccFeel==="function")ccFeel("snap");  // and it landed
+  }else renderProgram();
+}
+/* the hand is empty again */
+function dragClear(ctx){
+  if(ctx.raf)cancelAnimationFrame(ctx.raf);
   if(ctx.clone)ctx.clone.remove();
   const line=$("dropline");if(line)line.style.display="none";
-  ctx.host.list.querySelectorAll(".blk.dz-into").forEach(el=>el.classList.remove("dz-into"));
+  ctx.host.list.querySelectorAll(".dz-into").forEach(el=>el.classList.remove("dz-into"));
   ctx.host.wrap.classList.remove("dragging");
-  dragCtx=null;
-  if(t){moveBlock(ctx.uid,t.mode,t.uid);CC_SOUND.blockSound(byUid(curList(),ctx.uid));
-    if(typeof ccFeel==="function")ccFeel("snap");}  // and it landed
-  else renderProgram();
 }
 // aborted drag (OS cancel): tear down without moving anything
 function dragAbort(){
   const ctx=dragCtx; dragCtx=null;
-  if(ctx&&ctx.clone)ctx.clone.remove();
-  if(ctx&&ctx.row)ctx.row.classList.remove("drag-src");
-  const line=$("dropline");if(line)line.style.display="none";
-  const H=ctx&&ctx.host?ctx.host:dragHost(null);
-  H.list.querySelectorAll(".blk.dz-into").forEach(el=>el.classList.remove("dz-into"));
-  H.wrap.classList.remove("dragging");
+  if(!ctx)return;
+  if(ctx.row)ctx.row.classList.remove("drag-src");
+  dragClear(ctx);
   renderProgram();
 }
 
 function updateSelUI(){
-  const bar=$("selActions");
-  if(selBlock||elseSel){
-    bar.classList.add("show");
-    const auto=!!selBlock&&!elseSel&&selAuto===selBlock.uid;
-    bar.classList.toggle("auto",auto);
-    /* a loop that took the blocks by itself says where it is going by its
-       gold frame; the one line under it is the way out */
-    $("insNote").textContent = auto ? "Tap "+DEFS[selBlock.t].lbl+" again when it has all its blocks." :
-      elseSel ? "new blocks → inside Else" :
+  const bar=$("selActions"), lv=edLevel();
+  const auto=!!selBlock&&!elseSel&&selAuto===selBlock.uid;
+  /* the bar is for a block the child picked. In a level a loop that is taking
+     blocks, and an Else, have the slot at the end of their blocks instead
+     (editor.js edSlot): an Else has the bar only to paste into */
+  const show=lv?(!!selBlock&&!auto)||(!!elseSel&&!!blkClip):!!(selBlock||elseSel);
+  bar.classList.toggle("show",show);
+  bar.classList.toggle("els",!!elseSel);
+  if(show)$("insNote").textContent = elseSel ? "new blocks → inside Else" :
       (selBlock.body ? "new blocks → inside "+DEFS[selBlock.t].lbl : "new blocks → after selection");
-  }else{bar.classList.remove("show");bar.classList.remove("auto");}
   if(!selBlock||selAuto!==selBlock.uid)selAuto=null;
   updatePasteBtn();
   if(typeof lvSelPlace==="function")lvSelPlace();   // in a level the bar floats over its block (academy.js)
@@ -164,8 +238,11 @@ $("copyBlk").addEventListener("click",()=>{
   if(!selBlock)return;
   blkClip=JSON.parse(JSON.stringify(selBlock));   // deep copy incl. any nested blocks
   updatePasteBtn();
+  if(typeof lvSelPlace==="function")lvSelPlace();   // one button wider, still on the screen
   sfx("copy");
-  toast("📋 Copied "+(DEFS[selBlock.t]?DEFS[selBlock.t].lbl:"block"));
+  /* in a level the 📌 that appears beside it is the answer: the toast lay over
+     what the robot was saying */
+  if(!edLevel())toast("📋 Copied "+(DEFS[selBlock.t]?DEFS[selBlock.t].lbl:"block"));
 });
 $("pasteBlk").addEventListener("click",()=>{
   if(!blkClip)return;
@@ -184,11 +261,7 @@ $("pasteBlk").addEventListener("click",()=>{
 });
 updatePasteBtn();
 $("delBlk").addEventListener("click",()=>{
-  if(!selBlock)return;
-  pushUndo();
-  const f=findList(curList(),selBlock);
-  if(f)f.list.splice(f.i,1);
-  selBlock=null;programChanged();
+  if(selBlock)deleteBlock(selBlock);
 });
 $("dupBlk").addEventListener("click",()=>{
   if(!selBlock)return;
@@ -200,14 +273,31 @@ $("dupBlk").addEventListener("click",()=>{
   f.list.splice(f.i+1,0,copy);
   programChanged();
 });
+/* an ❓ If's Else row is on screen, with blocks in it or not (editor.js
+   renderList: lesson 6 has none until something is in it) */
+const elseShown=b=>b.t==="if"&&!!b.els&&(b.els.length>0||!(edLevel()&&$("editor").classList.contains("acad-core")));
+/* ↑ ↓ take the picked block one line up or down the program as it is READ:
+   into the loop it meets, and out of the one it is in. At the end of a loop
+   the button used to do nothing, so a ⬆️ Move that had landed inside the ❓ If
+   could only be carried out by a long press and a drag. In an open 📜 rule a
+   block stays in its rule, like a drag there (rules.js). */
 function moveSel(dir){
   if(!selBlock)return;
-  const f=findList(curList(),selBlock);
-  if(!f)return;
-  const j=f.i+dir;
-  if(j<0||j>=f.list.length)return;
+  const L=curList(), f=findList(L,selBlock); if(!f)return;
+  const thru=!(typeof rulesShown==="function"&&rulesShown());
+  const sib=f.list[f.i+dir], o=ownerOf(L,selBlock);
+  let to=null, at=0;
+  if(sib&&!(thru&&sib.body)){to=f.list;at=f.i+dir;}
+  else if(sib){ to=dir>0||!(sib.els&&sib.els.length)?sib.body:sib.els; at=dir>0?0:to.length; }
+  else if(thru&&o){
+    if(dir>0&&o.w==="body"&&elseShown(o.b))to=o.b.els;
+    else if(dir<0&&o.w==="els"){to=o.b.body;at=to.length;}
+    else{const g=findList(L,o.b);to=g.list;at=dir>0?g.i+1:g.i;}
+  }
+  if(!to)return;
   pushUndo();
-  f.list.splice(f.i,1);f.list.splice(j,0,selBlock);
+  f.list.splice(f.i,1);to.splice(at,0,selBlock);
+  selHole=null;
   programChanged();
 }
 $("mvUp").addEventListener("click",()=>moveSel(-1));
@@ -233,7 +323,10 @@ function renderPalette(){
       for(const t of groups[c]){const d=DEFS[t];html+='<button class="pblk c-'+d.cat+'" data-t="'+t+'">'+d.ic+' '+d.lbl+'</button>';}
       div.innerHTML=html+'</div>';pal.appendChild(div);
     }
-    pal.querySelectorAll(".pblk").forEach(btn=>btn.addEventListener("click",()=>addBlock(btn.dataset.t)));
+    pal.querySelectorAll(".pblk").forEach(btn=>btn.addEventListener("click",()=>{
+      addBlock(btn.dataset.t);
+      if(typeof wedAsk==="function")wedAsk(btn.dataset.t);
+    }));
     return;
   }
   /* The world's palette shows what the first tasks need and keeps the rest

@@ -128,6 +128,7 @@ function wedElse(b){
   const bt=document.createElement("button");
   bt.type="button";
   bt.className="wadd in welse";
+  bt.dataset.els=b.uid;                                   // a carried block lands in it (dragdrop.js)
   bt.setAttribute("aria-label","Add a block to Else");
   bt.innerHTML='<span class="wa-plus" aria-hidden="true">＋</span><span class="wa-t">Else</span>';
   bt.addEventListener("click",e=>{e.stopPropagation();wedPickAt(b.uid,"els",0,bt);});
@@ -434,6 +435,17 @@ function wedAdded(b){
   if(b.t==="goNear"||b.t==="faceNearest"){ wedPickOpen("tgt",b,true); return; }
   if(b.t==="if"||b.t==="whileLoop"){ wedPickOpen("cond",b,true); return; }
   wedPickClose();
+}
+/* The same in a level (v281): a tap on ❓ If in the palette asks its question
+   there and then. It came in asking "blocked", which is right one time in
+   five, and nothing on the screen said that the grey chip on it was a
+   question to be changed. Only where there is something to choose, and only
+   from the palette: a block that is carried in is put down first. */
+function wedAsk(t){
+  if(wedOn())return;
+  const b=byUid(curList(),lastAdded); if(!b||b.t!==t)return;
+  if((t==="if"||t==="whileLoop")&&(mgCondList().length>1||wedLvVars(b)))wedPickOpen("cond",b,true);
+  else if((t==="goNear"||t==="faceNearest")&&mgGoList(mgState.proj).length>1)wedPickOpen("tgt",b,true);
 }
 /* a tap anywhere else puts it away; a ＋ or a block's place, question or
    name opens it again for that one, so those are left to their own click */

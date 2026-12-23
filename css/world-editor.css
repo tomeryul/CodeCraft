@@ -152,11 +152,12 @@ html.he #editor:not(.mg) :is(#programEl,#rulesEl) .empty .wtry-a{transform:rotat
 /* ---------------- a block's choice ----------------
    The place a 🚶 Walk To goes and the question an ❓ If asks open as
    pictures, so their chips carry the ▾ that says "pick from a list". The
-   other chips step or ask for a name, and have none. */
-#editor:not(.mg) :is(#programEl,#rulesEl) .blk .pbtn[data-p="tgt"],
-#editor:not(.mg) :is(#programEl,#rulesEl) .blk .pbtn[data-p="cond"]{display:inline-flex;align-items:center;gap:5px;}
-#editor:not(.mg) :is(#programEl,#rulesEl) .blk .pbtn[data-p="tgt"]::before,
-#editor:not(.mg) :is(#programEl,#rulesEl) .blk .pbtn[data-p="cond"]::before{content:"";order:9;flex:0 0 auto;width:0;height:0;margin-inline-start:1px;
+   other chips step or ask for a name, and have none. In a level too (v281):
+   the same chip opens the same picker there. */
+#editor :is(#programEl,#rulesEl) .blk .pbtn[data-p="tgt"],
+#editor :is(#programEl,#rulesEl) .blk .pbtn[data-p="cond"]{display:inline-flex;align-items:center;gap:5px;}
+#editor :is(#programEl,#rulesEl) .blk .pbtn[data-p="tgt"]::before,
+#editor :is(#programEl,#rulesEl) .blk .pbtn[data-p="cond"]::before{content:"";order:9;flex:0 0 auto;width:0;height:0;margin-inline-start:1px;
   border-left:4.5px solid transparent;border-right:4.5px solid transparent;border-top:5.5px solid currentColor;opacity:.7;}
 /* "wherever a variable says" is a tile in the place picker, so a Walk To
    that goes to a place does not carry the 📦 switch; one that follows a
@@ -165,8 +166,8 @@ html.he #editor:not(.mg) :is(#programEl,#rulesEl) .empty .wtry-a{transform:rotat
 /* is / is not: "not" is the state worth seeing, so it is the one on the
    block; "is" goes without saying. The switch for both is over the
    questions in the picker (world-editor.js wedSeg). */
-#editor:not(.mg) :is(#programEl,#rulesEl) .blk .pbtn.neg:not(.on){display:none;}
-#editor:not(.mg) :is(#programEl,#rulesEl) .blk .pbtn.neg.on{min-width:0;padding-inline:9px;}
+#editor :is(#programEl,#rulesEl) .blk .pbtn.neg:not(.on){display:none;}
+#editor :is(#programEl,#rulesEl) .blk .pbtn.neg.on{min-width:0;padding-inline:9px;}
 
 /* an If's empty Else: one slim row in the If's purple, under its blocks */
 #editor:not(.mg) :is(#programEl,#rulesEl) .wadd.welse{justify-content:flex-start;gap:8px;width:auto;min-height:36px;margin:4px 0 6px;padding:0 12px;

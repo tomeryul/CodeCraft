@@ -167,7 +167,10 @@ function newBlock(t){
   if(t==="forever"){b.body=[];}
   /* on a board, a question the board can answer (a tree is a world thing) */
   if(t==="if"){b.cond=(typeof mgState!=="undefined"&&mgState)?"blocked":"treeAhead";b.body=[];b.els=[];}
-  if(t==="whileLoop"){b.cond=(typeof mgState!=="undefined"&&mgState)?"brickHere":"treeAhead";b.body=[];}
+  if(t==="whileLoop"){
+    const L=(typeof mgState!=="undefined"&&mgState)?mgCondList():null;
+    b.cond=L?(L.indexOf("brickHere")>=0?"brickHere":L[0]):"treeAhead";b.body=[];
+  }
   if(t==="read"){b.name="x";b.src="here";b.opt="wood";}
   if(t==="call"){b.fn="A";b.args=[];b.outs=[];}
   if(t==="ret")b.vals=[{k:"num",n:0}];

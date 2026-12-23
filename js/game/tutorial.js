@@ -49,7 +49,7 @@ function nudgeLesson(){
 }
 function nudgeTarget(){
   if(!nudgeLesson()||mgState.running||mgState.solved||$("ccCele"))return null;
-  const ed=$("editor"); if(!ed||!ed.classList.contains("open")||ed.classList.contains("ls-pop"))return null;
+  const ed=$("editor"); if(!ed||!ed.classList.contains("open")||ed.classList.contains("ls-pop")||ed.classList.contains("wpick"))return null;
   /* a page or a dialog over the lesson is what the player is looking at */
   for(const s of document.querySelectorAll(".sheet.open"))if(s.id!=="editor")return null;
   const on=document.querySelector("#tabs button.on"), tab=on&&on.dataset.tab;
@@ -68,6 +68,14 @@ function nudgeTarget(){
   if(empty&&tab!=="blocks"&&!ed.classList.contains("acad"))
     return {el:document.querySelector('#tabs button[data-tab="blocks"]'),txt:"Tap 🧩 Blocks",start:true};
   if(empty)return {el:$("palette").querySelector(".pblk"),txt:"Tap this block",start:true};
+  /* a 🔁 or ❓ with nothing in it is not ready: what goes inside, or the loop
+     itself when it has stopped taking blocks */
+  const bare=typeof acadBare==="function"?acadBare():null;
+  if(bare){
+    if(selBlock!==bare)return {el:document.querySelector('#programEl .blk[data-uid="'+bare.uid+'"]'),txt:"Tap it to fill it",start:false};
+    const t=(ACAD_FILL[mgState.proj.id]||[])[bare.t==="if"?1:0];
+    return {el:t&&$("palette").querySelector('.pblk[data-t="'+t+'"]'),txt:"Put this inside",start:false};
+  }
   return {el:$("runBtn"),txt:"Ready? Press ▶ Run",start:false};
 }
 function nudgeEarly(){

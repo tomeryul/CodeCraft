@@ -186,7 +186,9 @@ const tap = async (pg, sel) => {
     mgRobot.program = []; selBlock = null; elseSel = null; programChanged();
     const shape = () => JSON.stringify(mgRobot.program.map(b => b.t + (b.body ? '[' + b.body.map(x => x.t) + ']' : '')));
     addBlock('repeat'); const autoSel = selBlock && selBlock.t === 'repeat';
-    const bar = $('selActions').className, note = $('insNote').textContent;
+    /* where the next block goes is said where it goes (editor.js edSlot), and
+       the bar of actions is for a block the child picked (v281) */
+    const sl = document.querySelector('#programEl .nest > .slot'), slot = sl && sl.innerText.replace(/\s+/g, ' ').trim();
     const btnsShown = [...document.querySelectorAll('#selActions button')].some(e => e.offsetParent !== null);
     addBlock('move'); addBlock('turnL');
     const inside = shape();
@@ -201,10 +203,10 @@ const tap = async (pg, sel) => {
     /* and a tap on the program's empty space lets go */
     selBlock = mgRobot.program[1]; selAuto = selBlock.uid; renderProgram();
     $('programWrap').dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    return { autoSel, bar, note, btnsShown, inside, let_go, after, ifSel, ifShape, emptyLetGo: !selBlock };
+    return { autoSel, slot, btnsShown, inside, let_go, after, ifSel, ifShape, emptyLetGo: !selBlock };
   });
-  ck('a 🔁 Repeat tapped into a level is picked as it lands', A2.autoSel && /auto/.test(A2.bar), A2);
-  ck('its bar says only the way out, no move/copy/delete', /again when it has all its blocks/.test(A2.note) && !A2.btnsShown, A2);
+  ck('a 🔁 Repeat tapped into a level is picked as it lands', A2.autoSel, A2);
+  ck('the place inside it says so, with the way out on it, and no move/copy/delete', /new blocks go in here/.test(A2.slot) && /Done/.test(A2.slot) && !A2.btnsShown, A2);
   ck('the next blocks go inside it', A2.inside === '["repeat[move,turnL]"]', A2);
   ck('a tap on it lets go, and the next block lands after it', A2.let_go && A2.after === '["repeat[move,turnL]","move"]', A2);
   ck('a ❓ If takes its blocks the same way', A2.ifSel && A2.ifShape === '["repeat[move,turnL]","move","if[turnR]"]', A2);
@@ -307,7 +309,7 @@ const tap = async (pg, sel) => {
       const wait = ms => new Promise(r => setTimeout(r, ms));
       mgRobot.program = []; selBlock = null; programChanged();
       addBlock('repeat'); await wait(300);
-      const note = $('insNote').textContent;
+      const note = document.querySelector('#programEl .slot').textContent;
       const origSI = window.setInterval; window.setInterval = () => 0;
       mgRun(); for (let t = 0; t < 400 && mgState && mgState.running; t++) mgTick();
       window.setInterval = origSI; await wait(400);
@@ -320,7 +322,7 @@ const tap = async (pg, sel) => {
       return { note, say, toasts };
     });
     const en = s => /[A-Za-z]{3,}/.test(s);
-    ck('the way out of a loop is said in Hebrew', !en(HE.note) && /חזור/.test(HE.note), HE.note);
+    ck('the way out of a loop is said in Hebrew', !en(HE.note) && /סיימתי/.test(HE.note), HE.note);
     ck('the robot\'s miss over the board is Hebrew', !en(HE.say) && HE.say.length > 0, HE.say);
     ck('a skill going up leaves no English on screen (v255 left "Agility")', /הכישורים/.test(HE.toasts) && !en(HE.toasts), HE.toasts);
     ck('no page errors (Hebrew)', errs.length === 0, errs);

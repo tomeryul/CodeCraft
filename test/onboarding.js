@@ -233,9 +233,9 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     await pg.evaluate(() => { academyEnter(1); }); await wait(900);
     for (let i = 0; i < 3; i++) { await pg.click('#palette .pblk[data-t="move"]'); await wait(150); }
     await pg.click('#runBtn'); await wait(3200);
-    const T2 = await pg.evaluate(() => $('mgSayMain').innerText.trim());
-    ck(`${LANG}: round the corner, it asks to be turned`,
-      LANG === 'en' ? /Turn me/.test(T2) : /תסובב אותי/.test(T2), T2);
+    const T2 = await pg.evaluate(() => $('mgSay').textContent.replace(/\s+/g, ' ').trim());
+    ck(`${LANG}: round the corner, it says where the flag is and asks to be turned`,
+      LANG === 'en' ? /is on my right\..*Turn me right/.test(T2) : /מימין לי\..*תסובב אותי ימינה/.test(T2), T2);
 
     /* the win card counts to six, and draws the way to the world */
     await pg.evaluate(() => { academyEnter(0); }); await wait(900);

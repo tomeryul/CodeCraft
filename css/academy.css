@@ -206,6 +206,11 @@ html.he #lvHead #mgStars{margin:0 auto 0 0;}
 #editor.desk #mgCanvas{transform-origin:50% 0;transition:transform var(--dur-move) var(--ease-settle);}
 #editor.desk.lv-mini:not(.hn-pop):not(.ls-pop) #boardTab{flex-basis:var(--lv-mini);overflow:visible;}
 #editor.desk.lv-mini:not(.hn-pop):not(.ls-pop) #mgCanvas{transform:scale(var(--lv-k,.5));cursor:zoom-in;}
+/* what of the robot stands past the board's top edge (challenges.js mgOver)
+   is a strip standing on that edge, and steps back with the board */
+#mgOver{position:absolute;pointer-events:none;}
+#editor.desk #mgOver{transform-origin:50% 100%;transition:transform var(--dur-move) var(--ease-settle);}
+#editor.desk.lv-mini:not(.hn-pop):not(.ls-pop) #mgOver{transform:scale(var(--lv-k,.5));}
 
 /* a picked block's actions float over it, a menu grown from what opened
    it (lvSelPlace), instead of a bar that took the program's room */
@@ -220,12 +225,8 @@ html.he #lvHead #mgStars{margin:0 auto 0 0;}
   background:rgba(255,255,255,.09);}
 #editor.desk #selActions button:disabled{display:none;}
 #editor.desk #selActions .del{background:rgba(255,92,120,.22);}
-/* where the next block goes is the gold frame round the picked one; the
-   line is kept for a loop that took the blocks by itself, where it is the
-   way out */
-#editor.desk #selActions:not(.auto) .note{display:none;}
-#editor.desk #selActions.auto{max-width:260px;padding:8px 12px;}
-#editor.desk #selActions.auto .note{flex:1 1 auto;color:#e8e2ff;white-space:normal;}
+/* where the next block goes is the gold frame round the picked one */
+#editor.desk #selActions .note{display:none;}
 #editor.desk #selActions.show{animation:lvPop var(--dur-quick) var(--ease-settle);}
 @keyframes lvPop{from{opacity:0;}to{opacity:1;}}
 /* not while a block is carried, the desk slides, or the program runs:
@@ -233,6 +234,31 @@ html.he #lvHead #mgStars{margin:0 auto 0 0;}
 #editor.desk #blocksTab.lv-moving > #selActions,
 #editor.desk.running #selActions,
 #editor.desk #programWrap.dragging ~ #selActions{visibility:hidden;}
+
+/* ---- the slot: where the next block goes (editor.js edSlot) ----
+   In the gold of the picked block's frame, dashed, at the end of the loop
+   that is taking blocks or in the place a deleted block left. As tall as a
+   block, so a block put in it takes its place and nothing under it moves. */
+.slot{display:flex;align-items:center;gap:8px;min-height:40px;margin:3px 0;padding:0 3px 0 10px;box-sizing:border-box;
+  border:1.5px dashed rgba(255,211,77,.55);border-radius:var(--r-ctl);background:rgba(255,211,77,.07);
+  color:var(--ink2);font-size:var(--fs-sm);animation:lvPop var(--dur-quick) var(--ease-settle);}
+.slot-t{flex:1 1 auto;min-width:0;display:inline-flex;align-items:center;gap:6px;}
+.slot-ok{position:relative;flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 13px;border-radius:999px;
+  background:rgba(255,255,255,.15);color:var(--ink);font-size:var(--fs-sm);font-weight:var(--fw-bold);}
+.slot-ok::after{content:"";position:absolute;inset:-6px -4px;}      /* 44 to a finger */
+.slot-ok:active{transform:scale(.96);transition:transform var(--dur-quick) var(--ease-settle);}
+#editor.running .slot{visibility:hidden;}
+
+/* ---- the win card: what the lesson taught, as the block itself ---- */
+.acad-got{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:4px 0 14px;}
+.acad-b{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 14px 0 12px;box-sizing:border-box;border-radius:var(--r-ctl);
+  border-bottom:3px solid rgba(0,0,0,.25);color:#fff;font-size:var(--fs-md);font-weight:var(--fw-bold);line-height:1;}
+.acad-b .ui-emoji{width:18px;height:18px;}
+.acad-got.few .acad-b{width:36px;height:36px;padding:0;justify-content:center;}
+.acad-b.c-basic{background:var(--c-basic);border-bottom-color:var(--c-basic-d);}
+.acad-b.c-loops{background:var(--c-loops);border-bottom-color:var(--c-loops-d);}
+.acad-b.c-logic{background:var(--c-logic);border-bottom-color:var(--c-logic-d);}
+.acad-b.c-vars{background:var(--c-vars);border-bottom-color:var(--c-vars-d);}
 
 /* ---- the win card: the way to the world ---- */
 .acad-path{display:flex;align-items:center;justify-content:center;gap:7px;margin:2px 0 10px;}

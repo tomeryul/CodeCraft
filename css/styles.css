@@ -165,8 +165,12 @@ html::-webkit-scrollbar{display:none;}
 #programWrap.dragging{touch-action:none;}
 .blk.drag-src{opacity:.32;}
 .drag-clone{position:fixed;z-index:300;pointer-events:none;opacity:.96;transform:scale(1.04) rotate(-1.5deg);box-shadow:0 12px 28px rgba(0,0,0,.55);}
-.blk.dz-into{outline:3px solid var(--accent);outline-offset:1px;box-shadow:0 0 0 4px rgba(255,184,48,.28);}
+.blk.dz-into,#editor .welse.dz-into{outline:3px solid var(--accent);outline-offset:1px;box-shadow:0 0 0 4px rgba(255,184,48,.28);}
+/* where a carried block will land: a line with a knob at the edge its words
+   start at, so how deep in the loops it goes is read at a glance */
 #dropline{position:absolute;height:4px;border-radius:2px;background:var(--accent);box-shadow:0 0 8px var(--accent);display:none;z-index:6;pointer-events:none;}
+#dropline::before{content:"";position:absolute;left:-6px;top:-4px;width:12px;height:12px;border-radius:50%;background:var(--accent);box-sizing:border-box;border:3px solid var(--accent-text);box-shadow:0 0 0 2px var(--accent);}
+#dropline.rtl::before{left:auto;right:-6px;}
 #programWrap .empty{color:var(--ink2);text-align:center;padding:26px 12px;font-size:var(--fs-md);line-height:1.5;}
 
 /* blocks */
@@ -215,6 +219,7 @@ html::-webkit-scrollbar{display:none;}
 .nest{margin-left:18px;border-left:3.5px solid rgba(255,255,255,.25);padding-left:8px;}
 .nest .hint{color:var(--ink2);font-size:var(--fs-sm);padding:4px 6px;}
 .blk.elserow{min-height:30px;padding:5px 11px;opacity:.92;font-size:var(--fs-sm);border-bottom-width:2px;}
+.elserow .els-h{margin-inline-start:auto;color:rgba(255,255,255,.8);font-weight:var(--fw-regular);text-align:end;}
 
 /* selection actions */
 #selActions{display:none;gap:5px;padding:8px 0 2px;flex:0 0 auto;align-items:center;overflow-x:auto;scrollbar-width:none;}

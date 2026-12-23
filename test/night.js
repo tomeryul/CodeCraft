@@ -30,6 +30,17 @@ async function boot(b, locale) {
   const pg = await ctx.newPage();
   const errs = [];
   pg.on('pageerror', e => errs.push(String(e)));
+  /* the page's clock starts at nine in the morning whatever the hour is
+     here: between midnight and 4 a.m. "last night" has no dawn in it yet,
+     and this suite used to fail for those four hours of every day */
+  await pg.addInitScript(() => {
+    const D = Date, nine = new D(); nine.setHours(9, 0, 0, 0);
+    const off = nine.getTime() - D.now();
+    window.Date = class extends D {
+      constructor(...a) { if (a.length) super(...a); else super(D.now() + off); }
+      static now() { return D.now() + off; }
+    };
+  });
   await pg.goto(APP); await wait(1100);
   await pg.selectOption('#ageMonth', '6');
   await pg.selectOption('#ageYear', String(new Date().getFullYear() - 30));
