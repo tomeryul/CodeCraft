@@ -25,13 +25,12 @@ renderPalette();updateChips();updateHud();updateFab();updateUndoBtns();renderPro
 $("questBtn").addEventListener("click",()=>{renderQuests();$("quests").classList.add("open");});
 $("qClose").addEventListener("click",()=>$("quests").classList.remove("open"));
 
-/* ---------------- the language, on the first screens ----------------
-   The age question is the first thing a new player reads, so the language
-   has to be settled before it: the device's own is already on (langDevice,
-   save.js), and this is the switch for a child whose phone is set to one
-   language and who reads the other. Hebrew goes on in place; English is
-   a reload, the same as Settings, because the Hebrew layer replaced the
-   English strings and cannot put them back by guessing. */
+/* ---------------- the language, on the first screen ----------------
+   The device's own language is already on (langDevice, save.js), and this
+   is the switch for a child whose phone is set to one language and who
+   reads the other. Hebrew goes on in place; English is a reload, the same
+   as Settings, because the Hebrew layer replaced the English strings and
+   cannot put them back by guessing. */
 (function langPick(){
   const el=$("langPick"); if(!el)return;
   const mark=()=>{ for(const b of el.querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.l===lang)); };
@@ -55,12 +54,12 @@ function startGame(){
   if(isNew)say("👋 Hi! I'm Byte, your coding mentor. Let's run through a few quick lessons at the Academy — then the whole open world is yours! 🦉",false);
   /* a link from a friend (share.js) opens their level first; the lesson or
      the coach would land on top of it, so they wait (Later starts the
-     lesson a new player would have had) */
-  const fromFriend=typeof shareArrive==="function"&&shareArrive(isNew);
-  // brand-new players start with the guided Academy; returning players get the map coach
+     lesson this player would have had) */
+  const lesson=typeof academyWaits==="function"&&academyWaits();
+  const fromFriend=typeof shareArrive==="function"&&shareArrive(lesson);
+  // the Academy until its first six are done (academyWaits); after that the map and its coach
   if(fromFriend){}
-  else if(isNew&&typeof academyComplete==="function"&&!academyComplete())
-    setTimeout(()=>academyStart(),750);
+  else if(lesson)setTimeout(()=>academyStart(),750);
   else if(!tut.done)setTimeout(()=>tutSet(1),800);
   /* world news like any other: it waits for a calm world and its turn in
      the queue, behind the daily gift, instead of landing on top of it */
@@ -97,14 +96,13 @@ const PRIV_LINK='<div class="sp-priv"><a href="./privacy.html" target="_blank" r
    and the privacy policy. Signing in lives on Me ▸ Account & save
    (renderAuthBox, challenges.js), and a session, once made, is kept until
    the player logs out — a sign-in form on every launch was a website's
-   habit, not an app's (the owner, 2026-12-15). */
+   habit, not an app's (the owner, 2026-12-15). Nor does it say what is
+   closed to a younger player: that is said where they meet it. */
 function renderSplashAuth(){
   const box=$("splashAuth"); if(!box)return;
   $("playBtn").textContent="▶ Play";
   if(!sbReady()){ box.innerHTML=PRIV_LINK; return; }
-  // under the cutoff: no sign-in offered, and nothing to try
-  if(!ageOk()){ box.innerHTML='<div class="agenote">'+AGE_NOTE+'</div>'+PRIV_LINK; return; }
-  if(sbUser){
+  if(sbUser&&ageOk()){
     // "delete account" sits next to "log out" so it is findable without
     // digging — App Store review has to be able to reach it too. Every
     // part is its own element: Hebrew matches whole text nodes.
@@ -122,18 +120,33 @@ function renderSplashAuth(){
 // In a browser it resolves false immediately and changes nothing.
 (typeof nativeInit==="function"?nativeInit():Promise.resolve(false)).then(reloading=>{
   if(reloading)return;
-  // The age answer decides whether a sign-in box is offered at all, so it has
-  // to be settled before the splash renders one.
+  // the age is asked where it matters (agegate.js), and here only for a
+  // session kept from before there was a question: sbRestore goes to the server
   ageGateInit(()=>{ renderSplashAuth(); sbRestore().then(renderSplashAuth).catch(()=>{}); });
-  /* The first real screen — the age gate, or the splash behind it — is in
-     the page now. Two frames so it has actually been painted, then the
-     native launch screen lifts off it. Not inside ageGateInit's callback:
-     that waits for the child to answer the gate, and they cannot answer
-     a gate they cannot see. */
+  /* The first real screen is in the page now. Two frames so it has actually
+     been painted, then the native launch screen lifts off it. Not inside
+     ageGateInit's callback: if there is a question, that waits for the child
+     to answer it, and they cannot answer what they cannot see. */
   if(typeof nativeSplashHide==="function")
     requestAnimationFrame(()=>requestAnimationFrame(nativeSplashHide));
 });
 $("playBtn").addEventListener("click",()=>enterGame(true));
+/* Under ▶ Play, for somebody who comes back: the one thing that is waiting,
+   when something is. It said "Day 2 of your adventure" every time the game
+   was opened on day one, a day that had not come and a gift that did not. */
+(function splashBack(){
+  if(isNew)return;
+  const lesson=academyWaits(), today=new Date().toDateString();
+  const night=nightFrom&&Date.now()-nightFrom>=NIGHT_AWAY&&robots.some(r=>r.running);
+  const say=lesson?"🎓 Carry on from lesson "+(academyNextI()+1)+" — welcome back!"
+    :night?"🌙 Your robots worked while you were away!"
+    :player.lastGift!==today?"🎁 Day "+((player.days|0)+1)+" of your adventure — welcome back!":"";
+  if(!say)return;
+  const p=$("playBtn"), b=document.createElement("button");
+  b.id="contBtn"; b.type="button"; b.textContent=say;
+  b.addEventListener("click",()=>p.click());
+  p.after(b);
+})();
 /* From here the child can play. A script that broke before this line is a
    game that never started, and oops.js says so; one that breaks after it
    (the picture behind the splash, say) is not worth stopping anyone. */
@@ -164,10 +177,11 @@ CC_ERR.booted=true;
 
 /* The splash's robot is the game's own, drawn by the rig and waving hello.
    The CSS mascot it replaces was the old robot, so the first thing a
-   player saw was a robot they would never meet. It is drawn only while
-   the splash is up and nothing covers it (the age gate sits on top of it
-   at first), and it stops for good once the splash is hidden — the splash
-   has paid for animating after it was gone before (test/perf.js). */
+   player saw was a robot they would never meet. Somebody who comes back is
+   met by THEIRS, in the clothes they gave it. It is drawn only while
+   the splash is up and nothing covers it, and it stops for good once the
+   splash is hidden — the splash has paid for animating after it was gone
+   before (test/perf.js). */
 (function splashBot(){
   const cv=$("splashBot"); if(!cv||!window.CC_RIG)return;
   const W=220, H=190, d=Math.min(2,window.devicePixelRatio||1);
@@ -182,8 +196,10 @@ CC_ERR.booted=true;
     if(!(ag&&ag.classList.contains("open"))){
       /* a wave, then a breath, over and over */
       const t=now-t0, cyc=t%3600, P=cyc<1600?CC_RIG.pose("wave",cyc/1600,t,{fs:0}):CC_RIG.pose("idle",0,t,{fs:0});
+      const r=isNew?null:(robots[selRobot]||robots[0]);
       g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);
-      CC_RIG.drawStill(g,W/2,H-12,1.72,.25,"#ffb830",P,{t});
+      CC_RIG.drawStill(g,W/2,H-12,1.72,.25,r?safeColor(r.color):"#ffb830",P,
+        {t,kind:r?r.kind:"robo",wear:r?{hat:r.hat,outfit:r.outfit,shoes:r.shoes}:{}});
     }
     requestAnimationFrame(frame);
   };

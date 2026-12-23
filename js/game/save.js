@@ -27,7 +27,14 @@ function buildSave(){
         untilIn:Math.max(0,market.order.until-now),reward:market.order.reward}:null}:null};
 }
 let saveT=null, cloudT=null;
-function saveSoon(){if(saveOff)return;clearTimeout(saveT);saveT=setTimeout(saveNow,1500);}
+function saveSoon(){if(saveOff)return;clearTimeout(saveT);saveT=setTimeout(saveAuto,1500);}
+/* The saves nobody asked for: the clock's, and the one as the page goes away.
+   None before ▶ Play. What is in memory until then was only just read, and
+   writing it back says "saved now": the hours the robots had worked since
+   (night.js counts from savedAt) were gone for a child who opened the first
+   screen and closed it. And somebody who has no save yet got one, of a world
+   they never saw, and came back as an old player with no lesson. */
+function saveAuto(){if(typeof started!=="undefined"&&started)saveNow();}
 // Set while an account is being erased. Without it the autosave interval, or
 // the visibilitychange handler firing as the page reloads, writes the live
 // in-memory game straight back over the local save we just deleted.
@@ -212,5 +219,5 @@ function refreshAllUI(){
   renderPalette();updateChips();updateHud();updateFab();updateUndoBtns();renderProgram();renderPy();
 }
 function reUid(list){for(const b of list){b.uid=uid();if(b.t==="if"&&!b.els)b.els=[];if(b.body)reUid(b.body);if(b.els)reUid(b.els);}}
-setInterval(saveNow,8000);
-document.addEventListener("visibilitychange",()=>{if(document.hidden)saveNow();});
+setInterval(saveAuto,8000);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)saveAuto();});

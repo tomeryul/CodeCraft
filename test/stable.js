@@ -25,9 +25,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
       .observe({ type: 'layout-shift', buffered: true }); } catch (_) {}
   });
   await pg.goto(APP); await wait(1100);
-  await pg.selectOption('#ageMonth', '6');
-  await pg.selectOption('#ageYear', String(new Date().getFullYear() - 30));
-  await pg.click('#ageGo'); await wait(400);
+  await pg.evaluate(() => ageSet(true)); await wait(400);
   await pg.evaluate(() => $('playBtn').click()); await wait(1600);
   await pg.evaluate(async () => {
     const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -304,6 +302,30 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ck('a sheet gliding down to half has no gap under it while it moves',
      LV.skirt.moving && LV.skirt.lifted && LV.skirt.covered, LV);
   ck('and at rest it carries nothing below its edge', LV.rest === 'none', LV);
+
+  /* The designer's Design tab. Every tap redraws it (`mgCreatorUI`), and
+     every redraw used to take each section out of the page and put it back
+     where it was: the browser lost what had the focus, and the page jumped to
+     its top. A child half way down pressed + on the map's height and was
+     looking at the level's name. */
+  await pg.evaluate(async () => {
+    const w = ms => new Promise(r => setTimeout(r, ms));
+    powerDialogClose(); await w(400);   // the walk over the pages met a shut one
+    mgEnterCreator(); const p = mgState.proj;
+    p.cells = [[3, 3]]; p.start = { x: 2, y: 3, dir: 0 }; mgState.robot = { x: 2, y: 3, dir: 0 };
+    mgCreatorUI(); setTab('design'); await w(700);
+  });
+  const top = () => pg.evaluate(() => Math.round($('designTab').scrollTop));
+  const moved = []; pg.setDefaultTimeout(4000);
+  for (const sel of ['#mgHInc', '#mgHDec', '#mgDiff', '#mgAddCase', '#mgAddStage']) {
+    const there = await pg.evaluate(s => { const e = document.querySelector(s); if (!e || !e.offsetParent) return false;
+      e.scrollIntoView({ block: 'center' }); return true; }, sel);
+    if (!there) { moved.push(sel + ' is not on the page'); continue; }
+    await wait(150);
+    const was = await top(); await pg.tap(sel); await wait(250); const is = await top();
+    if (was < 30) moved.push(sel + ' needs no scroll to reach'); else if (Math.abs(is - was) > 60) moved.push(sel + ' ' + was + '→' + is);
+  }
+  ck('a tap on the Design tab leaves the page where the finger is', moved.length === 0, moved);
 
   ck('no uncaught exceptions', errs.length === 0, errs.slice(0, 3));
   console.log('\n' + pass + ' passed, ' + fail + ' failed');

@@ -129,7 +129,7 @@ b,strong{font-weight:var(--fw-bold);}
   }
   .me-card{background-image:none !important;}
   /* what the painted look (art.css) lays text over: solid, and no picture behind it */
-  #agegate{background:rgb(38,27,86) !important;}
+  #agegate:not(.ask){background:rgb(38,27,86) !important;}
   /* the win card's veil: solid, so no level text reads through the card */
   #ccCele{background:rgb(16,10,38) !important;}
   #fabRun{background-image:none !important;background-color:#3ca85a !important;}
@@ -243,12 +243,12 @@ b,strong{font-weight:var(--fw-bold);}
   --btn-primary-ink:var(--green-text,#0b3d1c);
 }
 /* primary */
-.cc-cta,#askrow button,#askSend,.del-actions #delCancel,#mkSaveBtn,
+.cc-cta,#askrow button,#askSend,.del-actions #delCancel,#mkSaveBtn,#agegate.ask #ageGo:enabled,
 #pwDlg .pw-go,#shareCard .sh-go,#oops .oo-go,#questList .nt-go,#wedGrid .wfield .wuse{
   background:var(--btn-primary) !important;color:var(--btn-primary-ink) !important;
   border:none !important;box-shadow:none !important;font-weight:var(--fw-bold) !important;
 }
-.cc-cta,.del-actions #delCancel,#pwDlg .pw-go,#shareCard .sh-go,#oops .oo-go,#questList .nt-go,#wedGrid .wfield .wuse{ border-radius:999px !important;min-height:48px; }
+.cc-cta,.del-actions #delCancel,#agegate.ask #ageGo,#pwDlg .pw-go,#shareCard .sh-go,#oops .oo-go,#questList .nt-go,#wedGrid .wfield .wuse{ border-radius:999px !important;min-height:48px; }
 /* the sign-in pair are two equal choices on a screen whose one job is Play */
 #splashAuth .authbtn.go{ background:var(--glass-hi) !important;border:1px solid var(--hair) !important;color:var(--ink) !important; }
 /* play circle only for ▶ — every other badge is the quiet circle */

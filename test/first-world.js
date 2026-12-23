@@ -30,9 +30,6 @@ async function boot(b, lang) {
   const errs = []; pg.on('pageerror', e => errs.push(String(e)));
   pg.setDefaultTimeout(6000);
   await pg.goto(APP); await wait(1100);
-  await pg.selectOption('#ageMonth', '6');
-  await pg.selectOption('#ageYear', String(new Date().getFullYear() - 10));
-  await pg.click('#ageGo'); await wait(400);
   await pg.evaluate(() => $('playBtn').click());
   await pg.waitForFunction(() => typeof mgState !== 'undefined' && mgState, null, { timeout: 15000 });
   await pg.evaluate(() => {

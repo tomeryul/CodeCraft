@@ -160,6 +160,15 @@ function academyDoneCount(){player.academy=player.academy||{};return TUTS.filter
 function academyCoreDone(){player.academy=player.academy||{};return TUTS.slice(0,ACADEMY_CORE).filter(t=>player.academy[t.id]).length;}
 function academyComplete(){return academyCoreDone()>=ACADEMY_CORE;}   // graduated to the world
 function academyAllDone(){return academyDoneCount()>=TUTS.length;}    // finished every lesson
+/* Does ▶ Play lead to a lesson? For somebody new, and for a child who closed
+   the game half way through the first six: they come back to the lesson they
+   stopped at. They used to land in the open world, with no tool in hand and a
+   card about it. Who left the Academy FOR the world, and did something there,
+   is met by the world (its bar still says how many lessons are left). */
+function academyWaits(){
+  if(academyComplete())return false;
+  return isNew||!(totals.collected||totals.earned||robots.length>1||robots.some(r=>progSize(r)>0));
+}
 // enter a stage by index (fresh clone — mgEnter reads start/cells and the engine mutates robot state)
 function academyEnter(i){
   if(i<0||i>=TUTS.length)return;
@@ -732,12 +741,12 @@ function lvFollow(){
   });
 }
 // jump to the first stage the player hasn't cleared yet (or the first, on replay)
-function academyStart(){
+/* the first lesson not done yet, or the first of all once they all are */
+function academyNextI(){
   player.academy=player.academy||{};
-  let i=TUTS.findIndex(t=>!player.academy[t.id]);
-  if(i<0)i=0;
-  academyEnter(i);
+  return Math.max(0,TUTS.findIndex(t=>!player.academy[t.id]));
 }
+function academyStart(){ academyEnter(academyNextI()); }
 // called from mgSuccess when a tutorial stage is solved: record it, celebrate,
 // then auto-advance to the next lesson (or graduate to the open world)
 function academySolved(proj){

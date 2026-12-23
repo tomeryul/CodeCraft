@@ -70,8 +70,8 @@ const tLoad=Date.now();
 await pg.goto(APP);
 await pg.waitForLoadState('load');
 console.log('LOAD ms',Date.now()-tLoad,process.env.THROTTLE?'(4x cpu)':'');
-await shot('00-agegate');
-await step('01-splash',async()=>{await pg.selectOption('#ageMonth','6');await pg.selectOption('#ageYear',String(new Date().getFullYear()-30));await pg.click('#ageGo');},900);
+await shot('01-splash');
+await pg.evaluate(()=>ageSet(true));   // the age is asked at sign-in, Publish and Community (agegate.js)
 await step('02-world-first',async()=>{await ev("$('playBtn').click()");},2500);
 await frames('world idle (first run)',3000);
 await step('03-world-after-cele',async()=>{await ev("{const c=document.querySelector('#ccCele .cc-cta');if(c)c.click();}");},1200);

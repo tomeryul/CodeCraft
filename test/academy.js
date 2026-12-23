@@ -42,10 +42,10 @@ const DRIVE = `(id, prog) => {
   const pg = await b.newPage({ viewport:{width:420,height:940} });
   const errs=[]; pg.on('pageerror',e=>errs.push(String(e)));
   await pg.goto(APP); await pg.waitForTimeout(1000);
-  await pg.evaluate(()=>{ try{ ageSet(true); document.getElementById('agegate').classList.remove('open'); }catch(e){} });
+  await pg.evaluate(()=>{ try{ ageSet(true); }catch(e){} });
   await pg.evaluate(()=>{ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} });
   await pg.reload(); await pg.waitForTimeout(1000);
-  await pg.evaluate(()=>{ ageSet(true); document.getElementById('agegate').classList.remove('open'); });
+  await pg.evaluate(()=>{ ageSet(true); });
   await pg.click('#playBtn').catch(()=>{}); await pg.waitForTimeout(1200);
   await pg.evaluate(()=>{const c=document.querySelector('#ccCele .cc-cta');if(c)c.click();});
   await pg.waitForTimeout(400);

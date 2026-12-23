@@ -18,7 +18,7 @@ const titles = sel => `[...document.querySelectorAll('${sel} .shopitem')]
   const pg = await b.newPage({ viewport:{width:390,height:844} });
   const errs=[]; pg.on('pageerror', e=>errs.push(String(e)));
   await pg.goto('file://'+ROOT+'/index.html'); await pg.waitForTimeout(1000);
-  await pg.evaluate(()=>{ ageSet(true); document.getElementById('agegate').classList.remove('open'); });
+  await pg.evaluate(()=>{ ageSet(true); });
   await pg.click('#playBtn').catch(()=>{}); await pg.waitForTimeout(1400);
   await pg.evaluate(()=>{ const c=document.querySelector('#ccCele .cc-cta'); if(c)c.click(); });
   await pg.waitForTimeout(1500);

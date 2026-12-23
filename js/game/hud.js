@@ -203,8 +203,14 @@ $("mgPublish").addEventListener("click",()=>{
   if(!banked&&!curHas){toast("🖌️ Paint the target tiles first (where blocks must end up)!");return;}
   if(curHas&&!mgState.solved){toast("🧪 First prove this level is solvable — build a program and press ▶! (or ➕ Add it)");return;}
   if(!sbReady()){toast("🔌 Online mode isn't connected yet.");return;}
-  if(!sbUser){toast("🔐 Log in first: Me ▸ Account & save.");return;}
-  publishChallenge();
+  /* the first time, "when were you born?" (agegate.js). Below 13 the button
+     goes, and the line over it points at 📤 Send instead */
+  ageAsk(ok=>{
+    if(!mgState||!mgState.creator)return;
+    mgCreatorUI();
+    if(ok&&!sbUser){toast("🔐 Log in first: Me ▸ Account & save.");return;}
+    publishChallenge();
+  });
 });
 // Thin dispatcher — all the painting rules (and the solved=false invariant) live
 // in mgPaintTile so every tool goes through one place.

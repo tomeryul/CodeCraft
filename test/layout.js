@@ -28,7 +28,7 @@ const ck=(n,ok,d)=>{ok?pass++:fail++; console.log((ok?'  ✅ ':'  ❌ ')+n+(ok?'
     pg.on('pageerror', e=>errs.push(String(e)));
     pg.on('response', r=>{ if(r.status()>=400) bad.push(r.status()+' '+r.url().split('/').pop()); });
     await pg.goto('file://'+ROOT+'/index.html'); await pg.waitForTimeout(1000);
-    await pg.evaluate(()=>{ ageSet(true); document.getElementById('agegate').classList.remove('open'); });
+    await pg.evaluate(()=>{ ageSet(true); });
     await pg.click('#playBtn').catch(()=>{}); await pg.waitForTimeout(1400);
     await pg.evaluate(()=>{ const c=document.querySelector('#ccCele .cc-cta'); if(c)c.click(); });
     await pg.waitForTimeout(1800);

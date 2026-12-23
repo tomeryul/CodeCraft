@@ -88,12 +88,13 @@ async function nativeRestore(){
    is exactly what nav.js was written to get rid of.
 
    Three screens are handled before it, because each is a modal that owns
-   its own way out rather than a step in the journey. The age gate is the
-   important one: it is a gate, and backing out of it would be a way
-   around it. */
+   its own way out rather than a step in the journey. The age question is
+   the important one: Back leaves it unanswered where it was met inside the
+   game (what it stands before stays shut), and does nothing at launch,
+   where it is a gate and backing out would be a way around it. */
 function nativeBack(){
   const gate=$("agegate");
-  if(gate&&gate.classList.contains("open"))return true;
+  if(gate&&gate.classList.contains("open")){ageGateLeave();return true;}
   /* the "game got stuck" card (oops.js) is over everything: Back is its Not now */
   if(CC_ERR.isOpen()){CC_ERR.close();return true;}
   /* the 📤 card (share.js) sits over everything below it: Back shuts it */
@@ -230,7 +231,7 @@ function nativeInit(){
     // and a phone call that was declined never hides the page, so it is
     // here that a silenced speaker is noticed (js/game/sound.js, `back`)
     App.addListener("appStateChange",s=>{
-      if(s&&!s.isActive&&typeof saveNow==="function")saveNow();
+      if(s&&!s.isActive&&typeof saveAuto==="function")saveAuto();
       if(s&&s.isActive)CC_SOUND.back();
     });
   }

@@ -16,7 +16,7 @@ const ck=(n,ok,d)=>{ok?pass++:fail++; console.log((ok?'  ✅ ':'  ❌ ')+n+(ok?'
    has to leave it before the world (and the tab bar) is reachable. */
 async function toWorld(pg){
   await pg.goto('file://'+ROOT+'/index.html'); await pg.waitForTimeout(1000);
-  await pg.evaluate(()=>{ ageSet(true); document.getElementById('agegate').classList.remove('open'); });
+  await pg.evaluate(()=>{ ageSet(true); });
   await pg.click('#playBtn').catch(()=>{}); await pg.waitForTimeout(1400);
   /* v253: every mode a village building opens (power.js) is open here, and the bar full — this suite is about those modes, not the gate */
   await pg.evaluate(() => { window.powerModeOpen = () => true; powerGive(89); });

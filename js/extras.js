@@ -141,20 +141,5 @@ function lighten(hex,amt){
   return "rgb("+f(r)+","+f(g)+","+f(b)+")";
 }
 
-/* ---- returning-player splash state (mock board 1a) ---- */
-document.addEventListener("DOMContentLoaded",()=>{
-  try{
-    const d=JSON.parse(localStorage.getItem("codecraft_save_v1"));
-    const p=document.getElementById("playBtn");
-    if(d&&p&&!document.getElementById("contBtn")){
-      const days=((d.player&&d.player.days)||0)+1;
-      const b=document.createElement("button");b.id="contBtn";
-      b.textContent="🎁 Day "+days+" of your adventure — welcome back!";
-      p.after(b);
-      b.addEventListener("click",()=>p.click());
-    }
-  }catch(e){}
-});
-
 window.CC_EXTRAS={celebrate,maybeCelebrate,hl,lighten};
 })();

@@ -50,9 +50,11 @@
 .sp-cloud.b{top:40%;width:104px;height:32px;opacity:.36;animation-duration:96s;animation-delay:-52s;}
 .sp-cloud.a{animation-delay:-20s;}
 @keyframes spDrift{from{transform:translateX(-170px)}to{transform:translateX(calc(100vw + 20px))}}
-/* the age question is asked in front of the same evening: the title and
-   the button wait behind it, not showing through */
+/* the age question at launch (a session that was never asked) is in front of
+   the same evening: the title and the button wait behind it, not showing
+   through. Inside the game it is a card over a dimmed screen. */
 #agegate{background:linear-gradient(180deg,rgba(38,24,94,.35),rgba(38,24,94,.8) 26%,rgba(34,22,84,.84) 70%,rgba(30,20,74,.6));}
+#agegate.ask{background:rgba(8,5,20,.66);}
 #agegate.open ~ #splash > :is(h1,.tag,.bot,button,#splashStatus,#splashAuth){visibility:hidden;}
 
 /* ---- the card of a win: the robot in the sun, what was won beside it ---- */

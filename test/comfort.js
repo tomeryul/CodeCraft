@@ -49,9 +49,6 @@ async function open(he, w, h) {
   });
   await pg.route(/supabase\.co/, r => r.abort());
   await pg.goto(APP); await wait(1200);
-  await pg.selectOption('#ageMonth', '6');
-  await pg.selectOption('#ageYear', String(new Date().getFullYear() - 10));
-  await pg.click('#ageGo'); await wait(400);
   await pg.evaluate(() => $('playBtn').click()); await wait(1800);
   return { b, pg, errs };
 }

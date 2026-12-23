@@ -1259,12 +1259,23 @@ body:has(#buildBar.on) #journey,body:has(#objMenu.open) #journey{display:none !i
 .rep-em{font-size:19px;line-height:1;flex:0 0 auto;}
 /* ---- delete account ---- */
 #delacc{height:70vh;z-index:110;}
-/* ---- age gate: above the splash, because it comes before everything ---- */
+/* ---- the age question (agegate.js). Met inside the game it is a card over a
+   dimmed screen (.ask), the shape of every other card there; at launch, over a
+   session that was never asked, it is the whole screen and has no way round ---- */
 #agegate{position:fixed;top:0;left:0;right:0;height:var(--vh,100lvh);z-index:120;display:none;
   align-items:center;justify-content:center;padding:22px;
   background:linear-gradient(168deg,#7350d4 0%,#4a2f9e 46%,#241b56 100%);}
 #agegate.open{display:flex;}
-.age-card{width:min(340px,90vw);text-align:center;}
+.age-card{position:relative;width:min(340px,90vw);text-align:center;outline:none;}
+#ageX{display:none;}
+#agegate.ask .age-card{padding:22px 20px 10px;border-radius:var(--r-sheet);background:var(--panel);
+  border:1px solid var(--hair);box-shadow:0 24px 60px rgba(0,0,0,.55);animation:ageIn var(--dur-move) var(--ease-settle);}
+@keyframes ageIn{from{opacity:0;transform:translateY(14px) scale(.97)}}
+#agegate.ask #ageX{display:block;position:absolute;top:10px;right:10px;width:36px;height:36px;padding:0;
+  border-radius:999px;background:rgba(255,255,255,.08);color:var(--ink2);border:0;
+  font-size:var(--fs-md);font-weight:var(--fw-bold);line-height:36px;}
+#agegate.ask #ageX::after{content:"";position:absolute;inset:-6px;}
+#agegate.ask #ageX:active{transform:scale(.92);transition:transform var(--dur-quick) var(--ease-settle);}
 .age-bot{font-size:56px;line-height:1;margin-bottom:6px;}
 #agegate h2{font-size:var(--fs-xl);margin:2px 0 8px;color:#fff;}
 .age-sub{font-size:var(--fs-sm);line-height:1.55;color:#cfc4f5;margin:0 0 18px;}

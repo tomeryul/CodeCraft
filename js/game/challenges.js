@@ -135,6 +135,7 @@ function sbFresh(){
   return sbFreshP;
 }
 async function sbRestore(){
+  if(ageNo()){sbDrop();return;}           // under the cutoff there is no account (agegate.js)
   try{
     const d=JSON.parse(localStorage.getItem(SB_AUTH_KEY));
     if(!d||!d.access||!d.refresh)return;
@@ -227,7 +228,7 @@ function renderAuthBox(){
   const box=$("authBox");
   box.className="";
   if(!sbReady()){box.innerHTML='<div class="authnote">🔌 Online accounts & shared challenges are coming online soon — everything else works offline!</div>';return;}
-  if(!ageOk()){box.innerHTML='<div class="agenote">'+AGE_NOTE+'</div>';return;}
+  if(ageNo()){box.innerHTML='<div class="agenote">'+AGE_NOTE+'</div>';return;}
   if(sbUser){
     const who=userName(sbUser);
     /* the same rows as Settings (v263): an icon, a title, the line under
@@ -257,7 +258,12 @@ function renderAuthBox(){
   /* the same row as every other entry on these pages — icon, title, the
      line under it — not a strip of its own (design-audit stage 5) */
   tog.innerHTML='<span class="pico">🌍</span><span class="at-t"><b>Sign in</b><span>publish challenges &amp; sync progress</span></span><span class="at-chev" aria-hidden="true">›</span>';
-  tog.addEventListener("click",()=>box.classList.toggle("open"));
+  /* an account needs an answer to "when were you born?" (agegate.js): asked
+     here, once, by the player who wants one, and the form opens after it */
+  tog.addEventListener("click",()=>{
+    if(ageAsked()){box.classList.toggle("open");return;}
+    ageAsk(ok=>{renderAuthBox();if(ok)box.classList.add("open");});
+  });
   /* a username is not a sentence: no capital letter, no autocorrect */
   box.innerHTML='<div class="authform">'+
     '<input id="authUser" type="text" placeholder="Username" aria-label="Username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="64" enterkeyhint="next">'+
@@ -683,7 +689,7 @@ function mgStatus(has,solved,banked){
     "Nothing on the board yet — go to the 🗺️ Board tab and tap tiles."); return; }
   if(!solved&&has){ say("hmm",MG_STATUS.hmm); return; }
   /* below 13 there is no Publish to point at; there is 📤 Send (share.js) */
-  say("ok",(typeof ageOk==="function"&&!ageOk())?MG_STATUS.okKid:MG_STATUS.ok);
+  say("ok",ageNo()?MG_STATUS.okKid:MG_STATUS.ok);
 }
 function mgSetBtn(id,on){const b=$(id);if(!b)return;b.style.opacity=on?"":".4";b.classList.toggle("locked",!on);}
 // The creator's tool strip: the fixed board tools plus one chip per terrain type,
@@ -916,7 +922,7 @@ const MG_SECTIONS=[
   {id:"dsDone",  em:"🏁", name:"When it is ready",
    /* below 13 there is no Publish (agegate.js), so the line does not
       promise one; 📤 Send is there for everybody (share.js) */
-   sub:()=>(typeof ageOk==="function"&&ageOk())
+   sub:()=>!ageNo()
      ?"Save keeps it for you. Send it to a friend, or publish it for everybody."
      :"Save keeps it for you. Send it to a friend with a link or a code.",
    has:["dsReady","mgActRow"]}
@@ -984,6 +990,7 @@ function mgDesignLayout(){
     bar.appendChild(rd);
   }
   const proj=(mgState&&mgState.proj)||{};
+  let prev=null;
   for(const sec of MG_SECTIONS){
     let el=$(sec.id);
     if(!el){
@@ -1012,7 +1019,12 @@ function mgDesignLayout(){
       el.classList.toggle("shut",!!MG_SHUT[sec.id]);
       head.setAttribute("aria-expanded",MG_SHUT[sec.id]?"false":"true");
     }
-    bar.appendChild(el);               // keeps the sections in order
+    /* Put in its place only when it is not there already. This runs after
+       every tap on the page, and taking a section out and back in dropped the
+       focus inside it and the page's scroll with it: each − and + threw the
+       author back to the top (v282). */
+    if(el.parentNode!==bar||(prev&&prev.nextElementSibling!==el)){ if(prev)prev.after(el); else bar.appendChild(el); }
+    prev=el;
     const inner=el.querySelector(".ds-in");
     for(const id of sec.has){
       const c=$(id); if(c&&c.parentNode!==inner)inner.appendChild(c);
@@ -1381,7 +1393,7 @@ function mgCreatorUI(){
   // Publish (or Update) — available once there's proven content: a proven single
   // level, or one or more banked levels (a multi-level challenge). Hidden only
   // while a banked level is pulled out for editing.
-  const canPublish=(canSaveCur||banked>0)&&!editing&&ageOk();
+  const canPublish=(canSaveCur||banked>0)&&!editing&&!ageNo();
   const pub=$("mgPublish");
   if(pub){pub.style.display=canPublish?"":"none"; pub.textContent=mgState.publishId?"🌍 Update":"🌍 Publish";}
   // 🔢 inputs and 🎁 starter routines
@@ -1824,6 +1836,7 @@ function mgSetSize(dw,dh){
 // while the top-level columns mirror the FIRST level (so old clients still play it).
 async function publishChallenge(){
   // The button is hidden below the cutoff, but hiding a button is not a guard.
+  // hud.js asks a player who was never asked; nothing goes up without a yes.
   if(!ageOk()){toast("🎈 Publishing opens up when you're older.");return;}
   const p=mgState.proj, diff=p.diff||2;
   // Nothing reaches the public list unsigned or unscreened. The nickname is

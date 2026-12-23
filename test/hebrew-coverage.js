@@ -124,15 +124,23 @@ const PAGES = [
   }, [where, OK.source]);
 
   console.log('▶ from the first screen');
-  const first = await scan('the age gate');
-  await pg.selectOption('#ageMonth', '6');
-  await pg.selectOption('#ageYear', String(new Date().getFullYear() - 30));
-  await pg.click('#ageGo'); await wait(600);
-  first.push(...await scan('the splash'));
-  ck('the age gate and the splash are all Hebrew', first.length === 0, first.slice(0, 6));
+  const first = await scan('the first screen');
+  await pg.evaluate(() => $('playBtn').click()); await wait(2500);
+  /* the age question is met inside the game now: where an account would be
+     made, at Publish and at the Community's door (agegate.js) */
+  await pg.evaluate(() => { mgExit(false); navHome(); player.village = { open: 1, n: 6, got: {} }; hubOpen(); hubPage('community'); }); await wait(500);
+  const asks = await pg.evaluate(() => $('agegate').classList.contains('open'));
+  first.push(...await scan('the age question'));
+  await pg.selectOption('#ageMonth', '6'); await pg.selectOption('#ageYear', String(new Date().getFullYear() - 9));
+  await pg.click('#ageGo'); await wait(500);
+  const said = await pg.evaluate(() => $('toasts').textContent);
+  first.push(...await scan('its answer'));
+  await pg.evaluate(() => { hubPage('account'); }); await wait(500);
+  first.push(...await scan('the account page of a player under 13'));
+  ck('the first screen, the age question and what it answers are all Hebrew', asks && /קהילה/.test(said) && first.length === 0, { asks, said, first: first.slice(0, 6) });
 
   console.log('▶ every page, level and designer');
-  await pg.evaluate(() => $('playBtn').click()); await wait(2500);
+  await pg.evaluate(() => { ageSet(true); navHome(); player.village = null; $('toasts').innerHTML = ''; });
   await pg.evaluate(() => { player.fresh = false; for (let i = 0; i < 6; i++) player.academy[TUTS[i].id] = 1; HELD.length = 0; });
   const left = [];
   for (const [name, js] of PAGES) {

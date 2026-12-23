@@ -77,9 +77,10 @@ const b=await chromium.launch(fs.existsSync(process.env.CHROME_PATH||'/opt/pw-br
 const pg=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true,isMobile:true});
 const errs=[];pg.on('pageerror',e=>errs.push(String(e)));
 await pg.goto('file://'+path.join(__dirname,'..','index.html'));await pg.waitForTimeout(1200);
+await pg.evaluate(()=>ageGateShow(null,true));await pg.waitForTimeout(400);
 await pg.screenshot({path:OUT+LANG+'-00-agegate.png'});
 const C={};C['agegate']=await pg.evaluate(census,'#agegate');
-await pg.selectOption('#ageMonth','6');await pg.selectOption('#ageYear',String(new Date().getFullYear()-30));await pg.click('#ageGo');await pg.waitForTimeout(600);
+await pg.evaluate(()=>{ageGateHide();ageSet(true);});await pg.waitForTimeout(600);
 if(LANG.startsWith('he'))await pg.evaluate(()=>{lang='he';i18nApply();});
 await pg.waitForTimeout(300);
 await pg.screenshot({path:OUT+LANG+'-01-splash.png'});C['splash']=await pg.evaluate(census,'#splash');

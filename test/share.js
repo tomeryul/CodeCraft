@@ -116,9 +116,7 @@ function readQR(rows, T) {
   await ctx.route(/^https?:/, r => { net.push(r.request().url()); r.abort(); });
   await pg.goto(APP); await wait(1100);
   /* a child under the cutoff: no account, no Community — the player this is for */
-  await pg.selectOption('#ageMonth', '6');
-  await pg.selectOption('#ageYear', String(new Date().getFullYear() - 9));
-  await pg.click('#ageGo'); await wait(400);
+  await pg.evaluate(() => ageSet(false)); await wait(400);
   await pg.evaluate(() => $('playBtn').click()); await wait(1500);
   /* v253: every mode a village building opens (power.js) is open here, and the bar full — this suite is about those modes, not the gate */
   await pg.evaluate(() => { window.powerModeOpen = () => true; powerGive(89); });
@@ -425,9 +423,7 @@ function readQR(rows, T) {
     if (opts && opts.returning) await p2.addInitScript(() => { try { localStorage.setItem('codecraft_age_v1', 'n'); } catch (_) {} });
     await p2.goto(url); await wait(1100);
     if (!(opts && opts.returning)) {
-      await p2.selectOption('#ageMonth', '6');
-      await p2.selectOption('#ageYear', String(new Date().getFullYear() - 9));
-      await p2.click('#ageGo'); await wait(400);
+      await p2.evaluate(() => ageSet(false)); await wait(400);
     }
     return { c2, p2, n2, e2 };
   };

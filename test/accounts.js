@@ -69,11 +69,7 @@ async function open(b, opts) {
   const pg = await ctx.newPage(); const errs = [];
   pg.on('pageerror', e => errs.push(String(e)));
   await pg.goto(APP); await wait(1200);
-  if (await pg.evaluate(() => $('agegate').classList.contains('open'))) {
-    await pg.selectOption('#ageMonth', '6');
-    await pg.selectOption('#ageYear', String(new Date().getFullYear() - 30));
-    await pg.click('#ageGo'); await wait(400);
-  }
+  await pg.evaluate(() => ageSet(true));   // old enough for an account (agegate.js asks; test/age-gate.js)
   return { ctx, pg, errs };
 }
 async function play(pg) {

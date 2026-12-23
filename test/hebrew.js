@@ -19,7 +19,7 @@ async function boot(pg,he){
      which is what stops a later save from overriding the choice */
   if(he) await pg.evaluate(()=>{
     if(typeof langSet==="function")langSet("he"); else { lang="he"; i18nApply(); } });
-  await pg.evaluate(()=>{ ageSet(true); document.getElementById('agegate').classList.remove('open'); });
+  await pg.evaluate(()=>{ ageSet(true); });
   await pg.click('#playBtn').catch(()=>{}); await pg.waitForTimeout(1500);
   await pg.evaluate(()=>{ const c=document.querySelector('#ccCele .cc-cta'); if(c)c.click(); });
   await pg.waitForTimeout(1500);

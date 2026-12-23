@@ -26,9 +26,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
       .observe({ type: 'layout-shift', buffered: true }); } catch (_) {}
   });
   await pg.goto(APP); await wait(1100);
-  await pg.selectOption('#ageMonth', '6');
-  await pg.selectOption('#ageYear', String(new Date().getFullYear() - 30));
-  await pg.click('#ageGo'); await wait(400);
+  await pg.evaluate(() => ageSet(true)); await wait(400);
   await pg.evaluate(() => $('playBtn').click()); await wait(1600);
   await pg.evaluate(async () => {
     const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -583,9 +581,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   const pg2 = await b.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
   pg2.on('pageerror', e => errs.push(String(e)));
   await pg2.goto(APP); await wait(1000);
-  await pg2.selectOption('#ageMonth', '6');
-  await pg2.selectOption('#ageYear', String(new Date().getFullYear() - 30));
-  await pg2.click('#ageGo'); await wait(400);
+  await pg2.evaluate(() => ageSet(true)); await wait(400);
   await pg2.evaluate(() => $('playBtn').click()); await wait(1500);
   const RM = await pg2.evaluate(async () => {
     const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -609,9 +605,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     const pg3 = await b.newPage({ viewport: { width: W, height: 780 }, hasTouch: true, isMobile: true });
     pg3.on('pageerror', e => errs.push(String(e)));
     await pg3.goto(APP); await wait(1000);
-    await pg3.selectOption('#ageMonth', '6');
-    await pg3.selectOption('#ageYear', String(new Date().getFullYear() - 30));
-    await pg3.click('#ageGo'); await wait(400);
+    await pg3.evaluate(() => ageSet(true)); await wait(400);
     await pg3.evaluate(() => $('playBtn').click()); await wait(1500);
     const N = await pg3.evaluate(async () => {
       const wait = ms => new Promise(r => setTimeout(r, ms));

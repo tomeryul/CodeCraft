@@ -29,7 +29,7 @@ const ck=(n,ok,d)=>{ok?pass++:fail++; console.log((ok?'  ✅ ':'  ❌ ')+n+(ok?'
      !cold.playing && cold.ctx===null && cold.scheduled===0 && !cold.timer, cold);
 
   // ---------------------------------------------- starts on Play
-  await pg.evaluate(()=>{ ageSet(true); document.getElementById('agegate').classList.remove('open'); });
+  await pg.evaluate(()=>{ ageSet(true); });
   await pg.click('#playBtn').catch(()=>{}); await pg.waitForTimeout(1600);
   const live = await S();
   ck('Play starts the music', live.playing && live.ctx==='running' &&
