@@ -15,6 +15,10 @@ function newGame(){
   robots=[makeRobot(homePos.x-1,homePos.y+1,"Robo-1")];
   market=freshMarket();
   selRobot=0;
+  /* nobody's yet, and nothing of the world that was here before: called in the
+     middle of a game (a second account signs in) it kept the old one's trees
+     on their way back, its finished tutorial and its owner */
+  respawnQ=[]; tut.done=false; saveOwner=null; saveAt=0; cloudTag=cloudShut=null; saveLost=[]; nightFrom=0; pendingAway=null;
 }
 // local baseline so a world exists behind the splash and the draw loop has state
 isNew=!load();
@@ -50,8 +54,13 @@ function startGame(){
   if(started)return;
   $("splash").classList.add("hide");
   started=true;
+  worldStay();
   sfx("start");
   if(isNew)say("👋 Hi! I'm Byte, your coding mentor. Let's run through a few quick lessons at the Academy — then the whole open world is yours! 🦉",false);
+  /* a world that did not open is spoken of first (worlds.js) */
+  if(!worldTell(startOn))startOn();
+}
+function startOn(){
   /* a link from a friend (share.js) opens their level first; the lesson or
      the coach would land on top of it, so they wait (Later starts the
      lesson this player would have had) */
@@ -72,16 +81,20 @@ let entering=false;
 async function enterGame(tryCloud){
   if(started||entering)return;
   entering=true;
-  let keepLocal=false;
-  try{ keepLocal=sessionStorage.getItem("cc_keep_local")==="1"; sessionStorage.removeItem("cc_keep_local"); }catch(_){}
+  let keepLocal=null;
+  try{ keepLocal=sessionStorage.getItem("cc_keep_local"); sessionStorage.removeItem("cc_keep_local"); }catch(_){}
   /* a restored session may still be renewing (offline, or a slow network):
      wait for it a moment, never for long */
   if(sbUser&&sbReady()&&typeof sbFresh==="function")
     await Promise.race([sbFresh(),new Promise(r=>setTimeout(r,2500))]);
   if(keepLocal&&sbUser&&sbReady()){
-    /* the player just imported a file or asked for a New World: what is on
-       this device is the world now, here and in their account */
-    try{ saveOwner=sbUser.uid; await cloudSave(buildSave()); }catch(_){}
+    /* the player just imported a file, asked for a New World or went back to
+       a kept one: what is on this device is the world now, here and in their
+       account. What the account had is kept here first when it was played on
+       another device since (cloudPush, challenges.js): the flag is the copy
+       this device had sent */
+    saveOwner=sbUser.uid; cloudTag=+keepLocal>1?+keepLocal:null; cloudShut=null;
+    try{ await cloudPush(); }catch(_){}
   }else if(tryCloud&&sbUser&&sbReady()){
     // which world the account plays: challenges.js, cloudAdopt
     splashMsg("☁️ Loading your world…");
@@ -137,8 +150,10 @@ $("playBtn").addEventListener("click",()=>enterGame(true));
 (function splashBack(){
   if(isNew)return;
   const lesson=academyWaits(), today=new Date().toDateString();
+  let moved=false; try{moved=sessionStorage.getItem("cc_moved")==="1";sessionStorage.removeItem("cc_moved");}catch(_){}
   const night=nightFrom&&Date.now()-nightFrom>=NIGHT_AWAY&&robots.some(r=>r.running);
-  const say=lesson?"🎓 Carry on from lesson "+(academyNextI()+1)+" — welcome back!"
+  const say=moved?"☁️ Your world from your other device is ready!"
+    :lesson?"🎓 Carry on from lesson "+(academyNextI()+1)+" — welcome back!"
     :night?"🌙 Your robots worked while you were away!"
     :player.lastGift!==today?"🎁 Day "+((player.days|0)+1)+" of your adventure — welcome back!":"";
   if(!say)return;
@@ -232,9 +247,18 @@ if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0
      update and reload a page that is already running the newest code. */
   const hadController=!!navigator.serviceWorker.controller;
   let reloading=false;
+  /* Not over a child who is playing: the new version arrives a few seconds
+     after the game opens, in the middle of the first lesson of the day, and
+     the page went back to the first screen by itself. It waits for them to
+     have been away for five minutes; and any fresh start has it anyway. */
+  const go=()=>{ if(reloading)return; reloading=true; location.reload(); };
+  let waits=false, left=0;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{
-    if(reloading||!hadController)return;
-    reloading=true;
-    location.reload();
+    if(!hadController)return;
+    if(started)waits=true; else go();
+  });
+  document.addEventListener("visibilitychange",()=>{
+    if(document.hidden)left=Date.now();
+    else if(waits&&left&&Date.now()-left>300000)go();
   });
 }

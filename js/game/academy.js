@@ -494,6 +494,9 @@ function acadOff(){
   const bt=$("boardTab"); if(bt){bt.style.removeProperty("--acad-h");bt.style.removeProperty("--lv-mini");bt.style.removeProperty("--lv-k");}
   const bk=$("blocksTab"); if(bk){bk.style.transform="";bk.style.transition="";}
   const say=$("mgSay"); if(say){say.style.minHeight="";say.classList.remove("open","fold");}
+  /* a finger on ✕ takes the pointer away with it; Android's Back is no finger,
+     and "Tap this block" stood over the world */
+  if(typeof nudgeHide==="function")nudgeHide();
   lvHome();
 }
 

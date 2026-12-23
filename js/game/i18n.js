@@ -662,8 +662,50 @@ const HE={
 
 /* ---- settings, account, boot ---- */
 "Your name:":"השם שלך:","Hidden players:":"שחקנים מוסתרים:",
-"Really erase your world, robots and coins?":
-  "באמת למחוק את העולם, הרובוטים והמטבעות שלך?",
+"Start again from the beginning. The world you have now is kept on Account & save.":
+  "להתחיל הכול מחדש. העולם שיש לך עכשיו יישמר בעמוד חשבון ושמירה.",
+"Start a new world? The one you have now is kept on Account & save.":
+  "להתחיל עולם חדש? העולם שיש לך עכשיו יישמר בעמוד חשבון ושמירה.",
+/* ---- 🌍 a world is never lost (worlds.js): the kept ones, and what is said when
+   one does not open. "robots" and "OK" are in SCOPED ---- */
+"Kept worlds":"עולמות שמורים",
+"How you left it that day.":"ככה השארת אותו באותו יום.",
+"From before you started a new world.":"מלפני שהתחלת עולם חדש.",
+"From before you brought in a file.":"מלפני שהבאת עולם מקובץ.",
+"It was here when you signed in.":"הוא היה כאן כשהתחברת לחשבון.",
+"It was played on another device.":"שיחקו בו במכשיר אחר.",
+"From before you went back to another one.":"מלפני שחזרת לעולם אחר.",
+"It did not open whole. An update may open it.":"הוא לא נפתח כולו. אולי עדכון של המשחק יפתח אותו.",
+"It did not open before. Now it does.":"קודם הוא לא נפתח. עכשיו כן.",
+"Go back to this world?":"לחזור לעולם הזה?",
+"The one you have now will be kept here too.":"גם העולם שיש לך עכשיו יישמר כאן.",
+"Go back to it":"לחזור אליו","Stay here":"להישאר כאן","Go on":"להמשיך",
+"This world does not open yet":"העולם הזה עוד לא נפתח",
+"It is kept on this device. An update may open it, and then you can go back to it.":
+  "הוא שמור במכשיר הזה. אולי עדכון של המשחק יפתח אותו, ואז אפשר יהיה לחזור אליו.",
+"Your world did not open":"העולם שלך לא נפתח",
+"It is not lost: it is kept on this device. Play in a new one for now. An update may open it, and then you can go back.":
+  "הוא לא אבד: הוא שמור במכשיר הזה. בינתיים אפשר לשחק בעולם חדש. אולי עדכון של המשחק יפתח אותו, ואז אפשר יהיה לחזור.",
+"Play in a new world":"לשחק בעולם חדש",
+"This is your world from the last time you played":"זה העולם שלך מהפעם הקודמת ששיחקת",
+"What you did after that did not open. It is kept on this device.":"מה שעשית אחר כך לא נפתח. הוא שמור במכשיר הזה.",
+"Part of your world did not open":"חלק מהעולם שלך לא נפתח",
+"The rest is here, and the whole of it is kept on this device.":"כל השאר כאן, והעולם השלם שמור במכשיר הזה.",
+"The world in your account did not open":"העולם שבחשבון שלך לא נפתח",
+"It is not lost: it is still there, and kept on this device too. An update may open it. You can go on here for now.":
+  "הוא לא אבד: הוא עדיין שם, והוא שמור גם במכשיר הזה. אולי עדכון של המשחק יפתח אותו. בינתיים אפשר להמשיך כאן.",
+"Your old world opens again!":"העולם הישן שלך נפתח שוב!",
+"You can go back to it. The one you have now will be kept too.":"אפשר לחזור אליו. גם העולם שיש לך עכשיו יישמר.",
+"Your world is not being saved":"העולם שלך לא נשמר",
+"This device is full, or does not let the game save. Ask a grown-up to help.":
+  "המכשיר מלא, או שהוא לא נותן למשחק לשמור. כדאי לבקש עזרה ממבוגר.",
+"There is no room on this device for two worlds.":"אין במכשיר הזה מקום לשני עולמות.",
+"This browser can clear a world that was not opened for a week. An account or a copy keeps it safe.":
+  "הדפדפן הזה עלול למחוק עולם שלא נפתח שבוע. חשבון או עותק שומרים עליו.",
+"This browser can clear a world that was not opened for a week. A copy keeps it safe.":
+  "הדפדפן הזה עלול למחוק עולם שלא נפתח שבוע. עותק שומר עליו.",
+"Your world from your other device is ready!":"העולם שלך מהמכשיר השני מוכן!",
+"Signed in · playing on this device for now.":"מחובר · בינתיים משחקים במכשיר הזה.",
 "Delete account":"מחיקת חשבון","log out":"התנתקות",
 "Signed in · your world is saved online.":"מחובר · העולם שלך נשמר ברשת.",
 "Your account and its online save, for good.":"החשבון שלך והשמירה שלו ברשת, לתמיד.",
@@ -1117,8 +1159,8 @@ const HE={
 "Robot team":"צוות רובוטים",
 "Steps walked":"צעדים שהלכת",
 "Coding challenges: Big House, Car, Theme Park…":"אתגרי תכנות: בית גדול, מכונית, פארק שעשועים…",
-"Load a world back from a file. This replaces the world you have now.":
-  "טען עולם בחזרה מקובץ. זה מחליף את העולם שיש לך עכשיו.",
+"Load a world back from a file. The world you have now is kept here.":
+  "לטעון עולם מקובץ. העולם שיש לך עכשיו יישמר כאן.",
 "Saves your whole world to a file on this device. Keep it anywhere.":
   "שומר את כל העולם שלך לקובץ במכשיר הזה. תשמור אותו איפה שתרצה.",
 "button and watch your robot!":"ותראה את הרובוט שלך!",
@@ -1695,6 +1737,8 @@ const SCOPED=[
   ["#routineTabs",   {"inputs":"קלטים"}],
   /* the head of a level's desk: "4 / 11 blocks", the number its own node */
   ["#lvCount",       {"blocks":"בלוקים"}],
+  /* 🌍 a kept world's row and card (worlds.js) */
+  [".kw-row,.kw-card",{"robots":"רובוטים","robot":"רובוט","OK":"הבנתי"}],
   /* the row that says where the next block goes (editor.js edSlot) */
   [".slot",          {"Done":"סיימתי"}],
   /* 🚚 Move here relocates a piece; the global "Move" is the block, קדימה */
@@ -1977,6 +2021,7 @@ const HE_RAW={
 "— ➕ updates it":"— ➕ מעדכן אותו",
 "⏱ How much work each row took:":"⏱ כמה עבודה לקחה כל שורה:",
 "⏳ Loading challenges…":"⏳ טוען אתגרים…",
+"One moment…":"רגע…",
 "▶ First prove it's solvable — write a program and run it, then 💾 Save opens up!":
   "▶ קודם תוכיח שאפשר לפתור — תכתוב תוכנית ותריץ אותה, ואז 💾 שמור ייפתח!",
 "▶ First prove this level is solvable — write a program and run it, then it can be added!":
@@ -2747,6 +2792,7 @@ const HE_T={
 /* ---- account, build, editor, journey, tutorial, skills ---- */
 "🎁 Day {s} of your adventure — welcome back!":"🎁 יום {1} של ההרפתקה שלך — ברוך שובך!",
 "🎓 Carry on from lesson {s} — welcome back!":"🎓 ממשיכים משיעור {1} — ברוך שובך!",
+"Your world on {s}":"העולם שלך מ־{1}",
 "🎁 Day {s} of your adventure! Daily gift: +{s} 🪙":
   "🎁 יום {1} של ההרפתקה שלך! מתנה יומית: +{2} 🪙",
 "new blocks → inside {s}":"בלוקים חדשים ← בתוך {1}",

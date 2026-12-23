@@ -70,6 +70,11 @@
    here and on the share card while every other card's was green. */
 #pwDlg .pw-alt{background:rgba(255,255,255,.08);color:var(--ink);border:1px solid var(--hair);}
 #pwDlg .pw-btns button:active{transform:scale(.98);transition:transform var(--dur-quick) var(--ease-settle);}
+/* 🌍 a kept world's line on Me ▸ Account & save (worlds.js): "level 9 · 2 robots"
+   is all words in elements of their own, so in Hebrew nothing in it says which
+   way it reads */
+html.he .kw-row .pmeta,html.he .kw-row .kw-n{direction:rtl;unicode-bidi:isolate;text-align:left;}
+.kw-note{margin-bottom:9px;}
 
 /* ---------------- the Today sheet ----------------
    The four totals that used to head it are the last thing in the list

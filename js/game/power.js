@@ -95,10 +95,11 @@ function powerDialogClose(){
   document.removeEventListener("keydown",pwKey,true);
   if(c._back&&c._back.focus)try{c._back.focus({preventScroll:true});}catch(_){}
   setTimeout(()=>c.remove(),280);
+  if(c._bye)setTimeout(c._bye);        // what was waiting for the card (worldTell), after its own button has had its say
 }
 function powerDialogOpen(){ return !!pwDlg; }
 function pwOpen(build,label){
-  if(pwDlg){pwDlg.remove();pwDlg=null;clearInterval(pwDlgT);}
+  if(pwDlg){const was=pwDlg;was.remove();pwDlg=null;clearInterval(pwDlgT);if(was._bye)setTimeout(was._bye);}
   const o=pwEl("div","pw-veil"); o.id="pwDlg";
   const c=pwEl("div","pw-card");
   c.setAttribute("role","dialog");c.setAttribute("aria-modal","true");c.setAttribute("aria-label",label);

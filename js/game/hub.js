@@ -369,7 +369,7 @@ function bandKey(t){
   if(/build\s*projects/i.test(t))return "builds";
   if(/my\s*challenges/i.test(t))return "mine";
   if(/community/i.test(t))return "community";
-  if(/your save/i.test(t))return "account";
+  if(/your save|kept worlds/i.test(t))return "account";
   return "?";
 }
 function bands(){
@@ -472,19 +472,14 @@ function accountRows(){
   const el=$("projList");
   const h=document.createElement("h4");h.className="qsec";h.textContent="💾 Your save";
   el.appendChild(h);
-  ccCard(el,{em:"📤",name:"Export a copy",badge:"⤓",
+  worldNote(el);
+  if(worldExportable())ccCard(el,{em:"📤",name:"Export a copy",badge:"⤓",
     desc:"Saves your whole world to a file on this device. Keep it anywhere.",
-    onTap:()=>{
-      if(has("saveNow"))saveNow();
-      const blob=new Blob([localStorage.getItem(SAVE_KEY)],{type:"application/json"});
-      const a=document.createElement("a");
-      a.href=URL.createObjectURL(blob);a.download="codecraft-world.json";a.click();
-      setTimeout(()=>URL.revokeObjectURL(a.href),2000);
-      toast("💾 World exported!");
-    }});
+    onTap:()=>worldExport()});
   ccCard(el,{em:"📥",name:"Import a save",badge:"⤒",
-    desc:"Load a world back from a file. This replaces the world you have now.",
+    desc:"Load a world back from a file. The world you have now is kept here.",
     onTap:()=>$("importFile").click()});
+  worldRows(el);                                   // the ones that gave up their place (worlds.js)
 }
 
 /* A render while a page is on screen — a deleted challenge, a sign-in —

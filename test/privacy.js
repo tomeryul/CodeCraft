@@ -67,8 +67,8 @@ const ck=(n,ok,d)=>{ok?pass++:fail++; console.log((ok?'  ✅ ':'  ❌ ')+n+(ok?'
      reqs.length===0, reqs.slice(0,5));
 
   // force a save rather than waiting on the 8s autosave, so the check is deterministic
-  // and with everything a guest can do that stores something: play, pick a language, be asked their age
-  const keys = await pg.evaluate(()=>{ saveNow(); langSet('en'); ageSet(true); return Object.keys(localStorage).sort(); });
+  // and with everything a guest can do that stores something: play, put a world away, pick a language, be asked their age
+  const keys = await pg.evaluate(()=>{ saveNow(); const old=JSON.parse(JSON.stringify(buildSave())); old.seed=7; old.player.level=4; worldKeep('reset',JSON.stringify(old)); langSet('en'); ageSet(true); return Object.keys(localStorage).sort(); });
   const named = [...new Set(page.body.match(/codecraft_\w+/g)||[])].sort();
   ck('CLAIM the app stores exactly the keys the policy names',
      keys.length>=3 && JSON.stringify(keys)===JSON.stringify(named), {keys,named});

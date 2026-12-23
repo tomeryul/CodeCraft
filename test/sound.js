@@ -239,7 +239,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ck('away from the game it sleeps, and says nothing', call.away.sus >= 1 && call.away.state === 'suspended' && !call.asleep.includes('tap'), call);
   ck('back in it, it plays', call.home.res >= 1 && call.home.state === 'running' && call.home.music, call.home);
   ck('after a declined call it is put to sleep and woken', call.declined.sus === 1 && call.declined.res === 1 && call.declined.state === 'running', call.declined);
-  ck('the app asks for that when it is in front again', /isActive\)CC_SOUND\.back\(\)/.test(fs.readFileSync(path.join(ROOT, 'js/game/native.js'), 'utf8')));
+  ck('the app asks for that when it is in front again', /s\.isActive\)\{[^}]*CC_SOUND\.back\(\)/.test(fs.readFileSync(path.join(ROOT, 'js/game/native.js'), 'utf8')));
 
   // ------------------------------------------------ the beat
   console.log('— in time');

@@ -80,18 +80,8 @@ function renderSettings(){
   }
 
   settingsRow(el,"🌍","New World",
-    "Erase everything and generate a fresh world.","Reset",()=>{
-      if(confirm("Really erase your world, robots and coins?")){
-        /* The same two traps as importing a file (shop.js). The reload's
-           visibilitychange wrote the world still in memory straight back,
-           so a New World came back as the old one; and a signed-in start
-           loads the cloud copy. Saving stops first, and the flag tells the
-           next start to keep the fresh world and send it up. */
-        saveOff=true; clearTimeout(saveT);
-        localStorage.removeItem(SAVE_KEY);
-        try{ sessionStorage.setItem("cc_keep_local","1"); }catch(_){}
-        location.reload();
-      }
+    "Start again from the beginning. The world you have now is kept on Account & save.","Reset",()=>{
+      if(confirm("Start a new world? The one you have now is kept on Account & save."))worldNew();   // worlds.js
     },"danger");
 
   /* The build actually running, and a way to force the newest one. A player

@@ -223,13 +223,13 @@ async function boot(pg,he){
   const onDlg = async d => { dlg.push({ m: d.message(), v: d.defaultValue() }); await d.dismiss(); };
   pg.on('dialog', onDlg);
   await pg.evaluate(() => {
-    confirm('Really erase your world, robots and coins?');
+    confirm('Start a new world? The one you have now is kept on Account & save.');
     prompt('Pick a name to sign your challenges with.\n\nOther players will see this \u2014 don\'t use your real name, your school or anything private.', 'Robo Sam');
     confirm('Delete \u201cwalk(n)\u201d from your library?');
   });
   await pg.waitForTimeout(200);
   pg.off('dialog', onDlg);
-  ck('a confirm() dialog is Hebrew', dlg[0] && HEB.test(dlg[0].m) && !/erase/.test(dlg[0].m), dlg[0]);
+  ck('a confirm() dialog is Hebrew', dlg[0] && HEB.test(dlg[0].m) && !/Start a new/.test(dlg[0].m), dlg[0]);
   ck('a prompt() keeps its line breaks in Hebrew, and its default value as typed',
      dlg[1] && HEB.test(dlg[1].m) && /\n\n/.test(dlg[1].m) && dlg[1].v === 'Robo Sam', dlg[1]);
   ck('a name in quotes is carried into the Hebrew sentence',

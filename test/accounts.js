@@ -28,7 +28,9 @@ const ck = (n, ok, d) => { ok ? pass++ : fail++;
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 /* ---------------- a fake Supabase ---------------- */
-const S = { users: {}, cloud: {}, log: [], refresh: 'ok', n: 0 };
+const S = { users: {}, cloud: {}, at: {}, log: [], refresh: 'ok', saves: 'ok', n: 0 };
+/* another device wrote there: every copy has its moment (updated_at), which is what the game goes by */
+const elsewhere = (uid, data, at) => { S.cloud[uid] = data; S.at[uid] = new Date(at || Date.now()).toISOString().replace('Z', '+00:00'); };
 const session = u => ({ access_token: 'acc-' + (++S.n), refresh_token: 'ref-' + S.n, expires_in: 3600,
   token_type: 'bearer', user: { id: u.id, email: u.email } });
 async function fake(route) {
@@ -52,11 +54,13 @@ async function fake(route) {
     const u = Object.values(S.users)[0] || { id: 'uid-x', email: 'x' + HOST };
     return json(200, session(u));
   }
+  if (url.pathname === '/rest/v1/saves' && S.saves === 'offline') return route.abort();
   if (url.pathname === '/rest/v1/saves' && m === 'GET') {
     const uid = (url.searchParams.get('user_id') || '').replace(/^eq\./, '');
-    return json(200, S.cloud[uid] ? [{ data: S.cloud[uid] }] : []);
+    const row = { data: S.cloud[uid], updated_at: S.at[uid] }, want = (url.searchParams.get('select') || 'data').split(',');
+    return json(200, S.cloud[uid] ? [Object.fromEntries(want.map(k => [k, row[k]]))] : []);
   }
-  if (url.pathname === '/rest/v1/saves' && m === 'POST') { S.cloud[body.user_id] = body.data; return route.fulfill({ status: 201, body: '' }); }
+  if (url.pathname === '/rest/v1/saves' && m === 'POST') { elsewhere(body.user_id, body.data, body.updated_at); return route.fulfill({ status: 201, body: '' }); }
   return json(200, []);
 }
 const posts = uid => S.log.filter(r => r.path === '/rest/v1/saves' && r.m === 'POST' && (!uid || r.body.user_id === uid));
@@ -140,7 +144,7 @@ const splash = pg => pg.evaluate(() => ({ inputs: document.querySelectorAll('#sp
     !!me.stored && me.stored.refresh && me.nm.some(c => c[0] === 'codecraft_auth_v1' && c[1] === 'set'), me.nm);
 
   console.log('▶ staying signed in');
-  S.cloud[uid] = Object.assign({}, S.cloud[uid], { coins: 777, savedAt: Date.now() + 60000 });
+  elsewhere(uid, Object.assign({}, S.cloud[uid], { coins: 777, savedAt: Date.now() + 60000 }), Date.now() + 60000);
   await A.pg.reload(); await wait(1300);
   const s1 = await splash(A.pg);
   ck('the next launch asks for nothing and says who is signed in', s1.inputs === 0 && /Signed in as dani_7/.test(s1.text) && s1.play === 'Play', s1);
@@ -148,10 +152,11 @@ const splash = pg => pg.evaluate(() => ({ inputs: document.querySelectorAll('#sp
   ck('▶ Play opens the account\'s world, when the account\'s copy is the newer one',
     await A.pg.evaluate(() => coins) === 777, await A.pg.evaluate(() => coins));
 
-  S.cloud[uid] = Object.assign({}, S.cloud[uid], { coins: 1, savedAt: 1 });
+  S.saves = 'offline';
   await A.pg.evaluate(() => { coins = 4040; saveNow(); });
+  await A.pg.reload(); await wait(1300); S.saves = 'ok';
   const before = posts(uid).length;
-  await A.pg.reload(); await wait(1300); await play(A.pg); await wait(300);
+  await play(A.pg); await wait(300);
   const kept = await A.pg.evaluate(() => coins);
   ck('this device\'s copy is kept when it is newer than the account\'s (the app closed before it went up)', kept === 4040, kept);
   ck('and it is sent up', posts(uid).slice(before).some(r => r.body.data.coins === 4040), posts(uid).slice(before).map(r => r.body.data.coins));
@@ -184,10 +189,10 @@ const splash = pg => pg.evaluate(() => ({ inputs: document.querySelectorAll('#sp
 
   console.log('▶ logging in, inside the game');
   S.users['ruth' + HOST] = { id: 'uid-ruth', email: 'ruth' + HOST, pw: 'hunter22' };
-  S.cloud['uid-ruth'] = { v: 2, owner: 'uid-ruth', savedAt: Date.now() - 3600000, coins: 4321,
-    player: { xp: 0, level: 3, quests: [], projects: {}, projPrograms: {}, myChallenges: [], academy: {}, funcLib: [] } };
   const B = await open(b);
   await play(B.pg);
+  elsewhere('uid-ruth', Object.assign(await B.pg.evaluate(() => buildSave()), { owner: 'uid-ruth', seed: 4242, coins: 4321,
+    savedAt: Date.now() - 3600000 }), Date.now() - 3600000);
   await B.pg.evaluate(() => { coins = 25; saveNow(); });
   await accountPage(B.pg);
   const wrong = await form(B.pg, 'ruth', 'nope123', '#authLogin');

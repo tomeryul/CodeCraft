@@ -30,10 +30,14 @@ async function sbEnsureToken(){
 }
 
 /* Everything this device keeps. player.blocked, player.reported and the
-   whole world live inside the game save, so the two keys are the lot. */
+   whole world live inside the game save, so with the worlds kept beside it
+   (worlds.js) and the session these keys are the lot. Of the kept ones only
+   another account's stay: a brother who signs in here has not deleted his. */
 function accountWipeLocal(){
   saveOff=true;                       // stop autosave writing the game back
   try{localStorage.removeItem(SAVE_KEY);}catch(_){}
+  const uid=sbUser&&sbUser.uid;
+  keptWrite(keptAll().filter(e=>e.owner&&e.owner!==uid));
   try{localStorage.removeItem(SB_AUTH_KEY);}catch(_){}
   sbUser=null;
   // the native mirror is a copy of the same data, so deleting has to reach
