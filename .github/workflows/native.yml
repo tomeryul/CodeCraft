@@ -35,6 +35,15 @@ jobs:
           # the program a child writes has room in every level: it was lost once,
           # by a change that looked right on another phone (v288)
           node test/code-room.js
+          # the sound at a phone's own rate: v279 to v288 were silent on every
+          # iPhone and every suite was green
+          node test/sound.js
+      # and the game in Safari's engine, which an iPhone runs and Chromium is not
+      - name: In WebKit
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq webkit2gtk-driver xvfb dbus > /dev/null
+          node test/webkit.js
 
   android:
     name: Android APK

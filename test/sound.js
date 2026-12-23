@@ -6,6 +6,10 @@
    heard: never before a touch, never muted, never from the world's robot
    under a level, never a hint's quiet run, and again after a phone call.
 
+   At the rate of a PHONE. A machine without a speaker says 44,100, an iPhone
+   48,000, and what will not play at that rate throws there and nowhere else:
+   v279 to v288 were silent on every iPhone, with all of this green.
+
    Run: NODE_PATH=/opt/node22/lib/node_modules /opt/node22/bin/node test/sound.js */
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -18,11 +22,14 @@ let pass = 0, fail = 0;
 const ck = (n, ok, d) => { ok ? pass++ : fail++;
   console.log((ok ? '  ✅ ' : '  ❌ ') + n + (ok ? '' : ' — ' + JSON.stringify(d))); };
 const wait = ms => new Promise(r => setTimeout(r, ms));
+/* before the page: its AudioContext runs at this rate, as the device's would */
+const atRate = r => { const A = window.AudioContext; window.AudioContext = class extends A { constructor() { super({ sampleRate: r }); } }; };
 
 (async () => {
   const b = await chromium.launch(LAUNCH);
   const pg = await b.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'en-US' });
   const errs = []; pg.on('pageerror', e => errs.push(String(e)));
+  await pg.addInitScript(atRate, 48000);
   await pg.route(/supabase\.co/, r => r.abort());
   await pg.goto(APP); await wait(1200);
 
@@ -251,6 +258,48 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     mgRun(); await W8(1300); out.run = mgState && mgState.running; out.st = CC_MUSIC.state(); mgStop(); mgExit(false); navHome(); return out;
   });
   ck('two sixteenths of the level\'s tune are one step of the robot', Math.abs(time.two - 340) < .01 && time.mode === 'focus', time);
+
+  // ------------------------------------------------ the device
+  console.log('— on whatever it is played');
+  /* ▶ Play by a real tap, a few more taps, and what came out of the mixer */
+  const device = async (before, arg) => {
+    const p = await b.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'en-US' });
+    const bad = []; p.on('pageerror', e => bad.push(String(e).slice(0, 160)));
+    await p.addInitScript(before, arg); await p.route(/supabase\.co/, r => r.abort());
+    await p.goto(APP); await wait(900); await p.evaluate(() => ageSet(true));
+    await p.tap('#playBtn'); await wait(900);
+    const st = await p.evaluate(async () => {
+      let peak = 0;
+      if (actx) { const an = actx.createAnalyser(), d = new Float32Array(an.fftSize); CC_SOUND.ear().out.connect(an);
+        for (let i = 0; i < 50; i++) { an.getFloatTimeDomainData(d); for (const v of d) peak = Math.max(peak, Math.abs(v)); await new Promise(r => setTimeout(r, 40)); } }
+      return { rate: actx && actx.sampleRate, peak: +peak.toFixed(3) };
+    });
+    for (let i = 0; i < 6; i++) { await p.tap('#palette .pblk'); await wait(350); }
+    Object.assign(st, await p.evaluate(() => ({ music: CC_MUSIC.state().playing && CC_MUSIC.state().scheduled > 0, taps: CC_SOUND.log.length,
+      blocks: mgRobot.program.length, card: CC_ERR.isOpen(), noted: CC_ERR.list.filter(e => e.kind === 'note').length })), { bad });
+    await p.close(); return st;
+  };
+  for (const [rate, who] of [[48000, 'an iPhone'], [44100, 'an older one'], [24000, 'a headset with a microphone'], [16000, 'an old headset'], [96000, 'a good sound card']]) {
+    const d = await device(atRate, rate);
+    ck(`at ${rate} (${who}) the tune plays and nothing throws`, d.rate === rate && d.music && d.peak > .02 && d.taps && !d.noted && !d.bad.length && !d.card, d);
+  }
+  /* the same echo at every rate: how loud what comes back is, a twentieth of a
+     second after a click and a fifth */
+  const echo = await pg.evaluate(async () => {
+    const out = [];
+    for (const fs of [44100, 48000, 24000, 96000]) {
+      const a = new OfflineAudioContext(2, fs * .6, fs), R = CC_SOUND.room(a), s = a.createBufferSource(), c = a.createBuffer(1, Math.round(fs * .004), fs);
+      c.getChannelData(0).forEach((v, i, d) => d[i] = Math.sin(2 * Math.PI * 1000 * i / fs)); s.buffer = c; s.connect(R.wet); s.start();
+      const d = (await a.startRendering()).getChannelData(0), db = (x, y) => { let e = 0, n = 0; for (let i = Math.round(x * fs); i < y * fs; i++) { e += d[i] * d[i]; n++; } return 10 * Math.log10(e / n + 1e-12); };
+      out.push([fs, +db(.05, .1).toFixed(1), +db(.2, .3).toFixed(1)]);
+    }
+    return out;
+  });
+  ck('and the room it plays in is the same one', echo.every(e => e[1] > -80 && Math.abs(e[1] - echo[0][1]) < 1.5 && Math.abs(e[2] - echo[0][2]) < 1.5), echo);
+  const dry = await device(() => Object.defineProperty(ConvolverNode.prototype, 'buffer', { set() { throw new DOMException('no', 'NotSupportedError'); } }));
+  ck('a device that will not do the echo plays without it', dry.music && dry.peak > .02 && dry.noted && !dry.bad.length && !dry.card, dry);
+  const deaf = await device(() => { BaseAudioContext.prototype.createWaveShaper = () => { throw new DOMException('no', 'NotSupportedError'); }; });
+  ck('one that will not do the mixer has a silent game, not a stuck one', !deaf.music && deaf.blocks === 6 && !deaf.bad.length && !deaf.card, deaf);
 
   ck('no uncaught exceptions', !errs.length, errs.slice(0, 3));
   console.log(`\n${pass} passed, ${fail} failed`);

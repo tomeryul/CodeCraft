@@ -322,20 +322,29 @@ function note(i,m){
    has its own pair, which steps back when something is said (`duck`).
    music.js asks for one of these too, on a context of its own, to write
    the tune down without a speaker. */
-let hall=null;
+const halls=new Map();
 function hallBuf(a){
-  if(hall)return hall;
-  const n=Math.round(SR*1.15), r=seeded(77);
-  hall=a.createBuffer(2,n,SR);
+  /* AT THE CONTEXT'S OWN RATE. Anything else that is played may be at any
+     rate, but a convolver refuses a buffer that is not at its context's, and
+     an iPhone runs at 48,000 where the machine the suites run on says 44,100:
+     from v279 to v288 that one line threw on every iPhone, on every touch, and
+     took the whole mixer with it. It is made once at SR, so it is the same room
+     everywhere, and stretched to the rate that is asked for. */
+  const fs=a.sampleRate, n=Math.round(SR*1.15), r=seeded(77);
+  if(halls.has(fs))return halls.get(fs);
+  const m=Math.round(fs*1.15), hall=a.createBuffer(2,m,fs), d=new Float32Array(n+1);
   for(let c=0;c<2;c++){
-    const d=hall.getChannelData(c);let lp=0;
+    let lp=0;d.fill(0);
     for(let i=0;i<n;i++){
       const t=i/SR, k=.55*Math.exp(-t*3.2)+.06;       // the tail gets darker as it goes
       lp+=((r()*2-1)-lp)*k;
       d[i]=t<.011?0:lp*Math.exp(-t*5.6)*Math.min(1,(t-.011)/.006);
     }
     for(const [t,g] of [[.013,.5],[.021,.38],[.034,.3],[.047,.2]])d[Math.round((t+c*.0023)*SR)]+=g;
+    const h=hall.getChannelData(c);
+    for(let i=0;i<m;i++){const x=Math.min(n-1,i*SR/fs),j=Math.floor(x);h[i]=d[j]+(d[j+1]-d[j])*(x-j);}
   }
+  halls.set(fs,hall);
   return hall;
 }
 function room(a){
@@ -345,8 +354,11 @@ function room(a){
   const out=G(1), half=G(.5), soft=a.createWaveShaper(), cu=new Float32Array(2001);
   for(let i=0;i<=2000;i++){const x=(i-1000)/500,v=Math.abs(x);cu[i]=v<=.8?x:Math.sign(x)*(.8+.19*Math.tanh((v-.8)/.19));}
   soft.curve=cu;out.connect(half);half.connect(soft);soft.connect(a.destination);
-  const hallIn=G(1), cv=a.createConvolver(), hallOut=G(.42);
-  cv.buffer=hallBuf(a);hallIn.connect(cv);cv.connect(hallOut);hallOut.connect(out);
+  /* the echo is a nicety: without it the game sounds dry, never silent */
+  const hallIn=G(1);
+  try{const cv=a.createConvolver(), hallOut=G(.42);
+    cv.buffer=hallBuf(a);hallIn.connect(cv);cv.connect(hallOut);hallOut.connect(out);
+  }catch(e){CC_ERR.note(e);}
   const dry=G(1), wet=G(1);dry.connect(out);wet.connect(out);wet.connect(hallIn);
   /* the tune: `tune` is its volume, `step` how far back it stands, and its
      share of the room has the same two */
@@ -416,12 +428,21 @@ function duck(R,t,secs){
    243727 and 276687). So the context is put to sleep whenever the game is
    not in front and woken when it returns, and any touch wakes one that is
    not running. Asleep it costs no battery either. */
-let touched=-1e9;
+let touched=-1e9, deaf=false;
+/* The context and its mixer, or null. A device that refuses the mixer gets a
+   game without sound: everything asks for `actx` first, and what cannot be
+   heard is no reason to stop playing. (The tune asks on every touch, so a
+   fault here was the "got stuck" card within seconds.) */
 function audio(){
+  if(deaf)return null;
   try{
     if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();
+    ear();
     return actx;
-  }catch(_){return null;}
+  }catch(e){
+    if(actx){deaf=true;try{actx.close();}catch(_){}actx=null;}
+    CC_ERR.note(e);return null;
+  }
 }
 function wake(){
   if(!actx||actx.state==="running"||actx.state==="closed"||document.hidden)return;

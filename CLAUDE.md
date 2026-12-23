@@ -37,6 +37,11 @@ is the only backend and the only external domain.
   ＋), or VoiceOver reads it as just "button". The Hebrew layer translates
   `aria-label` too, so each label also needs its entry in `HE`.
   `test/a11y.js` walks the real accessibility tree in both languages.
+- **An iPhone is not Chromium.** `test/webkit.js` opens the game in Safari's own
+  engine (WebKitGTK) and fails on anything that throws there. It is not in the
+  container from the start: `apt-get update && apt-get install -y
+  webkit2gtk-driver xvfb dbus` (a minute); without it the suite says NOT RUN.
+  Run it for anything about sound, canvas or a browser API.
 - Run the suites before shipping:
   `NODE_PATH=/opt/node22/lib/node_modules node test/<name>.js`
 
@@ -1527,6 +1532,15 @@ robot has a voice (`voice:1`, higher or lower by `kind`): hello, a full bag, no
 battery, done. News from the world goes through `worldNews(t,big,ttl,snd)`, so
 its sound waits for the calm moment with its words. Waves near water, birds by
 day and crickets at night belong to the Music switch, not to Sound's.
+
+**An iPhone's context runs at 48,000, a machine without a speaker at 44,100**
+(v289). The echo's buffer was made at 44,100, a convolver takes one at its
+context's own rate and nothing else, and the mixer is built on the first touch:
+from v279 to v288 every iPhone had no sound at all, and the "got stuck" card as
+soon as the music was on, with every suite green. `hallBuf` asks for
+`a.sampleRate`. A nicety that will not go (the echo) is left out, a device that
+refuses the mixer has a silent game (`audio()`, `deaf`), and neither throws.
+`test/sound.js` and `test/music.js` run at 48,000 and try five rates.
 
 **An iPhone takes the sound away and does not always give it back** — a call,
 Siri, the lock button. The context's state is then "interrupted", or
