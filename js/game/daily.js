@@ -62,6 +62,7 @@ const DAY_ACT={collect:{t:"collect"},chop:{t:"chop"},build:{t:"build",opt:"sapli
 function dayProg(p,act){
   return p.map(b=>
     b==="m"?{t:"move"}:b==="l"?{t:"turnL"}:b==="r"?{t:"turnR"}:b==="a"?Object.assign({},DAY_ACT[act]):
+    b==="p"?{t:"pickUp"}:b==="d"?{t:"drop"}:      // a new island's bridges (isles.js)
     b.ask?{t:"if",cond:b.ask,body:dayProg(b.b,act),els:dayProg(b.els||[],act)}:
     b.ever?{t:"forever",body:dayProg(b.b,act)}:
     {t:"repeat",n:b.n,body:dayProg(b.b,act)});

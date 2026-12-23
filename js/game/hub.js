@@ -421,6 +421,7 @@ function hubPage(key,pointSel,restore){
      other render — a delete, a sign-in — builds them all, and the page on
      screen filters them (the renderProjects wrapper below) */
   window.projWant=p.bands.slice();
+  if(key==="puzzles"&&!restore&&has("isleFresh"))isleFresh();   // which island's road it opens on (isles.js)
   $("projects").dataset.page=key;
   try{ renderProjects(); }finally{ window.projWant=null; }
   hubFilter(key);

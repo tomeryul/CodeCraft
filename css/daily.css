@@ -43,6 +43,7 @@
 #questList .nt-why{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:0 12px 12px 62px;
   font-size:var(--fs-sm);color:#ffcfbf;line-height:1.4;}
 :root[lang="he"] #questList .nt-why{padding:0 62px 12px 12px;}
+#questList .nt-why.ok{color:#8ff0a0;}
 /* a way to the program, not the report's commit: the secondary button
    (it was a second gold one, beside Collect it all) */
 #questList .nt-fix{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:var(--r-ctl);

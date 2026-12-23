@@ -406,9 +406,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   });
   ck('🏭 the Factory hands over a Sabli, with the Forge’s bigger bag', end.gift, end);
   ck('the Town Hall asks for four robots — the gift makes four', end.hallWaitsFor4, end);
-  ck('six buildings, no site left, and nothing more to ask', end.n === 6 && end.step === null && end.sites === 0 &&
+  ck('six buildings stand, and what the site asks for next is the harbour (isles.js)', end.n === 6 && end.step && end.step.title === 'Build the Harbour' && end.sites === 1 &&
     end.objs === 'camp,charger,factory,forge,hall,sawmill' && end.meta === '6/6', end);
-  ck('the bar steps aside once the village is done', end.bar === 'none', end);
   ck('the page says the village is complete', /village is complete/.test(end.page), end.page.slice(0, 120));
 
   console.log('▶ a save keeps it, and a save cannot lie about it');
@@ -442,7 +441,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ck('a save and a load keep all six buildings', sv.n === 6 && sv.objs === 6, sv);
   ck('a building missing from the map is put back', sv.back === 6, sv);
   ck('a save claiming 99 buildings is read as six, with no junk in the bag or on the map',
-    sv.badN === 6 && sv.badGot === '{}' && !sv.junk && sv.strayStie === 0, sv);
+    sv.badN === 6 && sv.badGot === '{}' && !sv.junk && sv.strayStie === 1, sv);       // the one site is the harbour's
   ck('a save half way through loads half way: three buildings, one site, the Forge, its wood', sv.half === '3+1 forge 7', sv);
 
   console.log('▶ the world draws it');

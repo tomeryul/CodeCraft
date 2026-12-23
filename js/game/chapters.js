@@ -397,7 +397,8 @@ const PUZZLE_PACKS=[
           routines:{A:SWAP,B:[]}}},
    ]},
 ];
-function puzzlePack(id){return PUZZLE_PACKS.find(p=>p.id===id)||null;}
+/* a chapter by its name, or an island the boat found (isles.js) */
+function puzzlePack(id){return PUZZLE_PACKS.find(p=>p.id===id)||(typeof islePackOf==="function"?islePackOf(id):null);}
 function puzzleDone(p){return !!(player.projects&&player.projects["pack_"+p.id]);}
 /* The chapters' page is the 🗺️ Island Path (island.js): one road of stops,
    a region per chapter. It replaced the seven chapter cards (v254). */

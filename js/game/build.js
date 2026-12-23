@@ -55,10 +55,10 @@ const RES_EM={wood:"🪵",stone:"🪨",iron:"⛓️",crystal:"💎",water:"💧"
 
 // resource pool = the Bank (stash) + the selected robot's bag
 function resPool(){ const p=Object.assign({},stash); const r=R&&R(); if(r&&r.inv)for(const k in r.inv)p[k]=(p[k]||0)+(r.inv[k]||0); return p; }
-function decorAfford(d){ const p=resPool(); for(const k in d.cost)if((p[k]||0)<d.cost[k])return false; return true; }
-function decorPay(d){ const r=R(); for(const k in d.cost){ let need=d.cost[k]; const fromBank=Math.min(need,stash[k]||0); stash[k]=(stash[k]||0)-fromBank; need-=fromBank; if(need>0&&r&&r.inv)r.inv[k]=(r.inv[k]||0)-need; } }
-function decorRefund(o){ const d=DECOR_BY[o.deco]; if(d)for(const k in d.cost)stash[k]=(stash[k]||0)+d.cost[k]; }
-function costStr(d){ return Object.keys(d.cost).map(k=>(RES_EM[k]||k)+d.cost[k]).join(" "); }
+function decorAfford(d){ if(d.gift)return isleGiftCan(d.gift); const p=resPool(); for(const k in d.cost)if((p[k]||0)<d.cost[k])return false; return true; }
+function decorPay(d){ if(d.gift){isleGiftPay(d.gift);return;} const r=R(); for(const k in d.cost){ let need=d.cost[k]; const fromBank=Math.min(need,stash[k]||0); stash[k]=(stash[k]||0)-fromBank; need-=fromBank; if(need>0&&r&&r.inv)r.inv[k]=(r.inv[k]||0)-need; } }
+function decorRefund(o){ const d=DECOR_BY[o.deco]; if(d&&d.gift){isleGiftBack(d.gift);return;} if(d)for(const k in d.cost)stash[k]=(stash[k]||0)+d.cost[k]; }
+function costStr(d){ if(d.gift)return isleGiftCost(d.gift); return Object.keys(d.cost).map(k=>(RES_EM[k]||k)+d.cost[k]).join(" "); }
 
 function toggleBuild(on){
   buildMode = on===undefined ? !buildMode : !!on;
@@ -66,9 +66,11 @@ function toggleBuild(on){
   const bb=$("buildBar"); if(bb)bb.classList.toggle("on",buildMode);
   const btn=$("buildBtn"); if(btn){btn.classList.toggle("on",buildMode);btn.textContent=buildMode?"✓ Done":"🔨 Build";}
   if(buildMode){follow=false;toast("🔨 Build mode — tap a tile to place, tap a piece to remove it.");}
+  else if(HELD.length)heldSoon(2600);                // what waited while a piece was in the hand; first a look at it
   renderBuildBar();
 }
 function decorIconHTML(d){
+  if(d.gift)return '<span class="be">'+isleGiftHTML(d.gift)+'</span>';
   if(window.CC_DECOR){
     const url=CC_DECOR.icon(d.id);
     if(url)return '<img class="be-img" src="'+url+'" alt="'+d.name+'">';
@@ -80,11 +82,11 @@ function renderBuildBar(){
   if(!buildMode){bar.innerHTML="";return;}
   const p=resPool();
   let html='<div class="bb-res">'+Object.keys(RES_EM).map(k=>'<span>'+RES_EM[k]+" "+(p[k]||0)+'</span>').join("")+'</div>';
-  html+='<div class="bb-cats">'+DECOR_CATS.map(c=>
+  html+='<div class="bb-cats">'+DECOR_CATS.filter(c=>!c.show||c.show()).map(c=>
     '<button class="bb-cat'+(c.id===buildCat?" sel":"")+'" data-c="'+c.id+'">'+c.name+'</button>').join("")+'</div>';
   html+='<div class="bb-items">';
   for(const d of DECOR){
-    if(d.cat!==buildCat)continue;
+    if(d.cat!==buildCat||(d.gift&&!isleGiftMine(d.gift)))continue;
     const ok=decorAfford(d);
     html+='<button class="bb-item'+(d.id===buildSel?" sel":"")+(ok?"":" poor")+'" data-d="'+d.id+'">'+
       decorIconHTML(d)+'<span class="bn">'+d.name+'</span><span class="bc">'+costStr(d)+'</span></button>';
@@ -99,7 +101,7 @@ function renderBuildBar(){
   if(row){ row.scrollLeft=keep; if(typeof edgeFade==="function")edgeFade(row,"x"); }
   bar.querySelectorAll(".bb-cat").forEach(b=>b.addEventListener("click",()=>{
     buildCat=b.dataset.c;
-    const first=DECOR.find(d=>d.cat===buildCat);
+    const first=DECOR.find(d=>d.cat===buildCat&&(!d.gift||isleGiftMine(d.gift)));
     if(first&&(!DECOR_BY[buildSel]||DECOR_BY[buildSel].cat!==buildCat))buildSel=first.id;
     renderBuildBar();sfx("tap");
   }));
@@ -108,14 +110,17 @@ function renderBuildBar(){
 // place / remove a decor piece at a tapped tile (called from handleTap in build mode)
 function buildTap(tx,ty){
   const k=key(tx,ty), o=objects.get(k);
-  if(o&&o.type==="decor"){ decorRefund(o);objects.delete(k);burst(tx,ty,"sparkle");toast("↩️ Removed — resources refunded to the bank");sfx("gone");saveSoon();updateHud();renderBuildBar();return; }
+  if(o&&o.type==="decor"){ decorRefund(o);objects.delete(k);burst(tx,ty,"sparkle");toast(DECOR_BY[o.deco]&&DECOR_BY[o.deco].gift?"🎁 Back on the shelf. Put it up again any time.":"↩️ Removed — resources refunded to the bank");sfx("gone");saveSoon();updateHud();renderBuildBar();return; }
   if(o){ toast("🚫 That tile is taken — pick an empty spot.");return; }
   if(terrain[k]===T_WATER){ toast("🌊 Can't build on water.");return; }
   if(robots.some(r=>Math.round(r.rx)===tx&&Math.round(r.ry)===ty)){ toast("🤖 A robot is standing there.");return; }
   const d=DECOR_BY[buildSel]||DECOR[0];
-  if(!decorAfford(d)){ toast("😕 Need "+costStr(d)+" — send robots to gather & bank more!");sfx("no");return; }
+  if(!decorAfford(d)){ toast("😕 Need "+costStr(d)+(d.gift?" for one more.":" — send robots to gather & bank more!"));sfx("no");return; }
   decorPay(d);
   objects.set(k,{type:"decor",deco:d.id,em:d.em});
-  burst(tx,ty,"leaf");sfx("brick");saveSoon();updateHud();renderBuildBar();
+  burst(tx,ty,d.gift?"sparkle":"leaf");sfx(d.gift?"build":"brick");saveSoon();updateHud();renderBuildBar();
+  /* the last souvenir on the shelf is up: Build closes, or the next tap on
+     the grass would buy another one for coins */
+  if(d.gift&&!isleGiftFree(d.gift)){ toggleBuild(false); toast("🎁 It stands in your world now!"); }
 }
 if($("buildBtn"))$("buildBtn").addEventListener("click",()=>toggleBuild());

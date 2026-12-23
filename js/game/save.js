@@ -303,6 +303,7 @@ function applySave(d){
   player=savePlayer(d.player);
   savePart("stars",()=>{if(typeof starsClean==="function")player.stars=starsClean(player.stars);},()=>{player.stars={};});   // ⭐ stars.js
   savePart("daily",()=>{if(typeof dayClean==="function")player.daily=dayClean(player.daily);},()=>{player.daily={};});       // 🧩 daily.js
+  savePart("isles",()=>{if(typeof islesClean==="function")player.isles=islesClean(player.isles);},()=>{player.isles=null;});  // ⛵ isles.js
   /* pieces the player painted. A save can come from a file somebody else
      wrote, and these are both drawn and named on screen, so they are
      re-encoded from the allowed alphabet rather than trusted. */

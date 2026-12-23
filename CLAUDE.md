@@ -787,6 +787,59 @@ village; when a building opens a mode, the bar says "try it" once
 (`powerTryStep`). The building's card says what it opens: the mode, the
 next region and the night's new hours (`powerGiftHTML`).
 
+## ⛵ After the village: the boat and the new islands
+
+Since v284 (`js/game/isles.js`, `js/game/islegen.js`, `css/isles.css`,
+`test/isles.js`). Measured with a child played by a script for thirty days:
+the village was complete on day 6 or 7 and the Island Path walked by day 12 to
+17, and after that nothing asked for anything. The two halves of the game go on
+feeding each other now, without an end. The robots build the **harbour** on the
+shore (it goes up the moment it is full, like the Camp), then load the
+**boat**. A full boat sails at the first 4 a.m. and by the morning it has found
+an **island**, one of two the player chose between; its six stops are a road of
+their own; at the end stands a **souvenir** for the player's world (🔨 Build:
+the first is free, one more is 500, taken off the map it goes back on the
+shelf).
+
+To the rest of the game each part is something it already knew: the harbour and
+the boat are stages of the village's one site (`vilAt`, `villageCur()`; the
+Walk To target is the same 🏗️, `village.n` stays 6 so an older version reads the
+save), and an island is a pack, `isle<k>`, with its stars, programs and reward
+where every chapter's are (`islePacks`).
+
+**It waits and never hurries.** With two found islands unfinished
+(`ISLE_OPEN`) the boat stays in the harbour, full, and says why. No countdown,
+no list of what was missed, and nothing ever goes away.
+
+**`islegen.js` is FROZEN from the day it ships**, like `daygen.js`, whose tools
+it borrows (`CC_DAYGEN.kit`): the save holds only an island's land and how many
+times it was met, and the board is made again from those. A new maker gets a
+number (`g`) and only new islands use it; a land or a maker this version does
+not know keeps its place in the list, so the others keep their numbers.
+`test/isles.js` pins it and plays 540 of its boards: every answer wins, every
+program with a bug in it loses.
+
+**Prices climb** (`robotPrice`, `bagPrice`, shop.js). By day 6 there were 20,000
+coins and nothing to spend them on. The first four robots cost what the list
+says, each after that 1.4 times the last; a robot's own bags 1.5 times. A price
+is asked for, never written down twice.
+
+**🔨 Build is quiet**: what the world has to say waits until it closes and a
+little after (`heldSoon`, fx.js).
+
+### 🎒 A bag nobody there wants
+
+`js/game/fullbag.js`, `test/fullbag.js`. Once the Sawmill has its wood, the
+robot that brings wood stands there with a full bag. Pointed at the stone it
+brought none, for good: the bag was still full of wood. The card said 0/20 and
+nothing said why; the scripted child who played six minutes a day stood there
+from day 3 to day 30. Now the robot says it over its head, and the bar, the
+build card, the strip over its program (`#fsGoal`) and the night's report each
+have the same button, **Sell the rest**: it writes 🚶 Walk To 🏪 and ⤵️ Drop after
+the ⤵️ Drop at the site, in place, and one undo takes them out. A program that
+empties the bag anywhere (`fbEmpties`) is told nothing, and a night pays such a
+robot for the rest instead of stopping it at the full site (`nightRun`).
+
 ## 🚶 Walk To on a board
 
 A challenge board can hand out the world's 🚶 Walk To (`goNear`): it

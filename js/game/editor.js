@@ -136,8 +136,7 @@ function moveBlock(dragUid,mode,anchorUid,which){
 // snapshot the WHOLE set — main plus every routine — or an undo taken after a
 // routine edit would silently throw that edit away
 function progSnapshot(r){return JSON.stringify({main:r.program,routines:robotRoutines(r)});}
-function pushUndo(){
-  const r=R();
+function pushUndo(r=R()){
   if(!r.hist)r.hist=[];
   r.hist.push(progSnapshot(r));
   if(r.hist.length>50)r.hist.shift();

@@ -8,7 +8,7 @@ function solidObj(o){
   // and robots strolled through your house. Structure and bulky props block now;
   // ground you stand on (path/floor/rug), doorways and flat trinkets do not.
   if(o.type==="decor")return !!(DECOR_BY[o.deco]&&DECOR_BY[o.deco].solid);
-  return o.type==="rock"||o.type==="iron"||o.type==="crystal"||o.type==="home"||o.type==="market"||o.type==="chest"||o.type==="gift"||o.type==="proj"||o.type==="site"||o.type==="vill"||(o.type==="tree"&&o.stage>=1);
+  return o.type==="rock"||o.type==="iron"||o.type==="crystal"||o.type==="home"||o.type==="market"||o.type==="chest"||o.type==="gift"||o.type==="proj"||o.type==="site"||o.type==="vill"||o.type==="boat"||(o.type==="tree"&&o.stage>=1);
 }
 /* r is optional: without it, the rule for a robot on two feet. Tipi
    floats, so water is ground to it; Zoom is always in the air, so only the

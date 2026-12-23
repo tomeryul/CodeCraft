@@ -216,14 +216,20 @@ function nightRun(away,from,done){
       for(const kk in s.site)out.site[kk]=s.site[kk];
       for(const kk in s.bank)out.bank[kk]=s.bank[kk];
       if(!x.stop&&k>0){
-        /* a site robot works until the site stops taking what it brings */
-        let until=work;
-        for(const kk in s.site)if(fullAt[kk]!=null&&fullAt[kk]<until)until=fullAt[kk];
+        /* a site robot works until the site stops taking what it brings. One
+           that takes the rest to the market (or a chest) goes on all night:
+           what the site has no use for is sold (fullbag.js). */
+        const on=fbEmpties(x.r);
+        let until=work, rest=0;
+        if(!on)for(const kk in s.site)if(fullAt[kk]!=null&&fullAt[kk]<until)until=fullAt[kk];
         const kr=Math.max(0,(until-ms)/ms);
         for(const kk in s.got)add(out.got,kk,Math.round(s.got[kk]*kr));
-        for(const kk in s.site)add(out.site,kk,Math.round(s.site[kk]*kr));
+        for(const kk in s.site){
+          const all=Math.round(s.site[kk]*kr), to=on&&fullAt[kk]!=null?Math.max(0,Math.min(1,(fullAt[kk]-ms)/(until-ms||1))):1;
+          add(out.site,kk,Math.round(all*to)); rest+=(all-Math.round(all*to))*priceOf(kk);
+        }
         for(const kk in s.bank){const n=Math.round(s.bank[kk]*kr);add(out.bank,kk,n);stash[kk]=(stash[kk]||0)+n;}
-        const c=Math.round(s.sold*kr); out.sold+=c; coinsX+=c;
+        const c=Math.round(s.sold*kr+rest*(1+skills.trade.lvl*.02)); out.sold+=c; coinsX+=c;
         if(until<work&&Object.keys(s.site).length)x.stop={t:until,why:"site"};
         xpX+=s.sold*kr/2+Object.values(s.got).reduce((a,b)=>a+b,0)*kr*2;
       }
@@ -296,12 +302,12 @@ function nightCheck0(away,from){
   if(!crew.length&&!due&&!went)return false;
   nightOn=true;
   nightRun(away,from,R=>{
-    nightOn=false;
     /* the buildings whose night has passed go up now (village.js), and
-       any that already went up since the game opened */
-    if(typeof villageWake==="function")villageWake();
+       any that already went up since the game opened. The night is still on
+       while they do: it is what puts their cards behind the report. */
+    try{ if(typeof villageWake==="function")villageWake(); }finally{ nightOn=false; }
     if(typeof villageNightBuilt!=="undefined")R.built=villageNightBuilt.splice(0);
-    if(R.ready&&R.built.includes(R.ready))R.ready=null;
+    if(R.ready&&R.built.some(id=>id===R.ready||(R.ready==="boat"&&id.indexOf("isle:")===0)))R.ready=null;
     const flush=()=>{ if(typeof villageCeleFlush==="function")villageCeleFlush(); };
     if(!R.bots.length&&!R.built.length){ flush(); return; }
     const n=nightState(); n.r=R; n.seen=0;
@@ -329,11 +335,16 @@ document.addEventListener("visibilitychange",()=>{
 /* ---------------- the report ----------------
    On the Today sheet (#quests, power.js), at the top, until it has been
    collected. Each word its own element: Hebrew matches whole text nodes. */
-const NIGHT_TO={site:"→ build site",market:"→ market",bank:"→ bank",bag:"kept in its bag"};
+const NIGHT_TO={site:"→ build site",boat:"→ the boat",market:"→ market",bank:"→ bank",bag:"kept in its bag"};
 const NIGHT_WHY={
   ended:"Its program came to an end. ♾️ Forever keeps it going all night.",
   site:"The build site already had all of what it brought, so its bag stayed full.",
   full:"The build site has everything it needs. Its job is done: give it a new one.",
+  fullSell:"The build site has everything it needs. It can sell the rest.",   // with the button that does it (fullbag.js)
+  /* ⛵ the same two when the site is the harbour's boat (isles.js) */
+  siteBoat:"The boat already had all of what it brought, so its bag stayed full.",
+  fullBoat:"The boat is full. Its job is done: give it a new one.",
+  fullSellBoat:"The boat is full. It can sell the rest.",
   bag:"Its bag was full, and its program never emptied it.",
   tired:"Its 🔋 battery ran out.",
   stuck:"It kept trying the same thing, and nothing happened."
@@ -369,6 +380,7 @@ function nightReport(el){
   const w=nightEl("div","nt-rep");
   /* the buildings that went up: the news of the morning, so first */
   for(const id of R.built||[]){
+    const found=typeof isleNight==="function"&&isleNight(id,nightEl); if(found){w.appendChild(found);continue;}
     const s=typeof VILLAGE_BY!=="undefined"&&VILLAGE_BY[id]; if(!s)continue;
     const c=nightEl("div","nt-built");
     c.appendChild(nightEl("span","nt-bem",s.em));
@@ -393,6 +405,13 @@ function nightReport(el){
     c.appendChild(m);
     w.appendChild(c);
   }
+  /* the boat filled in the night, and has not sailed yet */
+  if(R.ready==="boat"&&typeof villageReady==="function"&&villageReady()){
+    const c=nightEl("div","nt-built nt-soon"), q=isleSail(), m=nightEl("div","nt-mid"), t=nightEl("div","nt-nm");
+    c.appendChild(nightEl("span","nt-bem",q.em));
+    t.appendChild(nightEl("span",null,q.t)); m.appendChild(t); m.appendChild(nightEl("div","nt-job",q.s));
+    c.appendChild(m); w.appendChild(c);
+  }
   /* what came in, all robots together */
   const tot=nightEl("div","nt-tot");
   const cell=(em,v,lab)=>{
@@ -416,7 +435,8 @@ function nightReport(el){
       mid.appendChild(nightEl("div","nt-nm",b.name));
       const job=nightEl("div","nt-job");
       if(b.res){ job.appendChild(nightEl("span",null,RES[b.res]?RES[b.res].em:"")); }
-      job.appendChild(nightEl("span",null,b.to?NIGHT_TO[b.to]:"Nothing to carry"));
+      const sea=R.site==="boat";
+      job.appendChild(nightEl("span",null,b.to?NIGHT_TO[sea&&b.to==="site"?"boat":b.to]:"Nothing to carry"));
       mid.appendChild(job);
       row.appendChild(mid);
       const end=nightEl("div","nt-end");
@@ -432,11 +452,16 @@ function nightReport(el){
       row.appendChild(end);
       list.appendChild(row);
       if(b.stop){
-        const why=nightEl("div","nt-why");
-        why.appendChild(nightEl("span",null,NIGHT_WHY[b.stop.why]||NIGHT_WHY.stuck));
+        const why=nightEl("div","nt-why"), sell=fbNight(b), at=b.stop.why+(sell&&b.stop.why==="full"?"Sell":"");
+        why.appendChild(nightEl("span",null,(sea&&NIGHT_WHY[at+"Boat"])||NIGHT_WHY[at]||NIGHT_WHY.stuck));
         const fix=nightEl("button","nt-fix"); fix.type="button";
-        fix.appendChild(nightEl("span",null,"🔧")); fix.appendChild(nightEl("span",null,b.stop.why==="full"?"Give it a new job":"Fix the program"));
-        fix.addEventListener("click",()=>nightFix(b));
+        fix.appendChild(nightEl("span",null,sell?"🏪":"🔧")); fix.appendChild(nightEl("span",null,sell?"Sell the rest":b.stop.why==="full"?"Give it a new job":"Fix the program"));
+        /* 🎒 the bag stayed full: the two blocks go in from here (fullbag.js) */
+        fix.addEventListener("click",()=>{
+          if(!sell){nightFix(b);return;}
+          fbFix([sell]); why.innerHTML=""; why.classList.add("ok"); why.setAttribute("role","status");
+          why.appendChild(nightEl("span",null,"From now on it sells the rest."));
+        });
         why.appendChild(fix);
         list.appendChild(why);
       }

@@ -396,8 +396,35 @@ const LAND={
   machine:{g:["#8fb7b4","#84acaa"],edge:"#547c80",put:[["vcharger",36],["iron",30],["vfactory",48],["iron",24],["pine",34],["numblocks",28]]},
   errands:{g:["#a5d95c","#9acf51"],edge:"#5f9c34",put:[["home",42],["treeB",38],["flower",20],["market",40],["treeA",38],["log",24]]},
   bugs   :{g:["#a9d27a","#9dc86e"],edge:"#659a48",put:[["treeP",42],["flower",22],["treeP",36],["bunny",22],["treeP",46],["flower",18]]},
-  algo   :{g:["#b9b4ec","#aca6e2"],edge:"#7a72bd",put:[["crystal",34],["peak",56],["pine",38],["crystal",26],["peak",44],["crystal",30]]}
+  algo   :{g:["#b9b4ec","#aca6e2"],edge:"#7a72bd",put:[["crystal",34],["peak",56],["pine",38],["crystal",26],["peak",44],["crystal",30]]},
+  /* the islands the boat finds (isles.js): the ground, and what grows there.
+     A name with a : is a tile of the boards, drawn by puzzle-tiles.js */
+  "isle-gem"   :{g:["#8fd0c4","#84c5ba"],edge:"#3f8a84",put:[["crystal",36],["stone",26],["crystal",26],["pine",36],["crystal",40],["stone",20]]},
+  "isle-keys"  :{g:["#7cc46a","#71b960"],edge:"#3f8242",put:[["door:1",30],["pine",38],["key:1",26],["treeA",38],["door:2",30],["key:2",26],["stone",22]]},
+  "isle-wind"  :{g:["#b5e08a","#aad67e"],edge:"#6fa64a",put:[["arrow:1",30],["palm",42],["arrow:0",30],["treeP",38],["arrow:3",30],["flower",20],["palm",36]]},
+  "isle-forest":{g:["#5fb458","#55a94f"],edge:"#2f7440",put:[["pine",46],["treeA",40],["log",24],["pine",38],["treeB",42],["pine",50],["squirrel",20]]},
+  "isle-portal":{g:["#a99be6","#9d8fdc"],edge:"#6657b0",put:[["portal:3",32],["crystal",26],["peak",44],["portal:4",32],["treeP",36],["stone",22]]},
+  "isle-bridge":{g:["#a4d86c","#99cd61"],edge:"#5c9a3a",put:[["pit",32],["treeB",38],["log",24],["pit",32],["duck",22],["pit",28],["treeA",36]]},
+  "isle-fog"   :{g:["#a3bfb4","#98b4a9"],edge:"#5f8078",mist:1,put:[["pine",44],["stone",24],["pine",36],["stone",20],["pine",50]]},
+  "isle-build" :{g:["#e8c684","#ddba76"],edge:"#a87b3e",put:[["brick",24],["vsite",40],["brick",30],["log",24],["brick",20],["palm",38]]},
+  "isle-stone" :{g:["#c3bfae","#b8b4a2"],edge:"#837d68",put:[["peak",54],["stone",28],["iron",26],["peak",42],["stone",22],["pine",34]]}
 };
+/* a tile of the boards (a door, a key, a portal, an arrow), alone, its foot at (x,y) */
+function tileOn(g,name,x,y,s){
+  if(!window.CC_TILES)return;
+  const [t,a]=name.split(":");
+  g.save();g.translate(x-s/2,y-s);
+  CC_TILES.draw(g,{tiles:new Map([["0_0",{t,a:+a}]]),bricks:new Set(),keys:new Set(),x:-9,y:-9},s);
+  g.restore();
+}
+/* what a land's list names, whichever painter draws it */
+function prop(g,n,x,y,s,shade){
+  const [t,a]=n.split(":");
+  if(ODD[t])ODD[t](g,x,y,s,a);
+  else if(a)tileOn(g,n,x,y,s);
+  else if(n==="brick")cube(g,x,y,s,...WOOD);
+  else spr(g,n,x,y,s,shade);
+}
 function region(cv,id,w,h,pts){
   const L=LAND[id]||LAND.maze, d=Math.min(2,window.devicePixelRatio||1), CW=w+BLEED*2, CH=h+BLEED*2;
   cv.width=Math.round(CW*d);cv.height=Math.round(CH*d);
@@ -439,8 +466,93 @@ function region(cv,id,w,h,pts){
     S.sort((a,b)=>a[2]-b[2]);
     for(const [n,x,y,sz] of S){
       if(n==="wall"){for(let i=-1;i<2;i++){box(g,x+i*sz*.4-sz*.2,y-sz*.5,sz*.42,sz*.5,2,"#7b8298");box(g,x+i*sz*.4-sz*.2,y-sz*.62,sz*.42,sz*.32,2.5,i?"#c9cedb":"#d6dae5");}}
-      else spr(g,n,x,y,sz,n==="pit"?0:.2);
+      else prop(g,n,x,y,sz,n==="pit"?0:.2);
     }
+    if(L.mist){
+      for(let i=0;i<Math.round(CH/60);i++){const x=rnd(i+50)*CW,y=rnd(i+70)*CH;oval(g,x,y,54,9,"rgba(240,248,250,.34)");oval(g,x+30,y+7,38,7,"rgba(240,248,250,.28)");}
+    }
+  };
+  go();
+  if(window.CC_SPRITES&&CC_SPRITES.ready)CC_SPRITES.ready(go);
+}
+/* ---------------- an island seen from the boat ----------------
+   For the strip over the path, the harbour's card and the card that says one
+   was found (isles.js): the sea, a shore, and what the island is about. A
+   unit is a hundredth of the picture's width; (0,0) is the middle of the
+   land; the canvas is as big as the stylesheet made it. */
+const DAY=["#4fb4f2","#a9e2ff","#e9f8ff"];
+const ISLES={
+  home  :{sky:DAY,g:["#86d455","#4f9a34"],hill:[12,24,16],put:[["treeA",16,-14,17],["treeB",26,-10,15],["treeA",-27,-3,22],["home",-4,-1,27],["flower",-17,7,9],["treeA",31,4,16],["bunny",14,7,11]]},
+  gem   :{sky:["#3f7fd0","#8fd0f0","#fff0d0"],g:["#8fd0c4","#3f8a84"],hill:[3,26,17],put:[["crystal",4,-13,31],["crystal",-23,0,25],["stone",-6,7,15],["crystal",24,4,24]]},
+  keys  :{sky:DAY,g:["#7cc46a","#3f8242"],hill:[-8,24,13],put:[["pine",-20,-10,16],["pine",-9,-12,18],["wall:1",-14,2,18],["door:1",4,2,18],["wall:1",22,2,18],["pine",-32,4,20],["gkey",1,10,17]]},
+  wind  :{sky:["#58b7f4","#c4ecff","#f4fcff"],g:["#b5e08a","#6fa64a"],hill:[-6,30,12],gust:1,put:[["palm",-20,-6,27],["chev",-4,6,15],["chev",9,6,15],["chev",22,6,15],["palm",31,-1,22]]},
+  forest:{sky:DAY,g:["#5fb458","#2f7440"],hill:[4,28,16],put:[["pine",-6,-12,19],["pine",8,-15,24],["pine",20,-10,19],["pine",-29,-2,22],["pine",-15,0,27],["pine",27,2,23],["treeA",8,5,19],["log",-5,9,13]]},
+  portal:{sky:["#4a3aa0","#9a7fe0","#ffd2ea"],g:["#a99be6","#6657b0"],hill:[0,22,14],put:[["peak",0,-8,22],["hole:#ff7d9c",-20,4,24],["hole:#54d6b0",20,4,24]]},
+  bridge:{sky:DAY,g:["#a4d86c","#5c9a3a"],hill:[-20,16,11],cut:1,put:[["treeB",-28,-4,22],["treeA",28,-3,23],["flower",-15,7,9],["span",0,3,26]]},
+  fog   :{sky:["#8fa6ba","#c3d2da","#e8eef0"],g:["#a3bfb4","#5f8078"],hill:[4,26,15],mist:1,put:[["pine",6,-13,26],["pine",-23,0,25],["pine",26,2,22],["stone",-6,7,13]]},
+  build :{sky:["#58b7f4","#c9ecff","#ffeec2"],g:["#e8c684","#a87b3e"],put:[["brick",-16,1,16],["brick",0,1,16],["brick",16,1,16],["brick",-8,-7.8,16],["brick",8,-7.8,16],["brick",0,-16.6,16],["palm",-31,1,21],["log",27,8,14]]},
+  stone :{sky:["#6fa8d8","#bfe0f0","#fff3dc"],g:["#c3bfae","#837d68"],put:[["peak",-13,-2,37],["peak",16,1,29],["stone",-29,6,16],["stone",3,8,14],["stone",30,6,13]]}
+};
+/* the few things an island shows that no sprite is */
+const ODD={
+  gkey(g,x,y,s){                                       // a golden key, lying in the grass
+    oval(g,x+1,y,s*.5,s*.1,"rgba(16,20,50,.22)");
+    g.save();g.translate(x,y-s*.24);g.rotate(-.18);g.strokeStyle="#b87414";g.lineCap="round";
+    for(const [c,w,o] of [["#b87414",s*.17,.7],["#ffcb4d",s*.13,0]]){
+      g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.arc(-s*.28,o,s*.17,0,TAU);g.moveTo(-s*.1,o);g.lineTo(s*.46,o);
+      g.moveTo(s*.28,o);g.lineTo(s*.28,o+s*.17);g.moveTo(s*.43,o);g.lineTo(s*.43,o+s*.13);g.stroke();}
+    g.restore();
+  },
+  chev(g,x,y,s){                                       // a one-way tile, seen from the side
+    g.save();g.translate(x,y-s*.12);g.scale(1,.52);
+    box(g,-s*.42,-s*.42,s*.84,s*.84,s*.16,"rgba(255,255,255,.34)");
+    g.strokeStyle="#f09a1c";g.lineWidth=s*.13;g.lineCap="round";g.lineJoin="round";
+    for(const q of [-.18,.1]){g.beginPath();g.moveTo(s*q,-s*.22);g.lineTo(s*(q+.2),0);g.lineTo(s*q,s*.22);g.stroke();}
+    g.restore();
+  },
+  hole(g,x,y,s,c){                                     // a portal in the ground, and its light
+    g.save();g.globalAlpha=.42;g.fillStyle=lin(g,0,y-s*.95,0,y,"rgba(255,255,255,0)",c);
+    g.beginPath();g.moveTo(x-s*.5,y-s*.95);g.lineTo(x+s*.5,y-s*.95);g.lineTo(x+s*.42,y);g.lineTo(x-s*.42,y);g.closePath();g.fill();g.restore();
+    oval(g,x,y,s*.48,s*.22,c);oval(g,x,y,s*.39,s*.17,"#2a1d5c");
+    g.save();g.translate(x,y);g.scale(1,.46);g.strokeStyle=c;g.lineWidth=s*.075;g.lineCap="round";g.beginPath();
+    for(let i=0;i<=30;i++){const t=i/30,a=t*8-.7,r=s*(.31-.27*t);i?g.lineTo(Math.cos(a)*r,Math.sin(a)*r):g.moveTo(Math.cos(a)*r,Math.sin(a)*r);}
+    g.stroke();g.restore();
+    for(const [a,b] of [[-.26,.42],[.2,.6],[.02,.3]])dot(g,x+a*s,y-b*s,s*.035,"rgba(255,255,255,.9)");
+  },
+  span(g,x,y,s){                                       // a small arched bridge over the cut
+    g.lineCap="round";
+    g.strokeStyle="#6b4120";g.lineWidth=s*.17;g.beginPath();g.moveTo(x-s*.52,y+1);g.quadraticCurveTo(x,y-s*.3,x+s*.52,y+1);g.stroke();
+    g.strokeStyle="#c98a4a";g.lineWidth=s*.12;g.beginPath();g.moveTo(x-s*.52,y);g.quadraticCurveTo(x,y-s*.33,x+s*.52,y);g.stroke();
+    g.strokeStyle="#80491c";g.lineWidth=.6;for(let i=1;i<8;i++){const u=i/8,px=x-s*.52+s*1.04*u,py=y-(1-(2*u-1)*(2*u-1))*s*.165;g.beginPath();g.moveTo(px,py-s*.05);g.lineTo(px,py+s*.05);g.stroke();}
+    g.strokeStyle="#a56b36";g.lineWidth=s*.05;g.beginPath();g.moveTo(x-s*.5,y-s*.22);g.quadraticCurveTo(x,y-s*.54,x+s*.5,y-s*.22);
+    for(const u of [0,.25,.5,.75,1]){const px=x-s*.5+s*u,q=(1-(2*u-1)*(2*u-1));g.moveTo(px,y-q*s*.16);g.lineTo(px,y-s*.22-q*s*.16);}g.stroke();
+  }
+};
+function isle(cv,id,w){
+  const L=ISLES[id]||ISLES.home, h=cv.clientHeight||w, d=Math.min(3,window.devicePixelRatio||1), H=100*h/w;
+  cv.width=Math.round(w*d);cv.height=Math.round(h*d);
+  const k=Math.min(1,H/82), hz=H*.5, cy=H*.72, rx=43, ry=15*k;
+  const go=()=>{
+    const g=cv.getContext("2d");g.setTransform(d*w/100,0,0,d*w/100,0,0);g.clearRect(0,0,100,H);
+    g.fillStyle=lin(g,0,0,0,hz,...L.sky);g.fillRect(0,0,100,hz+1);
+    g.fillStyle=rad(g,18,4,60,"rgba(255,250,214,.8)","rgba(255,250,214,0)");g.fillRect(0,0,100,hz+1);
+    cloud(g,80,H*.13,.8*k,"rgba(255,255,255,.75)");
+    g.fillStyle=lin(g,0,hz,0,H,"#5cd3e6","#2f93d6","#1f5fae");g.fillRect(0,hz,100,H-hz);
+    g.strokeStyle="rgba(255,255,255,.4)";g.lineWidth=.9;g.lineCap="round";
+    for(let i=0;i<7;i++){const x=(i*37+6)%92,y=hz+3+(i*17%23)/23*(H-hz-5);g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+3,y-1.3,x+6,y);g.stroke();}
+    oval(g,50,cy+2,rx+5,ry+4.4,"rgba(255,255,255,.34)");
+    oval(g,50,cy+3.2,rx+2,ry+2.4,"#cda866");oval(g,50,cy+1.4,rx+2,ry+2.4,"#f3dfa8");
+    /* a hill behind: the land in front covers its foot, so it has no edge on the grass */
+    if(L.hill){const [x,a,b]=L.hill;oval(g,50+x,cy-ry*.5,a,b*k,lin(g,30+x,cy-ry-b*k,60+x,cy,L.g[0],L.g[1]));}
+    oval(g,50,cy+1.6,rx-3,ry-.6,L.g[1]);oval(g,50,cy-.8,rx-3,ry-.6,L.g[0]);
+    g.save();g.beginPath();g.ellipse(50,cy-.8,rx-3,ry-.6,0,0,TAU);g.clip();
+    g.fillStyle=rad(g,30,cy-ry,46,"rgba(255,250,200,.42)","rgba(255,250,200,0)");g.fillRect(0,0,100,H);
+    if(L.cut){g.fillStyle="#5c8a3a";g.fillRect(41,0,18,H);g.fillStyle=lin(g,42,0,58,0,"#3fa6de","#5cd3e6");g.fillRect(42.6,0,14.8,H);}
+    g.restore();
+    for(const [n,x,y,s] of [...L.put].sort((a,b)=>a[2]-b[2]))prop(g,n,50+x,cy+y*k,s*k,.2);
+    if(L.gust){g.strokeStyle="rgba(255,255,255,.85)";g.lineWidth=1.5;for(const [x,y,q] of [[24,.22,1],[46,.34,.8],[14,.42,.7]]){g.beginPath();g.moveTo(x,H*y);g.lineTo(x+20*q,H*y);g.arc(x+20*q,H*y-3.4*q,3.4*q,1.57,-2.4,true);g.stroke();}}
+    if(w>150)spr(g,"boat",11,H*.99,19,0);
+    if(L.mist){for(const [x,y,a,b] of [[24,-4,30,4],[70,1,34,4.6],[42,7,40,4]]){oval(g,x,cy+y*k,a,b*k,"rgba(244,250,252,.5)");}}
   };
   go();
   if(window.CC_SPRITES&&CC_SPRITES.ready)CC_SPRITES.ready(go);
@@ -465,5 +577,5 @@ function portrait(cv,kind,color,w,h){
   go();
   if(window.CC_SPRITES&&CC_SPRITES.ready)CC_SPRITES.ready(go);
 }
-window.CC_SCENE={paint,title,region,portrait,BLEED,has:n=>!!SCENES[n],list:()=>Object.keys(SCENES)};
+window.CC_SCENE={paint,title,region,isle,portrait,BLEED,has:n=>!!SCENES[n],list:()=>Object.keys(SCENES)};
 })();
