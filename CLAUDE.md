@@ -112,7 +112,10 @@ world's code editor before the sheet has gone, so a level used to slide
 out showing somebody else's program. `edGhost` in `nav.js` (the outermost
 `mgExit` wrapper) leaves a still copy of the level in its place that does
 the leaving — sliding down, or fading when `swap()` hands the place to a
-page — and the real editor stays hidden under it. And the camera follows
+page — and the real editor stays hidden under it. It has the last level's
+elements under the same ids, so it goes before the next level is put up
+(`ghostOff`): what a level makes under its board "when it is not there yet"
+was found in the copy, and a Tower level after a Tower level had no camera. And the camera follows
 `robots[selRobot]`, never `R()`: inside a level that is the level's robot
 at (0,0), and the world flew across the map on the way out.
 `test/stable.js` holds both.
@@ -588,6 +591,57 @@ English | עברית switch on the first screen (`#langPick`, `boot.js`) is
 tapped. English from Hebrew reloads; Hebrew applies in place. The iOS app
 declares both (`CFBundleLocalizations` in `Info.plist`), or WKWebView may
 report only English.
+
+## 📱 A short screen
+
+Since v286 (`test/short-screen.js`). An iPhone's page is 844 tall in the app
+and 664 in its browser, where most players meet the game; in the app its notch
+and home bar take 81 of the 844. Every suite ran at 390x844 with neither, and
+in the browser 36 of 71 lessons and levels opened with blocks under the bottom
+edge. **Look at a change to a screen at 390x664 and 360x640 too, and with the
+notch (`:root{--sat:47px !important;--sab:34px !important}`), in both
+languages.**
+
+**`.snug` goes by the room there is, not by the phone** (`acadSnug` in
+academy.js, under `SNUG_ROOM`). Air gives way, never a control's 44px: a row's
+padding, the desk's empty head (a function's tabs stand in it), the Tower's
+camera row (in the corners of its sky). It is one or the other: every block
+under the whole board, or the level opens with the board stepped back
+(`lvFitDesk`, a lesson too). What is still missing the small board gives
+(`lvSqueeze`, down to `LV_MINI_LEAST`), then the words fold at two lines
+(`.lv-lean`), and what even that leaves, in an iPhone SE's browser, fades at
+the edge (`.lv-more`). Where the program would have less than three rows while
+it is written, the words step aside (`.lv-hush`, `LV_WELL`) and are back on ▶;
+the board is not fitted while they are away, or it comes back another size.
+
+**The board does not move, not on ▶ and not on a miss.** Three things moved it.
+Words measured in the task that wrote them are not the words that will stand
+there: emoji turn into pictures and English into Hebrew when the task ends. So
+`wordsNow()` (academy.js) before measuring, in any code that does both.
+Reduced motion was a `.01ms` transition, which is still a transition, a frame
+late for whoever measures: it is `0s`. And half pixels: a chip's ▶ is taller
+than its ○, so `mgFitBoard` counts rows in whole ones.
+
+**A miss is said once**, by the robot in its bubble, with several inputs too
+(`acadMiss(st,tried)`). Two toasts used to lie over it, one of them its own
+sentence. The designer has no bubble and keeps them.
+
+**In the world ▶ is watching and the program is writing** (`wedWatch`,
+world-editor.js). The half sheet is never under 520px, or there is nothing to
+write in, so on a page under 780 tall it is most of the screen, and "now watch
+your robot" was said over a robot nobody could see. ▶ steps it down to a true
+half (`#editor.watch`): only its top edge moves, ■ and the tabs stand still. A
+tap in the program, ■, the end of the run (`WATCH_REST` later) and a NEXT step
+that points into the program bring it back. The robot that is followed stands
+in the middle of the strip of world that is left (`camEye`, render.js), never
+at a share of the screen.
+
+**The strip of world over a level or a page is a picture** (`worldBehind`,
+input.js): a finger that missed the ✕ picked another robot. And the world's
+news waits for a building's card too (`newsCalm`, fx.js).
+
+**A wide window** has a page's rows in a column 960 wide (`apple.css`) and the
+menu's places four to a row (`art.css`): at 1280 the Play page was one picture.
 
 ### The skills pack
 
@@ -1192,6 +1246,11 @@ the secret input is never replayed. There is none in the designer.
 
 The caption writes into its existing text nodes (`set()`): replacing a node
 re-matches the stylesheets' `body::has()` rules and cost 0.35ms a step.
+And no `:has()` may read a `style`, or on a board a `[hidden]`: each one
+written anywhere is then a reason to ask it again. One made a step looked back
+at cost seven times as much, a dozen that asked for the function tabs made
+every step of a run cost three and a half (v286). Put a class on, where the
+thing is shown (`.over-cases`, `.has-fns`). `test/perf.js`.
 
 ## The ground
 

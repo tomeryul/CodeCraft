@@ -279,6 +279,26 @@ function homeFence(x0,y0,x1,y1){
   }
   ctx.restore();
 }
+/* How far above the middle of the screen a followed robot stands: with the
+   editor's half sheet up, in the middle of what is left of the world between
+   the bar at the top and the sheet, its name tag counted in. It was a flat
+   quarter of the screen, which is that place on a phone 844 tall; on the same
+   phone in its browser, where the page is 664, it is behind the sheet, and a
+   child told "now watch your robot" saw its name and nothing of it (v286).
+   Read ten times a second, not on every frame, the way worldHidden is. */
+let eyeUp=0, eyeAt=-1e9;
+function camEye(t){
+  const ed=$("editor"), C=ed.classList;
+  if(!C.contains("open")||C.contains("max")||innerWidth>=920)return 0;
+  if(Math.abs(t-eyeAt)>100){
+    eyeAt=t;
+    const hud=$("stats"), top=hud?hud.getBoundingClientRect().bottom:0, bot=ed.offsetTop;
+    const tag=48*cam.scale, feet=16*cam.scale;    // from the tile's centre up to its name, down to its feet
+    /* a sheet that leaves no world at all: anywhere behind it will do */
+    eyeUp=bot-top<48?VH*.24:VH/2-Math.min((top+bot+tag-feet)/2,bot-feet-8);
+  }
+  return eyeUp;
+}
 function draw(t){
   const w=VW,h=VH;
   ctx.setTransform(DPR,0,0,DPR,0,0);
@@ -288,13 +308,14 @@ function draw(t){
        made at (0,0), so the camera drifted to the corner of the map behind
        every level and flew the whole map back on the way out */
     const r=robots[selRobot]||R();
-    let ty=(r.ry+.5)*TILE-liftAt(r.rx,r.ry);
-    // keep the robot visible above the editor sheet on mobile (not when maximized — the world is intentionally hidden then)
-    const ed=$("editor");
-    if(ed.classList.contains("open")&&!ed.classList.contains("max")&&innerWidth<920)ty+=h*0.24/cam.scale;
+    // the robot stays in sight above the editor's sheet (not at full size: the world is meant to be hidden then)
+    const ty=(r.ry+.5)*TILE-liftAt(r.rx,r.ry)+camEye(t)/cam.scale;
     cam.x=lerp(cam.x,(r.rx+.5)*TILE,.12);cam.y=lerp(cam.y,ty,.12);
   }else if(camAim){cam.x=lerp(cam.x,camAim.x,.12);cam.y=lerp(cam.y,camAim.y,.12);}
-  cam.x=clamp(cam.x,0,W*TILE);cam.y=clamp(cam.y,0,H*TILE);
+  cam.x=clamp(cam.x,0,W*TILE);
+  /* a robot on the south shore is seen above the sheet too: the sea goes on
+     past the map, so the camera may stand over it while it follows */
+  if(!follow)cam.y=clamp(cam.y,0,H*TILE+camEye(t)/cam.scale);
   ctx.translate(w/2,h/2);ctx.scale(cam.scale,cam.scale);ctx.translate(-cam.x,-cam.y);
   const x0=clamp(Math.floor((cam.x-w/2/cam.scale)/TILE)-1,0,W-1);
   const x1=clamp(Math.ceil((cam.x+w/2/cam.scale)/TILE)+1,0,W-1);

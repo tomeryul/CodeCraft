@@ -705,7 +705,7 @@ function villageCardOpen(i,sx,sy){
   const r=vcRest(el);
   el.style.transformOrigin=(sx!=null&&sy!=null&&r.width)?
     Math.max(0,Math.min(r.width,sx-r.left))+"px "+Math.max(0,Math.min(r.height,sy-r.top))+"px":"50% 100%";
-  if(!was)el.classList.add("open");
+  if(!was){ el.classList.add("open"); newsLeave(); }
   vcAim(i,r);
   if(typeof sfx==="function")sfx("open");
   return true;
@@ -727,6 +727,7 @@ function villageCardClose(){
   /* still aimed means nobody moved the camera meanwhile: give it back */
   if(typeof camAim!=="undefined"&&camAim){camAim=null; if(vcKeep!==null)follow=vcKeep;}
   vcKeep=null;
+  if(HELD.length)heldSoon();             // the news that waited behind it (fx.js newsCalm)
 }
 /* a tap on the world: one on the site or a building opens its card, any
    other closes it (input.js, before anything else the tap might do) */

@@ -71,6 +71,11 @@ body:has(#editor.acad.open) #topbar{visibility:hidden;}
 #editor.acad #mgSay::after{content:"";position:absolute;bottom:-7px;left:var(--tx,40px);
   width:14px;height:14px;margin-left:-7px;background:inherit;transform:rotate(45deg);
   border-radius:0 0 3px 0;}
+/* a row of inputs stands between the bubble and the robot: a tail there would
+   point at a chip and lie over it. A class (mgCaseStrip, challenges.js), not a
+   :has() that reads a style: every style written on the page was then a reason
+   to ask again, and looking back with the time machine cost seven times as much */
+#editor.acad #mgSay.over-cases::after{display:none;}
 #mgSay .say-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;}
 #mgSay #mgSayMain{font-size:var(--fs-lg);font-weight:var(--fw-bold);line-height:1.25;}
 #mgSay #mgSaySub{font-size:var(--fs-sm);font-weight:var(--fw-regular);line-height:1.35;color:#5b5482;}
@@ -125,17 +130,18 @@ body:has(#editor.acad.open) #topbar{visibility:hidden;}
 #editor.acad-lv #mgPanel.hint #mgSay #mgHintBtn.offer::after{box-shadow:0 0 0 2px #fff;}
 /* the row over the program only when it holds a function's tabs: its ↺ ↻
    are up in the header now */
-#editor.acad-lv #blocksTab .v5-edrow:has(> #routineTabs[hidden]){display:none;}
+#editor.acad:not(.has-fns) #blocksTab .v5-edrow{display:none;}
 #edPy{display:none;}
-/* a 🐍 lesson is typed: its desk is the listing, so no 🐍 to swap to */
-#editor.pyl #edPy{display:none !important;}
-#editor.acad-lv .v5-head .ed-btns{display:flex;flex:0 0 auto;gap:6px;padding:0;margin:0;
+/* a 🐍 lesson is typed: its desk is the listing, so no 🐍 to swap to; and an
+   Academy lesson is blocks alone */
+#editor.pyl #edPy,#editor.acad:not(.acad-lv) #edPy{display:none !important;}
+#editor.acad .v5-head .ed-btns{display:flex;flex:0 0 auto;gap:6px;padding:0;margin:0;
   background:none;border:0;box-shadow:none;}
-#editor.acad-lv .v5-head .ed-btns button{display:flex;align-items:center;justify-content:center;
+#editor.acad .v5-head .ed-btns button{display:flex;align-items:center;justify-content:center;
   width:44px;height:44px;min-height:44px;padding:0;margin:0;border-radius:var(--r-ctl) !important;
   background:var(--glass-hi);border:1px solid var(--hair);box-shadow:none;color:var(--ink2);
   font-size:var(--fs-lg);}
-#editor.acad-lv .v5-head .ed-btns button:active{transform:scale(.93);background:var(--glass-on);
+#editor.acad .v5-head .ed-btns button:active{transform:scale(.93);background:var(--glass-on);
   transition:transform var(--dur-quick) var(--ease-settle);}
 #editor.acad-lv #edPy[aria-pressed="true"]{background:rgba(88,204,120,.22);border-color:rgba(88,204,120,.6);}
 /* the 🐍: the listing takes the program's place, and with the keyboard up
@@ -283,3 +289,76 @@ html.he #mgSay{direction:rtl;}
 /* and the way to the world runs the way the words do */
 html.he .acad-path{flex-direction:row-reverse;}
 html.he .acad-path b{margin-left:0;margin-right:4px;}
+
+/* ---- a short screen (v286, academy.js acadSnug) ----
+   .snug is put on by the room between the notch and the home bar, never by
+   the phone's name: the page of an 844px iPhone is 664 in its browser. What
+   gives way is air — the sheet stands a line under the top, a row's padding,
+   the desk's empty head — and never a control's 44px, nor the words. */
+@media (max-width:919px){
+  #editor.acad.snug.max{height:calc(100dvh - var(--sat) - 4px);max-height:calc(100dvh - var(--sat) - 4px);}
+}
+#editor.sheet.acad.snug > .v5-head{height:60px;padding-top:12px;padding-bottom:4px;}
+#editor.acad.snug #boardTab{padding-top:4px;}
+#editor.acad.snug #mgSay{margin:0 0 6px;padding:7px 8px 7px 14px;min-height:72px;}
+#editor.acad-lv.snug #mgSay{min-height:58px;}
+#editor.desk.snug #lvHead{min-height:40px;}
+#editor.desk.snug #blocksTab .v5-edrow{margin:0 0 6px;}
+#editor.desk.snug #programWrap{padding:6px 9px;}
+#editor.desk.snug #programWrap .empty{margin:0;padding:8px 10px;}
+#editor.desk.snug #palette{gap:6px 8px;padding:7px 0 2px;}
+#editor.acad.snug #actionBar{padding-top:5px;padding-bottom:calc(6px + var(--sab));}
+@media (max-height:640px){      /* the browser of an iPhone mini (629), of an SE (553) */
+  #editor.sheet.acad.snug > .v5-head{height:54px;padding-top:9px;padding-bottom:1px;}
+  #editor.acad.snug #actionBar{padding-top:3px;padding-bottom:calc(4px + var(--sab));}
+}
+/* and where a long palette is still a few px too tall (lvSqueeze) */
+#editor.acad-lv.snug.lv-lean #mgSay:not(.open) #mgSayMain{-webkit-line-clamp:2;}
+#editor.desk.snug.lv-lean{--w-min:46px;}
+#editor.desk.snug.lv-lean #programWrap{min-height:46px;padding:4px 9px;}
+#editor.desk.snug.lv-lean #programWrap .empty{padding:7px 10px;}
+#editor.desk.snug.lv-lean #palette{gap:5px 8px;padding:6px 0 1px;}
+#editor.desk.snug.lv-lean #lvHead{min-height:36px;}
+#editor.desk.snug.lv-lean #mgCases{margin-bottom:5px;}
+#editor.desk.snug.lv-more #blocksTab{-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);
+  mask-image:linear-gradient(#000 calc(100% - 26px),transparent);}
+/* a function's tabs share the desk's head: the count, the tabs, the three
+   stars, without the words that stand beside them where there is room */
+#editor.desk.snug.has-fns:not(.lv-py):not(.hn-pop):not(.ls-pop) #blocksTab{display:grid !important;
+  grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto minmax(var(--w-min,52px),1fr) max-content;column-gap:6px;}
+#editor.desk.snug.has-fns #blocksTab > *{grid-column:1 / -1;}
+#editor.desk.snug.has-fns #blocksTab > #lvHead{display:contents;}
+#editor.desk.snug.has-fns #blocksTab > .v5-edrow{grid-area:1 / 2;margin:4px 0;}
+#editor.desk.snug.has-fns .v5-edrow #routineTabs .rtab{padding-left:7px;padding-right:7px;}
+#editor.desk.snug.has-fns .v5-edrow #routineTabs .rtab.rlib{padding-left:0;padding-right:0;min-width:36px;}
+@media (max-width:374px){
+  #editor.desk.snug.has-fns .v5-edrow #routineTabs .rtab:not(.rlib){padding-left:5px;padding-right:5px;}
+  #editor.desk.snug .v5-edrow > #routineTabs{gap:4px;}
+}
+#editor.desk.snug.has-fns #lvHead > #lvCount{grid-area:1 / 1;align-self:center;padding-left:4px;}
+#editor.desk.snug.has-fns #lvHead > #lvCount > span{display:none;}
+#editor.desk.snug.has-fns #lvHead > #mgStars{grid-area:1 / 3;align-self:center;padding:6px 5px;}
+#editor.desk.snug.has-fns #lvHead > #mgStars .star-next{display:none;}
+#editor.desk.snug.has-fns #blocksTab > #varWatch{grid-row:2;}
+#editor.desk.snug.has-fns #blocksTab > #programWrap{grid-row:3;}
+#editor.desk.snug.has-fns #blocksTab > #palette{grid-row:4;}
+/* the Tower's camera: ↺ and ↻ in the scene's bottom corners, on its sky, not
+   on a row of their own; the small scene has none (a tap makes it whole) */
+#editor.acad.snug #boardTab #t3Bar{position:relative;z-index:1;margin-top:-48px;margin-bottom:4px;max-width:none;pointer-events:none;}
+#editor.acad.snug #boardTab #t3Bar .t3btn{pointer-events:auto;width:44px;height:44px;background:rgba(30,22,62,.72);}
+#editor.acad.snug #boardTab #t3Bar .t3key{display:none;}
+#editor.acad.snug #boardTab #t3Bar #t3RotR{order:3;margin-left:auto;}
+#editor.acad.snug #boardTab #t3Bar .t3h{margin-left:4px;padding:4px 9px;border-radius:999px;background:rgba(30,22,62,.72);color:#fff;}
+#editor.desk.snug.lv-mini:not(.hn-pop):not(.ls-pop) #t3Bar{visibility:hidden;}
+
+/* the words step aside while a long level is written (academy.js lvTight):
+   the bubble stays where it was and as big, and all that is left of it is its
+   button, beside the small board that has come up into its place */
+#editor.desk #mgSay{transition:background-color var(--dur-quick) var(--ease-settle),box-shadow var(--dur-quick) var(--ease-settle);}
+#editor.desk #mgSay .say-t,#editor.desk #mgSay::after{transition:opacity var(--dur-quick) var(--ease-settle);}
+#editor.desk.lv-hush:not(.hn-pop):not(.ls-pop) #mgSay{position:absolute;left:0;right:0;top:0;z-index:1;margin:0;
+  background:transparent;box-shadow:none;pointer-events:none;}
+#editor.desk.lv-hush:not(.hn-pop):not(.ls-pop) #mgSay::after{opacity:0;}
+#editor.desk.lv-hush:not(.hn-pop):not(.ls-pop) #mgSay .say-t{opacity:0;visibility:hidden;}
+#editor.desk.lv-hush:not(.hn-pop):not(.ls-pop) #mgSay > button{pointer-events:auto;}
+#editor.desk.lv-hush:not(.hn-pop):not(.ls-pop) #mgCases{display:none !important;}

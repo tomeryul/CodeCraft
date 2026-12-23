@@ -16,7 +16,7 @@
 /* a level has the row to itself */
 #editor.mg #fsGoal{display:none;}
 /* a program with functions keeps its tabs beside undo: the step stands under them */
-.v5-edrow:has(> #routineTabs:not([hidden])) #fsGoal .fs-t{order:2;flex:0 0 100%;}
+#editor.has-fns .v5-edrow #fsGoal .fs-t{order:2;flex:0 0 100%;}
 
 #fsGoal .fs-t{order:0;flex:1 1 0;min-width:0;display:flex;align-items:center;gap:8px;
   font-size:var(--fs-md);font-weight:var(--fw-bold);color:var(--ink);line-height:1.2;}

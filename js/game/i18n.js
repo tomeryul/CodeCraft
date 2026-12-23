@@ -2793,6 +2793,7 @@ const HE_T={
   "🚫 יותר מדי בלוקים ({1}/{2}) — תדחוס עוד לתוך לולאות! 🔁",
 "🧪 Passed {s}/{s} — failed on {s}. One program has to solve them all!":
   "🧪 עברת {1}/{2} — נכשלת ב-{3}. תוכנית אחת צריכה לפתור את כולם!",
+"🧪 Passed {s}/{s} — failed on {s}.":"🧪 עברת {1}/{2} — נכשלת ב-{3}.",
 "🧱 Almost! {s} tiles still missing — tweak your loops and run again!":
   "🧱 כמעט! עוד {1} משבצות חסרות — שנה את הלולאות ותריץ שוב!",
 /* ---- puzzle chapters ---- */
@@ -3174,6 +3175,35 @@ function walk(node){
 }
 
 let mo=null;
+function seen(ms){
+  for(const m of ms){
+    /* a label set AFTER the element arrived — the size button's title
+       flips between "Expand" and "Shrink", the market chip gets its
+       aria-label when it is first drawn — was never seen: only new nodes
+       and changed text were. VoiceOver read it in English (design-audit
+       stage 6). Setting the Hebrew value queues one more record, which
+       translates to nothing and stops. */
+    if(m.type==="attributes"){
+      const v=m.target.getAttribute(m.attributeName);
+      if(v&&!(m.target.closest&&m.target.closest(SKIP_IN))){
+        const out=tr(v,m.target); if(out!==null&&out!==v)m.target.setAttribute(m.attributeName,out);
+      }
+      continue;
+    }
+    if(m.type==="characterData")walk(m.target);
+    else for(const n of m.addedNodes)walk(n);
+    /* The reassembly in runs() only ever ran on an element that arrived
+       whole. In the game the common shape is the opposite: an element that
+       is already on the page has its textContent replaced, ui-icons.js
+       lifts the emoji out of it, and what reaches this observer is a
+       handful of loose text nodes and spans — no element to reassemble.
+       Offer the parent as well, so a sentence split around its emoji is
+       still recognised. */
+    const t=m.target;
+    if(t&&t.nodeType===1&&!SKIP.has(t.nodeName)&&!(t.closest&&t.closest(SKIP_IN)))
+      runs(t);
+  }
+}
 function on(){
   /* lang, and a class — but deliberately NOT dir="rtl". Flipping the page
      moved every button to the other side, which is a bigger change than the
@@ -3186,35 +3216,7 @@ function on(){
   document.documentElement.classList.add("he");
   walk(document.body);
   if(mo)return;
-  mo=new MutationObserver(ms=>{
-    for(const m of ms){
-      /* a label set AFTER the element arrived — the size button's title
-         flips between "Expand" and "Shrink", the market chip gets its
-         aria-label when it is first drawn — was never seen: only new nodes
-         and changed text were. VoiceOver read it in English (design-audit
-         stage 6). Setting the Hebrew value queues one more record, which
-         translates to nothing and stops. */
-      if(m.type==="attributes"){
-        const v=m.target.getAttribute(m.attributeName);
-        if(v&&!(m.target.closest&&m.target.closest(SKIP_IN))){
-          const out=tr(v,m.target); if(out!==null&&out!==v)m.target.setAttribute(m.attributeName,out);
-        }
-        continue;
-      }
-      if(m.type==="characterData")walk(m.target);
-      else for(const n of m.addedNodes)walk(n);
-      /* The reassembly in runs() only ever ran on an element that arrived
-         whole. In the game the common shape is the opposite: an element that
-         is already on the page has its textContent replaced, ui-icons.js
-         lifts the emoji out of it, and what reaches this observer is a
-         handful of loose text nodes and spans — no element to reassemble.
-         Offer the parent as well, so a sentence split around its emoji is
-         still recognised. */
-      const t=m.target;
-      if(t&&t.nodeType===1&&!SKIP.has(t.nodeName)&&!(t.closest&&t.closest(SKIP_IN)))
-        runs(t);
-    }
-  });
+  mo=new MutationObserver(seen);
   mo.observe(document.body,{childList:true,subtree:true,characterData:true,
     attributes:true,attributeFilter:["title","aria-label","placeholder"]});
 }
@@ -3252,6 +3254,9 @@ window.alert=m=>nAlert(trDialog(m));
 
 window.i18nApply=i18nApply;
 window.i18nOn=on; window.i18nOff=off;
+/* What has been written so far, in Hebrew now and not when this task ends: for
+   who measures the words it has just written (wordsNow, academy.js) */
+window.i18nNow=()=>{ if(mo)seen(mo.takeRecords()); };
 /* for words that leave the page through an API rather than the DOM — the
    text navigator.share hands the system's share sheet (share.js) */
 window.ccTr=trDialog;

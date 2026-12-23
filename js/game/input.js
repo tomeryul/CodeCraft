@@ -40,7 +40,15 @@ document.addEventListener("focusout",()=>setTimeout(()=>scrollTo(0,0),60));
 
 const pointers=new Map();
 let pinchD=0, panMoved=false;
+/* The strip of world over a level's header, or a page's, is a picture. A finger
+   that reached for the ✕ and landed there picked another robot, opened a
+   building's card over the level, or was told "Just a pretty flower" (v286).
+   The world's own editor is the one sheet the world goes on under. */
+function worldBehind(){
+  return !!((typeof mgState!=="undefined"&&mgState)||document.querySelector(".sheet.open:not(#editor),#shopWrap.open"));
+}
 canvas.addEventListener("pointerdown",e=>{
+  if(worldBehind())return;
   canvas.setPointerCapture(e.pointerId);
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
   panMoved=false;
@@ -70,7 +78,7 @@ function endPointer(e){
 }
 canvas.addEventListener("pointerup",endPointer);
 canvas.addEventListener("pointercancel",e=>pointers.delete(e.pointerId));
-canvas.addEventListener("wheel",e=>{cam.scale=clamp(cam.scale*(e.deltaY<0?1.1:0.9),.4,2.2);follow=false;e.preventDefault();},{passive:false});
+canvas.addEventListener("wheel",e=>{if(worldBehind())return;cam.scale=clamp(cam.scale*(e.deltaY<0?1.1:0.9),.4,2.2);follow=false;e.preventDefault();},{passive:false});
 const PLAYER_BUILT={proj:1,chest:1,bridge:1}; // things the player made and may move/remove
 /* Which row a tap at world y lands in, in column tx. A terrace's top is
    drawn lifted (terrain.js), so the tile a finger sees there may be the one

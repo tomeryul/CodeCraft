@@ -504,6 +504,12 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     const without = Math.min(time(), time());
     window.tmRec = keep;
     out.perStep = +((withIt - without) / 8000).toFixed(4); out.withIt = Math.round(withIt); out.without = Math.round(without);
+    /* and what looking back costs, in steps of a run: about eight. One style
+       rule that asked :has(… [style…]) made it fifty, and a drag of the bar
+       stutter on a phone (v286) */
+    time(); const t1 = performance.now(), m = Math.min(800, tmState().n);
+    for (let i = 0; i < m; i++) tmGo(i);
+    out.look = +((performance.now() - t1) / m / (without / 9000)).toFixed(1);
     return out;
   });
   ck('a run of thousands of steps keeps the last three thousand or so, numbered as they ran',
@@ -512,6 +518,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   /* the worst case for the bar: a different block on every step, so its
      icon is redrawn every step. Still a small part of one frame. */
   ck('and a step with the bar costs well under a millisecond more than one without (' + Lg.perStep + 'ms)', Lg.perStep < 1, Lg);
+  ck('looking at a step again costs a few steps of a run, not fifty (' + Lg.look + ')', Lg.look < 24, Lg);
 
   const Sh = await pg.evaluate(async () => {
     /* the same walls, step after step, are one object — not a copy a step */
