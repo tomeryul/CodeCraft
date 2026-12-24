@@ -45,14 +45,12 @@ function radioGet(ch){
 }
 // The right-hand side of a comparison is a VALUE, so `if x > y` is expressible and
 // not just `if x > 3`. Old saves store a bare number there — still honoured.
-function condRhs(r,c){return (c.val&&typeof c.val==="object")?Number(resolveVal(r,c.val))||0:(Number(c.val)||0);}
+function condRhs(r,c){return (c.val&&typeof c.val==="object")?numVal(resolveVal(r,c.val)):numVal(c.val);}
 function evalCond(r,c){
   if(c&&typeof c==="object"){
-    const v=Number(r.vars[c.var])||0, w=condRhs(r,c);
-    if(c.op===">")return v>w;
-    if(c.op==="<")return v<w;
-    if(c.op==="!=")return v!==w;
-    return v===w;   // no op / "=" — the shape every save before ≠ existed used
+    if(c.and)return c.and.every(x=>evalCond(r,x));
+    if(c.or)return c.or.some(x=>evalCond(r,x));
+    return condCmp(r,c);
   }
   /* "!blocked" is "blocked", answered the other way round */
   if(condNeg(c))return !evalCond(r,condBase(c));
@@ -106,13 +104,14 @@ function tickRobot(r){
     if(r.path&&!r.path.length&&r.faceAfter){faceTo(r,r.faceAfter.x,r.faceAfter.y);r.faceAfter=null;r.path=null;}
     return;
   }
-  let guard=0;
+  let guard=0,thinks=0;
   while(guard++<80){
     const fr=r.frames&&r.frames[r.frames.length-1];
     if(!fr){stopRobot(r);robotMoment(r,"done");return;}
     if(fr.i>=fr.blocks.length){
       // a 🔄 While frame re-checks its condition here and falls out when it's false
       if(fr.wc!==undefined&&!evalCond(r,fr.wc)){r.frames.pop();const pw=r.frames[r.frames.length-1];if(pw){pw.i++;continue;}stopRobot(r);robotMoment(r,"done");return;}
+      if(fr.each&&eachNext(r,fr)){lapStart(fr);continue;}
       if(fr.reps===Infinity){fr.i=0;if(!fr.blocks.length)return;lapStart(fr);continue;}
       if(fr.reps>1){
         fr.reps--;fr.i=0;lapStart(fr);
@@ -128,22 +127,28 @@ function tickRobot(r){
     }
     const b=fr.blocks[fr.i];
     if(b.t==="repeat"){
-      const times=b.src?Math.floor(Number(r.vars[b.src])||0):Math.max(1,b.n|0);
+      const times=repTimes(r,b);
       if(!b.body.length||times<1){fr.i++;continue;}
-      r.frames.push({blocks:b.body,i:0,reps:times});continue;}
+      r.frames.push({blocks:b.body,i:0,reps:times,lp:1});continue;}
     if(b.t==="countLoop"){
-      if(!b.body.length||(b.to|0)<1){fr.i++;continue;}
+      const to=countTo(r,b);
+      if(!b.body.length||to<1){fr.i++;continue;}
       r.vars[b.name]=1;
-      r.frames.push({blocks:b.body,i:0,reps:Math.max(1,b.to|0),cv:b.name,cur:1});continue;}
-    if(b.t==="forever"){ r.curUid=b.uid; if(!b.body.length)return; r.frames.push({blocks:b.body,i:0,reps:Infinity});continue;}
+      r.frames.push({blocks:b.body,i:0,reps:to,lp:1,cv:b.name,cur:1});continue;}
+    if(b.t==="eachLoop"){
+      const f=eachStart(r,b);
+      if(!f){fr.i++;continue;}
+      r.curUid=b.uid;r.frames.push(f);continue;}
+    if(b.t==="forever"){ r.curUid=b.uid; if(!b.body.length)return; r.frames.push({blocks:b.body,i:0,reps:Infinity,lp:1});continue;}
     if(b.t==="whileLoop"){
       if(!b.body.length||!evalCond(r,b.cond)){fr.i++;continue;}
-      r.curUid=b.uid;r.frames.push({blocks:b.body,i:0,reps:Infinity,wc:b.cond});continue;}
+      r.curUid=b.uid;r.frames.push({blocks:b.body,i:0,reps:Infinity,lp:1,wc:b.cond});continue;}
+    if(b.t==="brk"){loopBreak(r.frames);continue;}
     if(b.t==="call"){
       const f=routineOf(r,b.fn);
       if(!f.body.length){fr.i++;continue;}
-      if(r.frames.length>30){ // recursion with no base case
-        stopRobot(r);robotMoment(r,"oops");toast("🔁 "+r.name+": function "+b.fn+" called itself too many times!");return;}
+      if(r.frames.length>DEEP_MAX){ // recursion with no base case
+        stopRobot(r);robotMoment(r,"oops");toast("🔁 "+r.name+": function "+fnName(r,b.fn)+" called itself too many times!");return;}
       const saved=fnEnter(r,f,b);
       r.curUid=b.uid;
       r.frames.push({blocks:f.body,i:0,reps:1,fn:1,outs:callOuts(b),saved});continue;}
@@ -175,7 +180,10 @@ function tickRobot(r){
       if(r.fell.n>0&&FELLS[b.t]&&fellAhead(r)){r.fell.n--;fr.i++;continue;}
       r.fell=null;
     }
-    r.curUid=b.uid; r.again=false; doAction(r,b); if(!r.again)fr.i++; return;
+    r.curUid=b.uid; r.again=false; doAction(r,b); if(!r.again)fr.i++;
+    /* remembering is quick: a few of these fit in one beat (memory.js) */
+    if(THINK[b.t]&&++thinks<THINK_BEAT)continue;
+    return;
   }
 }
 /* The way a walk set out on is not always there by the time it is walked: a
@@ -410,25 +418,35 @@ function doAction(r,b){
       if(moved>0){r.pop=1;addPop(r.x,r.y,"🏦 +"+moved);sfxIf(r,"bank");updateHud();}
       else r.blocked=true;
       break;}
-    case "setVar": r.vars[b.name]=resolveVal(r,b.val); break;
-    case "changeVar": r.vars[b.name]=(Number(r.vars[b.name])||0)+changeBy(r,b); break;
-    // 📖 Read in the open world: no numbered blocks out here, so "here"/"ahead"
-    // report how full the bag is and the robot's own position is exact.
-    case "read":
-      // 💰 price is the whole point of the living market: "what is worth
-      // gathering right now" becomes a decision the PROGRAM makes, and it
-      // changes on its own, so a program written once stops being optimal.
-      r.vars[b.name]=b.src==="price"?(typeof priceOf==="function"?priceOf(b.opt||"wood"):RES[(b.opt||"wood")].price)
-        // the 📋 board, as two numbers a program can branch on
-        :b.src==="order"?(typeof orderWant==="function"?orderWant():"")
-        :b.src==="orderLeft"?(typeof orderLeft==="function"?orderLeft():0)
-        :b.src==="x"?r.x:b.src==="y"?r.y:bagCount(r);
-      break;
+    case "read": r.vars[b.name]=lookUp(r,b); break;
     case "say":
-      r.say={txt:String(resolveVal(r,b.val)).slice(0,24),until:now+2600};
+      r.say={txt:valText(resolveVal(r,b.val)).slice(0,SAY_MAX),until:now+2600};
       qProg("say");
       break;
+    default: memAct(r,b);          // boxes, sums and lists (memory.js)
   }
+}
+/* 📖 Read in the open world: no numbered blocks out here, so "here"/"ahead"
+   report how full the bag is and the robot's own position is exact. */
+const DIST_NONE=999;               // nowhere to be reached: further than anything is
+function lookUp(r,b){
+  switch(b.src){
+    // 💰 price is the whole point of the living market: "what is worth
+    // gathering right now" becomes a decision the PROGRAM makes, and it
+    // changes on its own, so a program written once stops being optimal.
+    case "price":return typeof priceOf==="function"?priceOf(b.opt||"wood"):RES[(b.opt||"wood")].price;
+    // the 📋 board, as two numbers a program can branch on
+    case "order":return typeof orderWant==="function"?orderWant():"";
+    case "orderLeft":return typeof orderLeft==="function"?orderLeft():0;
+    case "x":return r.x;
+    case "y":return r.y;
+    // as 🚶 Walk To would go: the steps on the way, not as a bird flies
+    case "dist":{const c=walkNearest(r,TARGETS.indexOf(b.opt)>=0?b.opt:"tree");return c&&c.path?c.path.length:DIST_NONE;}
+    case "bag":return r.inv[b.opt||"wood"]|0;
+    case "bank":return stash[b.opt||"wood"]|0;
+    case "len":{const L=listIn(r,b.opt);return L?L.length:0;}
+  }
+  return bagCount(r);
 }
 function sellInv(r){
   let sum=0;

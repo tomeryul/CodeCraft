@@ -160,7 +160,7 @@
   color:#eaf4ff;}
 #projList .isl-abil{display:inline-flex;align-items:center;gap:5px;padding:3px 10px 3px 8px;border-radius:999px;
   font-weight:var(--fw-bold);color:#3a2800;background:#ffd66b;}
-#projList .isl-teach.got .isl-abil{background:#8ff0a0;color:#0f3d1b;}
+#projList :is(.isl-teach.got .isl-abil,.isl-abil.got){background:#8ff0a0;color:#0f3d1b;}
 #projList .isl-abil .ui-emoji{width:15px;height:15px;}
 /* the island under the road: sand round grass */
 #projList .isl-map{position:relative;margin:10px 12px 12px;border-radius:30px;

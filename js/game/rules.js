@@ -45,7 +45,7 @@
    from its first block to its last. The rule that holds the block
    running now is marked, live, from updateExecHighlight in loop.js.
    ===================================================================== */
-const RL_LOOP={forever:1,repeat:1,whileLoop:1,countLoop:1};
+const RL_LOOP={forever:1,repeat:1,whileLoop:1,countLoop:1,eachLoop:1};
 /* every block uid at any depth */
 function rlUids(list,out){
   out=out||[];
@@ -116,7 +116,9 @@ function rlChain(b,k,out,par){
      with no Else asks both questions before doing anything */
   const conds=[b.cond], uids=[b.uid], ifs=[b.uid];
   let body=b.body||[], cur=b;
-  while(!(cur.els&&cur.els.length)&&body.length===1&&body[0].t==="if"&&!(body[0].els&&body[0].els.length)){
+  /* (an "or" stays by itself: "A or B and C" could be read two ways) */
+  while(!(cur.els&&cur.els.length)&&body.length===1&&body[0].t==="if"&&!(body[0].els&&body[0].els.length)
+        &&condJoin(cur.cond)!=="or"&&condJoin(body[0].cond)!=="or"){
     cur=body[0]; conds.push(cur.cond); uids.push(cur.uid); ifs.push(cur.uid); body=cur.body||[];
   }
   out.push({when:{k,conds},did:rlItems(body),uids:uids.concat(rlUids(body)),at:b.uid,ifs,
@@ -150,6 +152,7 @@ function rlItems(list){
 const rlT=t=>'<span>'+esc(t)+'</span>';
 const rlEm=e=>'<span class="rl-em" aria-hidden="true">'+e+'</span>';
 const rlCode=t=>'<span class="mono">'+esc(String(t))+'</span>';
+const rlSay=v=>!v?"0":v.k==="var"?v.name:v.k==="str"?'"'+String(v.s).slice(0,14)+'"':String(v.n);
 function rlVal(v){
   if(!v)return rlCode(0);
   if(v.k==="var")return rlEm("📦")+rlCode(v.name);
@@ -157,6 +160,7 @@ function rlVal(v){
   return rlCode(v.n);
 }
 function rlCond(c){
+  if(condJoin(c))return rlConds(condParts(c),condJoin(c));
   if(c&&typeof c==="object"){
     const rv=c.val, right=(rv&&typeof rv==="object"&&rv.k==="var")?rv.name:condNum(c);
     return '<span class="rl-c">'+rlCode(c.var+" "+opLbl(c.op)+" "+right)+'</span>';
@@ -164,23 +168,35 @@ function rlCond(c){
   const neg=condNeg(c);
   return '<span class="rl-c">'+(neg?'<span class="rl-not">not</span>':'')+rlT(condLbl(c))+'</span>';
 }
-function rlConds(cs){
-  return cs.map(rlCond).join('<span class="rl-and">and</span>');
-}
+const rlJoin=w=>'<span class="rl-and">'+w+'</span>';
+function rlConds(cs,w){ return cs.map(rlCond).join(rlJoin(w)); }
+/* how far a 🔢 Count goes, and what an 📋 For Each goes over */
+const rlTo=b=>rlCode(b.name+" 1→"+(b.to&&typeof b.to==="object"?(b.to.k==="var"?b.to.name:b.to.n):b.to|0));
+const rlEach=b=>rlCode(b.name)+rlT("in")+rlEm("📋")+rlCode(b.list);
 function rlActInner(b){
   const d=DEFS[b.t]||{ic:"❓",lbl:b.t};
   if(b.t==="goNear"||b.t==="faceNearest"){
     if(b.src)return rlEm(d.ic)+rlEm("📦")+rlCode(b.src);
     return rlEm(d.ic)+rlEm(TGT_EM[b.opt]||"❓")+rlT(b.opt);
   }
-  if(b.t==="setVar")return rlEm(d.ic)+rlCode(b.name+" =")+rlVal(b.val);
+  if(b.t==="setVar")return rlEm(d.ic)+rlCode(b.name+" = "+rlSay(b.val));
   if(b.t==="changeVar"){
     const by=(b.n&&typeof b.n==="object")?rlVal(b.n):rlCode((numOf(b.n)<0?"":"+")+numOf(b.n));
     return rlEm(d.ic)+rlCode(b.name)+by;
   }
-  if(b.t==="read")return rlEm(d.ic)+rlCode(b.name+" =")+rlT(READ_LBL[b.src]||b.src);
+  if(b.t==="read")return rlEm(d.ic)+rlCode(b.name+" =")+rlT(READ_LBL[b.src]||b.src)+
+    (b.src==="dist"?rlEm(TGT_EM[b.opt]||"❓"):b.src==="len"?rlCode(b.opt):PY_READ_OF[b.src]?rlEm((RES[b.opt]||RES.wood).em):"");
+  if(b.t==="calc")return rlEm(d.ic)+rlCode(b.name+" = "+rlSay(b.a)+" "+(CALC_LBL[b.op]||b.op)+" "+rlSay(b.b));
+  if(LIST_BLOCKS.indexOf(b.t)>=0){
+    const at=v=>"["+(v&&v.k==="var"?v.name:(v&&v.n)||0)+"]";
+    return rlEm(d.ic)+
+      (b.t==="listGet"?rlCode(b.name+" = "+b.list+at(b.at)):
+       b.t==="listSet"?rlCode(b.list+at(b.at)+" = "+rlSay(b.val)):
+       b.t==="listAdd"?rlCode(b.list+" + "+rlSay(b.val)):
+       b.t==="listPop"?rlCode(b.name+" = "+b.list+(b.end==="first"?"[0]":"[-1]")):rlCode(b.list+" = []"));
+  }
   if(b.t==="say"||b.t==="tryCode")return rlEm(d.ic)+rlVal(b.val);
-  if(b.t==="call")return rlEm(d.ic)+rlCode(b.fn||"A");
+  if(b.t==="call")return rlEm(d.ic)+rlCode(fnName(R(),b.fn||"A"));
   if(b.t==="build")return rlEm(d.ic)+rlT(d.lbl)+rlEm((BUILD_LBL[b.opt]||"").split(" ")[0]||"");
   if(b.t==="broadcast"||b.t==="goTo")return rlEm(d.ic)+rlT(d.lbl)+rlEm(RADIO_EM[b.opt]||"📻");
   return rlEm(d.ic)+rlT(d.lbl);
@@ -195,7 +211,8 @@ function rlChips(items){
     let head=rlEm(d.ic);
     if(b.t==="repeat")head+=b.src?rlCode("×"+b.src):rlCode("×"+b.n);
     else if(b.t==="forever")head+=rlT(d.lbl);
-    else if(b.t==="countLoop")head+=rlCode(b.name+" 1→"+b.to);
+    else if(b.t==="countLoop")head+=rlTo(b);
+    else if(b.t==="eachLoop")head+=rlEach(b);
     else if(b.t==="whileLoop"||b.t==="if")head+=rlT(d.lbl)+rlCond(b.cond);
     let h='<span class="rl-grp c-'+(d.cat||"loops")+'"><span class="rl-gh">'+head+'</span><span class="rl-gb">'+
       (it.items.length?rlChips(it.items):rlT("nothing"))+'</span>';
@@ -209,21 +226,22 @@ function rlChips(items){
 function rlWhen(w,open,ifs){
   if(w.k==="always")return '<span class="rl-when k-always">'+rlT("Always")+'</span>';
   if(w.k==="else")return '<span class="rl-when k-else">'+rlT("Otherwise")+'</span>';
-  const cs=w.conds.map((c,i)=>{
-    const h=rlCond(c);
+  const cs=w.conds.map((c,i)=>condParts(c).map((q,n)=>{
+    const h=rlCond(q);
     if(!open||!ifs)return h;
-    return '<button type="button" class="rl-cb" data-if="'+ifs[i]+'">'+h+'</button>';
-  }).join('<span class="rl-and">and</span>');
+    return '<button type="button" class="rl-cb" data-if="'+ifs[i]+'" data-i="'+n+'">'+h+'</button>';
+  }).join(rlJoin(condJoin(c)))).join(rlJoin("and"));
   return '<span class="rl-when k-'+w.k+'">'+rlT(w.k==="elif"?"Otherwise, when":"When")+cs+'</span>';
 }
 const RL_HEAD={once:["▶️","Once, from the top"],first:["▶️","First"],then:["⏭","Then"],
-  forever:["♾️","Again and again"],repeat:["🔁",null],whileLoop:["🔄","While"],countLoop:["🔢","Count"]};
+  forever:["♾️","Again and again"],repeat:["🔁",null],whileLoop:["🔄","While"],countLoop:["🔢","Count"],eachLoop:["🔂","For Each"]};
 function rlPill(s){
   const h=RL_HEAD[s.k]||["▶️",""];
   let t=rlEm(h[0]);
   if(s.k==="repeat")t+=s.b.src?rlCode("×"+s.b.src):rlT(s.b.n+" times");
   else if(s.k==="whileLoop")t+=rlT(h[1])+rlCond(s.b.cond);
-  else if(s.k==="countLoop")t+=rlT(h[1])+rlCode(s.b.name+" 1→"+s.b.to);
+  else if(s.k==="countLoop")t+=rlT(h[1])+rlTo(s.b);
+  else if(s.k==="eachLoop")t+=rlT(h[1])+rlEach(s.b);
   else t+=rlT(h[1]);
   return t;
 }
@@ -231,7 +249,7 @@ function rlHead(s){
   const t=rlPill(s);
   let sub="";
   if(s.dead)sub='<div class="rl-dead">'+rlT("These never run: the ♾️ loop above never ends.")+'</div>';
-  else if(s.k==="forever"||s.k==="repeat"||s.k==="whileLoop"||s.k==="countLoop")
+  else if(s.k==="forever"||s.k==="repeat"||s.k==="whileLoop"||s.k==="countLoop"||s.k==="eachLoop")
     sub='<div class="rl-sub">'+rlT("Every round, from the top rule down.")+'</div>';
   return '<div class="rl-sec k-'+s.k+(s.dead?" dead":"")+'"'+(s.uid!=null?' data-uid="'+s.uid+'"':'')+'><div class="rl-st">'+t+'</div>'+sub+'</div>';
 }
@@ -378,8 +396,8 @@ function rulesRender(force){
     card.querySelectorAll(".rl-cb").forEach(b=>b.addEventListener("click",e=>{
       e.stopPropagation();
       const blk=byUid(curList(),+b.dataset.if); if(!blk)return;
-      if(typeof blk.cond==="object"){ rulesToBlocks(blk.uid); return; }   // x > 3: its −/＋ are in 🧩 Blocks
-      if(typeof wedChoose==="function")wedChoose(blk,"cond");
+      if(isCmp(condAt(blk,+b.dataset.i))){ rulesToBlocks(blk.uid); return; }   // x > 3: its parts are in 🧩 Blocks
+      if(typeof wedChoose==="function")wedChoose(blk,"cond",b);
     }));
   }
   if(r)rulesExec(r,true);

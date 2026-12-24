@@ -27,12 +27,23 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
    names the other language, 2D/3D, and the web-page maker's CSS words,
    which are code — and "builder", the name a new player starts with until
    they pick one (it is their name, and it is what their published levels
-   carry). Anything else in Latin letters is a missing translation. */
-const OK = /^(CodeCraft|Byte|Robo|Python|AI|2D|3D|HTML|CSS|px|English|kid|example|com|margin|border|padding|content|hat|div|span|class|id|builder|v\d+|x\d+)$/;
+   carry), and the two names in this suite's own program (`ALGO`): a list and
+   a function are called what the player calls them. Anything else in Latin
+   letters is a missing translation. */
+const OK = /^(CodeCraft|Byte|Robo|Python|AI|2D|3D|HTML|CSS|px|English|kid|example|com|margin|border|padding|content|hat|div|span|class|id|builder|nums|fetch|v\d+|x\d+)$/;
 
 /* a player's first program, `prog`, open in the world's editor */
 const FIRST = prog => `player.journey={claimed:{academy:1}};player.village={};player.orders=0;robots.length=1;selRobot=0;stopRobot(robots[0]);` +
   `robots[0].program=${prog};reUid(robots[0].program);$('editor').classList.add('open');setTab('blocks');renderProgram();fsSync()`;
+
+/* a program of every memory block there is */
+const ALGO = `for(const k in unlocks)unlocks[k]=true;(()=>{const v=x=>typeof x==='string'?{k:'var',name:x}:{k:'num',n:x};stopRobot(robots[0]);selRobot=0;edTarget='main';
+  robots[0].routines={A:{name:'fetch',params:['n'],body:[{t:'chop'}]}};for(const id of ROUTINE_IDS)routineOf(robots[0],id);
+  robots[0].program=[{t:'listNew',list:'nums'},{t:'read',name:'d',src:'dist',opt:'tree'},{t:'calc',name:'x',a:v('d'),op:'*',b:v(2)},{t:'forever',body:[
+    {t:'if',cond:{or:[{var:'x',op:'>=',val:v(3)},'!bagFull']},body:[{t:'listAdd',list:'nums',val:v('x')},{t:'brk'}],els:[]},{t:'if',cond:{and:['tired','bagFull']},body:[],els:[]}]},
+    {t:'listGet',name:'x',list:'nums',at:v(0)},{t:'listSet',list:'nums',at:v(0),val:v('x')},{t:'listPop',name:'x',list:'nums',end:'last'},{t:'listPop',name:'x',list:'nums',end:'first'},
+    {t:'eachLoop',name:'x',list:'nums',body:[{t:'say',val:v('x')}]},{t:'read',name:'n',src:'len',opt:'nums'},{t:'read',name:'w',src:'bag',opt:'wood'},{t:'read',name:'w',src:'bank',opt:'wood'},{t:'call',fn:'A',args:[v(1)],outs:['x']},{t:'brk'}];
+  reUid(robots[0].program);reUid(robots[0].routines.A.body);renderPalette();$('editor').classList.add('open');setTab('blocks');renderProgram();})()`;
 
 /* the n-th building's site with everything on it, ready to be made */
 const SITE = n => `player.village={open:1,n:${n},got:Object.assign({},VILLAGE[${n}].need),ready:Date.now()};villageSync();while(robots.length<4)robots.push(makeRobot(homePos.x+2,homePos.y+1))`;
@@ -96,6 +107,17 @@ const PAGES = [
   ['the first order', "player.orders=0;player.sold={wood:9};market.order=null;newOrder();ordersOpen()"],
   ['a spread order', "player.orders=4;market.order=null;for(let i=0;i<60&&!(market.order&&market.order.shape!=='bulk'&&Object.keys(market.order.need).length>1);i++){market.order=null;newOrder();}ordersOpen()"],
   ['the day sheet', "navHome();powerSheet()"],
+  /* 🧮 sums, joined questions, 🛑, 📋 lists and functions with names (memory.js,
+     values.js): the blocks, each picker one of their chips opens, the same as
+     rules, what is still shut, and every level of the two chapters with its idea */
+  ['the memory blocks', ALGO], ['…as rules', `${ALGO};setTab('rules')`],
+  ...[['a value', 'val'], ['a sum', 'calcop'], ['what to read', 'rsrc'], ['a question of two', 'cond'], ['which list', 'lname'], ['which function', 'fn'], ['its answers', 'out']]
+    .map(([k, p]) => ['picker: ' + k, `${ALGO};document.querySelector('#programEl [data-p="${p}"]').click()`]),
+  ['picker: this function', `${ALGO};document.querySelector('#routineTabs [data-new]').click();document.querySelector('#routineTabs [data-func]').click()`],
+  ['my functions, one to save', `${ALGO};openFuncLib()`],
+  ['all that is still shut', "$('editor').classList.add('open');setTab('blocks');renderPalette();for(const k in LOCK_NEED){const d=document.createElement('div');d.className='lockmsg';d.textContent=LOCK_NEED[k];$('programEl').appendChild(d);}"],
+  ['the designer, every block it can hand out', "for(const k in unlocks)unlocks[k]=true;window.confirm=()=>true;mgEnterCreator();setTab('design');document.querySelectorAll('#designTab *').forEach(e=>{if(e.dataset&&e.dataset.blk==='calc')e.scrollIntoView();})"],
+  ...['numbers', 'lists'].flatMap(id => [0, 1, 2, 3, 4, 5, 6, 7].map(i => [id + ' ' + (i + 1), `packEnter(puzzlePack('${id}'),${i});setTimeout(()=>$('mgHintBtn').click(),300)`])),
   /* the player makes a building, gives it its place and goes in (workshop.js,
      town.js, rooms.js). Every sentence of every part is read in test/town.js */
   ...['camp', 'sawmill', 'charger', 'forge', 'factory', 'hall'].flatMap((id, n) => [
@@ -114,7 +136,8 @@ const PAGES = [
     ['a bonus lesson won', 'academyEnter(6);academySolved(mgState.proj)'], ['every lesson done', 'academyEnter(9);academySolved(mgState.proj)'],
     ['a level won', 'packEnter(PUZZLE_PACKS[0],0);packStageSolved()'], ['a chapter done', 'packEnter(PUZZLE_PACKS[0],PUZZLE_PACKS[0].stages.length-1);packStageSolved()'],
     ['a python lesson won', 'pyTrackEnter(0);pyTrackSolved(mgState.proj)'], ["the day's puzzle won", 'dayPlay();daySolved(mgState.proj)'],
-    ['the first sale', 'fsFirstSale()'], ['❓ If', 'fsLogic()'], ['a region that teaches', "islLearned('team')"],
+    ['the first sale', 'fsFirstSale()'], ['❓ If', 'robots.forEach(r=>r.program=[]);fsLogic()'], ['a region that teaches', "islLearned('team')"],
+    ...['read', 'vars', 'funcs', 'calc', 'andor', 'brk', 'lists'].map(k => ['learned: ' + k, `player.village={open:1,n:6,got:{}};islLearned('${k}')`]),
     ['a new robot', 'robots.push(makeRobot(homePos.x+2,homePos.y+1));fsWelcome(robots[robots.length-1])'],
     ['the daily gift', "player.lastGift='';dailyGift()"],
     ['loops, for who gathered and never sold', 'unlocks.loops=false;totals={collected:10,earned:0,laps:0,bags:0};checkUnlocks();totals.earned=9'],

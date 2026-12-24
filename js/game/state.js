@@ -3,7 +3,7 @@
 let terrain, terrainN, objects, robots=[], animals=[], respawnQ=[];
 let seed=0, coins=0, stash={wood:0,stone:0,iron:0,crystal:0,water:0};
 let totals={collected:0,earned:0};
-let unlocks={loops:false,logic:false,smart:false,team:false};
+let unlocks=unlocksFrom(null);
 /* --- 🤝 the team layer: how robots stop tripping over each other ---
    `claims` reserves a tile for one robot for a few seconds, and 🧭 Face Nearest
    skips tiles somebody else has claimed — so a fleet running ONE pasted program

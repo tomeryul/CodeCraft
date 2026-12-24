@@ -46,6 +46,19 @@ const giftA1=v=>({t:"call",fn:"A",outs:[v]}),giftB1=v=>({t:"call",fn:"B",outs:[v
    every board without asking anything */
 const hopWalls=(gw,ws)=>ws.map(x=>[x,1,"wall",0]).concat(
   Array.from({length:gw},(_,x)=>x).filter(x=>!ws.some(w=>Math.abs(w-x)<2)).map(x=>[x,0,"wall",0]));
+// what the last two chapters are made of: a value is a number or a box's name
+const chV=x=>typeof x==="string"?{k:"var",name:x}:{k:"num",n:x};
+const chCalc=(name,a,op,b2)=>({t:"calc",name,a:chV(a),op,b:chV(b2)});
+const chCount=(name,to,body)=>({t:"countLoop",name,to:chV(to),body});
+const chBrk={t:"brk"};
+const chNew=list=>({t:"listNew",list}), chAdd=(list,v)=>({t:"listAdd",list,val:chV(v)});
+const chGet=(name,list,at)=>({t:"listGet",name,list,at:chV(at)}), chPut=(list,at,v)=>({t:"listSet",list,at:chV(at),val:chV(v)});
+const chPop=(name,list,end)=>({t:"listPop",name,list,end:end||"last"});
+const chLen=(name,list)=>({t:"read",name,src:"len",opt:list});
+const chEach=(name,list,body)=>({t:"eachLoop",name,list,body});
+// the row read into a list: what every level of 📋 Lists starts with. From the
+// fourth on it is handed out already written — it has been learned by then
+const CH_ROW_IN=[chNew("nums"),whil("brickHere",[rd("v"),chAdd("nums","v"),mv])];
 // a row of numbers laid along y=1 starting at x=0 (row y=0 stays free as scratch)
 const row=ns=>ns.map((n,i)=>[i,1,n]);
 // the same numbers as NUMBERED target cells in sorted order — "this row, in order"
@@ -481,6 +494,178 @@ const PUZZLE_PACKS=[
             tL,tL])],
           routines:{A:SWAP,B:[]}}},
    ]},
+
+  /* ---------- 8. numbers: the sums, two questions in one, and leaving a loop ----------
+     A block at a time, and each in a level that cannot be done without it: 🧮 in
+     the first two, "and" with ≥ ≤, "or" where two Ifs would count one twice, 🛑
+     where the only loop on offer never ends. Every level hands out only what it
+     needs, so the palette stays short (test/algorithms.js). */
+  {id:"numbers",em:"🧮",name:"Numbers",diff:3,coins:600,xp:320,needs:"algo",
+   desc:"Times, share out, what is left over: with a few sums your robot can answer questions people have asked for two thousand years.",
+   stages:[
+    {em:"🌳",name:"Rows of Trees",diff:1,maxBlocks:5,gw:4,gh:2,allowed:["move","read","calc","say"],
+     start:{x:0,y:1,dir:1},cells:[],initial:[],tiles:[],
+     goalType:"answer",question:"How many trees are there in all?",
+     desc:"The first block says how many rows of trees there are, the next one how many trees in a row. 🧮 Work Out does the sum and puts it in a box.",
+     cases:[{initial:row([3,4]),expect:12},{initial:row([5,2]),expect:10},
+            {initial:row([7,1]),expect:7},{initial:row([6,8]),expect:48,hidden:true}],
+     idea:"Three rows of four trees are 3 × 4. Read both numbers into boxes, and let 🧮 do the times.",
+     sol:[rd("a"),rd("b","ahead"),chCalc("x","a","*","b"),sayV("x")]},
+
+    {em:"🎲",name:"Every Third One",diff:2,maxBlocks:9,gw:6,gh:2,allowed:["move","whileLoop","if","setVar","changeVar","read","calc","say"],
+     start:{x:0,y:1,dir:1},cells:[],initial:[],tiles:[],
+     goalType:"answer",question:"How many of the numbers can be shared among 3?",
+     desc:"Share 7 among 3 and 1 is left over. Share 6 and nothing is. The % in 🧮 Work Out gives you what is LEFT OVER.",
+     cases:[{initial:row([3,4,9]),expect:2},{initial:row([5,7]),expect:0},
+            {initial:row([6,3,12,8]),expect:3},{initial:row([9,10,15]),expect:2,hidden:true}],
+     idea:"A number can be shared among 3 when nothing is left over: work out number % 3 and ask if it is 0.",
+     sol:[setN("c",0),whil("brickHere",[rd("v"),chCalc("r","v","%",3),iff(cmpN("r","=",0),[addN("c",1)]),mv]),sayV("c")]},
+
+    {em:"🎯",name:"Just Right",diff:2,maxBlocks:7,gw:6,gh:2,allowed:["move","whileLoop","if","andor","setVar","changeVar","read","say"],
+     start:{x:0,y:1,dir:1},cells:[],initial:[],tiles:[],
+     goalType:"answer",question:"How many numbers are from 3 to 6?",
+     desc:"Not too small AND not too big. Tap ＋ and on the ❓ If to ask two things in one question. 3 and 6 count too, so you need ≥ and ≤.",
+     cases:[{initial:row([3,7,2,6]),expect:2},{initial:row([1,8]),expect:0},
+            {initial:row([4,5,3]),expect:3},{initial:row([6,2,3,9]),expect:2,hidden:true}],
+     idea:"A number is just right when it is ≥ 3 and also ≤ 6. Both have to be true, so join them with “and”.",
+     sol:[setN("c",0),whil("brickHere",[rd("v"),iff({and:[cmpN("v",">=",3),cmpN("v","<=",6)]},[addN("c",1)]),mv]),sayV("c")]},
+
+    {em:"🐝",name:"Fizz Buzz",diff:2,maxBlocks:10,gw:6,gh:2,allowed:["move","whileLoop","if","andor","setVar","changeVar","read","calc","say"],
+     start:{x:0,y:1,dir:1},cells:[],initial:[],tiles:[],
+     goalType:"answer",question:"How many numbers can be shared among 3 or among 5?",
+     desc:"A famous one! 15 can be shared both ways, and it still counts only ONCE. Tap the word “and” between two questions to turn it into “or”.",
+     cases:[{initial:row([3,4,5]),expect:2},{initial:row([15,2]),expect:1},
+            {initial:row([9,10,7,30]),expect:3},{initial:row([1,45,25,8]),expect:2,hidden:true}],
+     idea:"Work out what is left over from 3 and what is left over from 5, each in its own box. One question asks if this one or that one is 0.",
+     sol:[setN("c",0),whil("brickHere",[rd("v"),chCalc("a","v","%",3),chCalc("b","v","%",5),
+       iff({or:[cmpN("a","=",0),cmpN("b","=",0)]},[addN("c",1)]),mv]),sayV("c")]},
+
+    {em:"🛑",name:"Stop at the Zero",diff:2,maxBlocks:9,gw:7,gh:2,allowed:["move","forever","if","brk","setVar","changeVar","read","say"],
+     start:{x:0,y:1,dir:1},cells:[],initial:[],tiles:[],
+     goalType:"answer",question:"What do the numbers before the 0 add up to?",
+     desc:"♾️ Forever never ends by itself. 🛑 Stop Loop gets the robot out of it, and the program goes on with the block after the loop.",
+     cases:[{initial:row([3,4,0,9]),expect:7},{initial:row([5,0]),expect:5},
+            {initial:row([2,2,6,0,7]),expect:10},{initial:row([1,8,3,0,1,1]),expect:12,hidden:true}],
+     idea:"Inside the loop, read a number first. If it is 0, stop the loop. If not, add it and move on.",
+     sol:[setN("s",0),{t:"forever",body:[rd("v"),iff(cmpN("v","=",0),[chBrk]),addV("s","v"),mv]},sayV("s")]},
+
+    {em:"🧪",name:"Is It Prime?",diff:3,maxBlocks:12,gw:4,gh:2,allowed:["whileLoop","if","brk","setVar","changeVar","read","calc","say"],
+     start:{x:0,y:1,dir:1},cells:[],initial:[],tiles:[],
+     goalType:"answer",question:"Is the number prime? Say 1 for yes and 0 for no.",
+     desc:"A prime can't be shared out evenly, except among 1 and itself. Try 2, then 3, then 4 … and the moment one of them fits, you know: 🛑 no need to go on.",
+     cases:[{initial:row([7]),expect:1},{initial:row([9]),expect:0},
+            {initial:row([17]),expect:1},{initial:row([49]),expect:0,hidden:true}],
+     idea:"Begin by saying yes: put 1 in a box. Then try every number from 2 up. If nothing is left over, the answer turns to 0 and the loop can stop.",
+     sol:[rd("n"),setN("p",1),setN("d",2),whil(cmpV("d","<","n"),[chCalc("r","n","%","d"),
+       iff(cmpN("r","=",0),[setN("p",0),chBrk]),addN("d",1)]),sayV("p")]},
+
+    {em:"✂️",name:"Take It Apart",diff:3,maxBlocks:9,gw:4,gh:2,allowed:["whileLoop","setVar","changeVar","read","calc","say"],
+     start:{x:0,y:1,dir:1},cells:[],initial:[],tiles:[],
+     goalType:"answer",question:"What do the digits of the number add up to?",
+     desc:"47 is 4 and 7, so the answer is 11. How do you get at a digit? Share 47 among 10: you get 4, and 7 is left over.",
+     cases:[{initial:row([47]),expect:11},{initial:row([305]),expect:8},
+            {initial:row([9]),expect:9},{initial:row([678]),expect:21,hidden:true}],
+     idea:"n % 10 is the last digit: add it. n ÷ 10 is the number without it. Go round while there is still a number.",
+     sol:[rd("n"),setN("s",0),whil(cmpN("n",">",0),[chCalc("d","n","%",10),addV("s","d"),chCalc("n","n","/",10)]),sayV("s")]},
+
+    {em:"📏",name:"The Longest Piece",diff:3,maxBlocks:9,gw:4,gh:2,allowed:["whileLoop","setVar","read","calc","say"],
+     start:{x:0,y:1,dir:1},cells:[],initial:[],tiles:[],
+     goalType:"answer",question:"How long is the longest piece that fits both ropes exactly?",
+     desc:"Two ropes, cut into equal pieces with nothing wasted, as long as they can be. Ropes of 12 and 18 make pieces of 6. Euclid wrote this program 2,300 years ago!",
+     cases:[{initial:row([12,18]),expect:6},{initial:row([20,8]),expect:4},
+            {initial:row([7,3]),expect:1},{initial:row([48,36]),expect:12,hidden:true}],
+     idea:"Measure the long rope with the short one and look at what is left over. Now do the same with the short rope and the leftover, until nothing is left.",
+     sol:[rd("a"),rd("b","ahead"),whil(cmpN("b","!=",0),[chCalc("r","a","%","b"),setV("a","b"),setV("b","r")]),sayV("a")]}
+   ]},
+
+  /* ---------- 9. lists: one box for a whole row ----------
+     The robot sees a row one block at a time and it is gone. A list keeps it,
+     so a question about the whole row can be asked after the walk. From the
+     fourth level the walk is handed out written (`preset`): it has been learned,
+     and what is left to write is the idea of the level. */
+  {id:"lists",em:"📋",name:"Lists",diff:3,coins:800,xp:400,needs:"numbers",
+   desc:"One box that holds a whole row. Remember it, turn it round, search it, and put it in order without lifting a single block.",
+   stages:[
+    {em:"📋",name:"Remember the Row",diff:1,maxBlocks:7,gw:6,gh:2,allowed:["move","whileLoop","read","listNew","listAdd","say"],
+     start:{x:0,y:1,dir:1},cells:[],initial:[],tiles:[],
+     goalType:"answer",question:"What are all the numbers, in order?",
+     desc:"A box holds one number. A 📋 list holds as many as you like, in order. Make a new list, walk the row, add every number to it, and 💬 Say the whole list.",
+     cases:[{initial:row([3,7,2]),expect:"[3, 7, 2]"},{initial:row([9,1]),expect:"[9, 1]"},
+            {initial:row([4,4,8,5]),expect:"[4, 4, 8, 5]"},{initial:row([6,2,6]),expect:"[6, 2, 6]",hidden:true}],
+     idea:"The 📋 New List goes before the loop, so it starts empty once. Inside the loop: read, add, move.",
+     sol:CH_ROW_IN.concat([sayV("nums")])},
+
+    {em:"🗝️",name:"Look It Up",diff:2,maxBlocks:9,gw:7,gh:2,allowed:["move","whileLoop","read","listNew","listAdd","listGet","say"],
+     start:{x:0,y:1,dir:1},cells:[],initial:[],tiles:[],
+     goalType:"answer",question:"The first block says a place. Which number is there?",
+     desc:"Places in a list are counted from 0, so the first number is at place 0. If the row is 2 5 8 9, the first block says 2, and at place 2 stands the 8.",
+     cases:[{initial:row([2,5,8,9]),expect:8},{initial:row([1,4,6]),expect:4},
+            {initial:row([3,7,7,1,5]),expect:1},{initial:row([4,2,9,6,3]),expect:3,hidden:true}],
+     idea:"Put the whole row in a list first. The number at place 0 is itself a place: look there next.",
+     sol:CH_ROW_IN.concat([chGet("p","nums",0),chGet("x","nums","p"),sayV("x")])},
+
+    {em:"🏁",name:"Bigger Than the Last",diff:2,maxBlocks:12,gw:6,gh:2,allowed:["move","whileLoop","if","setVar","changeVar","read","listNew","listAdd","eachLoop","say"],
+     start:{x:0,y:1,dir:1},cells:[],initial:[],tiles:[],
+     goalType:"answer",question:"How many numbers are bigger than the last one?",
+     desc:"You only find out which one is last at the end of the row, and then it is too late to look again. Unless you kept them! 🔂 For Each goes over a list, one number at a time.",
+     cases:[{initial:row([5,9,2,4]),expect:2},{initial:row([1,2,3]),expect:0},
+            {initial:row([8,7,6,5]),expect:3},{initial:row([4,6,4,4]),expect:1,hidden:true}],
+     idea:"After the walk, the box you read into still holds the last number. Now go over the list and count the ones that are bigger.",
+     sol:CH_ROW_IN.concat([setN("c",0),chEach("x","nums",[iff(cmpV("x",">","v"),[addN("c",1)])]),sayV("c")])},
+
+    {em:"📈",name:"Above Average",diff:3,maxBlocks:16,gw:6,gh:2,allowed:["move","whileLoop","if","setVar","changeVar","read","calc","listNew","listAdd","eachLoop","say"],
+     start:{x:0,y:1,dir:1},cells:[],initial:[],tiles:[],
+     goalType:"answer",question:"How many numbers are bigger than the average?",
+     desc:"The average is everything added up, shared among how many there are. The robot already puts the row in a list. 📖 Read can tell you how many are in it.",
+     cases:[{initial:row([2,4,9]),expect:1},{initial:row([1,1,1]),expect:0},
+            {initial:row([10,2,6,6]),expect:1},{initial:row([1,9,8,2]),expect:2,hidden:true}],
+     preset:{main:CH_ROW_IN,routines:{}},
+     idea:"Go over the list twice. The first time add everything up, then share it among how many there are. The second time count what is bigger.",
+     sol:CH_ROW_IN.concat([setN("s",0),chEach("x","nums",[addV("s","x")]),chLen("n","nums"),chCalc("a","s","/","n"),
+       setN("c",0),chEach("x","nums",[iff(cmpV("x",">","a"),[addN("c",1)])]),sayV("c")])},
+
+    {em:"🔄",name:"Turn It Round",diff:3,maxBlocks:13,gw:6,gh:2,allowed:["move","whileLoop","repeat","read","listNew","listAdd","listPop","say"],
+     start:{x:0,y:1,dir:1},cells:[],initial:[],tiles:[],
+     goalType:"answer",question:"What is the row from the last number to the first?",
+     desc:"Think of a pile of plates: the last one you put on is the first one you take off. 📤 Take from List takes a number out and hands it to you.",
+     cases:[{initial:row([3,7,2]),expect:"[2, 7, 3]"},{initial:row([9,1]),expect:"[1, 9]"},
+            {initial:row([4,4,8,5]),expect:"[5, 8, 4, 4]"},{initial:row([1,2,3,4,5]),expect:"[5, 4, 3, 2, 1]",hidden:true}],
+     preset:{main:CH_ROW_IN,routines:{}},
+     idea:"Make a second list. Take the last number out of the first one and add it to the second, as many times as there are numbers.",
+     sol:CH_ROW_IN.concat([chNew("back"),chLen("n","nums"),{t:"repeat",n:3,src:"n",body:[chPop("x","nums","last"),chAdd("back","x")]},sayV("back")])},
+
+    {em:"🔍",name:"Seen It Before",diff:3,maxBlocks:13,gw:7,gh:2,allowed:["move","whileLoop","if","brk","setVar","changeVar","read","listNew","listAdd","eachLoop","say"],
+     start:{x:0,y:1,dir:1},cells:[],initial:[],tiles:[],
+     goalType:"answer",question:"How many blocks show a number that already came before?",
+     desc:"At every block, look back at all the numbers you kept so far. In 7 7 7 the answer is 2. Found it? 🛑 Stop looking, or you will count it twice.",
+     cases:[{initial:row([3,5,3]),expect:1},{initial:row([1,2,4]),expect:0},
+            {initial:row([7,7,7]),expect:2},{initial:row([2,9,2,9,2]),expect:3,hidden:true}],
+     idea:"First look for the new number in the list, and only then add it. When it is found, count one and stop the loop you are in.",
+     sol:[chNew("nums"),setN("c",0),whil("brickHere",[rd("v"),chEach("x","nums",[iff(cmpV("x","=","v"),[addN("c",1),chBrk])]),
+       chAdd("nums","v"),mv]),sayV("c")]},
+
+    {em:"↔️",name:"The Same Both Ways",diff:3,maxBlocks:16,gw:7,gh:2,allowed:["move","whileLoop","if","setVar","read","listNew","listAdd","listPop","say"],
+     start:{x:0,y:1,dir:1},cells:[],initial:[],tiles:[],
+     goalType:"answer",question:"Does the row read the same from both ends? Say 1 for yes and 0 for no.",
+     desc:"3 7 3 does, and so does 4 6 6 4. Take one number from each end of the list and compare them. Then the next two, for as long as there are two.",
+     cases:[{initial:row([3,7,3]),expect:1},{initial:row([1,2]),expect:0},
+            {initial:row([4,6,6,4]),expect:1},{initial:row([5,1,2,5]),expect:0,hidden:true}],
+     preset:{main:CH_ROW_IN,routines:{}},
+     idea:"Start with yes. While the list has more than one number, take the first and the last. If they are different, the answer is no.",
+     sol:CH_ROW_IN.concat([setN("ok",1),chLen("n","nums"),whil(cmpN("n",">",1),[chPop("a","nums","first"),chPop("b","nums","last"),
+       iff(cmpV("a","!=","b"),[setN("ok",0)]),chLen("n","nums")]),sayV("ok")])},
+
+    {em:"🏆",name:"Sort It in Your Head",diff:3,maxBlocks:20,gw:6,gh:2,allowed:["move","whileLoop","countLoop","if","read","calc","listNew","listAdd","listGet","listSet","say"],
+     start:{x:0,y:1,dir:1},cells:[],initial:[],tiles:[],
+     goalType:"answer",question:"What is the row in order, smallest first?",
+     desc:"You sorted blocks by carrying them. In a list nobody has to walk: look at two neighbours, and if they are the wrong way round, put each in the other's place.",
+     cases:[{initial:row([3,1,2]),expect:"[1, 2, 3]"},{initial:row([2,3,1]),expect:"[1, 2, 3]"},
+            {initial:row([4,3,2,1]),expect:"[1, 2, 3, 4]"},{initial:row([5,2,8,4]),expect:"[2, 4, 5, 8]",hidden:true}],
+     preset:{main:CH_ROW_IN,routines:{}},
+     idea:"🔢 Count j from 1 to the last place and compare place j with the one before it. One pass moves the biggest to the end, so do the whole pass once for every number.",
+     sol:CH_ROW_IN.concat([chLen("n","nums"),chCalc("n","n","-",1),chCount("i","n",[chCount("j","n",[chCalc("k","j","-",1),chGet("a","nums","k"),chGet("b","nums","j"),
+       iff(cmpV("a",">","b"),[chPut("nums","k","b"),chPut("nums","j","a")])])]),sayV("nums")])}
+   ]}
 ];
 /* a chapter by its name, or an island the boat found (isles.js) */
 function puzzlePack(id){return PUZZLE_PACKS.find(p=>p.id===id)||(typeof islePackOf==="function"?islePackOf(id):null);}

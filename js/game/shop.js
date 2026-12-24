@@ -16,10 +16,10 @@ function checkUnlocks(){
     unlocks.logic=true; renderPalette();
     if(typeof fsLogic==="function")fsLogic();
   }
-  /* 🗺️ the rest come from the Island Path (island.js): a region finished
-     teaches the robots in the world, with a card of its own */
+  /* 🗺️ the rest come from the Island Path (island.js), one at a time: a stop
+     walked teaches the robots in the world, with a card of its own */
   if(typeof islTaught!=="function")return;
-  for(const ab of ["team","smart","vars"]){
+  for(const {ab} of ISL_TEACH){
     if(unlocks[ab]||!islTaught(ab))continue;
     unlocks[ab]=true; renderPalette();
     if(typeof islLearned==="function")islLearned(ab);

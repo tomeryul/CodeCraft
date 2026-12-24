@@ -167,10 +167,8 @@ html.he #editor:not(.mg) :is(#programEl,#rulesEl) .empty .wtry-a{transform:rotat
    pictures, so their chips carry the ▾ that says "pick from a list". The
    other chips step or ask for a name, and have none. In a level too (v281):
    the same chip opens the same picker there. */
-#editor :is(#programEl,#rulesEl) .blk .pbtn[data-p="tgt"],
-#editor :is(#programEl,#rulesEl) .blk .pbtn[data-p="cond"]{display:inline-flex;align-items:center;gap:5px;}
-#editor :is(#programEl,#rulesEl) .blk .pbtn[data-p="tgt"]::before,
-#editor :is(#programEl,#rulesEl) .blk .pbtn[data-p="cond"]::before{content:"";order:9;flex:0 0 auto;width:0;height:0;margin-inline-start:1px;
+#editor :is(#programEl,#rulesEl) .blk .pbtn:is([data-p="tgt"],[data-p="cond"],[data-p="rsrc"],[data-p="rtgt"]){display:inline-flex;align-items:center;gap:5px;}
+#editor :is(#programEl,#rulesEl) .blk .pbtn:is([data-p="tgt"],[data-p="cond"],[data-p="rsrc"],[data-p="rtgt"])::before{content:"";order:9;flex:0 0 auto;width:0;height:0;margin-inline-start:1px;
   border-left:4.5px solid transparent;border-right:4.5px solid transparent;border-top:5.5px solid currentColor;opacity:.7;}
 /* "wherever a variable says" is a tile in the place picker, so a Walk To
    that goes to a place does not carry the 📦 switch; one that follows a

@@ -31,9 +31,12 @@ const PY_ARG={rest:"rest",wait:"wait",build:"build",face_nearest:"faceNearest",w
 /* words a variable cannot be called: Python's own, and the game's objects */
 const PY_KEPT=new Set(("False None True and as assert async await break class continue def del elif else "+
   "except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield "+
-  "robot team market range print routine_a routine_b").split(" "));
+  "robot team market range print routine_a routine_b routine_c routine_d routine_e routine_f").split(" "));
+/* Python's own functions: a box or a function by one of these names would
+   hide the real one */
+const PY_BUILT=new Set("len int str input list sum max min abs".split(" "));
 /* real Python the robots have no use for — named, so the answer can say so */
-const PY_LATER=new Set(("import from class try except finally break continue with lambda global nonlocal "+
+const PY_LATER=new Set(("import from class try except finally continue with lambda global nonlocal "+
   "del assert raise yield async await is as None").split(" "));
 
 /* ---- what went wrong, in the player's language ----
@@ -106,6 +109,10 @@ const PY_MSG={
   assignWhat:["I can't work that out. A box takes a number, text in quotes, another box, or a sum like `{0} = {0} + 1`.",
     "לא הצלחתי להבין את זה. קופסה מקבלת מספר, טקסט במירכאות, קופסה אחרת, או חשבון כמו `{0} = {0} + 1`."],
   mathNo:["The robots can add and take away, but not `{0}` yet.","הרובוטים יודעים לחבר ולחסר, אבל עדיין לא `{0}`."],
+  mathHere:["This level doesn't hand out `{0}`.","השלב הזה לא נותן `{0}`."],
+  mathPow:["The robots don't use `**`. Multiply twice: `{0} = {0} * {0}`.","הרובוטים לא משתמשים ב-`**`. תכפול פעמיים: `{0} = {0} * {0}`."],
+  mathSlash:["`/` gives a number with a point in it. Robots share out whole things: use `//`.",
+    "`/` נותן מספר עם נקודה. רובוטים מחלקים דברים שלמים: תשתמש ב-`//`."],
   mathLong:["One sum on a line, like `{0} = {0} + 1`.","חשבון אחד בשורה, כמו `{0} = {0} + 1`."],
   mathText:["Text can't be added up. Use numbers or boxes.","אי אפשר לחבר טקסט. תשתמש במספרים או בקופסאות."],
   subVar:["The robots can add another box (`{0} = {0} + {1}`), but can't take one away yet.",
@@ -116,6 +123,9 @@ const PY_MSG={
     "קופסה מחזיקה מספר או טקסט, לא שאלה. את `{0}` שואלים אחרי `if`."],
 
   forRange:["A loop here is written `for i in range(3):`.","לולאה כותבים כאן ככה: `for i in range(3):`."],
+  rangeBox:["To count up to a box, write `range(1, {0} + 1)`. Counting stops just before the last number.",
+    "כדי לספור עד קופסה כותבים `range(1, {0} + 1)`. הספירה נעצרת רגע לפני המספר האחרון."],
+  brkAlone:["`break` stops a loop, so it has to stand inside one.","`break` עוצר לולאה, אז הוא חייב לעמוד בתוך אחת."],
   rangeStart:["Counting starts at 1 here: `range(1, 6)` counts 1, 2, 3, 4, 5.",
     "הספירה כאן מתחילה מ-1: `range(1, 6)` סופר 1, 2, 3, 4, 5."],
   rangeNum:["A counting loop counts up to a number, like `range(1, 6)`.","לולאת ספירה סופרת עד מספר, כמו `range(1, 6)`."],
@@ -132,6 +142,11 @@ const PY_MSG={
   condOpHint:["`{0}` isn't here yet. `{1}` asks the same thing.","`{0}` עדיין לא קיים כאן. `{1}` שואל את אותו דבר."],
   condAndOr:["One question at a time: `{0}` isn't here yet. Put a second `if` inside the first.",
     "שאלה אחת בכל פעם: `{0}` עדיין לא קיים כאן. תשים `if` שני בתוך הראשון."],
+  condMix:["Use `and` or `or` in one question, not both. Put a second `if` inside the first.",
+    "בשאלה אחת משתמשים ב-`and` או ב-`or`, לא בשניהם. תשים `if` שני בתוך הראשון."],
+  condMany:["Up to {0} questions can be joined.","אפשר לחבר עד {0} שאלות."],
+  condNotAll:["Put `not` in front of one question, not in front of the brackets.",
+    "את `not` שמים לפני שאלה אחת, לא לפני הסוגריים."],
   condNotNum:["`not` goes with a robot question. For numbers use `!=`.","`not` הולך עם שאלה של הרובוט. למספרים משתמשים ב-`!=`."],
   condAlways:["The answer to `{0}` never changes. Ask something that can, like `{1}`.",
     "התשובה ל-`{0}` אף פעם לא משתנה. תשאל משהו שיכול להשתנות, כמו `{1}`."],
@@ -141,10 +156,19 @@ const PY_MSG={
   unknownQuestion:["The robot doesn't know the question `{0}`.","הרובוט לא מכיר את השאלה `{0}`."],
   unknownQuestionSug:["The robot doesn't know the question `{0}`. Did you mean `{1}`?",
     "הרובוט לא מכיר את השאלה `{0}`. התכוונת ל-`{1}`?"],
+  listWhat:["With a list you can write `{0}.append(3)` or `x = {0}.pop()`.","עם רשימה אפשר לכתוב `{0}.append(3)` או `x = {0}.pop()`."],
+  listPop:["Take the last one with `{0}.pop()`, or the first with `{0}.pop(0)`.","את האחרון לוקחים עם `{0}.pop()`, ואת הראשון עם `{0}.pop(0)`."],
+  listPopAlone:["`{0}.pop()` hands a number over. Keep it in a box: `x = {0}.pop()`.","`{0}.pop()` מחזיר מספר. תשמור אותו בקופסה: `x = {0}.pop()`."],
+  listAt:["A place in a list is a number or a box, like `{0}[0]` or `{0}[i]`.","מקום ברשימה הוא מספר או קופסה, כמו `{0}[0]` או `{0}[i]`."],
+  listFull:["A list starts empty here: `{0} = []`. Then add to it with `{0}.append(3)`.","רשימה מתחילה כאן ריקה: `{0} = []`. אחר כך מוסיפים לה עם `{0}.append(3)`."],
+  sqOpen:["A `[` on this line never closes. Add a `]`.","יש בשורה הזאת `[` שלא נסגר. תוסיף `]`."],
+  lenList:["`len()` counts a list, like `n = len(nums)`.","`len()` סופר רשימה, כמו `n = len(nums)`."],
   elseAlone:["`{0}` needs an `if` just above it, lined up with it.","`{0}` צריך `if` ממש מעליו, מיושר איתו."],
 
   defTop:["A `def` starts at the left edge — don't push it in.","`def` מתחיל בקצה השמאלי — לא מזיזים אותו פנימה."],
-  defName:["Functions here are called `routine_a` and `routine_b`.","לפונקציות כאן קוראים `routine_a` ו-`routine_b`."],
+  defName:["Python keeps the name `{0}` for itself. Call your function something else.",
+    "פייתון שומר לעצמו את השם `{0}`. תקרא לפונקציה שלך בשם אחר."],
+  defMany:["A robot has room for {0} functions.","לרובוט יש מקום ל-{0} פונקציות."],
   defWhat:["A function starts like this: `def routine_a():`.","פונקציה מתחילה ככה: `def routine_a():`."],
   defTwice:["`{0}` is written twice. Keep one of them.","`{0}` כתובה פעמיים. תשאיר אחת."],
   defParams:["A function takes up to 4 inputs.","פונקציה מקבלת עד 4 קלטים."],
@@ -232,23 +256,34 @@ function pyCtx(){
     for(const g of mgGoList(mgState.proj))go.add(g);
   }else{
     ["move","turnL","turnR"].forEach(t=>types.add(t));
-    for(const c of CATS)if(!c.lock||unlocks[c.lock])c.types.forEach(t=>types.add(t));
+    for(const c of CATS)catTypes(c).forEach(t=>types.add(t));
+    if(lockOpen("andor"))types.add("andor");
     CONDS.forEach(c=>conds.add(c));
     TARGETS.forEach(g=>go.add(g));
   }
-  const X={board,types,conds,go,face,cmp:board||!!unlocks.vars,byVar:!board&&!!unlocks.vars,
-    repVar:board||!!unlocks.vars};
+  const X={board,types,conds,go,face,cmp:board||boxesOpen(),byVar:!board&&boxesOpen(),
+    repVar:board||boxesOpen(),fn:{}};
   const seen=l=>{for(const b of l||[]){
     types.add(b.t);
-    if(b.cond){ if(typeof b.cond==="string")conds.add(condBase(b.cond)); else X.cmp=true; }
+    if(b.cond){
+      if(featOn("andor",b))types.add("andor");
+      condEach(b.cond,c=>{ if(isCmp(c)){X.cmp=true;if(c.op===">="||c.op==="<=")types.add("andor");} else conds.add(condBase(c)); });
+    }
     if(b.t==="goNear"||b.t==="faceNearest"){ if(b.src)X.byVar=true; else (b.t==="goNear"?go:face).add(b.opt||"tree"); }
     if(b.t==="repeat"&&b.src)X.repVar=true;
+    if(b.t==="read"&&b.src==="len")X.len=true;
     seen(b.body);seen(b.els);
   }};
   seen(r.program);
-  for(const id of ROUTINE_IDS)if(!isGift(r,id))seen(routineOf(r,id).body);
   /* the level's ready-made functions (gifts.js): called by name, never written */
   X.ready=giftIds(r).map(id=>({id,f:routineOf(r,id)}));
+  for(const id of ROUTINE_IDS){
+    const f=routineOf(r,id);
+    if(f.gift)continue;
+    seen(f.body);
+    if(f.name)X.fn[id]=f.name;
+    if(f.body.length||f.params.length||f.name)X.fns=true;
+  }
   return X;
 }
 /* how a block type is written, for a sentence about it */
@@ -256,7 +291,8 @@ function pyNameOf(t){
   if(PY_ACT[t])return "robot."+PY_ACT[t]+"()";
   for(const m in PY_ARG)if(PY_ARG[m]===t)return "robot."+m+"()";     // the first name is the current one
   return {repeat:"for",countLoop:"for",forever:"while True",whileLoop:"while","if":"if",setVar:"=",
-    changeVar:"+",read:"robot.read()",call:"routine_a()",ret:"return",broadcast:"team.tell()"}[t]||t;
+    changeVar:"+",read:"robot.read()",call:"routine_a()",ret:"return",broadcast:"team.tell()",calc:"*",brk:"break",
+    listNew:"[]",listAdd:".append()",listGet:"nums[0]",listSet:"nums[0] =",listPop:".pop()",eachLoop:"for"}[t]||t;
 }
 /* the first step this robot can actually take, as an example to copy */
 function pyExample(X){
@@ -341,6 +377,8 @@ function pyLex(text){
       if(t.v==="(")depth++;
       if(t.v===")"&&--depth<0)fail("parenExtra",[],t.c,1);
     }
+    const sq=toks.filter(t=>t.k==="op"&&t.v==="[");
+    if(sq.length>toks.filter(t=>t.k==="op"&&t.v==="]").length)fail("sqOpen",[],sq[sq.length-1].c,1);
     if(depth>0){
       const open=toks.filter(t=>t.k==="op"&&t.v==="(").pop();
       fail("parenOpen",[],open.c,1);
@@ -374,8 +412,8 @@ function pyCur(L,at){
 /* ---- the parser ---- */
 function pyParse(text,X){
   X=X||pyCtx();
-  const P={X,i:0,lines:null,defs:{},defErr:{},routines:{},ln:new Map()};
-  for(const g of X.ready){P.defs[g.id]={params:g.f.params,line:-1};P.routines[g.id]=g.f;}
+  const P={X,i:0,lines:null,defs:{},defErr:{},routines:{},loops:0,ln:new Map()};
+  for(const g of X.ready){P.defs[g.id]={params:g.f.params,line:-1,name:g.f.name};P.routines[g.id]=g.f;}
   try{
     P.lines=pyLex(text);
     pyScanDefs(P);
@@ -389,6 +427,12 @@ function pyParse(text,X){
 }
 /* the headers of the functions, first: a call may come before its def */
 function pyScanDefs(P){
+  /* the letters the text itself speaks of are not free for a new name */
+  P.said=new Set();
+  for(const L of P.lines)for(const t of L.toks){const m=t.k==="name"&&/^routine_([a-z])$/i.exec(t.v);if(m)P.said.add(m[1].toUpperCase());}
+  /* and neither is one whose own name is in it, further down */
+  for(const L of P.lines)if(L.indent===0&&L.toks.length>1&&L.toks[0].v==="def")
+    for(const k in P.X.fn)if(P.X.fn[k]===L.toks[1].v)P.said.add(k);
   for(const L of P.lines){
     if(L.indent!==0||!(L.toks[0].k==="name"&&L.toks[0].v==="def"))continue;
     /* a broken header is reported when the reading reaches its line, so
@@ -400,9 +444,17 @@ function pyScanDef(P,L){
   const S=pyCur(L,1), nm=S.peek();
   if(!nm||nm.k!=="name")throw S.err("defWhat",[]);
   if(P.X.ready.length)throw S.err("defReady",[]);
-  const id=pyRoutineId(nm.v);
-  if(!id)throw S.err("defName",[]);
-  if(P.defs[id])throw S.err("defTwice",[nm.v.toLowerCase()]);
+  const own=/^routine_([a-z])$/i.exec(nm.v);
+  if(!own&&(PY_KEPT.has(nm.v)||PY_BUILT.has(nm.v)))throw S.err("defName",[nm.v]);
+  if(nm.v.length>10&&!own)throw S.err("nameLong",[nm.v]);
+  if(pyRoutineId(P,nm.v))throw S.err("defTwice",[nm.v]);
+  if(!P.X.board&&!P.X.fns)pyNeed(P,S,"call","def "+nm.v+"()",nm);
+  /* its letter: the one it has on the robot already, the one its name says, or
+     the first that nobody in the text or on the robot is using */
+  const X=P.X, mine=Object.keys(X.fn).find(k=>X.fn[k]===nm.v);
+  const id=mine||(own?own[1].toUpperCase():ROUTINE_IDS.find(k=>!P.defs[k]&&!P.said.has(k)&&!X.fn[k])||ROUTINE_IDS.find(k=>!P.defs[k]&&!P.said.has(k)));
+  if(!id||ROUTINE_IDS.indexOf(id)<0)throw S.err("defMany",[ROUTINE_IDS.length]);
+  if(P.defs[id])throw S.err("defTwice",[nm.v]);
   S.i++;
   if(!S.isOp("("))throw S.err("defWhat",[]);
   S.i++;
@@ -417,12 +469,14 @@ function pyScanDef(P,L){
   }
   if(params.length>4)throw S.err("defParams",[]);
   S.i++;
-  P.defs[id]={params,line:L.n,at:S.i};
+  P.defs[id]={params,line:L.n,at:S.i,name:own?null:nm.v};
 }
-/* routine_a → "A", or null for any other name */
-function pyRoutineId(name){
-  const m=/^routine_([a-z])$/i.exec(name), id=m?m[1].toUpperCase():null;
-  return id&&ROUTINE_IDS.indexOf(id)>=0?id:null;
+/* the letter of a function this text defines, by the name it is called there;
+   null for a name nobody has defined */
+function pyRoutineId(P,name){
+  const m=/^routine_([a-z])$/i.exec(name);
+  if(m){const id=m[1].toUpperCase();return P.defs[id]&&!P.defs[id].name?id:null;}
+  return Object.keys(P.defs).find(k=>P.defs[k].name===name)||null;
 }
 /* a name a variable may carry */
 function pyVarName(S,tok){
@@ -469,8 +523,19 @@ function pyNeed(P,S,type,shown,tok){
   const cat=CATS.find(c=>c.types.indexOf(type)>=0);
   if(!cat)throw S.err("boardOnly",[shown],tok);
   const e=S.err("locked",[shown],tok);
-  e.py.dict=cat.need;
+  e.py.dict=typeNeed(type);
   throw e;
+}
+/* the body of something that goes round, where `break` has a meaning */
+function pyLoopBody(P,L,kw){
+  P.loops++;
+  try{return pyBody(P,L,kw);}finally{P.loops--;}
+}
+/* one more thing a box can be asked or told once it is there at all */
+function pyLocked(S,shown,key,tok){
+  const e=S.err("locked",[shown],tok);
+  e.py.dict=LOCK_NEED[key];
+  return e;
 }
 function pyMk(P,S,type,fields){
   const b=newBlock(type);
@@ -525,10 +590,22 @@ function pyStmt(P,L,top){
     return [b];
   }
   if(w==="from"&&X.ready.length){pyToolbox(P,S);step();return [];}
+  if(w==="break"){
+    pyNeed(P,S,"brk","break",t0);
+    if(!P.loops)throw S.err("brkAlone",[],t0);
+    S.i++; pyEnd(S); step();
+    return [pyMk(P,S,"brk")];
+  }
   if(PY_LATER.has(w))throw S.err("notYet",[w]);
   /* a function call on its own line */
   if(S.isOp("(",1)){
     const b=pyRoutineCall(P,S,[]);
+    pyEnd(S); step();
+    return [b];
+  }
+  /* nums.append(3)  /  nums[0] = 3 */
+  if(S.isOp(".",1)||S.isOp("[",1)){
+    const b=pyListStmt(P,S);
     pyEnd(S); step();
     return [b];
   }
@@ -540,6 +617,40 @@ function pyStmt(P,L,top){
   /* `x == 3` on its own, `move` with nothing after it… */
   if(PY_ACT_R[w]||PY_ARG[w])throw S.err("needRobot",["robot."+w+"()"]);
   throw S.err("unknownStmt",[pyExample(X)]);
+}
+/* a list's name, where one is wanted */
+function pyListName(S,tok){ return pyVarName(S,tok); }
+/* …and the place in it: past `name [ value ]` */
+function pyListAt(P,S,name){
+  S.i+=2;
+  const at=pyValue(S,false);
+  if(!at||!S.isOp("]"))throw S.err("listAt",[name]);
+  S.i++;
+  return at;
+}
+function pyListStmt(P,S){
+  const t=S.peek(), name=pyListName(S,t);
+  if(S.isOp("[",1)){
+    pyNeed(P,S,"listSet",name+"[0] = 3",t);
+    const at=pyListAt(P,S,name);
+    if(!S.isOp("="))throw S.err("listWhat",[name],t);
+    S.i++;
+    const val=pyValue(S,true);
+    if(!val)throw S.err("assignWhat",[name]);
+    return pyMk(P,S,"listSet",{list:name,at,val});
+  }
+  const m=S.peek(2);
+  if(m&&m.k==="name"&&m.v==="append"){
+    pyNeed(P,S,"listAdd",name+".append()",m);
+    if(!S.isOp("(",3))throw S.err("needParens",[name+".append(3)"],m);
+    S.i+=4;
+    const val=pyValue(S,true);
+    if(!val||!S.isOp(")"))throw S.err("needValue",[name+".append()",name+".append(3)"],m);
+    S.i++;
+    return pyMk(P,S,"listAdd",{list:name,val});
+  }
+  if(m&&m.v==="pop")throw S.err("listPopAlone",[name],m);
+  throw S.err(P.X.types.has("listNew")||P.X.types.has("listAdd")?"listWhat":"unknownStmt",[P.X.types.has("listNew")||P.X.types.has("listAdd")?name:pyExample(P.X)],t);
 }
 /* robot.<something>(…) as a step */
 function pyCallStmt(P,S){
@@ -627,7 +738,7 @@ function pyCallStmt(P,S){
   }
   /* a question or a reading, standing where a step should be */
   if(m==="sees"||m==="sensor"||PY_ASK_R[full])throw S.err("questionAlone",[S.src(S.i)||full+"()"],mt);
-  if(PY_READ_R[full])throw S.err("readingAlone",[S.src(S.i)||full],mt);
+  if(PY_READ_R[full]||pyReadOf(full))throw S.err("readingAlone",[S.src(S.i)||full],mt);
   const known=Object.keys(PY_ACT_R).filter(k=>X.types.has(PY_ACT_R[k]))
     .concat(Object.keys(PY_ARG).filter(k=>X.types.has(PY_ARG[k])));
   const sug=pyNear(m,known)||pyNear(m,Object.keys(PY_ACT_R).concat(Object.keys(PY_ARG)));
@@ -674,22 +785,26 @@ function pyToolbox(P,S){
   }while(S.isOp(",")&&++S.i);
   pyEnd(S);
 }
+/* market.price, robot.steps_to…: which reading asks "of what" */
+const pyReadOf=full=>Object.keys(PY_READ_OF).find(k=>PY_READ_OF[k]===full)||null;
 /* routine_a(3, x), with the boxes that catch what it gives back */
 function pyRoutineCall(P,S,outs){
   const nm=S.peek(), X=P.X;
-  const ready=X.ready.find(g=>g.f.name===nm.v);
-  const id=ready?ready.id:X.ready.length?null:pyRoutineId(nm.v);
+  const id=pyRoutineId(P,nm.v), fname=nm.v;
   if(!id){
     if(PY_ACT_R[nm.v]||PY_ARG[nm.v])throw S.err("needRobot",["robot."+nm.v+"()"]);
-    if(nm.v==="range"||nm.v==="len"||nm.v==="input"||nm.v==="int"||nm.v==="str")throw S.err("notYet",[nm.v+"()"]);
-    const sug=pyNear(nm.v,X.ready.map(g=>g.f.name));
-    if(sug)throw S.err("unknownMethodSug",[nm.v+"()",sug+"()"]);
-    throw S.err("unknownFunc",[nm.v+"()"]);
+    if(nm.v==="range"||PY_BUILT.has(nm.v))throw S.err("notYet",[nm.v+"()"]);
+    if(X.ready.length){                     // these are all there are: nothing can be written here
+      const sug=pyNear(nm.v,X.ready.map(g=>g.f.name));
+      throw sug?S.err("unknownMethodSug",[nm.v+"()",sug+"()"]):S.err("unknownFunc",[nm.v+"()"]);
+    }
+    if(/^routine_[a-z]$/i.test(nm.v)){pyNeed(P,S,"call",fname+"()",nm);throw S.err("callUndefined",[fname]);}
+    /* a function nobody wrote: where there are none, its name is only a word */
+    throw S.err(X.types.has("call")&&fnNameShape(nm.v)&&!PY_KEPT.has(nm.v)?"callUndefined":"unknownFunc",
+      [X.types.has("call")&&fnNameShape(nm.v)&&!PY_KEPT.has(nm.v)?fname:nm.v+"()"]);
   }
-  const fname=ready?nm.v:"routine_"+id.toLowerCase();
   pyNeed(P,S,"call",fname+"()",nm);
   const def=P.defs[id];
-  if(!def)throw S.err("callUndefined",[fname]);
   S.i+=2;
   const args=[];
   while(!S.isOp(")")){
@@ -716,12 +831,24 @@ function pyAssign(P,S){
   const add=(n)=>pyMk(P,S,"changeVar",{name:T,n});
   if(op&&op.k==="op"&&(op.v==="+="||op.v==="-="||op.v==="*="||op.v==="/=")){
     if(names.length>1)throw S.err("multiAssign",[],first);
-    if(op.v==="*="||op.v==="/=")throw S.err("mathNo",[op.v]);
-    pyNeed(P,S,"changeVar",T+" "+op.v+" 1",first);
+    if(op.v==="/=")throw S.err(X.types.has("calc")?"mathSlash":"mathNo",[op.v]);
+    const self={k:"var",name:T}, sum=(o,v)=>[pyMk(P,S,"calc",{name:T,a:self,op:o,b:v})];
+    if(op.v==="*="){
+      if(!X.types.has("calc"))throw pyNoCalc(P,S,op.v,op);
+      S.i++;
+      const v=pyValue(S,false);
+      if(!v)throw S.err("assignWhat",[T]);
+      return sum("*",v);
+    }
+    if(!X.types.has("calc"))pyNeed(P,S,"changeVar",T+" "+op.v+" 1",first);
     S.i++;
     const v=pyValue(S,false);
     if(!v)throw S.err("assignWhat",[T]);
-    if(op.v==="-="&&v.k==="var")throw S.err("subVar",[T,v.name],first);
+    if(op.v==="-="&&v.k==="var"){
+      if(X.types.has("calc"))return sum("-",v);
+      throw S.err("subVar",[T,v.name],first);
+    }
+    if(!X.types.has("changeVar"))return sum(op.v[0],v);
     return [add(v.k==="var"?{k:"var",name:v.name}:(op.v==="-="?-v.n:v.n))];
   }
   if(!op||op.k!=="op"||op.v!=="=")throw S.err("assignWhat",[T]);
@@ -732,14 +859,17 @@ function pyAssign(P,S){
   if(r0.k==="name"&&(r0.v==="robot"||r0.v==="market"||r0.v==="team")&&S.isOp(".",1)&&S.isName(undefined,2)){
     const m=S.peek(2), full=r0.v+"."+m.v;
     if(names.length>1)throw S.err("multiAssign",[],first);
-    if(full==="market.price"){
-      pyNeed(P,S,"read",T+" = market.price()",first);
-      if(!S.isOp("(",3))throw S.err("needParens",['market.price("wood")'],m);
+    const of=pyReadOf(full);
+    if(of){
+      const shown=full+"()", list=pyReadList(of), ex=full+'("'+list[0]+'")';
+      pyNeed(P,S,"read",T+" = "+shown,first);
+      if(X.board)throw S.err("notHere",[shown],m);
+      if(!S.isOp("(",3))throw S.err("needParens",[ex],m);
       S.i+=4;
-      const res=pyPlace(S,MKT_RES,"market.price()",'market.price("wood")',m);
-      if(!S.isOp(")"))throw S.err("noArgs",["market.price()",'market.price("wood")'],m);
+      const res=pyPlace(S,list,shown,ex,m);
+      if(!S.isOp(")"))throw S.err("noArgs",[shown,ex],m);
       S.i++;
-      return [pyMk(P,S,"read",{name:T,src:"price",opt:res})];
+      return [pyMk(P,S,"read",{name:T,src:of,opt:res})];
     }
     if(PY_READ_R[full]){
       const src=PY_READ_R[full], isProp=(src==="x"||src==="y");
@@ -754,8 +884,42 @@ function pyAssign(P,S){
     }
     if(m.v==="sees"||m.v==="sensor"||PY_ASK_R[full])throw S.err("boxQuestion",[S.src(S.i)],m);
     if(r0.v==="robot"&&(PY_ACT_R[m.v]||PY_ARG[m.v]))throw S.err("assignWhat",[T],m);
-    const sug=pyNear(full,Object.keys(PY_READ_R).concat(["market.price"]));
+    const sug=pyNear(full,Object.keys(PY_READ_R).concat(Object.values(PY_READ_OF)));
     throw S.err(sug?"unknownMethodSug":"unknownMethod",[full+"()",sug&&PY_READ[PY_READ_R[sug]]||(sug+"()")],m);
+  }
+  /* what a list gives: nums = []  /  x = nums[0]  /  x = nums.pop()  /  n = len(nums) */
+  if(S.isOp("[")){
+    if(names.length>1)throw S.err("multiAssign",[],first);
+    pyNeed(P,S,"listNew",T+" = []",first);
+    if(!S.isOp("]",1))throw S.err("listFull",[T],r0);
+    S.i+=2;
+    return [pyMk(P,S,"listNew",{list:T})];
+  }
+  if(r0.k==="name"&&S.isOp("[",1)){
+    if(names.length>1)throw S.err("multiAssign",[],first);
+    const list=pyListName(S,r0);
+    pyNeed(P,S,"listGet",T+" = "+list+"[0]",first);
+    const at=pyListAt(P,S,list);
+    return [pyMk(P,S,"listGet",{name:T,list,at})];
+  }
+  if(r0.k==="name"&&S.isOp(".",1)&&S.isName("pop",2)){
+    if(names.length>1)throw S.err("multiAssign",[],first);
+    const list=pyListName(S,r0), m=S.peek(2);
+    pyNeed(P,S,"listPop",T+" = "+list+".pop()",first);
+    if(!S.isOp("(",3))throw S.err("needParens",[list+".pop()"],m);
+    S.i+=4;
+    const z=S.peek(), end=z&&z.k==="num"&&z.v===0?"first":"last";
+    if(end==="first")S.i++;
+    if(!S.isOp(")"))throw S.err("listPop",[list],m);
+    S.i++;
+    return [pyMk(P,S,"listPop",{name:T,list,end})];
+  }
+  if(r0.k==="name"&&r0.v==="len"&&S.isOp("(",1)&&(X.types.has("read")&&(X.len||X.types.has("listNew")||X.types.has("listAdd")||X.types.has("eachLoop")))){
+    const z=S.peek(2);
+    if(!z||z.k!=="name"||!S.isOp(")",3))throw S.err("lenList",[],r0);
+    const list=pyListName(S,z);
+    S.i+=4;
+    return [pyMk(P,S,"read",{name:T,src:"len",opt:list})];
   }
   /* a function's answer: a, b = routine_a(1) */
   if(r0.k==="name"&&S.isOp("(",1))return [pyRoutineCall(P,S,names)];
@@ -769,34 +933,60 @@ function pyAssign(P,S){
     pyNeed(P,S,"setVar",T+" = 5",first);
     return [pyMk(P,S,"setVar",{name:T,val:a})];
   }
-  if(o.v!=="+"&&o.v!=="-"){
-    const maths=["*","/","%","**","//"].indexOf(o.v)>=0;
-    throw S.err(maths?"mathNo":"assignWhat",[maths?o.v:T],o);
+  const sums={"+":"+","-":"-","*":"*","//":"/","%":"%"}, calc=X.types.has("calc");
+  if(!sums[o.v]){
+    if(o.v==="**")throw S.err(calc?"mathPow":"mathNo",[calc?T:"**"],o);
+    if(o.v==="/")throw S.err(calc?"mathSlash":"mathNo",["/"],o);
+    throw S.err("assignWhat",[T],o);
   }
+  if(o.v!=="+"&&o.v!=="-"&&!calc)throw pyNoCalc(P,S,o.v,o);
   S.i++;
   const b=pyValue(S,true);
   if(!b)throw S.err("assignWhat",[T]);
   if(a.k==="str"||b.k==="str")throw S.err("mathText",[],o);
   if(S.peek()&&S.peek().k==="op"&&["+","-","*","/","%","**","//"].indexOf(S.peek().v)>=0)throw S.err("mathLong",[T]);
-  const minus=o.v==="-";
-  if(a.k==="num"&&b.k==="num"){
+  const minus=o.v==="-", full=()=>[pyMk(P,S,"calc",{name:T,a,op:sums[o.v],b})];
+  if(o.v!=="+"&&!minus)return full();
+  if(a.k==="num"&&b.k==="num"&&!calc){
     pyNeed(P,S,"setVar",T+" = 5",first);
     return [pyMk(P,S,"setVar",{name:T,val:{k:"num",n:minus?a.n-b.n:a.n+b.n}})];
   }
+  /* x = x + 1, x = x + y, and the same sum written the other way round, are
+     what ➕ Change does; anything else is a sum of its own */
+  const own=v=>v.k==="var"&&v.name===T, num=v=>v.k==="var"?{k:"var",name:v.name}:v.n;
+  const step=own(a)&&!(minus&&b.k==="var")?(minus?-b.n:num(b)):!minus&&own(b)?num(a):null;
+  if(step!==null&&(X.types.has("changeVar")||!calc)){
+    pyNeed(P,S,"changeVar",T+" = "+T+" + 1",first);
+    return [add(step)];
+  }
+  if(calc)return full();
   pyNeed(P,S,"changeVar",T+" = "+T+" + 1",first);
-  if(minus&&b.k==="var")throw S.err("subVar",[T,b.name],first);
-  /* x = x + 1, x = x + y, and the same sum written the other way round */
-  if(a.k==="var"&&a.name===T)return [add(b.k==="var"?{k:"var",name:b.name}:(minus?-b.n:b.n))];
-  if(!minus&&b.k==="var"&&b.name===T)return [add(a.k==="var"?{k:"var",name:a.name}:a.n)];
-  /* x = y + 1 is two blocks: put y in the box, then add */
+  if(minus&&b.k==="var")throw X.board?S.err("subVar",[T,b.name],first):pyNoCalc(P,S,"-",o);
+  /* x = y + 1 without 🧮 is two blocks: put y in the box, then add */
   pyNeed(P,S,"setVar",T+" = 5",first);
-  return [pyMk(P,S,"setVar",{name:T,val:a}),add(b.k==="var"?{k:"var",name:b.name}:(minus?-b.n:b.n))];
+  return [pyMk(P,S,"setVar",{name:T,val:a}),add(minus?-b.n:num(b))];
+}
+/* a sum there is no 🧮 for: locked in the world, not handed out on a board */
+function pyNoCalc(P,S,op,tok){
+  return P.X.board?S.err("mathHere",[op],tok):pyLocked(S,op,"calc",tok);
 }
 /* for i in range(3):   /   for n in range(1, 6): */
 function pyFor_(P,L,S){
   const X=P.X, kw=S.peek();
   S.i++;
   const v=S.peek();
+  /* for x in nums: goes over a list */
+  if(v&&v.k==="name"&&S.isName("in",1)&&S.isName(undefined,2)&&!S.isName("range",2)&&!S.isOp("(",3)&&
+     (X.types.has("eachLoop")||S.isOp(":",3)&&!X.board)){
+    pyVarName(S,v);
+    const list=pyListName(S,S.peek(2));
+    S.i+=3;
+    pyColon(S,"for");
+    pyNeed(P,S,"eachLoop","for "+v.v+" in "+list,kw);
+    const e=pyMk(P,S,"eachLoop",{name:v.v,list});
+    e.body=pyLoopBody(P,L,"for");
+    return e;
+  }
   if(!v||v.k!=="name"||!S.isName("in",1)||!S.isName("range",2)||!S.isOp("(",3))throw S.err("forRange",[],kw);
   if(v.v!=="_")pyVarName(S,v);
   S.i+=4;
@@ -807,6 +997,17 @@ function pyFor_(P,L,S){
     /* two numbers: it counts, and the blocks inside can use the count */
     const b=S.peek(2);
     if(!whole(a)||a.v!==1)throw S.err("rangeStart",[],a||kw);
+    if(b&&b.k==="name"&&!S.isOp("(",3)&&!S.isOp(".",3)){
+      /* up to a box, that number too: range(1, n + 1) */
+      pyVarName(S,b);
+      if(!S.isOp("+",3)||!S.peek(4)||S.peek(4).k!=="num"||S.peek(4).v!==1||!S.isOp(")",5))throw S.err("rangeBox",[b.v],b);
+      S.i+=6;
+      pyColon(S,"for");
+      pyNeed(P,S,"countLoop","for "+v.v+" in range(1, "+b.v+" + 1)",kw);
+      blk=pyMk(P,S,"countLoop",{name:v.v,to:{k:"var",name:b.v}});
+      blk.body=pyLoopBody(P,L,"for");
+      return blk;
+    }
     if(!whole(b))throw S.err("rangeNum",[],b||kw);
     if(b.v<1||b.v>100)throw S.err("numRange",[1,100],b);
     S.i+=3;
@@ -815,7 +1016,7 @@ function pyFor_(P,L,S){
     pyColon(S,"for");
     pyNeed(P,S,"countLoop","for "+v.v+" in range(1, "+b.v+")",kw);
     blk=pyMk(P,S,"countLoop",{name:v.v,to:b.v-1});
-    blk.body=pyBody(P,L,"for");
+    blk.body=pyLoopBody(P,L,"for");
     return blk;
   }
   let fields;
@@ -824,7 +1025,7 @@ function pyFor_(P,L,S){
     fields={n:a.v,src:null};
   }else if(a&&a.k==="name"&&!S.isOp("(",1)&&!S.isOp(".",1)){
     pyVarName(S,a);
-    if(!X.repVar){ const e=S.err("locked",["range("+a.v+")"],a); e.py.dict=(CATS.find(c=>c.id==="vars")||{}).need; throw e; }
+    if(!X.repVar)throw pyLocked(S,"range("+a.v+")","read",a);
     fields={src:a.v};
   }else throw S.err("forRange",[],a||kw);
   S.i++;
@@ -833,7 +1034,7 @@ function pyFor_(P,L,S){
   pyColon(S,"for");
   pyNeed(P,S,"repeat","for",kw);
   blk=pyMk(P,S,"repeat",fields);
-  blk.body=pyBody(P,L,"for");
+  blk.body=pyLoopBody(P,L,"for");
   /* 🔁 Repeat does not count: a body that reads the loop's own name would
      get a different number here than Python gives it */
   if(v.v!=="_"&&pyUsesVar(blk.body,v.v))
@@ -848,13 +1049,13 @@ function pyWhile(P,L,S){
   if(c===true){
     pyNeed(P,S,"forever","while True",kw);
     const b=pyMk(P,S,"forever");
-    b.body=pyBody(P,L,"while");
+    b.body=pyLoopBody(P,L,"while");
     return b;
   }
   if(c===false)throw S.err("condAlways",["while False",pyAskExample(P.X)],kw);
   pyNeed(P,S,"whileLoop","while",kw);
   const b=pyMk(P,S,"whileLoop",{cond:c});
-  b.body=pyBody(P,L,"while");
+  b.body=pyLoopBody(P,L,"while");
   return b;
 }
 /* if … / elif … / else — an elif is an if inside the else */
@@ -883,9 +1084,65 @@ function pyIf(P,L,S,kw){
    Answers a sensor's name ("blocked", "!wallAhead"), a comparison
    {var,op,val}, or true / false for the literal words. */
 function pyCondOf(P,S,kw){
-  const X=P.X, kt=S.peek(-1);
+  const X=P.X;
   let end=S.t.length;
   if(end>S.i&&S.t[end-1].k==="op"&&S.t[end-1].v===":")end--;
+  const cut=pyCondCut(S,S.i,end);
+  if(!cut)return pyCondOne(P,S,kw,end,end);
+  /* two or three questions with one word between them */
+  if(!X.types.has("andor")){
+    if(X.board||cut.at.v==="not")throw S.err("condAndOr",[cut.at.v],cut.at);
+    throw pyLocked(S,cut.at.v,"andor",cut.at);
+  }
+  if(cut.mix)throw S.err("condMix",[],cut.mix);
+  if(cut.not)throw S.err("condNotAll",[],cut.not);
+  if(cut.parts.length>COND_MAX)throw S.err("condMany",[COND_MAX],cut.at);
+  const list=cut.parts.map(([a,b])=>{
+    S.i=a;
+    const c=pyCondOne(P,S,cut.at.v,b,b);
+    if(c===true||c===false)throw S.err("condAlways",[c?"True":"False",pyAskExample(X)],S.t[a]);
+    return c;
+  });
+  S.i=end;
+  return {[cut.at.v]:list};
+}
+/* where `and` / `or` stand in the tokens from a to b, outside any brackets but
+   the ones round the whole question: the pieces between them, or null when it
+   is one question */
+function pyCondCut(S,a,b){
+  const T=S.t, is=(i,v)=>T[i]&&T[i].k==="op"&&T[i].v===v;
+  const wrapped=()=>{
+    if(!is(a,"(")||!is(b-1,")"))return false;
+    let d=0;
+    for(let i=a;i<b-1;i++){ if(is(i,"("))d++; if(is(i,")"))d--; if(!d)return false; }
+    return true;
+  };
+  while(wrapped()){a++;b--;}
+  const at=[]; let d=0;
+  for(let i=a;i<b;i++){
+    if(is(i,"("))d++; if(is(i,")"))d--;
+    if(!d&&T[i].k==="name"&&(T[i].v==="and"||T[i].v==="or"))at.push(i);
+  }
+  if(!at.length){
+    /* not (a and b): one word in front of a whole pair of questions */
+    if(T[a]&&T[a].k==="name"&&T[a].v==="not"&&is(a+1,"(")){
+      const in_=pyCondCut(S,a+1,b);
+      if(in_)return Object.assign(in_,{not:T[a]});
+    }
+    return null;
+  }
+  const parts=[]; let p=a;
+  for(const i of at){parts.push([p,i]);p=i+1;}
+  parts.push([p,b]);
+  const mix=at.find(i=>T[i].v!==T[at[0]].v);
+  /* a bracket with more of them inside is the same mix, one floor down */
+  let deep=null;
+  for(const [x,y] of parts){const c=pyCondCut(S,x,y);if(c)deep=c.at;}
+  return {parts,at:T[at[0]],mix:mix!==undefined?T[mix]:deep};
+}
+/* one question, in the tokens up to `end` */
+function pyCondOne(P,S,kw,end){
+  const X=P.X, kt=S.peek(-1);
   let a=S.i, b=end;
   if(a>=b)throw S.err("condNone",[kw,pyAskExample(X)],kt);
   const isOp=(i,v)=>S.t[i]&&S.t[i].k==="op"&&S.t[i].v===v;
@@ -907,8 +1164,6 @@ function pyCondOf(P,S,kw){
   const t=Q.peek();
   const rest=()=>{
     if(Q.done())return;
-    const z=Q.peek();
-    if(z.k==="name"&&(z.v==="and"||z.v==="or"))throw Q.err("condAndOr",[z.v]);
     throw Q.err("condWhat",[pyAskExample(X)]);
   };
   let out;
@@ -940,7 +1195,7 @@ function pyCondOf(P,S,kw){
       Q.i+=5;
     }else{
       if(t.v==="robot"&&(PY_ACT_R[m.v]||PY_ARG[m.v]))throw Q.err("actionAsQuestion",["robot."+m.v+"()",pyAskExample(X)],m);
-      if(PY_READ_R[full]||full==="market.price")throw Q.err("condWhat",[pyAskExample(X)],m);
+      if(PY_READ_R[full]||pyReadOf(full))throw Q.err("condWhat",[pyAskExample(X)],m);
       const asks=Object.keys(PY_ASK_R).concat(["robot.sees"]);
       const sug=pyNear(full,asks.filter(q=>q==="robot.sees"||X.conds.has(PY_ASK_R[q])))||pyNear(full,asks);
       throw Q.err(sug?"unknownQuestionSug":"unknownQuestion",[full+"()",sug==="robot.sees"?'robot.sees("tree")':sug+"()"],m);
@@ -961,21 +1216,21 @@ function pyCondOf(P,S,kw){
     const lhs=pyValue(Q,true), opT=Q.peek();
     if(!lhs)throw Q.err("condWhat",[pyAskExample(X)]);
     if(!opT)throw Q.err("condWhat",[pyAskExample(X)],t);
-    if(opT.k==="name"&&(opT.v==="and"||opT.v==="or"))throw Q.err("condAndOr",[opT.v]);
     if(opT.k!=="op")throw Q.err(opT.k==="name"&&PY_LATER.has(opT.v)?"notYet":"condWhat",[opT.k==="name"?opT.v:pyAskExample(X)]);
     Q.i++;
     const rhs=pyValue(Q,true);
     if(!rhs)throw Q.err("condWhat",[pyAskExample(X)]);
     const show=v=>v.k==="var"?v.name:v.k==="str"?JSON.stringify(v.s):String(v.n);
     if(opT.v==="=")throw Q.err("condAssign",[show(lhs)+" == "+show(rhs)],opT);
-    if(opT.v===">="||opT.v==="<="){
+    const eq=opT.v===">="||opT.v==="<=";
+    if(eq&&!X.types.has("andor")){
       /* for whole numbers, x >= 3 and x > 2 are the same question */
       if(lhs.k==="var"&&rhs.k==="num"&&rhs.n%1!==0)throw Q.err("condOp",[opT.v],opT);
       if(lhs.k==="var"&&rhs.k==="num")
         throw Q.err("condOpHint",[opT.v,lhs.name+" "+opT.v[0]+" "+(rhs.n+(opT.v===">="?-1:1))],opT);
       throw Q.err("condOp",[opT.v],opT);
     }
-    const OPS_R={">":">","<":"<","==":"=","!=":"!="};
+    const OPS_R={">":">","<":"<","==":"=","!=":"!=",">=":">=","<=":"<="};
     if(!OPS_R[opT.v])throw Q.err("condOp",[opT.v],opT);
     if(lhs.k==="str"||rhs.k==="str")throw Q.err("condText",[],opT);
     rest();
@@ -984,11 +1239,11 @@ function pyCondOf(P,S,kw){
     if(L2.k!=="var"){
       /* 3 < x is x > 3 */
       if(R2.k!=="var")throw Q.err("condWhat",[pyAskExample(X)],t);
-      L2=rhs; R2=lhs; o=o===">"?"<":o==="<"?">":o;
+      L2=rhs; R2=lhs; o={">":"<","<":">",">=":"<=","<=":">="}[o]||o;
     }
     if(!X.cmp){
       const e=pyErr("locked",[text],S.n,S.t[a].c,S.t[b-1].c+S.t[b-1].l-S.t[a].c);
-      e.py.dict=(CATS.find(c2=>c2.id==="vars")||{}).need;
+      e.py.dict=LOCK_NEED.read;
       throw e;
     }
     out={var:L2.name,op:o,val:R2.k==="var"?{k:"var",name:R2.name}:R2.n};
@@ -998,10 +1253,13 @@ function pyCondOf(P,S,kw){
 }
 function pyDef(P,L){
   const id=Object.keys(P.defs).find(k=>P.defs[k].line===L.n);
-  const d=P.defs[id], S=pyCur(L,d.at);
+  const d=P.defs[id], S=pyCur(L,d.at), was=P.loops;
   pyColon(S,"def");
+  P.loops=0;
   const body=pyBody(P,L,"def");
+  P.loops=was;
   P.routines[id]={params:d.params.slice(),body};
+  if(d.name)P.routines[id].name=d.name;
 }
 
 /* ---- one shape for "the same program" ----
@@ -1017,6 +1275,8 @@ function pyCanonVal(v){
   return Number(v.n)||0;
 }
 function pyCanonCond(c){
+  const j=condJoin(c);
+  if(j){const L=condParts(c).map(pyCanonCond);return L.length>1?{[j]:L}:L[0];}
   if(c&&typeof c==="object"){
     const w=c.val;
     return {a:String(c.var),op:OP_PY[c.op]?c.op:"=",b:(w&&typeof w==="object"&&w.k==="var")?{v:String(w.name)}:pyNum(w)};
@@ -1032,14 +1292,22 @@ function pyCanonList(list,r,board){
       case "faceNearest":case "goNear":o.push(b.src?{v:String(b.src)}:String(b.opt||"tree"));break;
       case "broadcast":case "goTo":o.push(String(b.opt||"tree"));break;
       case "repeat":o.push(b.src?{v:String(b.src)}:Math.max(1,b.n|0),body());break;
-      case "countLoop":o.push(String(b.name),Math.max(0,b.to|0),body());break;
+      case "countLoop":o.push(String(b.name),b.to&&typeof b.to==="object"?pyCanonVal(b.to):Math.max(0,b.to|0),body());break;
+      case "eachLoop":o.push(String(b.name),String(b.list),body());break;
+      case "calc":return pyCanonCalc(b);
+      case "listNew":o.push(String(b.list));break;
+      case "listAdd":o.push(String(b.list),pyCanonVal(b.val));break;
+      case "listGet":o.push(String(b.name),String(b.list),pyCanonVal(b.at));break;
+      case "listSet":o.push(String(b.list),pyCanonVal(b.at),pyCanonVal(b.val));break;
+      case "listPop":o.push(String(b.name),String(b.list),b.end==="first"?"first":"last");break;
       case "forever":o.push(body());break;
       case "whileLoop":o.push(pyCanonCond(b.cond),body());break;
       case "if":o.push(pyCanonCond(b.cond),body(),pyCanonList(b.els,r,board));break;
       case "setVar":o.push(String(b.name),pyCanonVal(b.val));break;
       case "changeVar":o.push(String(b.name),(b.n&&typeof b.n==="object")?(b.n.k==="var"?{v:String(b.n.name)}:pyNum(b.n)):(b.n|0));break;
       case "say":case "tryCode":o.push(pyCanonVal(b.val));break;
-      case "read":o.push(String(b.name),b.src==="price"||PY_READ[b.src]?String(b.src):"here",b.src==="price"?String(b.opt||"wood"):null);break;
+      case "read":o.push(String(b.name),PY_READ_OF[b.src]||PY_READ[b.src]||b.src==="len"?String(b.src):"here",
+        PY_READ_OF[b.src]?String(b.opt||pyReadList(b.src)[0]):b.src==="len"?String(b.opt||"nums"):null);break;
       case "call":{
         const f=routineOf(r,b.fn||"A"), args=[];
         for(let i=0;i<f.params.length;i++)args.push(pyCanonVal((b.args||[])[i]));
@@ -1049,10 +1317,24 @@ function pyCanonList(list,r,board){
     return o;
   });
 }
+/* x = x + 1 is the same line whether ➕ Change or 🧮 Work Out wrote it, so the
+   sum is that Change here, and the text and the blocks still match */
+function pyCanonCalc(b){
+  const T=String(b.name), a=pyCanonVal(b.a), c=pyCanonVal(b.b), op=PY_CALC[b.op]?b.op:"+", own=v=>!!v&&v.v===T;
+  if(op==="+"&&own(a))return ["changeVar",T,typeof c==="object"?c:c|0];
+  if(op==="+"&&own(c))return ["changeVar",T,typeof a==="object"?a:a|0];
+  if(op==="-"&&own(a)&&typeof c!=="object")return ["changeVar",T,(-c)|0];
+  return ["calc",T,a,op,c];
+}
 /* the whole robot: main, then each function as [inputs, steps] */
 function pyCanon(r){
   const board=pyOnBoard(), o={main:pyCanonList(r.program,r,board)};
-  for(const id of ROUTINE_IDS){const f=routineOf(r,id);if(!f.gift)o[id]=[f.params.map(String),pyCanonList(f.body,r,board)];}
+  for(const id of ROUTINE_IDS){
+    const f=routineOf(r,id);
+    if(f.gift)continue;
+    o[id]=[f.params.map(String),pyCanonList(f.body,r,board)];
+    if(f.name)o[id].push(f.name);
+  }
   return JSON.stringify(o);
 }
 /* the same, for what the parser just read — before it is anyone's program */

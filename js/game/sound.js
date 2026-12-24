@@ -483,7 +483,8 @@ function play(name,o){
    stands, and plays it as it runs. So a 🔁 Repeat is HEARD: the same few
    notes, again and again, and the four blocks a child copied out by hand
    are four different ones. music.js keeps the beat under it. */
-const QUIET_ACT={turnL:.75,turnR:.75,setVar:.6,changeVar:.6,read:.6,goNear:.8};
+const QUIET_ACT={turnL:.75,turnR:.75,goNear:.8};
+for(const t in THINK)QUIET_ACT[t]=.6;
 let order=null,orderOf=null,steps=0;
 function noteOrder(r){
   const m=new Map();let n=0;
