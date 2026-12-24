@@ -95,8 +95,8 @@ async function open(he) {
       n: __B.stages.length, everyBug: __B.stages.every(s => s.bug >= 1 && Array.isArray(s.preset) && s.preset.length),
       bugs: __B.stages.map(s => s.bug), ems: __B.stages.map(s => s.em) };
   });
-  ck('Bug Hunt comes after Errands and before Algorithms in the suggested order',
-    C.before === 'errands' && C.after === 'algo' && C.needs === 'errands' && C.algoNeeds === 'bugs', C);
+  ck('Bug Hunt comes after Errands and before the Toolbox and the Algorithms in the suggested order',
+    C.before === 'errands' && C.after === 'toolbox' && C.needs === 'errands' && C.algoNeeds === 'bugs', C);
   ck('seven levels, each handing out a program with a bug in it', C.n === 7 && C.everyBug, C);
   ck('the last level has two bugs, every other one', C.bugs.join() === '1,1,1,1,1,1,2', C.bugs);
 

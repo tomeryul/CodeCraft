@@ -3514,7 +3514,7 @@ async function ev(expr) {
     AC.acadTrack === AC.count && /4\/10 done/.test(AC.acadMeta || "")
       && /basics 4\/6/.test(AC.acadMeta || ""), AC.acadMeta + " dots=" + AC.acadTrack);
   check("the Island Path: one region per chapter, one stop per level",
-    AC.packCards === 7 && AC.packDots === true, "packs=" + AC.packCards + " dots=" + AC.packDots);
+    AC.packCards === 8 && AC.packDots === true, "packs=" + AC.packCards + " dots=" + AC.packDots);
   check("the path's first region is open and the last waits its turn, and nothing old is left",
     AC.packLocked === 0 && AC.oldMarkup === 0, "locked=" + AC.packLocked + " old=" + AC.oldMarkup);
   check("a stop far ahead opens nothing; a lesson row still jumps straight into its lesson",
@@ -4112,8 +4112,8 @@ async function ev(expr) {
   check("every stored solution fits the level's block budget", CAMP.budget.length === 0, camp);
   check("multi-input levels are judged on every one of their inputs", CAMP.partial.length === 0, camp);
   check("a level can hand the player a starter routine", CAMP.presetGiven === true, camp);
-  check("the campaign has 7 chapters of levels, with a suggested order", CAMP.packs === 7 && CAMP.levels === 34 && CAMP.gated === 6, camp);
-  check("the Algorithms levels are multi-input, each with a hidden case", CAMP.multi === 7 && CAMP.hidden === 7, camp);
+  check("the campaign has 8 chapters of levels, with a suggested order", CAMP.packs === 8 && CAMP.levels === 43 && CAMP.gated === 7, camp);
+  check("the Algorithms levels and seven of the Toolbox are multi-input, each with a hidden case", CAMP.multi === 14 && CAMP.hidden === 14, camp);
 
   console.log("▶ 📘 design guide: every starter board is solvable within its budget");
   const gd = await ev(`(()=>{

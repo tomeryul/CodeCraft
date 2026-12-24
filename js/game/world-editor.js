@@ -324,7 +324,7 @@ function wedChoose(b,p){
    box over the game that knew nothing of the program. Now it is this
    picker: the names the program already uses, a couple of free letters,
    and a field for a new one. What a 💬 Say says is the field alone. */
-const WED_NAME={vname:1,nname:1,cvar:1,crname:1,tsrc:1,rname:1,aname:1,vvar:1,vtxt:1};
+const WED_NAME={vname:1,nname:1,cvar:1,crname:1,tsrc:1,rname:1,aname:1,vvar:1,vtxt:1,gout:1};
 const WED_FREE=["x","y","n","i","a","b","c"];
 let wedNameAt=null;   // which of the block's names: its chip and, in a list, its place
 function wedNameGet(b,p,i){
@@ -335,6 +335,7 @@ function wedNameGet(b,p,i){
   if(p==="tsrc")return b.src;
   if(p==="rname")return b.t==="ret"?(retVals(b)[i]||{}).name:b.src;
   if(p==="aname")return ((b.args||[])[i]||{}).name;
+  if(p==="gout")return callOuts(b)[i];        // what a ready-made function hands back (gifts.js)
   if(p==="vvar")return b.val&&b.val.name;
   if(p==="vtxt")return b.val&&b.val.s;
 }
@@ -350,6 +351,7 @@ function wedNameSet(b,p,i,v){
   }
   else if(p==="rname")b.src=v;
   else if(p==="aname"){ b.args=b.args||[]; if(!b.args[i])b.args[i]={k:"var",name:v}; else b.args[i].name=v; }
+  else if(p==="gout"){ b.outs=callOuts(b).slice(); b.outs[i]=v; delete b.out; }
   else if(p==="vvar")b.val.name=v;
   else if(p==="vtxt")b.val.s=v;
 }

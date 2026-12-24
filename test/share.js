@@ -275,9 +275,9 @@ function readQR(rows, T) {
     };
     const out = [];
     /* the chapter levels a designer could have made: a board of blocks and
-       blueprints (no flag to reach, no question to answer — the flat
-       designer has neither), with a stored solution to play them with */
-    const flatOnly = s => s.sol && !s.goal && !s.goalType && !s.question && !s.goalOrder && s.expect == null && mgHasDesign(s);
+       blueprints (no flag to reach, no question to answer, no ready-made
+       function — the flat designer has none of them), with a stored solution to play them with */
+    const flatOnly = s => s.sol && !s.gifts && !s.goal && !s.goalType && !s.question && !s.goalOrder && s.expect == null && mgHasDesign(s);
     for (const pk of PUZZLE_PACKS) for (const s of pk.stages) {
       if (!flatOnly(s)) continue;
       const e = Object.assign(JSON.parse(JSON.stringify(s)), { mine: true, id: 'my_x', name: 'Copy' });

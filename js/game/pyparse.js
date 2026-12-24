@@ -78,6 +78,8 @@ const PY_MSG={
   unknownMethod:["The robot doesn't know `{0}`.","הרובוט לא מכיר את `{0}`."],
   unknownMethodSug:["The robot doesn't know `{0}`. Did you mean `{1}`?","הרובוט לא מכיר את `{0}`. התכוונת ל-`{1}`?"],
   unknownFunc:["There is no function called `{0}` here.","אין כאן פונקציה בשם `{0}`."],
+  defReady:["The functions here are ready-made. You only write the main program.","הפונקציות כאן כבר מוכנות. אתה כותב רק את התוכנית הראשית."],
+  readyNames:["There is no `{0}` in this toolbox. It holds: {1}.","אין `{0}` בארגז הכלים הזה. יש בו: {1}."],
   needParens:["Add brackets so it happens: `{0}`.","תוסיף סוגריים כדי שזה יקרה: `{0}`."],
   noArgs:["`{0}` takes nothing in its brackets. Write `{1}`.","`{0}` לא מקבל כלום בסוגריים. תכתוב `{1}`."],
   shape:["`{0}` is written like this: `{1}`.","את `{0}` כותבים ככה: `{1}`."],
@@ -244,7 +246,9 @@ function pyCtx(){
     seen(b.body);seen(b.els);
   }};
   seen(r.program);
-  for(const id of ROUTINE_IDS)seen(routineOf(r,id).body);
+  for(const id of ROUTINE_IDS)if(!isGift(r,id))seen(routineOf(r,id).body);
+  /* the level's ready-made functions (gifts.js): called by name, never written */
+  X.ready=giftIds(r).map(id=>({id,f:routineOf(r,id)}));
   return X;
 }
 /* how a block type is written, for a sentence about it */
@@ -259,6 +263,7 @@ function pyExample(X){
   if(X.types.has("move"))return "robot.move()";
   if(X.types.has("goNear"))return 'robot.walk_to("'+([...X.go][0]||"tree")+'")';
   for(const t of X.types)if(PY_ACT[t])return "robot."+PY_ACT[t]+"()";
+  if(X.ready.length)return X.ready[0].f.name+"()";
   return "robot.move()";
 }
 function pyAskExample(X){
@@ -370,6 +375,7 @@ function pyCur(L,at){
 function pyParse(text,X){
   X=X||pyCtx();
   const P={X,i:0,lines:null,defs:{},defErr:{},routines:{},ln:new Map()};
+  for(const g of X.ready){P.defs[g.id]={params:g.f.params,line:-1};P.routines[g.id]=g.f;}
   try{
     P.lines=pyLex(text);
     pyScanDefs(P);
@@ -393,6 +399,7 @@ function pyScanDefs(P){
 function pyScanDef(P,L){
   const S=pyCur(L,1), nm=S.peek();
   if(!nm||nm.k!=="name")throw S.err("defWhat",[]);
+  if(P.X.ready.length)throw S.err("defReady",[]);
   const id=pyRoutineId(nm.v);
   if(!id)throw S.err("defName",[]);
   if(P.defs[id])throw S.err("defTwice",[nm.v.toLowerCase()]);
@@ -517,6 +524,7 @@ function pyStmt(P,L,top){
     pyEnd(S); step();
     return [b];
   }
+  if(w==="from"&&X.ready.length){pyToolbox(P,S);step();return [];}
   if(PY_LATER.has(w))throw S.err("notYet",[w]);
   /* a function call on its own line */
   if(S.isOp("(",1)){
@@ -651,16 +659,34 @@ function pyValue(S,text){
   }
   return null;
 }
+/* from toolbox import swap, back — the level's ready-made functions. They are
+   here with the line and without it: it says where they come from */
+function pyToolbox(P,S){
+  const names=P.X.ready.map(g=>g.f.name), line="from toolbox import "+names.join(", ");
+  if(!S.isName("toolbox",1)||!S.isName("import",2))throw S.err("shape",["from",line],S.peek());
+  S.i=3;
+  if(S.isOp("*")){S.i++;pyEnd(S);return;}
+  do{
+    const t=S.peek();
+    if(!t||t.k!=="name")throw S.err("shape",["from",line],t||S.peek(-1));
+    if(names.indexOf(t.v)<0)throw S.err("readyNames",[t.v,names],t);
+    S.i++;
+  }while(S.isOp(",")&&++S.i);
+  pyEnd(S);
+}
 /* routine_a(3, x), with the boxes that catch what it gives back */
 function pyRoutineCall(P,S,outs){
   const nm=S.peek(), X=P.X;
-  const id=pyRoutineId(nm.v);
+  const ready=X.ready.find(g=>g.f.name===nm.v);
+  const id=ready?ready.id:X.ready.length?null:pyRoutineId(nm.v);
   if(!id){
     if(PY_ACT_R[nm.v]||PY_ARG[nm.v])throw S.err("needRobot",["robot."+nm.v+"()"]);
     if(nm.v==="range"||nm.v==="len"||nm.v==="input"||nm.v==="int"||nm.v==="str")throw S.err("notYet",[nm.v+"()"]);
+    const sug=pyNear(nm.v,X.ready.map(g=>g.f.name));
+    if(sug)throw S.err("unknownMethodSug",[nm.v+"()",sug+"()"]);
     throw S.err("unknownFunc",[nm.v+"()"]);
   }
-  const fname="routine_"+id.toLowerCase();
+  const fname=ready?nm.v:"routine_"+id.toLowerCase();
   pyNeed(P,S,"call",fname+"()",nm);
   const def=P.defs[id];
   if(!def)throw S.err("callUndefined",[fname]);
@@ -1026,7 +1052,7 @@ function pyCanonList(list,r,board){
 /* the whole robot: main, then each function as [inputs, steps] */
 function pyCanon(r){
   const board=pyOnBoard(), o={main:pyCanonList(r.program,r,board)};
-  for(const id of ROUTINE_IDS){const f=routineOf(r,id);o[id]=[f.params.map(String),pyCanonList(f.body,r,board)];}
+  for(const id of ROUTINE_IDS){const f=routineOf(r,id);if(!f.gift)o[id]=[f.params.map(String),pyCanonList(f.body,r,board)];}
   return JSON.stringify(o);
 }
 /* the same, for what the parser just read — before it is anyone's program */

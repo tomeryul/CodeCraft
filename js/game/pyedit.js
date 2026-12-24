@@ -39,7 +39,7 @@ const visible=()=>ed.classList.contains("open")&&tab.style.display!=="none";
 
 /* ---- colours ---- */
 const ESC=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-const RX=/(#.*$)|("(?:[^"\\]|\\.)*"?|'(?:[^'\\]|\\.)*'?|[“”„][^“”„"]*[“”„"]?|[‘’][^‘’']*[‘’']?)|\b(for|in|if|elif|else|while|def|return|not|and|or|pass|True|False|None)\b|\b(robot|team|market)\b|\b(range|print|routine_[ab])\b|\b(\d+(?:\.\d+)?)\b|\.([A-Za-z_]\w*)(?=\s*\()/g;
+const RX=/(#.*$)|("(?:[^"\\]|\\.)*"?|'(?:[^'\\]|\\.)*'?|[“”„][^“”„"]*[“”„"]?|[‘’][^‘’']*[‘’']?)|\b(for|in|if|elif|else|while|def|return|not|and|or|pass|True|False|None|from|import)\b|\b(robot|team|market|toolbox)\b|\b(range|print|routine_[ab]|[A-Za-z_]\w*(?=\())|\b(\d+(?:\.\d+)?)\b|\.([A-Za-z_]\w*)(?=\s*\()/g;
 function segs(line){
   const out=[]; let last=0, m; RX.lastIndex=0;
   while((m=RX.exec(line))){
@@ -89,7 +89,7 @@ function paint(){
   mark(mBad,bad);
   runMark();
   /* nothing but notes: say what goes here, on the line after the last of them */
-  const empty=!/^[ \t]*[^#\s]/m.test(text);
+  const empty=!/^[ \t]*[^#\s]/m.test(text.replace(/^from toolbox import .*$/m,""));   // the line the listing opens with (python.js)
   tab.classList.toggle("empty",empty);
   if(empty)$("pyHint").style.top=(PAD+text.replace(/\s+$/,"").split("\n").length*(text.trim()?LH:0))+"px";
   tab.classList.toggle("ro",S.ro);
@@ -226,7 +226,7 @@ function commit(r,p){
   pushUndo();
   r.program=p.program;
   r.routines={};
-  for(const id of ROUTINE_IDS)r.routines[id]={params:p.routines[id].params.slice(),body:p.routines[id].body};
+  for(const id of ROUTINE_IDS){const f=p.routines[id];r.routines[id]=f.gift?f:{params:f.params.slice(),body:f.body};}
   r.py.base=pyCanon(r); r.py.gen=false;
   selBlock=null; elseSel=null;
   programChanged();
@@ -403,7 +403,8 @@ function chipWord(t){
     changeVar:"x = x + 1",read:"x = read()",call:"routine_a()",ret:"return"}[t]||t;
 }
 /* the line a chip writes: the block's own Python, as a new block would have it */
-function chipLine(t){
+function chipLine(t,fn){
+  if(fn)return toPy([giftCall(fn)],"");          // a ready-made function, by its name (gifts.js)
   const X=pyCtx(), b=newBlock(t);
   if(typeof b.cond==="string"&&!X.conds.has(condBase(b.cond))&&X.conds.size)b.cond=[...X.conds][0];
   if(t==="call"){const d=defsIn(ta.value);b.fn=d.A||!d.B?"A":"B";}
@@ -426,13 +427,20 @@ function snipTypes(){
   return out;
 }
 function snips(){
-  const types=snipTypes(), sig=types.join(",")+"|"+(he()?1:0);
+  const ready=giftIds(R()), names=ready.map(id=>fnPy(R(),id));
+  const types=snipTypes(), sig=types.join(",")+"|"+names.join(",")+"|"+(he()?1:0);
   if(sig===S.snipSig)return;
   S.snipSig=sig;
   let h='<button type="button" class="pysk" data-s="out" aria-label="Pull the line out">'+IC.out+'</button>'+
         '<button type="button" class="pysk" data-s="in" aria-label="Push the line in">'+IC.inn+'</button>';
   for(const t of types){
     const d=DEFS[t];
+    if(t==="call"&&ready.length){
+      ready.forEach((id,i)=>{const G=giftOf(routineOf(R(),id));
+        h+='<button type="button" class="pblk c-funcs" data-s="call" data-fn="'+id+'" aria-label="'+ESC(G.lbl)+'">'+
+          G.em+'<code>'+ESC(names[i])+'()</code></button>';});
+      continue;
+    }
     /* the block's name is what a screen reader says; the code is what is shown */
     h+='<button type="button" class="pblk c-'+d.cat+'" data-s="'+t+'" aria-label="'+ESC(d.lbl)+'">'+
       d.ic+'<code>'+ESC(chipWord(t))+'</code></button>';
@@ -446,7 +454,7 @@ bar(snipsEl,b=>{
   if(s==="in")shift(1);
   else if(s==="out")shift(-1);
   else if(s==="def")addDef();
-  else addLine(chipLine(s));
+  else addLine(chipLine(s,b.dataset.fn));
   if(typeof sfx==="function")sfx("snap");
 });
 /* A chip's line goes after the line the caret is on — one step deeper if
@@ -813,18 +821,19 @@ ta.addEventListener("keyup",()=>sgSoon());
    word is typed. */
 const lineOf=b=>toPy([b],"").split("\n")[0];
 function sgCands(){
-  const types=snipTypes(), X=pyCtx(), d=defsIn(ta.value);
-  const sig=types.join(",")+"|"+[...X.conds].join(",")+"|"+[...X.go].join(",")+"|"+[...X.face].join(",")+"|"+(d.A?1:0)+(d.B?1:0);
+  const types=snipTypes(), X=pyCtx(), d=defsIn(ta.value), ready=X.ready;
+  const sig=types.join(",")+"|"+[...X.conds].join(",")+"|"+[...X.go].join(",")+"|"+[...X.face].join(",")+"|"+(d.A?1:0)+(d.B?1:0)+ready.map(g=>g.f.name).join(",");
   if(sig===SG.cSig)return SG;
   const base=[], full=[], seen=new Set();
-  const one=(t,code,to)=>{
+  const one=(t,code,to,G)=>{
     if(!code||seen.has(code))return;
     seen.add(code);
     const D=DEFS[t]||DEFS.call;
-    to.push({code,t,cat:D.cat,ic:D.ic,lbl:D.lbl});
+    to.push({code,t,cat:D.cat,ic:G?G.em:D.ic,lbl:G?G.lbl:D.lbl});
   };
   for(const t of types){
     if(!DEFS[t])continue;
+    if(t==="call"&&ready.length){for(const g of ready)one(t,chipLine(t,g.id),base,giftOf(g.f));continue;}
     one(t,chipLine(t),base);
     if(t==="if"||t==="whileLoop")for(const c of X.conds){const b=newBlock(t);b.cond=c;one(t,lineOf(b),full);}
     else if(t==="goNear"||t==="faceNearest")for(const g of (t==="goNear"?X.go:X.face)){const b=newBlock(t);b.opt=g;b.src=null;one(t,lineOf(b),full);}
@@ -935,7 +944,7 @@ function sgFind(){
   }
   if(L.length)return {mode:"line",list:L.slice(0,12)};
   /* a finished line: what can come after it */
-  if(/[):]\s*$|^\w+\s*=\s*\S/.test(p)||/^(pass|break|return)\b/.test(p))
+  if(/[):]\s*$|^\w+\s*=\s*\S/.test(p)||/^(pass|break|return|from)\b/.test(p))
     return {mode:"next",list:(lesson?words(C.base):C.base)};
   return {mode:"",list:[]};
 }

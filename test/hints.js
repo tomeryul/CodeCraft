@@ -95,7 +95,7 @@ async function open(he) {
     row.btn = $('mgPanel').classList.contains('hint') && getComputedStyle($('mgHintBtn')).display !== 'none';
     return row;
   }));
-  ck('34 chapter levels', lv.length === 34, lv.length);
+  ck('43 chapter levels', lv.length === 43, lv.length);
   ck('every level stores its own idea', lv.every(r => r.idea && r.idea.length > 30), lv.filter(r => !r.idea).map(r => r.name));
   ck('no two levels share an idea', new Set(lv.map(r => r.idea)).size === lv.length);
   ck('the solution fits the budget', lv.every(r => !r.max || r.size <= r.max), lv.filter(r => r.max && r.size > r.max).map(r => r.name));

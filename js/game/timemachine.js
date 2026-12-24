@@ -118,7 +118,7 @@ function trouble(st,R,b,was,now,prev){
   if(!b||!was)return null;
   const rb=st.robot,t=b.t;
   if(MG_STEPS[t]&&t!=="goNear"&&rb.x===was.x&&rb.y===was.y)return "bump";
-  if(t==="build"||t==="drop"||t==="pickUp"){
+  if(t==="build"||t==="drop"||t==="pickUp"||t==="call"){   // a call that is a step is a ready-made function (gifts.js)
     const s=strayNow(st), fresh=s&&!R.stray;
     R.stray=s;
     if(fresh)return "stray";
@@ -150,7 +150,8 @@ function rec(st,b,was){
   const R=T.cur, prev=R.snaps[R.snaps.length-1];
   const now=snapBoard(st.robot,prev.rb);
   const bad=trouble(st,R,b,was,now,prev.rb);
-  R.snaps.push({rb:now,vars:snapVars(prev),say:snapSay(),uid:mgRobot.curUid,t:b?b.t:"wait",bad});
+  const gift=b&&b.t==="call"?giftOf(routineOf(mgRobot,b.fn)):null;
+  R.snaps.push({rb:now,vars:snapVars(prev),say:snapSay(),uid:mgRobot.curUid,t:b?b.t:"wait",gift,bad});
   if(bad)R.bad.push(R.base+R.snaps.length-1);
   if(R.snaps.length>MAX+250){
     R.snaps.splice(0,250);R.base+=250;
@@ -238,6 +239,7 @@ function calm(){try{return matchMedia("(prefers-reduced-motion: reduce)").matche
 /* a run on its timer is paused by taking hold of it, the way Step pauses it */
 function pause(){
   const st=T&&T.st;
+  if(st&&st.running&&st.gift)giftFlush(st);     // a step half taken is a step taken
   if(st&&st.running&&st.timer){
     clearInterval(st.timer);st.timer=null;st.stepping=true;
     if(typeof updateChips==="function")updateChips();
@@ -413,8 +415,8 @@ function paint(place,lite){
     while(el.ticks.children.length<show.length)el.ticks.appendChild(document.createElement("i"));
     show.forEach((b,i)=>{el.ticks.children[i].style.transform="translateX("+xOf(R,b-R.base).toFixed(1)+"px)";});
   }
-  const def=s.t&&typeof DEFS!=="undefined"?DEFS[s.t]:null;
-  set(el.ic,"ic",def?def.ic:"");
+  const def=s.gift||(s.t&&typeof DEFS!=="undefined"?DEFS[s.t]:null);   // a ready-made function goes by its own name
+  set(el.ic,"ic",def?def.ic||def.em:"");
   set(el.what,"what",s.t?(def?def.lbl:""):"Start");
   set(el.reason,"why",s.bad?WHY[s.bad]:"");
   const bad=!!s.bad;
