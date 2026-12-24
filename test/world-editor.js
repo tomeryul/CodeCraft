@@ -32,7 +32,7 @@ async function boot(b, lang) {
     if (mgState) mgExit(false); navHome(); tutSet(0); tut.done = true;
     if (typeof nudgeHide === 'function') nudgeHide();
     player.academy = { t_move: 1, t_turn: 1, t_chop: 1, t_collect: 1, t_loop: 1, t_if: 1 };
-    Object.assign(unlocks, { loops: true, logic: true, smart: true, vars: true, team: true });
+    Object.assign(unlocks, unlocksFrom({ loops: 1, logic: 1, smart: 1, vars: 1, team: 1 }));
     player.palMore = true;
     /* a player past the first steps, who has the whole sheet for the program:
        the strip that guides a new one is test/first-world.js */

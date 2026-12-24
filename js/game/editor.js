@@ -65,7 +65,7 @@ function isDescendant(parent,node){
    editor shows ONE list at a time; `edTarget` says which, and curList() is what
    every edit operation works on. Execution, persistence and the block budget
    still deal with the whole set. */
-const ROUTINE_IDS=["A","B"];
+const ROUTINE_IDS=["A","B","C","D","E","F"];
 let edTarget="main";
 function robotRoutines(r){
   if(!r.routines)r.routines={};
@@ -270,12 +270,13 @@ function renderRoutineTabs(){
      nothing beside it says nothing the block count does not. */
   const fnOn=(typeof mgState!=="undefined"&&mgState
       ? (mgState.proj.allowed||CHALLENGE_BLOCKS).indexOf("call")>=0
-      : !!(typeof unlocks!=="undefined"&&unlocks.vars))
+      : lockOpen("funcs"))
     || ROUTINE_IDS.some(id=>countBlocks(routineOf(r,id).body)>0);
   el.hidden=!fnOn;
   $("editor").classList.toggle("has-fns",fnOn);   // for the stylesheets: a :has() that reads this costs every step of a run
   if(!fnOn){ if(edTarget!=="main"){edTarget="main";selBlock=null;elseSel=null;} el.innerHTML=""; return; }
   const inCur=uid=>uid!=null&&!!byUid(curList(),uid);
+  const ids=fnShown(r), next=ROUTINE_IDS.find(id=>ids.indexOf(id)<0);
   const tab=(id,label,list)=>{
     const running=(r.running||r.peek)&&r.curUid!=null&&byUid(list,r.curUid);
     return '<button class="rtab'+(edTarget===id?" on":"")+'" data-rt="'+id+'">'+
@@ -287,29 +288,34 @@ function renderRoutineTabs(){
   if(ready.length)el.innerHTML=tab("main","🧩 Main",r.program)+ready.map(id=>'<button class="rtab gf'+(edTarget===id?" on":"")+
     '" data-rt="'+id+'">'+giftName(giftOf(routineOf(r,id)))+'</button>').join("");
   else el.innerHTML=tab("main","🧩 Main",r.program)+
-    ROUTINE_IDS.map(id=>tab(id,"🔧 "+fnLabel(r,id),routineOf(r,id).body)).join("")+
-    (edTarget!=="main"?'<button class="rtab rp" data-params="1" title="Edit this function\'s parameters">🏷️ inputs</button>':"")+
+    ids.map(id=>tab(id,"🔧 "+esc(fnLabel(r,id)),routineOf(r,id).body)).join("")+
+    (edTarget!=="main"?'<button class="rtab rp" data-func="1" aria-label="Its name and what it takes in">✏️</button>':"")+
+    (next?'<button class="rtab rnew" data-new="'+next+'" aria-label="New function">＋</button>':"")+
     '<button class="rtab rlib" data-lib="1" title="My saved functions">📚</button>';
-  el.querySelectorAll(".rtab[data-rt]").forEach(b=>b.addEventListener("click",()=>{
-    edTarget=b.dataset.rt; selBlock=null; elseSel=null; selHole=null;
+  const go=id=>{
+    edTarget=id; selBlock=null; elseSel=null; selHole=null;
     sfx("tap"); renderProgram(); renderPy(); updateSelUI();
     if(typeof lvAway==="function")lvAway();       // another list: does it fit over the blocks (academy.js)
-  }));
-  const pb=el.querySelector("[data-params]");
-  if(pb)pb.addEventListener("click",()=>editParams(edTarget));
+  };
+  el.querySelectorAll(".rtab[data-rt]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.rt)));
+  const pb=el.querySelector("[data-func]");
+  if(pb)pb.addEventListener("click",()=>wedPickOpen("func",null,false));     // values.js
+  const nb=el.querySelector("[data-new]");
+  if(nb)nb.addEventListener("click",()=>go(nb.dataset.new));
   const lb=el.querySelector("[data-lib]");
   if(lb)lb.addEventListener("click",()=>openFuncLib());
 }
-// name the values a function takes in. Kept to plain comma-separated names so a
-// child types "a, b" rather than meeting a form.
-function editParams(id){
-  const r=R(), f=routineOf(r,id);
-  const cur=(f.params||[]).join(", ");
-  const t=prompt("What does function "+id+" take in?\nComma-separated names, or leave empty for none:",cur);
-  if(t===null)return;
-  pushUndo();
-  f.params=t.split(",").map(x=>x.trim().replace(/\W+/g,"_").slice(0,10)).filter(Boolean).slice(0,4);
-  sfx("tap"); programChanged();
+/* The functions a player has to choose from: the first, whatever is written,
+   named or called, the one that is open, and one more after the last of those
+   on a board, where a level's words may speak of A and B. Six empty tabs would
+   be five questions. */
+function fnShown(r){
+  const called=new Set(), scan=l=>{for(const b of l||[]){if(b.t==="call")called.add(b.fn||"A");scan(b.body);scan(b.els);}};
+  scan(r.program); for(const id of ROUTINE_IDS)scan(routineOf(r,id).body);
+  let last=typeof mgState!=="undefined"&&mgState?1:0;
+  ROUTINE_IDS.forEach((id,i)=>{const f=routineOf(r,id);
+    if(f.body.length||f.params.length||f.name||called.has(id)||edTarget===id)last=Math.max(last,i);});
+  return ROUTINE_IDS.slice(0,last+1);
 }
 /* What to write, when nothing is written yet. In the world that is a
    recipe from the blocks the world uses; in a challenge those blocks are
@@ -358,7 +364,7 @@ function renderProgram(){
   if(edTarget!=="main"&&isGift(r,edTarget))giftRead(routineOf(r,edTarget),root);
   else if(!curList().length){
     root.innerHTML=edTarget==="main"?emptyMain(r)
-      : '<div class="empty">🔧 Routine <b>'+edTarget+'</b> is empty.<br>Put the steps you repeat in here, then 🔧 Call it from your main program.</div>';
+      : '<div class="empty">This function is empty.<br>Put the steps you repeat in here, then 🔧 Call it from your main program.</div>';
     if(typeof wedGap==="function"&&wedOn())root.appendChild(wedGap(null,null,0,true));
   }else renderList(curList(),root);
   updateSelUI();
@@ -385,7 +391,8 @@ function renderList(list,parent,owner,which,rng){
     row.dataset.uid=b.uid;
     /* a ready-made function's block is that function by name, never "Call A" (gifts.js) */
     const G=b.t==="call"?giftOf(routineOf(R(),b.fn||"A")):null;
-    let inner='<span class="ic">'+(G?G.em:d.ic)+'</span><span class="lbl'+(G?" gf-n":"")+'">'+(G?G.lbl:d.lbl)+'</span>';
+    let inner='<span class="ic">'+(G?G.em:d.ic)+'</span><span class="lbl'+(G?" gf-n":"")+'">'+(G?G.lbl:d.row||d.lbl)+'</span>'+memChips(b);
+    if(b.t==="brk"&&!inLoop(curList(),b))inner+='<span class="pw lost">needs a loop</span>';
     const valCtl=v=>{
       let s='<button class="pbtn" data-p="vkind">'+(v.k==="num"?"🔢":v.k==="str"?"🔤":"📦")+'</button>';
       if(v.k==="num")s+='<button class="pbtn" data-p="vdec">−</button><span class="num">'+v.n+'</span><button class="pbtn" data-p="vinc">＋</button>';
@@ -407,26 +414,31 @@ function renderList(list,parent,owner,which,rng){
         inner+='<button class="pbtn" data-p="dec">−</button><span class="num">'+b.n+'</span><button class="pbtn" data-p="inc">＋</button>';
         /* "as many times as a variable says": in a level only where it hands
            one out — in lesson 5 it was a brown box nobody could explain */
-        if(mgState?(typeof wedLvVars!=="function"||wedLvVars(b)):unlocks.vars)inner+='<button class="pbtn" data-p="rmode">📦</button>';
+        if(mgState?(typeof wedLvVars!=="function"||wedLvVars(b)):boxesOpen())inner+='<button class="pbtn" data-p="rmode">📦</button>';
       }
     }
-    if(b.t==="countLoop")inner+='<button class="pbtn" data-p="vname">'+esc(b.name)+'</button><span>1→</span><button class="pbtn" data-p="tdec">−</button><span class="num">'+b.to+'</span><button class="pbtn" data-p="tinc">＋</button>';
+    if(b.t==="countLoop")inner+='<button class="pbtn" data-p="vname">'+esc(b.name)+'</button><span>1→</span>'+
+      (b.to&&typeof b.to==="object"
+        ? '<button class="pbtn" data-p="toname">📦 '+esc(b.to.name)+'</button><button class="pbtn" data-p="tokind">🔢</button>'
+        : '<button class="pbtn" data-p="tdec">−</button><span class="num">'+b.to+'</span><button class="pbtn" data-p="tinc">＋</button><button class="pbtn" data-p="tokind">📦</button>');
     if(b.t==="setVar")inner+='<button class="pbtn" data-p="vname">'+esc(b.name)+'</button><span>=</span>'+valCtl(b.val);
     if(b.t==="say")inner+=valCtl(b.val);
     if(b.t==="tryCode")inner+=valCtl(b.val);
-    if(b.t==="read")inner+='<button class="pbtn" data-p="vname">'+esc(b.name)+'</button><span>=</span><button class="pbtn" data-p="rsrc">'+(READ_LBL[b.src]||b.src)+'</button>';
+    if(b.t==="read")inner+='<button class="pbtn" data-p="vname">'+esc(b.name)+'</button><span>=</span>'+readChips(b);
     if(b.t==="if"||b.t==="whileLoop"){
-      if(typeof b.cond==="object"){
+      if(condJoin(b.cond))inner+=condChips(b);
+      else if(typeof b.cond==="object"){
         // the right side is a VALUE: a number (−/+) or another variable, so `x > y` works
         const rv=b.cond.val, isVar=!!(rv&&typeof rv==="object"&&rv.k==="var");
-        inner+='<button class="pbtn" data-p="cvar">📦 '+esc(b.cond.var)+'</button><button class="pbtn" data-p="cop">'+opLbl(b.cond.op)+'</button>';
-        if(isVar)inner+='<button class="pbtn" data-p="crname">📦 '+esc(rv.name)+'</button>';
-        else inner+='<button class="pbtn" data-p="cvdec">−</button><span class="num">'+condNum(b.cond)+'</span><button class="pbtn" data-p="cvinc">＋</button>';
-        inner+='<button class="pbtn" data-p="cvkind">'+(isVar?"🔢":"📦")+'</button>';
+        let q='<button class="pbtn" data-p="cvar">📦 '+esc(b.cond.var)+'</button><button class="pbtn" data-p="cop">'+opLbl(b.cond.op)+'</button>';
+        if(isVar)q+='<button class="pbtn" data-p="crname">📦 '+esc(rv.name)+'</button>';
+        else q+='<button class="pbtn" data-p="cvdec">−</button><span class="num">'+condNum(b.cond)+'</span><button class="pbtn" data-p="cvinc">＋</button>';
+        inner+=mathBox(q+'<button class="pbtn" data-p="cvkind">'+(isVar?"🔢":"📦")+'</button>');
       }
       else inner+='<button class="pbtn neg'+(condNeg(b.cond)?" on":"")+'" data-p="cneg">'+
         (condNeg(b.cond)?"is not":"is")+
         '</button><button class="pbtn" data-p="cond">'+condLbl(b.cond)+'</button>';
+      inner+=condMore(b);
     }
     // on a board a Build lays a brick: there is nothing to pick there and nothing to pay
     if(b.t==="build"&&!edLevel())inner+='<button class="pbtn" data-p="build">'+(BUILD_LBL[b.opt]||BUILD_LBL.sapling)+'</button>';
@@ -438,11 +450,11 @@ function renderList(list,parent,owner,which,rng){
       else inner+='<button class="pbtn" data-p="tgt">'+(TGT_EM[b.opt]||"❓")+' <span>'+b.opt+'</span></button>';
       /* "wherever a variable says" is the world's: a board's destinations are
          the few its author allowed, and a name typed into a box is none of them */
-      if(!mgState&&varGo())inner+='<button class="pbtn" data-p="tmode">'+(b.src?"🗺️":"📦")+'</button>';
+      if(!mgState&&boxesOpen())inner+='<button class="pbtn" data-p="tmode">'+(b.src?"🗺️":"📦")+'</button>';
     }
     if(b.t==="call"){
       const f=routineOf(R(),b.fn||"A");
-      if(!G)inner+='<button class="pbtn" data-p="fn">🔧 '+(b.fn||"A")+'</button>';
+      if(!G)inner+='<button class="pbtn" data-p="fn">🔧 '+esc(fnName(R(),b.fn||"A"))+'</button>';
       (f.params||[]).forEach((pn,i)=>{
         const av=(b.args&&b.args[i])||{k:"num",n:0};
         inner+='<span class="pnm">'+esc(pn)+'=</span>'+
@@ -468,7 +480,6 @@ function renderList(list,parent,owner,which,rng){
       if(vs.length<4)inner+='<button class="pbtn" data-p="rmore" title="Give back one more value">＋val</button>';
       if(vs.length>1)inner+='<button class="pbtn" data-p="rless" title="One fewer">✂</button>';
     }
-    if(b.t==="read"&&b.src==="price")inner+='<button class="pbtn" data-p="pres">'+RES[b.opt||"wood"].em+'</button>';
     if(b.t==="broadcast"||b.t==="goTo")inner+='<button class="pbtn" data-p="ch">'+(RADIO_EM[b.opt]||"📻")+' '+b.opt+'</button>';
     row.innerHTML=inner;
     row.title="Hold & drag to move";
@@ -485,7 +496,7 @@ function renderList(list,parent,owner,which,rng){
       const p=el.dataset&&el.dataset.p;
       if(p){
         /* in the world the place and the question open as pictures */
-        if(typeof wedChoose==="function"&&wedChoose(b,p)){e.stopPropagation();return;}
+        if(typeof wedChoose==="function"&&(wedChoose(b,p,el)||memTap(b,p,el))){e.stopPropagation();return;}
         /* and a name is picked there too, never in the phone's own dialog (v275) */
         if(typeof wedName==="function"&&wedName(b,p,el)){e.stopPropagation();return;}
         pushUndo();
@@ -501,17 +512,17 @@ function renderList(list,parent,owner,which,rng){
              player's is/is-not back on the one they land on */
           const neg=condNeg(b.cond), base=condBase(b.cond);
           const ci=L.indexOf(base);  // -1 for a cond carried in from the other list
-          if(ci===L.length-1&&(mgState||unlocks.vars))b.cond={var:"x",op:">",val:3}; // compare variables freely
+          if(ci===L.length-1&&(mgState||boxesOpen()))b.cond={var:"x",op:">",val:3}; // compare variables freely
           else b.cond=(neg?"!":"")+L[(ci+1)%L.length];
         }
         /* the comparison form has ≠ among its operators, so is/is-not is only
            offered on the sensors, which had no way to say "not" at all */
-        if(p==="cneg")b.cond=condFlip(b.cond);
+        if(p==="cneg"){const i=+el.dataset.i||0;condPut(b,i,condFlip(condAt(b,i)));}
         if(p==="cvar")b.cond.var=promptName(b.cond.var);
         if(p==="cop"){
           // cycle > < = ≠, then fall back out to the sensor list
-          const oi=OPS.indexOf(b.cond.op);
-          if(oi>=0&&oi<OPS.length-1)b.cond.op=OPS[oi+1];
+          const O=opsHere(b), oi=O.indexOf(b.cond.op);
+          if(oi>=0&&oi<O.length-1)b.cond.op=O[oi+1];
           else b.cond=((mgState&&typeof mgCondList==="function")?mgCondList():CONDS)[0];
         }
         if(p==="cvdec")condSetNum(b.cond,condNum(b.cond)-1);
@@ -522,14 +533,6 @@ function renderList(list,parent,owner,which,rng){
           b.cond.val=(rv&&typeof rv==="object"&&rv.k==="var")?{k:"num",n:3}:{k:"var",name:"y"};
         }
         if(p==="crname")b.cond.val={k:"var",name:promptName(b.cond.val&&b.cond.val.name)};
-        if(p==="rsrc"){
-          // 💰 market price is a WORLD reading — there is no market on a challenge
-          // board, so don't offer a source that could only ever answer 0 there
-          const OFF={price:1,order:1,orderLeft:1};   // world-only readings
-          const SRCS=mgState?READ_SRC.filter(x=>!OFF[x]):READ_SRC;
-          const i=SRCS.indexOf(b.src);
-          b.src=SRCS[(i<0?0:i+1)%SRCS.length];
-        }
         if(p==="build")b.opt=BUILDS[(BUILDS.indexOf(b.opt)+1)%BUILDS.length];
         if(p==="tgt"){
           // on a board, only the destinations this level's author allowed
@@ -540,16 +543,6 @@ function renderList(list,parent,owner,which,rng){
         if(p==="tmode")b.src=b.src?null:wedReadName();
         if(p==="tsrc")b.src=promptName(b.src);
         if(p==="ch")b.opt=RADIO_CH[(RADIO_CH.indexOf(b.opt)+1)%RADIO_CH.length];
-        if(p==="pres")b.opt=MKT_RES[(MKT_RES.indexOf(b.opt)+1)%MKT_RES.length];
-        if(p==="fn"){b.fn=ROUTINE_IDS[(ROUTINE_IDS.indexOf(b.fn)+1)%ROUTINE_IDS.length];b.args=[];}
-        if(p==="out"){
-          const cur=callOuts(b).join(", ");
-          const nm=prompt("Catch the values it gives back in which variables?\nComma-separated, in order. Empty = throw them away.",cur||"result");
-          if(nm!==null){
-            b.outs=nm.split(",").map(x=>x.trim().replace(/\W+/g,"_").slice(0,10)).filter(Boolean).slice(0,4);
-            delete b.out;
-          }
-        }
         if(b.t==="ret"&&(p==="rkind"||p==="rname"||p==="rdec"||p==="rinc"||p==="rmore"||p==="rless")){
           b.vals=retVals(b).map(v=>Object.assign({},v)); delete b.val;
           if(p==="rmore"){ if(b.vals.length<4)b.vals.push({k:"num",n:0}); }
@@ -583,6 +576,7 @@ function renderList(list,parent,owner,which,rng){
         if(p==="vvar")b.val.name=promptName(b.val.name);
         if(p==="tdec")b.to=Math.max(1,b.to-1);
         if(p==="tinc")b.to=Math.min(99,b.to+1);
+        if(p==="tokind")b.to=b.to&&typeof b.to==="object"?5:{k:"var",name:wedNames("box").find(n=>n!==b.name)||"n"};
         if(p==="rmode")b.src=b.src?null:"x";
         if(p==="rname")b.src=promptName(b.src);
         programChanged();e.stopPropagation();return;

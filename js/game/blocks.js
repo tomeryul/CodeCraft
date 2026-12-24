@@ -90,6 +90,9 @@ const DEFS={
     tip:"Does the blocks inside it a set number of times. This is how a short program does a long job — keep it out and your level can only be walked step by step."},
   forever:{cat:"loops",ic:"♾️",lbl:"Forever",container:true,
     tip:"Never stops. The level ends when the goal is met, so this is for “keep doing it until it is done” — pair it with ❓ If."},
+  /* 🛑 out of the loop it stands in (memory.js loopBreak) */
+  brk:{cat:"loops",ic:"🛑",lbl:"Stop Loop",
+    tip:"Leaves the loop it stands in, at once, and goes on with what comes after. Give it out when the player should stop as soon as something is found."},
   // "keep going UNTIL" — the loop every algorithm needs. repeat/count run a KNOWN
   // number of times, so neither can express "while it isn't sorted yet".
   whileLoop:{cat:"loops",ic:"🔄",lbl:"While",container:true,
@@ -118,6 +121,9 @@ const DEFS={
   // sorting/searching/counting algorithm was expressible at all.
   read:{cat:"vars",ic:"📖",lbl:"Read",
     tip:"Copies a number OFF the board into a box — the number on a brick, or the one written on a 📝 note. Without it the player has to already know the answer."},
+  /* 🧮 any sum between two values, into a box (memory.js calcOf) */
+  calc:{cat:"vars",ic:"🧮",lbl:"Work Out",
+    tip:"Does a sum with two numbers or boxes and keeps the answer: + − × ÷, and % for what is left over. Give it out when adding one at a time is not the point."},
   say:{cat:"vars",ic:"💬",lbl:"Say",
     tip:"The robot says a number out loud. On a level that asks a question, this is how the answer is given."},
   // 🔧 Call a function. A function takes PARAMETERS and can hand a value BACK,
@@ -127,6 +133,19 @@ const DEFS={
     tip:"Runs a job the player wrote once and named. The blocks inside are counted once however many times it is called — that is what makes it worth doing."},
   ret:{cat:"funcs",ic:"🔙",lbl:"Give Back",
     tip:"Ends a routine and hands a number back to whoever called it. This is what turns “do these steps” into “work this out for me”."},
+  /* 📋 lists: many numbers under one name (memory.js) */
+  listNew:{cat:"lists",ic:"📋",lbl:"New List",
+    tip:"Starts an empty list. A list is one box that holds many numbers in a row, so nobody has to count the bricks first."},
+  listAdd:{cat:"lists",ic:"📥",lbl:"Add to List",row:"Add",
+    tip:"Puts a number at the end of a list. Walk the row, read a brick, add it: now the robot remembers the whole row."},
+  listGet:{cat:"lists",ic:"🔍",lbl:"Look in List",row:"Look",
+    tip:"Copies one number out of a list by its place. The first place is 0, as in real Python."},
+  listSet:{cat:"lists",ic:"✏️",lbl:"Put in List",row:"Put",
+    tip:"Writes a new number over one place in a list. Two of these swap two numbers without lifting a brick."},
+  listPop:{cat:"lists",ic:"📤",lbl:"Take from List",row:"Take",
+    tip:"Takes the first or the last number out of a list and hands it over. The last one back is how a robot retraces its steps."},
+  eachLoop:{cat:"lists",ic:"🔂",lbl:"For Each",container:true,
+    tip:"Goes over a list, one number at a time, and does the blocks inside with each. The player never needs to know how long it is."},
   /* 🤝 the team blocks. One program pasted onto every robot makes them all walk to
      the SAME nearest tree; these are how a fleet divides the work instead. */
   claim:{cat:"team",ic:"🤝",lbl:"Call It"},        // reserve what I'm facing
@@ -142,9 +161,9 @@ const DEFS={
    answer ISN'T what I want" cannot be said with >, < or = alone.
    Stored as ASCII so a save file, a published solution and the database row all
    stay readable; ≠ is presentation only. */
-const OPS=[">","<","=","!="];
-const OP_LBL={">":">","<":"<","=":"=","!=":"≠"};
-const OP_PY={">":">","<":"<","=":"==","!=":"!="};
+const OPS=[">","<","=","!=",">=","<="];      // the last two come with "and / or" (opsHere, memory.js)
+const OP_LBL={">":">","<":"<","=":"=","!=":"≠",">=":"≥","<=":"≤"};
+const OP_PY={">":">","<":"<","=":"==","!=":"!=",">=":">=","<=":"<="};
 function opLbl(op){return OP_LBL[op]||op;}
 // what 📖 Read can look at
 /* `order` and `orderLeft` are what make the 📋 board programmable: without
@@ -152,33 +171,33 @@ function opLbl(op){return OP_LBL[op]||op;}
    which is the opposite of the thing this game teaches. `order` answers with
    a 🚶 Walk To target, not a resource name, so it can be fed straight into
    the next block. */
-const READ_SRC=["here","ahead","held","x","y","price","order","orderLeft"];
+/* `dist`, `bag` and `bank` are the world's: how far, and how many. `len` is a
+   list's, wherever there are lists. */
+const READ_SRC=["here","ahead","held","x","y","dist","bag","bank","price","order","orderLeft","len"];
 const READ_LBL={here:"number under me 🟧",ahead:"number ahead ⬆️",held:"number I'm holding ✊",
   x:"my column ↔️",y:"my row ↕️",price:"💰 market price of",
-  order:"📋 what the order wants",orderLeft:"📋 how many it still needs"};
+  dist:"👣 steps to",bag:"🎒 in my bag",bank:"🏦 in the bank",
+  order:"📋 what the order wants",orderLeft:"📋 how many it still needs",len:"📋 how many in"};
 /* The world's palette. ⬆️ Move / ↩️ Turn Left / ↪️ Turn Right are deliberately NOT
    here: in the open world you travel by naming a destination (🚶 Walk To), never
    by counting tiles. The blocks still exist in DEFS and still run, so every
    program written before this — and every challenge, where stepping IS the
    puzzle — keeps working untouched. */
 const CATS=[
-  {id:"basic",name:"Basics",types:["goNear","collect","chop","mine","scoop","water","drop","build","rest","wait"],lock:null},
-  {id:"loops",name:"Loops",types:["repeat","forever","whileLoop"],lock:"loops",need:"Sell something at the market 🏪 to unlock 🔁 loops!"},
-  {id:"logic",name:"Logic",types:["if"],lock:"logic",need:"Run your program in a 🔁 loop to unlock ❓ If!"},
-  {id:"smart",name:"Smart",types:["faceNearest","goHome","sellAll","bankAll"],lock:"smart",need:"Finish 🚶 Errands on the 🏝️ Island Path to unlock 🧭 smart blocks!"},
-  {id:"vars",name:"Memory",types:["setVar","changeVar","countLoop","read","say"],lock:"vars",locks:{read:"read"},need:"Finish 🧠 Algorithms on the 🏝️ Island Path to unlock memory & variables!"},
-  {id:"funcs",name:"Functions",types:["call","ret"],lock:"vars",need:"Finish 🧠 Algorithms on the 🏝️ Island Path to unlock 🔧 functions!"},
+  {id:"basic",name:"Basics",types:["goNear","collect","chop","mine","scoop","water","drop","build","rest","wait"],lock:null,locks:{water:"water"}},
+  {id:"loops",name:"Loops",types:["repeat","forever","whileLoop","brk"],lock:"loops",locks:{brk:"brk"}},
+  {id:"logic",name:"Logic",types:["if"],lock:"logic"},
+  {id:"smart",name:"Smart",types:["faceNearest","goHome","sellAll","bankAll"],lock:"smart"},
+  /* Memory opens a piece at a time: 📖 Read with the Town Hall, whose post is
+     addressed by number, the boxes on the way through 🧠 Algorithms, and the
+     sums in the region after it */
+  {id:"vars",name:"Memory",types:["read","setVar","changeVar","countLoop","say","calc"],lock:"vars",locks:{read:"read",calc:"calc"}},
+  {id:"funcs",name:"Functions",types:["call","ret"],lock:"funcs"},
+  {id:"lists",name:"Lists",types:LIST_BLOCKS,lock:"lists"},
   // unlocked by owning a second robot — exactly when "they keep bumping into each
   // other" becomes a problem worth programming around
-  {id:"team",name:"Teamwork",types:["claim","broadcast","goTo","give"],lock:"team",need:"Finish 🔘 The Machine on the 🏝️ Island Path to unlock 🤝 teamwork blocks!"},
+  {id:"team",name:"Teamwork",types:["claim","broadcast","goTo","give"],lock:"team"},
 ];
-/* What of a category this world has. A block can come before the rest of its
-   category (`locks`): 📖 Read is the Post's, whose letters have a number on
-   them. 🚿 Water comes with the Field (jobs.js). None: it is locked. */
-const typeOpen=(c,t)=>!!(!c.lock||unlocks[c.lock]||(c.locks&&c.locks[t]&&unlocks[c.locks[t]]))&&(t!=="water"||jobOpen("field"));
-const catTypes=c=>c.types.filter(t=>typeOpen(c,t));
-/* may a 🚶 Walk To go where a variable says? */
-const varGo=()=>!!(unlocks.vars||unlocks.read);
 function newBlock(t){
   const b={t,uid:uid()};
   if(t==="repeat"){b.n=3;b.body=[];}
@@ -189,7 +208,9 @@ function newBlock(t){
     const L=(typeof mgState!=="undefined"&&mgState)?mgCondList():null;
     b.cond=L?(L.indexOf("brickHere")>=0?"brickHere":L[0]):"treeAhead";b.body=[];
   }
-  if(t==="read"){b.name="x";b.src=!(typeof mgState!=="undefined"&&mgState)&&jobOpen("post")?"held":"here";b.opt="wood";}
+  /* on a board, the brick underfoot; out in the world, what the bag holds, and
+     at the Post (jobs.js) the number on the letter */
+  if(t==="read"){b.name="x";b.src=typeof mgState!=="undefined"&&mgState?"here":(jobHere()||{}).id==="post"?"held":"bag";b.opt="wood";}
   if(t==="call"){b.fn="A";b.args=[];b.outs=[];}
   if(t==="ret")b.vals=[{k:"num",n:0}];
   if(t==="wait")b.n=1;
@@ -203,6 +224,13 @@ function newBlock(t){
   if(t==="setVar"){b.name="x";b.val={k:"num",n:5};}
   if(t==="changeVar"){b.name="x";b.n=1;}
   if(t==="countLoop"){b.name="i";b.to=5;b.body=[];}
+  if(t==="calc"){b.name="x";b.a={k:"var",name:"x"};b.op="*";b.b={k:"num",n:2};}
+  if(LIST_BLOCKS.includes(t))b.list="nums";
+  if(t==="listAdd")b.val={k:"var",name:"x"};
+  if(t==="listGet"){b.name="x";b.at={k:"num",n:0};}
+  if(t==="listSet"){b.at={k:"num",n:0};b.val={k:"var",name:"x"};}
+  if(t==="listPop"){b.name="x";b.end="last";}
+  if(t==="eachLoop"){b.name="x";b.body=[];}
   /* the words are the program's own, so they are not translated on screen —
      a new one starts in the player's language instead */
   if(t==="say")b.val={k:"str",s:lang==="he"?"שלום!":"Hello!"};
@@ -216,7 +244,7 @@ function numOf(v){return (v&&typeof v==="object")?(Number(v.n)||0):(Number(v)||0
 function condNum(c){const v=c.val;return (v&&typeof v==="object")?(Number(v.n)||0):(Number(v)||0);}
 function condSetNum(c,n){if(c.val&&typeof c.val==="object")c.val={k:"num",n};else c.val=n;}
 // how much ➕ Change adds: a literal, or the current value of another variable
-function changeBy(r,b){return (b.n&&typeof b.n==="object")?(Number(resolveVal(r,b.n))||0):(b.n|0);}
+function changeBy(r,b){return (b.n&&typeof b.n==="object")?numVal(resolveVal(r,b.n)):(b.n|0);}
 function resolveVal(r,v){
   if(!v)return 0;
   if(v.k==="num")return v.n;
@@ -236,13 +264,9 @@ function routineOf(r,id){
   else if(!f||typeof f!=="object")f=r.routines[id]={params:[],body:[]};
   if(!Array.isArray(f.params))f.params=[];
   if(!Array.isArray(f.body))f.body=[];
+  if(f.name!==undefined&&!fnNameShape(f.name))delete f.name;
   return f;
 }
-/* A function may carry a `name` beside its inputs and its steps. What it is
-   called on screen and in Python: its name, else the letter of its slot. A
-   ready-made one (gifts.js) always has one. */
-function fnName(r,id){ return routineOf(r,id).name||id; }
-function fnPy(r,id){ return routineOf(r,id).name||"routine_"+String(id).toLowerCase(); }
 /* a ready-made function: the level's, not the player's (gifts.js) */
 function isGift(r,id){ return !!routineOf(r,id).gift; }
 // Arguments are resolved in the CALLER's scope, then the callee gets a fresh one
@@ -275,9 +299,20 @@ function fnExit(r,fr,vals){
   for(let i=0;i<outs.length;i++)
     r.vars[outs[i]]=(vals&&vals[i]!==undefined)?vals[i]:0;   // missing ones read as 0
 }
+/* A function is A, B, … until the player calls it something. The letter is
+   what a 🔧 Call keeps, so a new name breaks nothing; the name is what every
+   chip, tab and `def` says. */
+const fnNameShape=n=>typeof n==="string"&&/^[A-Za-z_]\w{0,9}$/.test(n);
+function fnName(r,id){ return routineOf(r,id).name||id; }
+/* its name in Python, which has no function called A */
+function fnPy(r,id){ return routineOf(r,id).name||"routine_"+String(id).toLowerCase(); }
+/* may this function be called that? Not what Python keeps for itself, and not
+   what another one here is called */
+function fnNameOk(r,id,n){
+  return fnNameShape(n)&&!PY_KEPT.has(n)&&!PY_BUILT.has(n)&&!ROUTINE_IDS.some(o=>o!==id&&(fnName(r,o)===n||fnPy(r,o)===n));
+}
 function fnLabel(r,id){
-  const f=routineOf(r,id);
-  return fnName(r,id)+"("+(f.params||[]).join(",")+")";
+  return fnName(r,id)+"("+routineOf(r,id).params.join(",")+")";
 }
 function promptName(cur){
   const nm=prompt("Variable name:",cur||"x");

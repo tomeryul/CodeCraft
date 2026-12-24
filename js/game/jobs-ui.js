@@ -68,9 +68,11 @@ const jobCrew=id=>robots.filter(r=>jobOfProg(r)===id);
 /* ---------------- the blocks a place takes ----------------
    In the order they run. `ok` is read off the program however it was written:
    a yard that sorts by the number on the plank is as right as one that asks. */
+/* does this block ask it, alone or joined to another question? */
+function jobAsks(b,c){ let y=false; if(b.cond)condEach(b.cond,q=>{ if(typeof q==="string"&&condBase(q)===c)y=true; }); return y; }
 function jobNeeds(id,p){
   const any=f=>fsAny(p,f), to=v=>any(b=>b.t==="goNear"&&!b.src&&b.opt===v), byVar=any(b=>b.t==="goNear"&&!!b.src);
-  const asks=c=>any(b=>(b.t==="if"||b.t==="whileLoop")&&typeof b.cond==="string"&&condBase(b.cond)===c);
+  const asks=c=>any(b=>(b.t==="if"||b.t==="whileLoop")&&jobAsks(b,c));
   const has=t=>any(b=>b.t===t), reads=any(b=>b.t==="read"&&b.src==="held");
   const round=v=>any(b=>fsLoop(b)&&fsAny(b.body,x=>x.t==="goNear"&&x.opt===v));
   if(id==="field")return [
@@ -107,7 +109,7 @@ function jobSeat(need,it){
   for(const q of need){
     if(q===it)break;
     if(!q.ok||!q.t)continue;
-    const f=b=>b.t===q.t&&(!q.opt||b.opt===q.opt)&&(!q.src||!!b.src)&&(!q.cond||(typeof b.cond==="string"&&condBase(b.cond)===q.cond))||(q.t==="forever"&&fsLoop(b));
+    const f=b=>b.t===q.t&&(!q.opt||b.opt===q.opt)&&(!q.src||!!b.src)&&(!q.cond||jobAsks(b,q.cond))||(q.t==="forever"&&fsLoop(b));
     /* a Drop goes after the question, once for every answer in it */
     if(it.t==="drop"&&q.t==="goNear"&&at&&at.b.t==="if")continue;
     at=fsFind(p,f)||at;

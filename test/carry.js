@@ -35,7 +35,7 @@ async function open(b, he) {
     if (mgState) mgExit(false); navHome(); muted = true; tut.done = true;
     const js = journeyState(); for (const s of JOURNEY) js.claimed[s.id] = 1;
     /* every block is this player's already, or the card that hands over ❓ If comes up in the middle of it */
-    Object.assign(unlocks, { loops: true, logic: true, smart: true, vars: true, team: true });
+    Object.assign(unlocks, unlocksFrom({ loops: 1, logic: 1, smart: 1, vars: 1, team: 1 }));
     totals.collected = Math.max(200, totals.collected); HELD.length = 0; renderPalette();
     document.querySelectorAll('#ccCele').forEach(e => e.remove());
     /* a program out of a short word: "a b [c d (e|f)] g": [ ] a Repeat, ( | ) an If and its Else */

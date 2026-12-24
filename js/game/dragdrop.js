@@ -339,15 +339,16 @@ function renderPalette(){
      the NEXT, as its name and the one thing that unlocks it. */
   const prog=R()?[R().program].concat(ROUTINE_IDS.map(id=>routineOf(R(),id).body)):[];
   const more=!!player.palMore||prog.some(l=>palUses(l,t=>DEFS[t]&&DEFS[t].cat==="basic"&&PAL_FIRST.indexOf(t)<0&&t!=="water"));
-  let lockShown=false;
+  /* one locked line, about the next thing to open: a whole row, or one block
+     of a row that is already here (memory.js) */
+  const nx=lockNext();
   for(const cat of CATS){
     const open=catTypes(cat), locked=!open.length;
-    if(locked&&lockShown)continue;      // one locked line: the next one
-    if(locked)lockShown=true;
+    if(locked&&cat.types.every(t=>typeLock(cat,t)!==nx))continue;
     const div=document.createElement("div");
     div.className="pcat"+(locked?" locked":"");
     let html='<h4>'+cat.name+(locked?" 🔒":"")+'</h4>';
-    if(locked){ div.innerHTML=html+'<div class="lockmsg">'+cat.need+'</div>'; pal.appendChild(div); continue; }
+    if(locked){ div.innerHTML=html+'<div class="lockmsg">'+LOCK_NEED[nx]+'</div>'; pal.appendChild(div); continue; }
     const types=(cat.id==="basic"&&!more)?open.filter(t=>PAL_FIRST.indexOf(t)>=0||t==="water"):open;
     html+='<div class="row">';
     for(const t of types){
@@ -356,6 +357,7 @@ function renderPalette(){
     }
     if(cat.id==="basic"&&!more)html+='<button class="pblk pmore" type="button" id="palMore">➕ More blocks</button>';
     html+='</div>';
+    if(cat.types.some(t=>typeLock(cat,t)===nx)||(FEATS[nx]&&FEATS[nx].cat===cat.id))html+='<div class="lockmsg">'+LOCK_NEED[nx]+'</div>';
     div.innerHTML=html;
     pal.appendChild(div);
   }

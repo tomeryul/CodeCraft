@@ -1,6 +1,6 @@
 "use strict";
 /* ---------------- XP, quests, engagement ---------------- */
-function hasLoop(list){return list.some(b=>b.t==="repeat"||b.t==="forever"||b.t==="countLoop"||(b.body&&hasLoop(b.body))||(b.els&&hasLoop(b.els)));}
+function hasLoop(list){return list.some(b=>b.t==="repeat"||b.t==="forever"||b.t==="countLoop"||b.t==="eachLoop"||(b.body&&hasLoop(b.body))||(b.els&&hasLoop(b.els)));}
 function xpNeed(l){return Math.round(50*Math.pow(l,1.4));}
 function addXP(n){
   player.xp+=n;

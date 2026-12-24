@@ -98,8 +98,8 @@ async function programs(b) {
 
   say('what the blocks know');
   const K = await pg.evaluate(() => {
-    const at = n => { TOWN(n); return { to: villageTargets().filter(t => JOB_WORLD[t]), ask: jobConds(CONDS).filter(c => c === 'bedDry' || /Plank$/.test(c)), read: !!unlocks.read, water: typeOpen(CATS.find(c => c.types.includes('water')), 'water') }; };
-    unlocks.read = false;
+    const at = n => { TOWN(n); return { to: villageTargets().filter(t => JOB_WORLD[t]), ask: jobConds(CONDS).filter(c => c === 'bedDry' || /Plank$/.test(c)), read: !!unlocks.read, water: typeOpen('water') }; };
+    unlocks.read = unlocks.water = false;
     return { none: at(0), camp: at(1), saw: at(2), hall: at(6) };
   });
   ck('no place, no word about it in the pickers', !K.none.to.length && !K.none.ask.length && !K.none.read && !K.none.water, K.none);

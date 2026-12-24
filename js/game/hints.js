@@ -52,8 +52,8 @@
 const ROOTS=["main"].concat(ROUTINE_IDS);
 /* steps with nothing on the board to see: they count only through what
    they make the next visible step do */
-const QUIET={turnL:1,turnR:1,read:1,setVar:1,changeVar:1,wait:1};
-const LOOPS={repeat:1,forever:1,whileLoop:1,countLoop:1};
+const QUIET=Object.assign({turnL:1,turnR:1,wait:1},THINK);
+const LOOPS={repeat:1,forever:1,whileLoop:1,countLoop:1,eachLoop:1};
 const hasBody=b=>!!b&&Array.isArray(b.body);
 
 /* ---------------- programs as lists ---------------- */
@@ -116,10 +116,17 @@ function slots(b){
   const t=b.t;
   if(t==="setVar"){s.push([b,"name"]);v(b.val);}
   else if(t==="changeVar"){s.push([b,"name"]);v(b.n);}
-  else if(t==="read"||t==="countLoop")s.push([b,"name"]);
+  else if(t==="countLoop"){s.push([b,"name"]);v(b.to);}
+  else if(t==="read"){s.push([b,"name"]);if(b.src==="len")s.push([b,"opt"]);}
+  else if(t==="calc"){v(b.a);v(b.b);s.push([b,"name"]);}
+  else if(t==="listNew")s.push([b,"list"]);
+  else if(t==="listAdd"){s.push([b,"list"]);v(b.val);}
+  else if(t==="listGet"){s.push([b,"list"]);v(b.at);s.push([b,"name"]);}
+  else if(t==="listSet"){s.push([b,"list"]);v(b.at);v(b.val);}
+  else if(t==="listPop"||t==="eachLoop")s.push([b,"list"],[b,"name"]);
   else if(t==="say"||t==="tryCode")v(b.val);
   else if(t==="repeat"&&b.src)s.push([b,"src"]);
-  else if((t==="if"||t==="whileLoop")&&b.cond&&typeof b.cond==="object"){s.push([b.cond,"var"]);v(b.cond.val);}
+  else if((t==="if"||t==="whileLoop")&&b.cond)condEach(b.cond,c=>{if(isCmp(c)){s.push([c,"var"]);v(c.val);}});
   else if(t==="call"){(b.args||[]).forEach(v);const o=b.outs||[];for(let i=0;i<o.length;i++)s.push([o,i]);}
   else if(t==="ret")(b.vals||[]).forEach(v);
   return s;
@@ -161,11 +168,25 @@ function sig(b,map){
   switch(c.t){
     case "repeat":return "repeat:"+(c.src?"$"+c.src:Math.max(1,c.n|0));
     case "if":case "whileLoop":
-      return c.t+":"+(c.cond&&typeof c.cond==="object"?"$"+c.cond.var+c.cond.op+v(c.cond.val):String(c.cond));
-    case "countLoop":return "count:"+c.name+":"+(c.to|0);
+      return c.t+":"+(condJoin(c.cond)||"")+condParts(c.cond).map(q=>isCmp(q)?"$"+q.var+q.op+v(q.val):String(q)).sort().join("&");
+    case "countLoop":return "count:"+c.name+":"+v(c.to);
+    /* x + 1 into x is the same block of the program whichever of the two says it,
+       and a + b is b + a */
+    case "calc":{
+      const A=v(c.a), B=v(c.b), me="$"+c.name;
+      if(c.op==="+"&&(A===me||B===me))return "chg:"+c.name+"+"+(A===me?B:A);
+      if(c.op==="-"&&A===me&&!(c.b&&c.b.k==="var"))return "chg:"+c.name+"+#"+(-(+(c.b&&c.b.n)||0)||0);
+      return "calc:"+c.name+"="+(c.op==="+"||c.op==="*"?[A,B].sort().join(c.op):A+c.op+B);
+    }
+    case "listNew":return "new:"+c.list;
+    case "listAdd":return "add:"+c.list+"<"+v(c.val);
+    case "listGet":return "get:"+c.name+"="+c.list+"@"+v(c.at);
+    case "listSet":return "put:"+c.list+"@"+v(c.at)+"="+v(c.val);
+    case "listPop":return "pop:"+c.name+"="+c.list+(c.end==="first"?"<":">");
+    case "eachLoop":return "each:"+c.name+"<"+c.list;
     case "setVar":return "set:"+c.name+"="+v(c.val);
     case "changeVar":return "chg:"+c.name+"+"+v(c.n==null?1:c.n);
-    case "read":return "read:"+c.name+"<"+(c.src||"here");
+    case "read":return "read:"+c.name+"<"+(c.src||"here")+(c.src==="len"?":"+c.opt:"");
     case "say":case "tryCode":return c.t+":"+v(c.val);
     case "goNear":case "faceNearest":return c.t+":"+(c.src?"$"+c.src:c.opt);
     case "call":return "call:"+(c.fn||"A")+"("+(c.args||[]).map(v).join(",")+")"+(c.outs||[]).join(",");

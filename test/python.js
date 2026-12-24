@@ -23,7 +23,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 
 /* [where, text, the message it should get, on which line]
    where: w = a new world (nothing unlocked), u = everything unlocked,
-          l = Puzzle Chapters › Maze 4 (Move, Turn, Repeat, Forever, If) */
+          b = boxes and functions, and none of what the last two regions teach,
+         l = Puzzle Chapters › Maze 4 (Move, Turn, Repeat, Forever, If) */
 const WRONG = [
   ['u', 'robot.jupm()', 'unknownMethodSug', 1], ['u', 'robot.fly()', 'unknownMethod', 1],
   ['u', 'robot.chop', 'needParens', 1], ['u', 'chop()', 'needRobot', 1], ['u', 'robot.chop(3)', 'noArgs', 1],
@@ -39,23 +40,30 @@ const WRONG = [
   ['u', 'robot.chop() {', 'braces', 1], ['u', 'import math', 'notYet', 1], ['u', 'robot.lift()', 'boardOnly', 1],
   ['u', 'robot.sees("tree")', 'questionAlone', 1], ['u', 'robot.read()', 'readingAlone', 1], ['u', 'hello', 'unknownStmt', 1],
   ['u', 'robot.chop() robot.chop()', 'trailing', 1], ['u', 'else:\n    robot.chop()', 'elseAlone', 1],
-  ['u', 'x = y * 2', 'mathNo', 1], ['u', 'x = x - y', 'subVar', 1], ['u', 'x = a + b + c', 'mathLong', 1],
+  ['u', 'x = y ** 2', 'mathPow', 1], ['u', 'x = x / y', 'mathSlash', 1], ['u', 'x = a + b + c', 'mathLong', 1],
   ['u', 'x = "a" + "b"', 'mathText', 1], ['u', 'a, b = 3', 'multiAssign', 1], ['u', 'x = robot.is_blocked()', 'boxQuestion', 1],
   ['u', 'verylongname1 = 3', 'nameLong', 1], ['u', 'x = robot.red()', 'unknownMethodSug', 1], ['u', 'x = market.price("gold")', 'unknownPlace', 1],
-  ['u', 'if x = 3:\n    robot.chop()', 'condAssign', 1], ['u', 'if x >= 3:\n    robot.chop()', 'condOpHint', 1],
-  ['u', 'if x > 3 and y < 2:\n    robot.chop()', 'condAndOr', 1], ['u', 'if not x == 3:\n    robot.chop()', 'condNotNum', 1],
+  ['u', 'if x = 3:\n    robot.chop()', 'condAssign', 1], ['l', 'x >= 3', 'unknownStmt', 1],
+  ['u', 'if x > 3 and y < 2 or y > 9:\n    robot.chop()', 'condMix', 1], ['u', 'if x > 1 and x > 2 and x > 3 and x > 4:\n    robot.chop()', 'condMany', 1],
+  ['u', 'if not (robot.is_blocked() and x > 2):\n    robot.chop()', 'condNotAll', 1], ['u', 'if not x == 3:\n    robot.chop()', 'condNotNum', 1],
   ['u', 'if True:\n    robot.chop()', 'condAlways', 1], ['u', 'if x == "a":\n    robot.chop()', 'condText', 1],
   ['u', 'if robot.sees("dragon"):\n    robot.chop()', 'unknownThing', 1], ['u', 'if robot.is_bloked():\n    robot.chop()', 'unknownQuestionSug', 1],
   ['u', 'if robot.chop():\n    robot.chop()', 'actionAsQuestion', 1], ['u', 'if:\n    robot.chop()', 'condNone', 1],
   ['u', 'for i in range(3):\n    robot.say(i)', 'loopVar', 1], ['u', 'for i in range(2, 5):\n    robot.chop()', 'rangeStart', 1],
-  ['u', 'for i in range(1, n):\n    robot.chop()', 'rangeNum', 1], ['u', 'def helper():\n    robot.chop()', 'defName', 1],
+  ['u', 'for i in range(1, n):\n    robot.chop()', 'rangeBox', 1], ['u', 'def print():\n    robot.chop()', 'defName', 1],
+  ['u', 'break', 'brkAlone', 1], ['u', 'def f():\n    break\nfor i in range(3):\n    f()', 'brkAlone', 2],
+  ['u', 'nums = [1, 2]', 'listFull', 1], ['u', 'nums = [', 'sqOpen', 1], ['u', 'nums.pop()', 'listPopAlone', 1], ['u', 'x = nums.pop(3)', 'listPop', 1],
+  ['u', 'nums.sort()', 'listWhat', 1], ['u', 'x = nums[a + 1]', 'listAt', 1], ['u', 'x = len(3)', 'lenList', 1],
+  ['u', 'def a1():\n    pass\ndef a2():\n    pass\ndef a3():\n    pass\ndef a4():\n    pass\ndef a5():\n    pass\ndef a6():\n    pass\ndef a7():\n    pass', 'defMany', 13],
   ['u', 'robot.chop()\ndef routine_a():\n    robot.chop()\ndef routine_a():\n    robot.chop()', 'defTwice', 4],
   ['u', 'routine_a()', 'callUndefined', 1], ['u', 'def routine_a(a, b):\n    return a\nx = routine_a(1)', 'callShape', 3],
-  ['u', 'foo()', 'unknownFunc', 1], ['u', 'robot.say("' + 'a'.repeat(31) + '")', 'strLong', 1],
-  ['u', 'team.tell("gold")', 'unknownPlace', 1], ['u', 'robot.build("house")', 'unknownPlace', 1], ['u', 'x *= 2', 'mathNo', 1],
+  ['u', 'foo()', 'callUndefined', 1], ['l', 'foo()', 'unknownFunc', 1], ['u', 'robot.say("' + 'a'.repeat(31) + '")', 'strLong', 1],
+  ['u', 'team.tell("gold")', 'unknownPlace', 1], ['u', 'robot.build("house")', 'unknownPlace', 1], ['u', 'x /= 2', 'mathSlash', 1],
   // progression: the world's locks hold
   ['w', 'for i in range(3):\n    robot.chop()', 'locked', 1], ['w', 'if robot.sees("tree"):\n    robot.chop()', 'locked', 1],
-  ['w', 'x = 5', 'locked', 1], ['w', 'robot.sell_all()', 'locked', 1], ['w', 'team.tell("tree")', 'locked', 1],
+  ['w', 'x = 5', 'locked', 1], ['w', 'robot.sell_all()', 'locked', 1], ['w', 'nums = []', 'locked', 1], ['w', 'def f():\n    robot.chop()', 'locked', 1],
+  ['b', 'x = y * 2', 'locked', 1], ['b', 'x = x - y', 'locked', 1], ['b', 'if x >= 3:\n    robot.chop()', 'condOpHint', 1], ['b', 'if x > 3 and y < 2:\n    robot.chop()', 'locked', 1],
+  ['b', 'for i in range(3):\n    break', 'locked', 2], ['b', 'x = nums[0]', 'locked', 1], ['w', 'team.tell("tree")', 'locked', 1],
   // a level: what its author kept back cannot be typed in
   ['l', 'robot.walk_to("flag")', 'notHere', 1], ['l', 'robot.build()', 'notHere', 1], ['l', 'x = 5', 'notHere', 1],
   ['l', 'if robot.sees("tree"):\n    robot.move()', 'condNotHere', 1], ['l', 'robot.move()\nrobot.turn_lef()', 'unknownMethodSug', 2],
@@ -66,7 +74,14 @@ const FINE = [
   ['u', 'robot.walk_to_nearest("tree")', 'goNear'],                           // the name before this one
   ['u', 'if robot.sees("tree"):\n    robot.chop()\nelif robot.sees("rock"):\n    robot.mine()\nelse:\n    robot.rest(3)', 'if[chop]{if[mine]{rest}}'],
   ['u', 'x = 3\nif (x > 2):\n    print(x)', 'setVar,if[say]'],
-  ['u', 'x = 1\nx += 1\nx -= 2\ny = x + 2\nz = 2 + 3', 'setVar,changeVar,changeVar,setVar,changeVar,setVar'],
+  ['u', 'x = 1\nx += 1\nx -= 2\ny = x + 2\nz = 2 + 3', 'setVar,changeVar,changeVar,calc,calc'],
+  ['b', 'y = x + 2\nx = 2 + x', 'setVar,changeVar,changeVar'],                 // before 🧮: a box filled, then changed
+  ['u', 'x *= 2\nx = x - y\nx = y // 2\nx = 10 % y', 'calc,calc,calc,calc'],
+  ['u', 'if x >= 3 and x <= 9:\n    robot.chop()\nwhile not robot.is_blocked() or (3 < x):\n    break', 'if[chop],whileLoop[brk]'],
+  ['u', 'nums = []\nnums.append(3)\nnums[0] = 4\nx = nums[-1]\nx = nums.pop()\nx = nums.pop(0)\nn = len(nums)\nfor v in nums:\n    robot.say(v)',
+    'listNew,listAdd,listSet,listGet,listPop,listPop,read,eachLoop[say]'],
+  ['u', 'def helper(n):\n    for i in range(1, n + 1):\n        robot.chop()\nhelper(3)', 'call'],
+  ['u', 'a = robot.steps_to("tree")\nb = robot.in_bag("wood")\nc = robot.in_bank("iron")', 'read,read,read'],
   ['u', 'if 3 < x:\n    robot.chop()\nif robot.is_blocked() == False:\n    robot.chop()', 'if[chop],if[chop]'],
   ['u', 'robot.walk_to(\u201Ctree\u201D)\nrobot.say(\u2018hi\u2019)', 'goNear,say'],   // a phone's curly quotes
   ['u', 'while not (robot.is_blocked()):\n    robot.move()\nwhile True:\n    pass', 'whileLoop[move],forever'],
@@ -91,7 +106,7 @@ const FINE = [
       /* put the game somewhere a line can be judged: a new world, a world
          with everything unlocked, or a level with a short list of blocks */
       window.__at = where => { if (mgState) mgExit(false);
-        for (const k in unlocks) unlocks[k] = where === 'u';
+        for (const k in unlocks) unlocks[k] = where === 'u' || (where === 'b' && !['calc', 'andor', 'brk', 'lists'].includes(k));
         R().program = []; R().routines = { A: { params: [], body: [] }, B: { params: [], body: [] } };
         if (where === 'l') packEnter(PUZZLE_PACKS[0], 3); }; });
     await wait(300);
@@ -136,28 +151,35 @@ const FINE = [
         if (rnd() < .1) delete c.op; return c; }
       return (rnd() < .3 ? '!' : '') + pick(ALL); };
     const TYPES = Object.keys(DEFS);
-    const gen = depth => { const list = [];
+    const gen = (depth, loop) => { const list = [];
       for (let k = int(0, depth > 2 ? 2 : 4); k > 0; k--) {
-        const t = pick(TYPES), x = newBlock(t);
+        let t = pick(TYPES); if (t === 'brk' && !loop) t = 'move';       // a break stands in a loop, or it is a mistake
+        const x = newBlock(t);
         if (t === 'rest' || t === 'wait') x.n = int(1, 99);
         if (t === 'build') x.opt = pick(BUILDS);
         if (t === 'faceNearest' || t === 'goNear') { if (rnd() < .25) x.src = pick(NAMES); else x.opt = pick(TARGETS); }
         if (t === 'broadcast' || t === 'goTo') x.opt = pick(RADIO_CH);
         if (t === 'repeat') { if (rnd() < .3) x.src = pick(NAMES); else x.n = int(1, 99); }
-        if (t === 'countLoop') { x.name = pick(NAMES); x.to = int(0, 99); }
-        if (t === 'if' || t === 'whileLoop') x.cond = cond();
+        if (t === 'countLoop') { x.name = pick(NAMES); x.to = rnd() < .7 ? int(0, 99) : { k: 'var', name: pick(NAMES) }; }
+        if (t === 'calc') { x.name = pick(NAMES); x.a = val(); x.op = pick(CALC_OPS); x.b = val(); }
+        if (LIST_BLOCKS.includes(t)) x.list = pick(NAMES);
+        if (t === 'listAdd' || t === 'listSet') x.val = val(true);
+        if (t === 'listGet' || t === 'listSet') x.at = val();
+        if (t === 'listGet' || t === 'listPop' || t === 'eachLoop') x.name = pick(NAMES);
+        if (t === 'listPop') x.end = pick(['first', 'last']);
+        if (t === 'if' || t === 'whileLoop') x.cond = rnd() < .75 ? cond() : { [pick(['and', 'or'])]: rnd() < .5 ? [cond(), cond()] : [cond(), cond(), cond()] };
         if (t === 'setVar') { x.name = pick(NAMES); x.val = val(true); }
         if (t === 'changeVar') { x.name = pick(NAMES); x.n = rnd() < .6 ? int(-99, 99) : rnd() < .7 ? { k: 'var', name: pick(NAMES) } : { k: 'num', n: int(1, 5) }; }
         if (t === 'say' || t === 'tryCode') x.val = val(t === 'say');
-        if (t === 'read') { x.name = pick(NAMES); x.src = pick(READ_SRC); x.opt = pick(MKT_RES); }
+        if (t === 'read') { x.name = pick(NAMES); x.src = pick(READ_SRC); x.opt = pick(x.src === 'dist' ? TARGETS : x.src === 'len' ? NAMES : MKT_RES); }
         if (t === 'call') { x.fn = pick(ROUTINE_IDS); x.args = [];
           for (let q = int(0, 5); q > 0; q--) if (rnd() < .8) x.args[q] = rnd() < .5 ? { k: 'num', n: int(-3, 9) } : { k: 'var', name: pick(NAMES) };
           x.outs = []; for (let q = int(0, 3); q > 0; q--) x.outs.push(pick(NAMES));
           if (rnd() < .2) { delete x.outs; if (rnd() < .5) x.out = pick(NAMES); } }
         if (t === 'ret') { x.vals = []; for (let q = int(0, 4); q > 0; q--) x.vals.push(rnd() < .5 ? { k: 'num', n: int(-3, 9) } : { k: 'var', name: pick(NAMES) });
           if (rnd() < .15) { delete x.vals; x.val = { k: 'num', n: 3 }; } }
-        if (x.body && depth < 4) x.body = gen(depth + 1);
-        if (t === 'if' && depth < 4 && rnd() < .5) x.els = gen(depth + 1);
+        if (x.body && depth < 4) x.body = gen(depth + 1, loop || t !== 'if');
+        if (t === 'if' && depth < 4 && rnd() < .5) x.els = gen(depth + 1, loop);
         list.push(x);
       }
       return list; };
@@ -165,6 +187,8 @@ const FINE = [
     for (let it = 0; it < 2000; it++) {
       r.program = gen(0);
       r.routines = { A: { params: NAMES.slice(0, int(0, 4)), body: rnd() < .6 ? gen(1) : [] }, B: rnd() < .5 ? gen(1) : { params: [], body: rnd() < .5 ? gen(1) : [] } };
+      for (const id of ROUTINE_IDS.slice(2)) if (rnd() < .2) r.routines[id] = { params: NAMES.slice(0, int(0, 2)), body: gen(3) };
+      for (const id of ROUTINE_IDS) if (rnd() < .3 && r.routines[id] && !Array.isArray(r.routines[id])) r.routines[id].name = 'job' + id.toLowerCase();
       const text = pyDoc(r), p = pyParse(text);
       out.rand++; out.blocks += n(r.program);
       let bad = null;
@@ -388,12 +412,12 @@ const FINE = [
   await keys('robot.move('); await key('nl');
   await keys('for i in range(3'); await key(')'); await key(':'); await key('nl');
   await keys('robot.turn'); await key('_'); await keys('left('); await key('nl'); await key('bs');
-  await key('#'); await key('sp'); await key('shift'); await keys('done');
+  await key('shift'); await keys('done=5');
   await wait(400);
   const TY = await pg.evaluate(() => ({ text: $('pyEdit').value, shape: __shape(R().program), focus: document.activeElement.id }));
   ck('the keys write code: ( closes itself and ) steps over it, Enter finishes move(|) and keeps the depth, ⌫ steps out, ⇧ is one capital',
-    TY.text === '# Robo-1 — program\nrobot.move()\nfor i in range(3):\n    robot.turn_left()\n# Done' && TY.focus === 'pyEdit', TY);
-  ck('…and what they wrote is the robot\'s program', TY.shape === 'move,repeat[turnL]', TY.shape);
+    TY.text === '# Robo-1 — program\nrobot.move()\nfor i in range(3):\n    robot.turn_left()\nDone=5' && TY.focus === 'pyEdit', TY);
+  ck('…and what they wrote is the robot\'s program', TY.shape === 'move,repeat[turnL],setVar', TY.shape);
   const FL = await pg.evaluate(() => window.__feel.slice());
   ck('every key pressed is felt once, as a key, and nothing else buzzed', FL.length === taps && FL.every(k => k === 'key'), { taps, FL: FL.length, kinds: [...new Set(FL)] });
   await key('sym'); await key('+'); await key('sym');

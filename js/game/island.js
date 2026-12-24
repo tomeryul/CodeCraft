@@ -8,7 +8,7 @@
    (night.js) and this — a path of stops on an island, the shape every
    game a child already knows uses for "how far have I come".
 
-   THE PATH is the 43 chapter levels in order, one REGION per chapter.
+   THE PATH is the 59 chapter levels in order, one REGION per chapter.
    Stops are taken in order: the next stop glows with your robot on it,
    stops behind you are green with their stars, stops ahead wait. A stop
    behind you can always be played again — a better program is a new star,
@@ -17,10 +17,11 @@
    THE WORLD OPENS THE PATH, AND THE PATH TEACHES THE WORLD. Each region
    after the first opens when the robots build the next building of the
    village (ISL_GATE) — and the buildings take a night each (village.js).
-   Three regions teach the robots something they can then do in the open
-   world (ISL_TEACH): The Machine → 🤝 teamwork, Errands → 🧭 smart
-   blocks, Algorithms → 🧠 memory. Code you learn on the path makes the
-   night shift better; the town you build opens more path.
+   The path teaches the robots things they can then do in the open world
+   (ISL_TEACH): The Machine → 🤝 teamwork, Errands → 🧭 smart blocks, and
+   from Algorithms on one block at a time, after the stop where it was used:
+   nobody is handed ten new blocks at once. Code you learn on the path makes
+   the night shift better; the town you build opens more path.
 
    A save keeps what it played: a region with a stop already solved is
    open whatever was built, and a block the world already gave stays.
@@ -28,16 +29,34 @@
 
 /* the building that opens each region (the first needs only the Academy) */
 const ISL_GATE={gap:"camp",keys:"sawmill",machine:"charger",errands:"forge",bugs:"factory",algo:"hall"};
-/* what a finished region teaches the robots in the world (shop.js checkUnlocks) */
-const ISL_TEACH={machine:"team",errands:"smart",algo:"vars"};
+/* what the robots in the world learn on the road, in its order (shop.js
+   checkUnlocks): after stop `n` of a region, or after all of it */
+const ISL_TEACH=[
+  {ab:"team",id:"machine"},{ab:"smart",id:"errands"},
+  {ab:"read",id:"algo",n:1},{ab:"vars",id:"algo",n:2},{ab:"funcs",id:"algo",n:6},
+  {ab:"calc",id:"numbers",n:2},{ab:"andor",id:"numbers",n:4},{ab:"brk",id:"numbers",n:6},
+  {ab:"lists",id:"lists",n:3}];
 const ISL_ABIL={
   team :{em:"🤝",name:"Teamwork",cat:"team",types:["broadcast","goTo","give"],
          line:"Your robots can share the work: one finds the spot, and the whole fleet goes there."},
   smart:{em:"🧭",name:"Smart blocks",cat:"smart",types:["goHome","sellAll","bankAll"],
          line:"Go Home, Sell All and Bank All: one block for a whole errand."},
+  read :{em:"📖",name:"Read",cat:"vars",types:["read"],
+         line:"Your robots can find things out: how far the nearest tree is, how much is in the bag or the bank, and what the market pays."},
   vars :{em:"🧠",name:"Memory",cat:"vars",types:["setVar","changeVar","countLoop"],
-         line:"Your robots can remember and count: variables, counting loops and functions."}
+         line:"Your robots can remember and count: put a number in a box, change it, and use it anywhere."},
+  funcs:{em:"🔧",name:"Functions",cat:"funcs",types:["call","ret"],
+         line:"Write a job once, give it a name, and call it as often as you need."},
+  calc :{em:"🧮",name:"Work Out",cat:"vars",types:["calc"],
+         line:"Your robots can do sums: add, take away, times, share out, and what is left over."},
+  andor:{em:"🔗",name:"And / Or",cat:"logic",types:["andor"],
+         line:"Two questions in one: tap ＋ and beside a question. And comparing can say ≥ and ≤."},
+  brk  :{em:"🛑",name:"Stop Loop",cat:"loops",types:["brk"],
+         line:"Found it? A robot can leave a loop in the middle and go on with the next block."},
+  lists:{em:"📋",name:"Lists",cat:"lists",types:["listNew","listAdd","listGet","eachLoop"],
+         line:"One box that holds many things, in order: add to it, look in it, go over all of it."}
 };
+const islTeach=ab=>ISL_TEACH.find(t=>t.ab===ab);
 /* where a stop sits across the map, for stop i: a road that winds */
 const ISL_X=[.5,.24,.42,.76,.58,.26,.5,.78];
 const ISL_STEP=78, ISL_TOP=44;
@@ -161,13 +180,15 @@ function islRegion(p,k,next){
     hd.appendChild(s);
   }
   reg.appendChild(hd);
-  const ab=ISL_TEACH[p.id]&&ISL_ABIL[ISL_TEACH[p.id]];
-  if(ab){
+  const teach=ISL_TEACH.filter(t=>t.id===p.id);
+  if(teach.length){
     const t=islEl("div","isl-teach"+(done?" got":""));
     t.appendChild(islEl("span","isl-tl",done?"Your robots learned:":"Teaches your robots:"));
-    const c=islEl("span","isl-abil");
-    c.appendChild(islEl("span",null,ab.em)); c.appendChild(islEl("span",null,ab.name));
-    t.appendChild(c);
+    for(const k of teach){
+      const ab=ISL_ABIL[k.ab], c=islEl("span","isl-abil"+(islTaught(k.ab)?" got":""));
+      c.appendChild(islEl("span",null,ab.em)); c.appendChild(islEl("span",null,ab.name));
+      t.appendChild(c);
+    }
     reg.appendChild(t);
   }
   /* the road */
@@ -330,23 +351,25 @@ function islTap(p,i){
    shop.js checkUnlocks asks islTaught(); when a block arrives this way the
    moment is a card, not a toast: what the robots can do now, the blocks
    themselves, and a way to go and try it. */
+const islHallRead=()=>typeof villageHas==="function"&&villageHas("hall");
 function islTaught(ab){
-  for(const id in ISL_TEACH)if(ISL_TEACH[id]===ab){
-    const p=typeof puzzlePack==="function"&&puzzlePack(id);
-    return !!(p&&islRegionDone(p));
-  }
-  return false;
+  const t=islTeach(ab), p=t&&typeof puzzlePack==="function"&&puzzlePack(t.id);
+  if(!p)return false;
+  /* 📖 Read comes with the Town Hall too: that is what opens the region */
+  if(ab==="read"&&islHallRead())return true;
+  return t.n?p.stages.filter((s,i)=>islStopDone(p,i)).length>=t.n:islRegionDone(p);
 }
 function islLearned(ab){
   const A=ISL_ABIL[ab]; if(!A)return;
-  const from=Object.keys(ISL_TEACH).find(id=>ISL_TEACH[id]===ab), p=from&&puzzlePack(from);
+  const t=islTeach(ab), p=t&&puzzlePack(t.id), st=p&&t.n?p.stages[t.n-1]:p;
+  const from=ab==="read"&&islHallRead()?["You built","🏛️","Town Hall"]:st?[t.n?"You solved":"You finished",st.em,st.name]:null;
   whenCalm("learned:"+ab,()=>{
     if(typeof confetti==="function")confetti();
     if(typeof sfx==="function"){sfx("level");}
-    const chips=A.types.map(t=>{const D=DEFS[t]||{ic:"",lbl:t};
+    const chips=A.types.map(t=>{const D=DEFS[t]||FEATS[t]||{ic:"",lbl:t};
       return '<span class="isl-blk" style="background:var(--c-'+A.cat+')"><span>'+D.ic+'</span> <span>'+D.lbl+'</span></span>';}).join("");
     const desc='<span>'+A.line+'</span><span class="isl-blks">'+chips+'</span>'+
-      (p?'<span class="isl-from"><span>You finished</span> <span>'+p.em+'</span> <span>'+p.name+'</span></span>':'');
+      (from?'<span class="isl-from">'+from.map(w=>'<span>'+w+'</span>').join(" ")+'</span>':'');
     if(window.CC_EXTRAS)CC_EXTRAS.celebrate(A.em,"YOUR ROBOTS LEARNED",A.name,desc,"Try it in the world",
       {onClose:why=>{ if(why==="cta"){ if(typeof mgState!=="undefined"&&mgState&&typeof mgExit==="function")mgExit(false);
         if(typeof navHome==="function")navHome(); setTimeout(()=>{const c=$("codeBtn"); if(c)c.click();},320); } }});
@@ -364,7 +387,7 @@ window.updateHud=function(){
   const r=_islUpdateHud.apply(this,arguments);
   try{
     if(typeof checkUnlocks==="function"&&typeof unlocks!=="undefined"&&
-       ["team","smart","vars"].some(a=>!unlocks[a]&&islTaught(a)))checkUnlocks();
+       ISL_TEACH.some(t=>!unlocks[t.ab]&&islTaught(t.ab)))checkUnlocks();
   }catch(_){}
   return r;
 };

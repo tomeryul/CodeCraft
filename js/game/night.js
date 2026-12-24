@@ -201,7 +201,7 @@ function nightRun(away,from,done){
           why=cur&&inBag.length&&!inBag.some(x=>left[x]>0)?"site":"bag";
         }else if((r.energy==null?100:r.energy)<10)why="tired";
         /* 🥕 it watered whatever it came to, so nothing ever dried (jobs.js) */
-        if(why==="stuck"&&jobOfRobot(r)==="field"&&fsAny(r.program,b=>b.t==="water")&&!fsAny(r.program,b=>condBase(b.cond||"")==="bedDry"))why="wet";
+        if(why==="stuck"&&jobOfRobot(r)==="field"&&fsAny(r.program,b=>b.t==="water")&&!fsAny(r.program,b=>jobAsks(b,"bedDry")))why="wet";
         stop={t:s.last,why};
       }
       rows.push({r,s,stop});

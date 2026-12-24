@@ -946,8 +946,9 @@ what changes there by itself:
 - **the Sorting Yard** (Sawmill): a plank off the belt goes in the crate of its
   colour, If and Else.
 - **the Post** (Town Hall): 📖 Read the number on the letter, Walk To the house
-  with that number (a Walk To from a variable). `unlocks.read` opens those two
-  blocks before the rest of 🧠 Memory.
+  with that number (a Walk To from a variable). Both open
+  with the Town Hall, before the rest of 🧠 Memory (`ISL_TEACH`), as 🚿 Water
+  opens with the Field (`unlocks.water`, in `checkUnlocks`).
 
 More places (a chain of two robots, an oven, a packing floor) are to come, each
 its own release: a new one is a row in `JOBS`, its shape in `jobShape`, its four
@@ -1034,14 +1035,14 @@ tonight" over a site that was still a site, took the game for broken. What is
 said about waiting names the hour (`VIL_DAWN`; the strings say 4 a.m., change
 them with it), never "tomorrow". No countdown.
 
-**The Island Path** (`js/game/island.js`) is the 43 Puzzle Chapter levels
+**The Island Path** (`js/game/island.js`) is the 59 Puzzle Chapter levels
 as one road, one REGION per chapter, on the "puzzles" page
 (`renderPuzzleSection` → `renderIsland`). Stops are taken in order
 (`islNext`, `islPlayable`); a stop behind you can always be replayed.
 Region 2 on opens with a village building (`ISL_GATE`: gap←camp,
-keys←sawmill, machine←charger, errands←forge, bugs←factory, algo←hall),
-and three regions TEACH the world a category (`ISL_TEACH`: The Machine →
-🤝 team, Errands → 🧭 smart, Algorithms → 🧠 vars; `islTaught` in
+keys←sawmill, machine←charger, errands←forge, bugs←factory, algo←hall; the
+two after it wait only for the one before), and the road TEACHES the world its
+blocks, one at a time (`ISL_TEACH`, below; `islTaught` in
 `checkUnlocks`, a card from `islLearned`). Loops and If come from
 the world, since Academy lesson 6 already teaches If. A save keeps a
 region it already played (`islStarted`). A `side` region (the 🧰 Toolbox) is
@@ -1120,6 +1121,64 @@ have the same button, **Sell the rest**: it writes 🚶 Walk To 🏪 and ⤵️ 
 the ⤵️ Drop at the site, in place, and one undo takes them out. A program that
 empties the bag anywhere (`fbEmpties`) is told nothing, and a night pays such a
 robot for the rest instead of stopping it at the full site (`nightRun`).
+
+## 🧮 Real algorithms: sums, lists, two questions in one
+
+Since v293 (`js/game/memory.js`, `js/game/values.js`, `css/values.css`,
+`test/algorithms.js`). The owner asked whether the blocks were enough for real
+algorithms. Measured on v291 they were not: no a × b, no remainder, no "and",
+no lists, no way out of a loop, two functions without names, and every thing
+remembered cost a whole step, so "is 29 prime" took six minutes. He said build
+all of it, "but the player must not have it all from the start". So it is two
+things: the blocks, and when each of them comes.
+
+**What a memory block does is written once** (`memAct`, `calcOf`, `loopBreak`,
+`eachStart` in memory.js) and the world and the board both call it. The suite
+runs random programs through both and compares the boxes. It is Python's answer
+every time: `/` is `//`, `%` never disagrees with it below zero, place 0 is the
+first and −1 the last, two names can hold one list. What Python dies of (a place
+that is not there, a list with nothing in it, shared among nought) is 0 here.
+Lists hold numbers and words, never lists. 🛑 leaves the loop it stands in, never
+its function's caller's; with no loop round it, it says "needs a loop".
+
+**Remembering is quick** (`THINK`): eight in one beat of the world, four in one
+step of a ▶ run (`mgRunTick`), each still a step of ⏭ and of the time machine.
+What moves the robot takes the time it always took. `THINK_CAP` stops one that
+never ends.
+
+**When a block comes is `ISL_TEACH` (island.js), and only there.** After the stop
+that used it, one card at a time: 📖 Read with the Town Hall, 📦 boxes after
+Algorithms 2, 🔧 functions after 6, 🧮 after Numbers 2, "and / or" (with ≥ ≤)
+after 4, 🛑 after 6, 📋 lists after Lists 3. `unlocks` has a name for each
+(`LOCK_NEED`, in the order they come), `typeOpen(t)` answers for a block and
+`lockOpen(k)` for a lock: ask those two, never `unlocks.vars`. The palette shows
+what is open and ONE line about what is next. `unlocksFrom` reads an older save:
+all it had stays. A level hands out its own list whatever the world has, and the
+designer offers a maker only what they have learned (`flatLater`). 🚿 Water is the one
+that comes with a place and not with a stop ("The town works"). A new block
+goes in `CATS` with its lock, in `LOCK_NEED`, `ISL_TEACH` and `ISL_ABIL`, and in
+the level that teaches it. Do not open two of them together.
+
+**"and / or" is not a block.** A question is `{and:[…]}` or `{or:[…]}`, three at
+most, one word for all of them ("a and b or c" is a sentence grown-ups get
+wrong). Go through a condition with `condEach`, `condParts`, `condAt`, `condPut`;
+`typeof cond==="object"` used to mean a comparison and does not any more
+(`isCmp`). `andor` stands in a level's `allowed` like a block (`FEATS`).
+
+**A value is one chip** that opens the picker (`valChip`: the number to set, or a
+box), because 🧮 with two − 5 ＋ would be three phones wide. Everything a chip can
+ask is in `WED_FILL`; nothing of it asks the phone's own dialog. A sum and a
+comparison stand in `mathBox`, which reads from left to right inside a Hebrew row
+that goes the other way: "x − 2" is not "2 − x".
+
+**Six functions, each with a name of its own** (`fnName`, `fnPy`). A 🔧 Call keeps
+the letter, so a new name breaks nothing. `fnShown` says which have a tab.
+
+**Two chapters end the Island Path**: 🧮 Numbers and 📋 Lists (chapters.js), eight
+levels each. A level hands out what its answer uses and nothing else, at most two
+things nobody has met, and it is lost without the idea it is about. From the
+fourth list level the row comes read into a list (`preset`). The suite holds all
+of that.
 
 ## 🚶 Walk To on a board
 

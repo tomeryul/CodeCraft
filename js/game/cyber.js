@@ -234,14 +234,14 @@ window.CCAct=function(st,b){
    front of you reads it. Wrapping rather than editing mgReadSrc keeps the
    flat board's own answer — the number on a brick — exactly as it was. */
 const _mgReadSrc=window.mgReadSrc;
-window.mgReadSrc=function(st,src){
+window.mgReadSrc=function(st,src,opt){
   if(src==="ahead"||src==="here"){
     const rb=st.robot;
     const k=src==="ahead"?K(rb.x+DX[rb.dir],rb.y+DY[rb.dir]):K(rb.x,rb.y);
     const t=CC_TILES.at(rb,k);
     if(isNote(t))return t.a|0;
   }
-  return _mgReadSrc(st,src);
+  return _mgReadSrc(st,src,opt);
 };
 
 /* ---------------- two sensors ----------------

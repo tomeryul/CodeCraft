@@ -438,7 +438,7 @@ function acadCard(open){
    test/lessons.js breaks every lesson the ways a child does and holds the
    robot to the right one. */
 const ACAD_AGAIN="Change your blocks and press ▶ again.";
-const ACAD_LOOP={repeat:1,forever:1,whileLoop:1,countLoop:1};
+const ACAD_LOOP={repeat:1,forever:1,whileLoop:1,countLoop:1,eachLoop:1};
 /* every block of the program with the containers round it, outermost first */
 function acadProg(){
   const out=[], go=(l,up)=>{ for(const b of l||[]){ out.push({b,up});

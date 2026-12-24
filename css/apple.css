@@ -652,7 +652,7 @@ body:not(:has(#mgCreatorBar.on)) :is(#mgStatus,#t3EdRow,#t3Warn,#t3Hint){display
 #editor .blk .pbtn::after{inset:-5px -3px;}
 /* …and the block round them does not grow by their height: its own
    padding gives way, so a 🔁 Repeat is 44 tall beside a ⬆️ Move's 40 */
-#editor .blk:has(> .pbtn){padding-top:3px;padding-bottom:3px;}
+#editor .blk:has(> .pbtn,> .mx){padding-top:3px;padding-bottom:3px;}
 #editor.acad .v5-head .iconbtn{width:44px;height:44px;}
 #editor #palette .pblk{min-height:44px;}
 /* the bar under a picked block: six equal buttons, the line saying where

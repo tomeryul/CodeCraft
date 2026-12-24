@@ -85,7 +85,7 @@ const wedAt=(owner,which,i)=>(owner==null?":":owner+":"+(which||"body"))+":"+i;
    A loop asks for what is above it first, an ❓ If for what is below it:
    the question goes in front of what depends on it. Another loop is where
    the run of blocks ends. */
-const WED_LOOPS={repeat:1,forever:1,whileLoop:1,countLoop:1};
+const WED_LOOPS={repeat:1,forever:1,whileLoop:1,countLoop:1,eachLoop:1};
 function wedRun(b,below){
   const f=findList(curList(),b); if(!f)return null;
   let a=f.i, z=f.i;
@@ -161,6 +161,7 @@ function wedPickOpen(mode,b,fresh){
   p.dataset.mode=mode;
   const grid=$("wedGrid");
   if(mode==="blocks"){ grid.innerHTML=""; if($("palette").parentNode!==$("wedPickBody"))renderPalette(); }
+  else if(WED_FILL[mode]){ grid.innerHTML=""; WED_FILL[mode](b); }      // values.js
   else if(mode==="name"||mode==="text")wedFillName(mode,b);
   else wedFillGrid(mode,b);
   $("wedPickBody").scrollTop=0;
@@ -209,7 +210,8 @@ function wedPickClose(){
   if(p)p.classList.remove("open");
   /* a name half typed: the phone's keyboard goes with the picker */
   const f=$("wedNameIn"); if(f&&document.activeElement===f)f.blur();
-  wedNameAt=null;
+  const nf=$("wedNumIn"); if(nf&&document.activeElement===nf)nf.blur();
+  wedNameAt=null; wedValAt=null; wedPart=0;
   $("editor").classList.remove("wpick");
   wedIns=null; wedFor=null; wedMode=null; wedFresh=false;
   document.querySelectorAll(WED_ON).forEach(x=>x.classList.remove("on"));
@@ -227,9 +229,9 @@ function wedSplitEm(s){
    choices are the board's — the places its author allowed (mgGoList), the
    sensors that can come true on it (mgCondList) — and "Compare numbers"
    only where the level hands out a variable to compare. */
-const WED_VARS=["setVar","changeVar","countLoop","read"];
+const WED_VARS=["setVar","changeVar","countLoop","read","calc","listGet","listPop","eachLoop"];
 function wedLvVars(b){
-  if(b&&typeof b.cond==="object")return true;
+  if(b&&isCmp(b.cond))return true;
   const p=mgState&&mgState.proj, allow=(p&&p.allowed)||(typeof CHALLENGE_BLOCKS!=="undefined"?CHALLENGE_BLOCKS:[]);
   return allow.some(t=>WED_VARS.indexOf(t)>=0);
 }
@@ -240,20 +242,22 @@ function wedFillGrid(mode,b){
   if(mode==="tgt"){
     const L=lv?(typeof mgGoList==="function"?mgGoList(mgState.proj):BOARD_TARGETS)
       :(typeof villageTargets==="function"?villageTargets():TARGETS);
-    opts=L.map(v=>({v,em:TGT_EM[v]||"❓",t:v,on:!b.src&&b.opt===v}));
+    opts=L.map(v=>({v,em:TGT_EM[v]||"❓",t:v,on:(b.t==="read"||!b.src)&&b.opt===v}));
     /* "wherever a variable says" is one more place, not a 📦 switch on
        every Walk To (the block keeps its 🗺️ way back while it is one) */
-    if(!lv&&varGo())
+    if(!lv&&boxesOpen()&&b.t!=="read")
       opts.push({v:WED_VAR,em:"📦",t:"From a variable",on:!!b.src});
   }else if(mode==="cond"){
-    const base=condBase(b.cond);
+    const c=condAt(b,wedPart), base=condBase(c);
     const L=lv&&typeof mgCondList==="function"?mgCondList():jobConds(CONDS);
     opts=L.map(v=>{const s=wedSplitEm(COND_LBL[v]);return {v,em:s.em,t:s.t,on:base===v};});
-    if(lv?wedLvVars(b):(typeof unlocks!=="undefined"&&unlocks.vars))
-      opts.push({v:"cmp",em:"📦",t:"Compare numbers",on:typeof b.cond==="object"});
+    if(lv?wedLvVars(b):boxesOpen())
+      opts.push({v:"cmp",em:"📦",t:"Compare numbers",on:isCmp(c)});
+    /* of two or three questions, one can go again */
+    if(condJoin(b.cond))opts.push({v:WED_OUT,em:"🗑",t:"Take this question out",on:false});
     /* is / is not: the block shows only "not", so the switch is here, over
        the questions — the answer the If waits for */
-    if(typeof b.cond!=="object")grid.appendChild(wedSeg(b));
+    if(!isCmp(c))grid.appendChild(wedSeg(c));
   }
   /* what the place this robot works at takes comes first (jobs-ui.js) */
   const here=lv?null:jobHere();
@@ -268,11 +272,11 @@ function wedFillGrid(mode,b){
     grid.appendChild(t);
   }
 }
-const WED_VAR="@var";
+const WED_VAR="@var", WED_OUT="@out";
 /* two halves of one switch: the If runs its blocks when the answer is yes,
    or when it is no. A tap changes the block at once and leaves the picker
    open, so the question can still be picked after it. */
-function wedSeg(b){
+function wedSeg(c){
   const s=document.createElement("div");
   s.className="wseg";s.setAttribute("role","group");
   s.setAttribute("aria-label","Run the blocks when");
@@ -282,7 +286,7 @@ function wedSeg(b){
     o.addEventListener("click",()=>wedNeg(n==="1"));
     s.appendChild(o);
   });
-  wedSegSync(s,condNeg(b.cond));
+  wedSegSync(s,condNeg(c));
   return s;
 }
 function wedSegSync(s,neg){
@@ -293,23 +297,27 @@ function wedSegSync(s,neg){
 }
 function wedNeg(want){
   const b=wedFor!=null?byUid(curList(),wedFor):null;
-  if(!b||typeof b.cond==="object"||condNeg(b.cond)===want)return;
+  const c=b?condAt(b,wedPart):null;
+  if(!b||isCmp(c)||condNeg(c)===want)return;
   if(!wedFresh)pushUndo();
-  b.cond=condFlip(b.cond);
+  condPut(b,wedPart,condFlip(c));
   const s=document.querySelector("#wedGrid .wseg"); if(s)wedSegSync(s,want);
   programChanged();
 }
 function wedChooseVal(v){
   const b=wedFor!=null?byUid(curList(),wedFor):null;
-  const mode=wedMode, fresh=wedFresh;
+  const mode=wedMode, fresh=wedFresh, at=wedPart;
   wedPickClose();
   if(!b)return;
   if(!fresh)pushUndo();
-  if(mode==="tgt"&&v===WED_VAR){ b.src=b.src||wedReadName(); }
+  if(mode==="tgt"&&b.t==="read")b.opt=v;            // how far the nearest one is
+  else if(mode==="tgt"&&v===WED_VAR){ b.src=b.src||wedReadName(); }
   else if(mode==="tgt"){ b.opt=v; b.src=null; if(wedOn())wedAimUid=b.uid; }
   else if(mode==="cond"){
-    if(v==="cmp"){ if(typeof b.cond!=="object")b.cond={var:"x",op:">",val:3}; }
-    else b.cond=(condNeg(b.cond)?"!":"")+v;
+    const c=condAt(b,at);
+    if(v===WED_OUT)condDrop(b,at);
+    else if(v==="cmp"){ if(!isCmp(c))condPut(b,at,{var:wedNames("box")[0]||"x",op:">",val:3}); }
+    else condPut(b,at,(condNeg(c)?"!":"")+v);
   }
   if(typeof ccFeel==="function")ccFeel("snap");
   programChanged();
@@ -317,9 +325,9 @@ function wedChooseVal(v){
 /* a chip on a block was tapped: the place and the question open as
    pictures instead of stepping to the next one — in the world and, since
    v275, in a level too */
-function wedChoose(b,p){
+function wedChoose(b,p,el){
   if(p==="tgt"&&(b.t==="goNear"||b.t==="faceNearest")){ if(wedOn())wedAimUid=b.uid; wedPickOpen("tgt",b,false); return true; }
-  if(p==="cond"&&(b.t==="if"||b.t==="whileLoop")){ wedPickOpen("cond",b,false); return true; }
+  if(p==="cond"&&(b.t==="if"||b.t==="whileLoop")){ wedPart=+(el&&el.dataset&&el.dataset.i)||0; wedPickOpen("cond",b,false); return true; }
   return false;
 }
 /* ---------------- a name, picked in the game (v275) ----------------
@@ -327,13 +335,18 @@ function wedChoose(b,p){
    box over the game that knew nothing of the program. Now it is this
    picker: the names the program already uses, a couple of free letters,
    and a field for a new one. What a 💬 Say says is the field alone. */
-const WED_NAME={vname:1,nname:1,cvar:1,crname:1,tsrc:1,rname:1,aname:1,vvar:1,vtxt:1,gout:1};
-const WED_FREE=["x","y","n","i","a","b","c"];
+const WED_NAME={vname:1,nname:1,cvar:1,crname:1,tsrc:1,rname:1,aname:1,vvar:1,vtxt:1,lname:1,toname:1,gout:1};
+const WED_FREE=["x","y","n","i","a","b","c"], WED_FREE_L=["nums","row","path"];
+/* a chip that takes a box, one that takes a list, and the ones that take either:
+   what a Set, a Say or a function is given can be a whole list */
+const wedNameKind=p=>p==="lname"?"list":p==="vvar"||p==="aname"?"":"box";
 let wedNameAt=null;   // which of the block's names: its chip and, in a list, its place
 function wedNameGet(b,p,i){
   if(p==="vname")return b.name;
   if(p==="nname")return b.n&&b.n.name;
-  if(p==="cvar")return b.cond&&b.cond.var;
+  if(p==="lname")return b.t==="read"?b.opt:b.list;
+  if(p==="toname")return b.to&&b.to.name;
+  if(p==="cvar")return b.cond&&condAt(b,i).var;
   if(p==="crname")return b.cond&&b.cond.val&&b.cond.val.name;
   if(p==="tsrc")return b.src;
   if(p==="rname")return b.t==="ret"?(retVals(b)[i]||{}).name:b.src;
@@ -345,7 +358,9 @@ function wedNameGet(b,p,i){
 function wedNameSet(b,p,i,v){
   if(p==="vname")b.name=v;
   else if(p==="nname")b.n={k:"var",name:v};
-  else if(p==="cvar")b.cond.var=v;
+  else if(p==="lname"){ if(b.t==="read")b.opt=v; else b.list=v; }
+  else if(p==="toname")b.to={k:"var",name:v};
+  else if(p==="cvar")condAt(b,i).var=v;
   else if(p==="crname")b.cond.val={k:"var",name:v};
   else if(p==="tsrc")b.src=v;
   else if(p==="rname"&&b.t==="ret"){
@@ -358,7 +373,6 @@ function wedNameSet(b,p,i,v){
   else if(p==="vvar")b.val.name=v;
   else if(p==="vtxt")b.val.s=v;
 }
-/* every name the robot's program and its functions use, in order of use */
 /* what a "from a variable" starts with: the name the program's last 📖 Read gave */
 function wedReadName(){
   let n="what";
@@ -366,39 +380,40 @@ function wedReadName(){
   walk(curList());
   return n;
 }
-function wedNames(){
-  const out=[], add=n=>{ if(typeof n==="string"&&/^\w{1,10}$/.test(n)&&out.indexOf(n)<0)out.push(n); };
-  const r=typeof R==="function"?R():null; if(!r)return out;
-  const isVar=v=>v&&typeof v==="object"&&v.k==="var";
+/* every name the robot's program and its functions use, in order of use: the
+   boxes ("box"), the lists ("list"), or all of them. What a function takes in
+   may be either, so it is in both. */
+function wedNames(kind){
+  const box=[], list=[], all=[];
+  const put=L=>n=>{ if(typeof n==="string"&&/^\w{1,10}$/.test(n)){ if(L.indexOf(n)<0)L.push(n); if(all.indexOf(n)<0)all.push(n); } };
+  const add=put(box), addL=put(list);
+  const r=typeof R==="function"?R():null; if(!r)return [];
+  const isVar=v=>v&&typeof v==="object"&&v.k==="var", val=v=>{ if(isVar(v))add(v.name); };
   const walk=l=>{ for(const b of l||[]){
-    if(b.t==="setVar"||b.t==="changeVar"||b.t==="countLoop"||b.t==="read")add(b.name);
-    const c=b.cond; if(c&&typeof c==="object"){ add(c.var); if(isVar(c.val))add(c.val.name); }
-    if(isVar(b.n))add(b.n.name);
-    if(isVar(b.val))add(b.val.name);
+    if(["setVar","changeVar","countLoop","read","calc","listGet","listPop","eachLoop"].includes(b.t))add(b.name);
+    if(b.list)addL(b.list);
+    if(b.t==="read"&&b.src==="len")addL(b.opt);
+    if(b.cond)condEach(b.cond,c=>{ if(isCmp(c)){ add(c.var); val(c.val); } });
+    val(b.n); val(b.val); val(b.a); val(b.b); val(b.at); val(b.to);
     if(b.src&&b.t!=="read")add(b.src);
-    (b.args||[]).forEach(a=>{ if(isVar(a))add(a.name); });
-    if(b.t==="ret")retVals(b).forEach(v=>{ if(isVar(v))add(v.name); });
+    (b.args||[]).forEach(val);
+    if(b.t==="ret")retVals(b).forEach(val);
     if(b.t==="call")callOuts(b).forEach(add);
     walk(b.body); walk(b.els);
   }};
   walk(r.program);
-  for(const id of ROUTINE_IDS){ const f=routineOf(r,id); (f.params||[]).forEach(add); walk(f.body); }
-  return out;
+  for(const id of ROUTINE_IDS){ const f=routineOf(r,id); (f.params||[]).forEach(n=>{add(n);addL(n);}); walk(f.body); }
+  /* a list handed on by name is a list, not one more box */
+  const only=new Set(list); ROUTINE_IDS.forEach(id=>routineOf(r,id).params.forEach(n=>only.delete(n)));
+  return kind==="list"?list:kind==="box"?box.filter(n=>!only.has(n)):all;
 }
 function wedFillName(mode,b){
   const grid=$("wedGrid"), at=wedNameAt||{p:"vname",i:0}; grid.innerHTML="";
   const cur=String(wedNameGet(b,at.p,at.i)==null?"":wedNameGet(b,at.p,at.i));
   if(mode==="name"){
-    const used=wedNames(), free=WED_FREE.filter(v=>used.indexOf(v)<0).slice(0,used.length?2:4);
-    const row=document.createElement("div"); row.className="wnames";
-    for(const v of used.concat(free)){
-      const o=document.createElement("button"), on=v===cur;
-      o.type="button"; o.className="wname mono"+(on?" on":"")+(used.indexOf(v)<0?" free":"");
-      o.setAttribute("translate","no"); o.setAttribute("aria-pressed",on?"true":"false");
-      o.textContent=v; o.addEventListener("click",()=>wedNameUse(v));
-      row.appendChild(o);
-    }
-    grid.appendChild(row);
+    const kind=wedNameKind(at.p), all=wedNames(), used=wedNames(kind);
+    const free=(kind==="list"?WED_FREE_L:WED_FREE).filter(v=>all.indexOf(v)<0).slice(0,used.length?2:4);
+    grid.appendChild(wedNameRow(used.concat(free),used,v=>v===cur,v=>wedNameUse(v)));
   }
   /* a new one: the code's letters, so a field in the code's type (ltr) */
   const f=document.createElement("form"); f.className="wfield"+(mode==="name"?" code":"");
@@ -434,10 +449,11 @@ function wedNameUse(v){
 /* a name chip was tapped: in the world and in a level alike */
 function wedName(b,p,el){
   if(!WED_NAME[p])return false;
-  if(p==="cvar"&&!(b.cond&&typeof b.cond==="object"))return false;
+  if(p==="cvar"&&!isCmp(condAt(b,+(el&&el.dataset&&el.dataset.i)||0)))return false;
   if(p==="vtxt"&&!(b.val&&b.val.k==="str"))return false;
   wedNameAt={p,i:+(el&&el.dataset&&el.dataset.i)||0};
   wedPickOpen(p==="vtxt"?"text":"name",b,false);
+  if(p==="lname")$("wedPickT").textContent="Which list?";
   return true;
 }
 /* after a block went in: a block that cannot do anything until its choice
@@ -463,7 +479,7 @@ function wedAsk(t){
 }
 /* a tap anywhere else puts it away; a ＋ or a block's place, question or
    name opens it again for that one, so those are left to their own click */
-const WED_KEEP="#wedPick,.wplus,.wadd,"+["tgt","cond"].concat(Object.keys(WED_NAME)).map(p=>'.pbtn[data-p="'+p+'"]').join(",");
+const WED_KEEP="#wedPick,.wplus,.wadd,.rtab[data-func],"+["tgt","cond","val","calcop","rsrc","pres","rtgt","fn","out","cadd"].concat(Object.keys(WED_NAME)).map(p=>'.pbtn[data-p="'+p+'"]').join(",");
 document.addEventListener("pointerdown",e=>{
   if(!wedPickIsOpen())return;
   const t=e.target;

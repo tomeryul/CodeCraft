@@ -1,0 +1,56 @@
+/* =====================================================================
+   The memory blocks: 🧮 sums, 📋 lists, joined questions (values.js)
+   ---------------------------------------------------------------------
+   A value on a block is one chip, and the picker it opens is the world
+   editor's (css/world-editor.css): what is here is only what that picker
+   did not have — a number to set, a row of names picked in order — and the
+   lists' own colour.
+   ===================================================================== */
+:root{--c-lists:#b4533f;--c-lists-d:#7a3427;}
+.blk.c-lists{background:var(--c-lists);border-bottom-color:var(--c-lists-d);} .blk.c-lists.sel{background:#c9634d;}
+.pblk.c-lists{background:var(--c-lists);border-bottom-color:var(--c-lists-d);}
+#rulesEl .rl-chip.c-lists{background:var(--c-lists);border-bottom-color:var(--c-lists-d);}
+#rulesEl .rl-grp.c-lists{border-color:var(--c-lists);}
+#editor:not(.mg) :is(#programEl,#rulesEl) .blk.c-lists + .nest{--rail:var(--c-lists);}
+#rulesEl .rl-sec.k-eachLoop .rl-st{background:var(--c-lists);border-bottom-color:var(--c-lists-d);}
+
+/* ---- the chips ---- a small word between two of them, and the sign of a sum */
+.blk .pw{font-size:var(--fs-sm);font-weight:var(--fw-medium);color:rgba(255,255,255,.86);}
+.blk .pbtn > span{pointer-events:none;}
+#editor .blk .pbtn.val{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}
+#editor .blk .pbtn.op{min-width:36px;font-size:var(--fs-md);}
+/* a sum or a comparison (values.js mathBox): nothing at all in a row that reads
+   left to right, one piece that does so in the world's Hebrew rows, and never
+   broken over two lines where two questions are joined */
+.blk .mx{display:contents;}
+.blk .mx.one,html.he #editor:not(.mg) :is(#programEl,#rulesEl) .blk .mx{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;direction:ltr;}
+/* the word that joins two questions says it can be tapped by its own fill */
+#editor .blk .pbtn.join{background:rgba(255,255,255,.2);}
+/* ＋ and: an offer, so it is an outline until it is taken */
+#editor .blk .pbtn.more{background:none;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.42);gap:4px;font-weight:var(--fw-medium);}
+/* a 🛑 with no loop round it does nothing, and says so */
+.blk .pw.lost{color:var(--accent2);}
+
+/* ---- the picker ---- */
+#wedPick:is([data-mode="val"],[data-mode="op"],[data-mode="src"],[data-mode="res"]) #wedPickIc{background:var(--c-vars);color:#fff;}
+#wedPick:is([data-mode="fn"],[data-mode="func"],[data-mode="outs"]) #wedPickIc{background:var(--c-funcs);color:#fff;}
+#wedGrid .wh{grid-column:1/-1;font-size:var(--fs-sm);font-weight:var(--fw-medium);color:var(--ink2);padding:2px 2px 0;}
+#wedGrid .wh:not(:first-child){margin-top:8px;}
+#wedGrid .wnum{grid-column:1/-1;display:flex;gap:8px;direction:ltr;}
+#wedGrid .wnum input{flex:1 1 auto;min-width:0;height:52px;padding:0 10px;border:none;border-radius:var(--r-ctl);text-align:center;
+  background:var(--glass-hi);color:var(--ink);font:var(--fw-bold) var(--fs-xl) ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}
+#wedGrid .wnum input:focus{outline:none;box-shadow:inset 0 0 0 2px var(--accent);}
+#wedGrid .wnum .wn-b{flex:0 0 64px;height:52px;border:none;border-radius:var(--r-ctl);background:var(--glass-hi);color:var(--ink);
+  font-size:var(--fs-xl);font-weight:var(--fw-bold);display:flex;align-items:center;justify-content:center;transition:transform var(--dur-quick);}
+#wedGrid .wnum .wn-b:active{transform:scale(.95);background:var(--glass-on);}
+#wedGrid .wmany{grid-column:1/-1;display:flex;flex-direction:column;gap:8px;}
+/* the order they were picked in, on the ones that are in */
+#wedGrid .wname i{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;margin-inline-start:8px;border-radius:10px;
+  background:var(--accent);color:var(--accent-text);font:var(--fw-bold) var(--fs-xs) var(--font,inherit);font-style:normal;}
+#wedGrid .wt-em.wt-op{font-size:var(--fs-xxl);font-weight:var(--fw-bold);line-height:32px;height:32px;}
+/* the way out of a question: a row of its own under them all */
+#wedGrid .wtile[data-v="@out"]{grid-column:1/-1;flex-direction:row;gap:10px;min-height:52px;padding:8px 14px;background:none;box-shadow:inset 0 0 0 1.5px var(--hair);}
+#wedGrid .wtile[data-v="@out"] .wt-em .ui-emoji{width:22px;height:22px;}
+
+/* ---- the functions' row ---- */
+#routineTabs .rtab.rnew{min-width:40px;justify-content:center;}
