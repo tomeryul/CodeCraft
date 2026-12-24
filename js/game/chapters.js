@@ -37,6 +37,15 @@ const whil=(cond,body)=>({t:"whileLoop",cond,body});
 const iff=(cond,body,els)=>({t:"if",cond,body,els:els||[]});
 const cmpV=(v,op,other)=>({var:v,op,val:{k:"var",name:other}});
 const cmpN=(v,op,n)=>({var:v,op,val:n});
+// the call of a level's first and second ready-made function (gifts.js)
+const giftA={t:"call",fn:"A"},giftB={t:"call",fn:"B"};
+const giftA1=v=>({t:"call",fn:"A",outs:[v]}),giftB1=v=>({t:"call",fn:"B",outs:[v]});
+/* walls along y=1 to hop over, and a wall along the row above that opens only
+   where there is one to go round. With that row open a hop with no wall in
+   front of it got there all the same, and "hop, move" again and again won
+   every board without asking anything */
+const hopWalls=(gw,ws)=>ws.map(x=>[x,1,"wall",0]).concat(
+  Array.from({length:gw},(_,x)=>x).filter(x=>!ws.some(w=>Math.abs(w-x)<2)).map(x=>[x,0,"wall",0]));
 // a row of numbers laid along y=1 starting at x=0 (row y=0 stays free as scratch)
 const row=ns=>ns.map((n,i)=>[i,1,n]);
 // the same numbers as NUMBERED target cells in sorted order — "this row, in order"
@@ -307,6 +316,82 @@ const PUZZLE_PACKS=[
      These are the levels the whole language work was for. Each ships several
      inputs, so a hardcoded answer cannot pass — the program has to READ the row,
      decide, and be right every time. */
+  /* ---------- 7. ready-made functions: only the main is yours (gifts.js) ----------
+     The owner asked for it: "I am given a function or two, already built, and
+     I only make the main with them." So a function's block is most of what a
+     level hands out, and the budget is far too small to do its job by hand.
+     It stands beside the road (`side`): the Algorithms wait for the Bug Hunt
+     and the Town Hall as they always did, never for this. */
+  {id:"toolbox",em:"🧰",name:"The Toolbox",diff:2,coins:450,xp:220,needs:"bugs",side:true,
+   desc:"Somebody already wrote the functions. You write the main program that uses them.",
+   stages:[
+    {em:"🦘",name:"Hop, Ready-Made",diff:1,maxBlocks:5,gw:8,gh:3,allowed:["call","move","repeat"],gifts:["hop"],
+     start:{x:0,y:1,dir:1},tiles:hopWalls(8,[2,5]),cells:[],initial:[],
+     goal:[7,1],goalType:"reach",
+     desc:"This time a function is ready for you: 🦘 Hop Over goes round one wall, all by itself. You only write the main program.",
+     idea:"Walk up to the wall, then let the function do the hard part. After it, the robot stands right behind the wall.",
+     sol:[mv,rep(2,[giftA,mv])]},
+    {em:"🧱",name:"Walls Anywhere",diff:2,maxBlocks:6,gw:9,gh:3,allowed:["call","move","repeat","forever","if"],gifts:["hop"],
+     start:{x:0,y:1,dir:1},tiles:hopWalls(9,[2,6]),cells:[],initial:[],
+     goal:[8,1],goalType:"reach",
+     desc:"The walls stand somewhere else every time. One main program has to get to the 🚩 on every board.",
+     cases:[{tiles:hopWalls(9,[2,6])},{tiles:hopWalls(9,[4])},{tiles:hopWalls(9,[1,3,7])},
+            {tiles:hopWalls(9,[3,5]),hidden:true}],
+     idea:"Don't count steps. At every step ask one question: is there a wall in front of me? Then hop. If not, move.",
+     sol:[{t:"forever",body:[iff("blocked",[giftA],[mv])]}]},
+    {em:"🏰",name:"The Castle",diff:2,maxBlocks:6,gw:8,gh:4,allowed:["call","move","repeat"],gifts:["tower","wall"],
+     start:{x:0,y:3,dir:1},tiles:[],initial:[],
+     cells:[0,3,6].reduce((L,x)=>L.concat([[x,1],[x,2],[x,3]]),[]).concat([[1,3],[2,3],[4,3],[5,3]]),
+     desc:"Two functions, one castle. Each of them builds its part and leaves the robot where the next part begins.",
+     idea:"Read the plan from left to right and say its parts out loud. The same two come again.",
+     sol:[rep(2,[giftA,giftB]),giftA]},
+    {em:"🔀",name:"Swap Two",diff:2,maxBlocks:3,gw:4,gh:2,allowed:["call","move","if"],gifts:["swap"],sees:["bigger"],
+     start:{x:0,y:1,dir:1},initial:[],cells:[],tiles:[],
+     desc:"Put the two numbers in order, the smaller one first. 🔀 Swap trades them, but sometimes they are in order already.",
+     cases:[{initial:row([3,1]),cells:sortedRow([3,1])},{initial:row([1,3]),cells:sortedRow([1,3])},
+            {initial:row([5,2]),cells:sortedRow([5,2])},{initial:row([4,9]),cells:sortedRow([4,9]),hidden:true}],
+     idea:"Swap only when it is needed. When is it needed? When the first number is bigger than the next one.",
+     sol:[iff("bigger",[giftA])]},
+    {em:"🚶",name:"One Walk",diff:2,maxBlocks:6,gw:5,gh:2,allowed:["call","move","repeat","if"],gifts:["swap"],sees:["bigger"],
+     start:{x:0,y:1,dir:1},initial:[],cells:[],tiles:[],
+     desc:"A longer row. In these rows one walk is enough: look at every two neighbours and 🔀 Swap those that stand the wrong way round.",
+     cases:[{initial:row([4,1,2,3]),cells:sortedRow([4,1,2,3])},{initial:row([1,4,2,3]),cells:sortedRow([1,4,2,3])},
+            {initial:row([2,1,4,3]),cells:sortedRow([2,1,4,3])},{initial:row([3,1,2,5]),cells:sortedRow([3,1,2,5]),hidden:true}],
+     idea:"You already know what to do with two neighbours. Do it, take one step, and do it again.",
+     sol:[rep(3,[iff("bigger",[giftA]),mv])]},
+    {em:"🏅",name:"Sort the Row",diff:3,maxBlocks:8,gw:5,gh:2,allowed:["call","move","repeat","if"],gifts:["swap","back"],sees:["bigger"],
+     start:{x:0,y:1,dir:1},initial:[],cells:[],tiles:[],
+     desc:"Now any row at all, and one walk is not enough. 🏁 Back to Start brings the robot back, ready to walk the row again.",
+     cases:[{initial:row([3,1,2]),cells:sortedRow([3,1,2])},{initial:row([4,3,2,1]),cells:sortedRow([4,3,2,1])},
+            {initial:row([2,5,1,4]),cells:sortedRow([2,5,1,4])},{initial:row([5,4,3,2,1]),cells:sortedRow([5,4,3,2,1]),hidden:true}],
+     idea:"One walk takes the biggest number to the end. Go back and walk again, as many times as the longest row may need.",
+     sol:[rep(4,[rep(4,[iff("bigger",[giftA]),mv]),giftB])]},
+    {em:"📈",name:"Biggest and Smallest",diff:2,maxBlocks:6,gw:6,gh:2,allowed:["call","setVar","changeVar","say"],gifts:["biggest","smallest"],
+     start:{x:0,y:1,dir:1},initial:[],cells:[],tiles:[],
+     goalType:"answer",question:"What do the biggest and the smallest number add up to?",
+     desc:"These functions hand something back: the number they found goes into a 📦 variable. Use the two of them and 💬 Say the answer.",
+     cases:[{initial:row([3,7,2]),expect:9},{initial:row([9,1,4]),expect:10},
+            {initial:row([2,5,8,6]),expect:10},{initial:row([4,6,3,9,5]),expect:12,hidden:true}],
+     idea:"First let both functions run. Then change one variable by the other, and say it.",
+     sol:[giftA1("big"),giftB1("small"),addV("big","small"),sayV("big")]},
+    {em:"🚚",name:"Every Number Home",diff:3,maxBlocks:6,gw:6,gh:2,allowed:["call","move","read","repeat","whileLoop"],gifts:["deliver"],
+     start:{x:0,y:1,dir:1},initial:[],cells:[],tiles:[],
+     desc:"🚚 Deliver has an input: tell it n, and it carries the block under the robot to place n on the top row. Bring every number home.",
+     cases:[[3,1,2],[4,2,1,5],[1,5],[2,4,5,3,1]].map((L,i)=>{
+       const c={initial:row(L),cells:L.map(n=>[n,0,n])}; if(i===3)c.hidden=true; return c; }),
+     idea:"The number on the block is the place it belongs to. 📖 Read it into a variable and hand that variable to the function.",
+     sol:[whil("brickHere",[rd("v"),{t:"call",fn:"A",args:[{k:"var",name:"v"}]},mv])]},
+    {em:"🏆",name:"Flip to Sort",diff:3,maxBlocks:8,gw:6,gh:2,allowed:["call","repeat","setVar","changeVar"],gifts:["flip","where"],
+     start:{x:0,y:1,dir:1},initial:[],cells:[],tiles:[],
+     desc:"No swap here. ↔️ Flip turns the first n blocks around, and 🔍 Find the Biggest tells you which of them is the biggest.",
+     cases:[[3,1,4,2],[2,4,1,3],[1,4,3,2],[4,2,3,1]].map((L,i)=>{
+       const c={initial:L.map((n,x)=>[x+1,1,n]),cells:L.slice().sort((a,b)=>a-b).map((n,x)=>[x+1,1,n])};
+       if(i===3)c.hidden=true; return c; }),
+     idea:"Flip the biggest to the front, then flip it to the end. Now it is home, and the rest of the row is one shorter.",
+     sol:[setN("n",4),rep(3,[{t:"call",fn:"B",args:[{k:"var",name:"n"}],outs:["p"]},
+       {t:"call",fn:"A",args:[{k:"var",name:"p"}]},{t:"call",fn:"A",args:[{k:"var",name:"n"}]},addN("n",-1)])]},
+   ]},
+
   {id:"algo",em:"🧠",name:"Algorithms",diff:3,coins:500,xp:260,needs:"bugs",
    desc:"Now the real thing: write ONE program that is right for every row we give it — including one you never see.",
    stages:[

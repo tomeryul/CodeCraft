@@ -10,7 +10,10 @@ const COND_LBL={treeAhead:"tree ahead 🌳",rockAhead:"rock ahead 🪨",ironAhea
   doorAhead:"locked door ahead 🚪",keyAhead:"key ahead 🔑",gateAhead:"closed gate ahead 🚧",onPlate:"on a plate 🔘",
   /* Cyber Lab sensors (see js/game/cyber.js). They are offered only by a
      board that could make them true, so they never turn up in the world. */
-  jammed:"keypad jammed ⛔",sealAhead:"sealed note ahead 🔏"};
+  jammed:"keypad jammed ⛔",sealAhead:"sealed note ahead 🔏",
+  /* two numbers side by side the wrong way round: only where a level names it
+     (`sees`, the 🧰 Toolbox chapter), or every sort would be one question */
+  bigger:"bigger than the next one 🔢"};
 /* ---- negation ----
    A sensor condition is a name; the same name with a "!" in front is that
    sensor answered the other way round. Keeping it inside the string rather
@@ -235,6 +238,13 @@ function routineOf(r,id){
   if(!Array.isArray(f.body))f.body=[];
   return f;
 }
+/* A function may carry a `name` beside its inputs and its steps. What it is
+   called on screen and in Python: its name, else the letter of its slot. A
+   ready-made one (gifts.js) always has one. */
+function fnName(r,id){ return routineOf(r,id).name||id; }
+function fnPy(r,id){ return routineOf(r,id).name||"routine_"+String(id).toLowerCase(); }
+/* a ready-made function: the level's, not the player's (gifts.js) */
+function isGift(r,id){ return !!routineOf(r,id).gift; }
 // Arguments are resolved in the CALLER's scope, then the callee gets a fresh one
 // with only its parameters bound. That local scope is the whole point: a function
 // you can reuse without worrying which variable names it happens to use inside.
@@ -243,7 +253,8 @@ function fnEnter(r,f,b){
   // SHARING the caller's variables — that is what every program written before
   // functions existed expects, including saved solutions and the campaign's
   // starter 🔧 Swap. Declare an input and you opt into a private workspace.
-  if(!(f.params&&f.params.length))return null;
+  // A ready-made one keeps its own workings to itself, inputs or not (gifts.js).
+  if(!(f.params&&f.params.length)&&!f.gift)return null;
   const scope={};
   f.params.forEach((p,i)=>{
     scope[p]=resolveVal(r,((b.args||[])[i])||{k:"num",n:0});
@@ -266,7 +277,7 @@ function fnExit(r,fr,vals){
 }
 function fnLabel(r,id){
   const f=routineOf(r,id);
-  return id+"("+(f.params||[]).join(",")+")";
+  return fnName(r,id)+"("+(f.params||[]).join(",")+")";
 }
 function promptName(cur){
   const nm=prompt("Variable name:",cur||"x");

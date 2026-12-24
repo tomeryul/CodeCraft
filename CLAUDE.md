@@ -930,7 +930,7 @@ sets `window.ccBuildNow = 1`: raised at once, no workshop.
 
 ## 🥕 The town works
 
-Since v292 (`js/game/jobs.js` rules, `jobs-map.js` ground, signs and people,
+Since v294 (`js/game/jobs.js` rules, `jobs-map.js` ground, signs and people,
 `jobs-ui.js` card, strip and bar, `jobs-art.js` pictures, `css/jobs.css`,
 `test/jobs.js`), asked for by the owner ("what is a player meant to do in the
 open world?") and picked from mock-ups. Measured on v290: ONE program of eight
@@ -1034,7 +1034,7 @@ tonight" over a site that was still a site, took the game for broken. What is
 said about waiting names the hour (`VIL_DAWN`; the strings say 4 a.m., change
 them with it), never "tomorrow". No countdown.
 
-**The Island Path** (`js/game/island.js`) is the 34 Puzzle Chapter levels
+**The Island Path** (`js/game/island.js`) is the 43 Puzzle Chapter levels
 as one road, one REGION per chapter, on the "puzzles" page
 (`renderPuzzleSection` → `renderIsland`). Stops are taken in order
 (`islNext`, `islPlayable`); a stop behind you can always be replayed.
@@ -1044,8 +1044,9 @@ and three regions TEACH the world a category (`ISL_TEACH`: The Machine →
 🤝 team, Errands → 🧭 smart, Algorithms → 🧠 vars; `islTaught` in
 `checkUnlocks`, a card from `islLearned`). Loops and If come from
 the world, since Academy lesson 6 already teaches If. A save keeps a
-region it already played (`islStarted`). 🗺️'s art is a grid, so the path
-is 🏝️ everywhere.
+region it already played (`islStarted`). A `side` region (the 🧰 Toolbox) is
+beside the road: the next one never waits for it. 🗺️'s art is a grid, so the
+path is 🏝️ everywhere.
 
 **Today's three stops** (`js/game/today.js`): a stop is a first solve or a
 new star (`todayStop(key)`, from `stars.js` and `mgSuccess`), counted once
@@ -1144,6 +1145,48 @@ two edits apart per bug. The budget is the size of `sol`, so a rewrite is no
 easier than a fix. Under the board a bug level shows its own line instead of
 "tap Blocks to write your program" (`#mgPanel.bug`, `bugHuntSync`), and once
 the program has changed, a way back to the buggy one (undoable).
+
+## 🧰 Ready-made functions
+
+Since v292 (`js/game/gifts.js`, `test/toolbox.js`; the owner: "I am given a
+function or two, already built, and I only make the main with them. Say, a
+function that swaps numbers, and with it I do the sorting"). A level names them,
+`gifts:["swap","back"]`, one or two of the `GIFTS` table; the chapter is The
+Toolbox (`toolbox` in `chapters.js`, nine levels, between the Bug Hunt and the
+Algorithms).
+
+**It is an ordinary function record with a mark**: `{params, body, name, gift}`
+in the slots A, B… of `ROUTINE_IDS`, made of the same blocks and run by the same
+interpreter. `giftsPut` puts it there on every `mgEnter`, so it is never saved
+with a program (`packProg`), never counted (`progSize`) and never the player's to
+change: `isGift(r,id)` is what anything that walks a robot's functions has to
+ask, or it counts, saves, hints at or hands out what is not the player's.
+`applyProg` leaves it where it is. A record may have a `name` without being a
+gift; `fnName`/`fnPy` (`blocks.js`) say what a function is called.
+
+**It is one step of the main.** `st.gift` is the call that is running: its steps
+are not the player's (`st.steps`), the lit block is the one that called it
+(`giftLit`), its own variables take no time and are never shown, the time machine
+and the hints get one record when it is over (`mgGiftDone` → `giftOut`), and ⏭
+Step goes over it (`giftStep`; whatever comes before it is over calls
+`giftFlush`). It runs at a fifth of the level's step, faster the longer it goes
+on (`giftHurry`). A new thing done for every step of a run asks `st.gift` first,
+the way it asks `st.sim`.
+
+**On screen it goes by its name**: a block each in the palette (`giftPalette`;
+put `"call"` first in `allowed`), the call's row, and a tab beside Main that shows
+what is inside, to read (`giftRead`). In Python the listing opens with `from
+toolbox import swap, back`, and a `def` is answered with "the functions here are
+ready-made". The names are in `SCOPED` under `.gf-n`.
+
+**A level of it is held to three things**, all in the suite: the budget is too
+small to do the function's job by hand; what a child tries first loses (the hop
+levels have a wall along the row above, or "hop, move" over and over won them
+without a question); and a function does what its line says from every place it
+can be called from. `sees:["bigger"]` hands out the question "bigger than the
+next one", which only this chapter has: with it everywhere, every sort would be
+one block. After a miss `giftWhy` says what is wrong with the main: a function
+never used, or which two numbers still stand the wrong way round.
 
 ## 💡 The hint ladder
 

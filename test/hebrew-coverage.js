@@ -72,6 +72,8 @@ const PAGES = [
   ['an errand', "packEnter(PUZZLE_PACKS.find(p=>p.id==='errands'),0)"],
   /* 🐞 a Bug Hunt level: its own line under the board, and once the program
      has been changed, the way back to the buggy one */
+  ['ready-made functions', "packEnter(PUZZLE_PACKS.find(p=>p.id==='toolbox'),5)"],
+  ['inside one', "packEnter(PUZZLE_PACKS.find(p=>p.id==='toolbox'),7);document.querySelector('#routineTabs .rtab.gf').click()"],
   ['a bug hunt', "packEnter(PUZZLE_PACKS.find(p=>p.id==='bugs'),6)"],
   ['a bug hunt, changed', "packEnter(PUZZLE_PACKS.find(p=>p.id==='bugs'),0);mgRobot.program.pop();programChanged();setTab('board')"],
   ['the designer', "window.confirm=()=>true;mgEnterCreator();setTab('board')"],

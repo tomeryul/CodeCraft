@@ -16,7 +16,7 @@ const PY_SEES={treeAhead:"tree",rockAhead:"rock",ironAhead:"iron",waterAhead:"wa
 const PY_ASK={blocked:"robot.is_blocked",bagFull:"robot.bag_full",bagEmpty:"robot.bag_empty",tired:"robot.is_tired",
   taken:"team.already_called",onPlate:"robot.on_plate",brickHere:"robot.on_block",onTarget:"robot.on_target",
   holding:"robot.is_holding",canClimb:"robot.can_climb",stepDown:"robot.can_step_down",canJump:"robot.can_jump",
-  needBrick:"robot.needs_brick",planDone:"robot.plan_done",jammed:"robot.keypad_jammed",
+  needBrick:"robot.needs_brick",planDone:"robot.plan_done",jammed:"robot.keypad_jammed",bigger:"robot.bigger_than_next",
   redPlank:"robot.has_red",bluePlank:"robot.has_blue",yellowPlank:"robot.has_yellow",greenPlank:"robot.has_green",
   purplePlank:"robot.has_purple"};
 /* what 📖 Read can look at (💰 price takes a resource and is written out below) */
@@ -83,7 +83,7 @@ function toPy(list,ind){
            exactly as it runs, and real Python would refuse the call without it */
         const f=pyRoutine(b.fn||"A"), args=[];
         for(let i=0;i<f.params.length;i++)args.push(pyVal((b.args||[])[i]));
-        const c="routine_"+String(b.fn||"A").toLowerCase()+"("+args.join(", ")+")";
+        const c=(f.name||"routine_"+String(b.fn||"A").toLowerCase())+"("+args.join(", ")+")";
         const outs=callOuts(b);
         P.push(ind+(outs.length?outs.join(", ")+" = "+c:c));break;}
       case "ret":{
@@ -139,7 +139,10 @@ function pyCond(c){
    in Python, so an empty one that is called gets a body of `pass`. */
 function pyDoc(r){
   const was=pyFor; pyFor=r;
-  let defs="";
+  /* ready-made functions (gifts.js) are somebody else's: they come in by name,
+     the way Python brings in anything it did not write itself */
+  const ready=giftIds(r).map(id=>fnPy(r,id));
+  let defs=ready.length?"from toolbox import "+ready.join(", ")+"\n":"";
   if(typeof ROUTINE_IDS!=="undefined"){
     const called=new Set();
     const scan=l=>{for(const b of l||[]){if(b.t==="call")called.add(b.fn||"A");scan(b.body);scan(b.els);}};
@@ -147,6 +150,7 @@ function pyDoc(r){
     for(const id of ROUTINE_IDS)scan(routineOf(r,id).body);
     for(const id of ROUTINE_IDS){
       const f=routineOf(r,id);
+      if(f.gift)continue;
       if(!f.body.length&&!f.params.length&&!called.has(id))continue;
       defs+="def routine_"+id.toLowerCase()+"("+f.params.join(", ")+"):\n"+
         (f.body.length?toPy(f.body,"    "):"    pass")+"\n\n";

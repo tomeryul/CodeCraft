@@ -415,3 +415,17 @@ html.he .acad-path b{margin-left:0;margin-right:4px;}
 #editor.desk.snug.lv-lean #mgCases{margin-bottom:5px;}
 #editor.desk.snug.lv-more #blocksTab{-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);
   mask-image:linear-gradient(#000 calc(100% - 26px),transparent);}
+
+/* ---------------- 🧰 ready-made functions (gifts.js) ----------------
+   A look into one: what it does, then its blocks, in the editor's own rows
+   with nothing on them to press. The steppers and the kind switches go, or
+   they read as something that could be changed. */
+.gf-e{margin-inline-end:5px;}
+.gf-note{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:4px 4px 10px;}
+.gf-note .gf-k{font-size:var(--fs-xs);font-weight:var(--fw-bold);opacity:.7;}
+.gf-note .gf-l{font-size:var(--fs-sm);line-height:1.4;}
+.gf-read{pointer-events:none;opacity:.82;}
+#programEl .gf-read .blk .pbtn{background:none;box-shadow:none;border-color:transparent;padding-inline:2px;min-width:0;color:inherit;opacity:1;}
+#programEl .gf-read .pbtn:is([data-p="dec"],[data-p="inc"],[data-p="cvdec"],[data-p="cvinc"],[data-p="vdec"],[data-p="vinc"],
+  [data-p="nkind"],[data-p="vkind"],[data-p="rkind"],[data-p="akind"],[data-p="cvkind"],[data-p="rmode"],[data-p="rmore"],[data-p="rless"]){display:none;}
+.pblk .gf-e{margin-inline-end:0;}        /* a palette block spaces its own picture */

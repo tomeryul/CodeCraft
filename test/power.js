@@ -286,7 +286,7 @@ async function boot(b, locale) {
   ck('…and once it is built the road goes on', path.gapOpen, path);
   ck('a region this save already played stays open', path.kept, path);
   ck('finishing The Machine teaches the robots 🤝 teamwork, with a card', !path.teamBefore && path.teamAfter && path.unlocked && /YOUR ROBOTS LEARNED/.test(path.card) && /Teamwork/.test(path.card), path);
-  ck('the Play tile counts stops walked', /^\d+\/34$/.test(path.tile), path.tile);
+  ck('the Play tile counts stops walked', /^\d+\/43$/.test(path.tile), path.tile);
 
   console.log('▶ in Hebrew');
   const he = await boot(b, 'he-IL');

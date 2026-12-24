@@ -443,7 +443,7 @@ const ACAD_LOOP={repeat:1,forever:1,whileLoop:1,countLoop:1};
 function acadProg(){
   const out=[], go=(l,up)=>{ for(const b of l||[]){ out.push({b,up});
     if(b.body)go(b.body,up.concat([[b,"body"]])); if(b.els)go(b.els,up.concat([[b,"els"]])); } };
-  if(mgRobot){ go(mgRobot.program,[]); for(const id of ROUTINE_IDS)go(routineOf(mgRobot,id).body,[]); }
+  if(mgRobot){ go(mgRobot.program,[]); for(const id of ROUTINE_IDS)if(!isGift(mgRobot,id))go(routineOf(mgRobot,id).body,[]); }
   return out;
 }
 /* the first loop or question with nothing inside it, or undefined; and what
@@ -480,6 +480,8 @@ function acadWhy(st){
   const bare=acadBare();
   if(bare)return [bare.t==="repeat"?"My 🔁 Repeat is empty!":bare.t==="if"?"My ❓ If is empty!":"One of my loops is empty!",
     "Tap it, then tap the blocks that go inside.",bare];
+  const ready=giftWhy(st);               // a level with ready-made functions (gifts.js)
+  if(ready)return ready;
   if(gt==="reach"&&p.goal&&r){
     const dx=p.goal[0]-r.x, dy=p.goal[1]-r.y, q=(r.dir+1)%4;
     const on=dx*DX[r.dir]+dy*DY[r.dir], side=dx*DX[q]+dy*DY[q];      // ahead of it, to its right
