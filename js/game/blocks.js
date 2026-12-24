@@ -1,8 +1,10 @@
 "use strict";
 /* ---------------- blocks ---------------- */
-const CONDS=["treeAhead","rockAhead","ironAhead","waterAhead","blocked","bagFull","bagEmpty","tired","taken"];
+const CONDS=["treeAhead","rockAhead","ironAhead","waterAhead","blocked","bagFull","bagEmpty","tired","taken",
+  "bedDry","redPlank","bluePlank","yellowPlank","greenPlank","purplePlank"];     // …at the town's places of work (jobs.js)
 const COND_LBL={treeAhead:"tree ahead 🌳",rockAhead:"rock ahead 🪨",ironAhead:"iron ahead ⛓️",waterAhead:"water ahead 🌊",blocked:"blocked 🚧",bagFull:"bag full 🎒",bagEmpty:"bag empty 🕳️",tired:"tired 😴",
   taken:"another robot called it 🤝",
+  bedDry:"dry here 💧",redPlank:"red plank 🟥",bluePlank:"blue plank 🟦",yellowPlank:"yellow plank 🟨",greenPlank:"green plank 🟩",purplePlank:"purple plank 🟪",
   // challenge-board sensors (see CHALLENGE_CONDS in challenges.js)
   wallAhead:"wall ahead 🧱",pitAhead:"pit ahead 🕳️",brickHere:"block under me 🟧",onTarget:"on a target 🎯",holding:"carrying a block ✊",
   doorAhead:"locked door ahead 🚪",keyAhead:"key ahead 🔑",gateAhead:"closed gate ahead 🚧",onPlate:"on a plate 🔘",
@@ -37,8 +39,13 @@ const BUILD_LBL={sapling:"🌱 sapling (1🪵)",bridge:"🌉 bridge (2🪨)",che
 // were missing, so half the world was unreachable by name.
 /* 🏗️ site is the Robot Village's build site (village.js): a robot walks
    there and ⤵️ Drops what the next building needs. */
-const TARGETS=["tree","rock","iron","crystal","water","market","home","chest","site"];
-const TGT_EM={tree:"🌳",rock:"🪨",iron:"⛓️",crystal:"💎",water:"💧",market:"🏪",home:"🏠",chest:"📦",site:"🏗️",
+/* 🎁 gift is a treasure hidden far from home: ✋ Collect always opened one, and
+   until v294 no block could reach it. The rest are the town's places of work
+   (jobs.js); which of all of these a player may pick is villageTargets(). */
+const TARGETS=["tree","rock","iron","crystal","water","market","home","chest","site","gift",
+  "next bed","belt","red crate","blue crate","yellow crate","green crate","purple crate","mailbox"];
+const TGT_EM={tree:"🌳",rock:"🪨",iron:"⛓️",crystal:"💎",water:"💧",market:"🏪",home:"🏠",chest:"📦",site:"🏗️",gift:"🎁",
+  "next bed":"🥕",belt:"🚃","red crate":"🟥","blue crate":"🟦","yellow crate":"🟨","green crate":"🟩","purple crate":"🟪",mailbox:"📮",
   target:"🎯",block:"🟧",flag:"🚩",key:"🔑",door:"🚪",plate:"🔘"};
 /* …and everywhere it can send a robot on a challenge BOARD, where there are
    no trees or markets but there are targets, blocks, a flag, keys, doors and
@@ -61,6 +68,7 @@ const DEFS={
   chop:{cat:"basic",ic:"🪓",lbl:"Chop"},
   mine:{cat:"basic",ic:"⛏️",lbl:"Mine"},
   scoop:{cat:"basic",ic:"🪣",lbl:"Scoop"},
+  water:{cat:"basic",ic:"🚿",lbl:"Water it"},          // the Field's: the bed in front (jobs.js)
   drop:{cat:"basic",ic:"⤵️",lbl:"Drop",
     tip:"Puts the carried brick down. Into a 🕳️ pit straight ahead if there is one — that is the only way to bridge a gap — otherwise on the tile underneath."},
   pickUp:{cat:"basic",ic:"✊",lbl:"Lift",   // challenge-only: lift a numbered brick to carry it
@@ -176,7 +184,7 @@ const READ_LBL={here:"number under me 🟧",ahead:"number ahead ⬆️",held:"nu
    program written before this — and every challenge, where stepping IS the
    puzzle — keeps working untouched. */
 const CATS=[
-  {id:"basic",name:"Basics",types:["goNear","collect","chop","mine","scoop","drop","build","rest","wait"],lock:null},
+  {id:"basic",name:"Basics",types:["goNear","collect","chop","mine","scoop","water","drop","build","rest","wait"],lock:null,locks:{water:"water"}},
   {id:"loops",name:"Loops",types:["repeat","forever","whileLoop","brk"],lock:"loops",locks:{brk:"brk"}},
   {id:"logic",name:"Logic",types:["if"],lock:"logic"},
   {id:"smart",name:"Smart",types:["faceNearest","goHome","sellAll","bankAll"],lock:"smart"},
@@ -200,8 +208,9 @@ function newBlock(t){
     const L=(typeof mgState!=="undefined"&&mgState)?mgCondList():null;
     b.cond=L?(L.indexOf("brickHere")>=0?"brickHere":L[0]):"treeAhead";b.body=[];
   }
-  /* on a board, the brick underfoot; out in the world, what the bag holds */
-  if(t==="read"){b.name="x";b.src=typeof mgState!=="undefined"&&mgState?"here":"bag";b.opt="wood";}
+  /* on a board, the brick underfoot; out in the world, what the bag holds, and
+     at the Post (jobs.js) the number on the letter */
+  if(t==="read"){b.name="x";b.src=typeof mgState!=="undefined"&&mgState?"here":(jobHere()||{}).id==="post"?"held":"bag";b.opt="wood";}
   if(t==="call"){b.fn="A";b.args=[];b.outs=[];}
   if(t==="ret")b.vals=[{k:"num",n:0}];
   if(t==="wait")b.n=1;

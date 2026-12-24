@@ -46,6 +46,7 @@ const ALGO = `for(const k in unlocks)unlocks[k]=true;(()=>{const v=x=>typeof x==
   reUid(robots[0].program);reUid(robots[0].routines.A.body);renderPalette();$('editor').classList.add('open');setTab('blocks');renderProgram();})()`;
 
 /* the n-th building's site with everything on it, ready to be made */
+const WORKS_ON = `player.village={open:1,n:6,got:{}};player.jobs={hi:1};villageSync();checkUnlocks();JOBS.forEach(J=>jobsState()[J.id].hi=1);HELD.length=0`;
 const SITE = n => `player.village={open:1,n:${n},got:Object.assign({},VILLAGE[${n}].need),ready:Date.now()};villageSync();while(robots.length<4)robots.push(makeRobot(homePos.x+2,homePos.y+1))`;
 
 const PAGES = [
@@ -130,6 +131,20 @@ const PAGES = [
   ['the village page, a building to make', `${SITE(3)};hubOpen();hubPage('village')`],
   ['the village page, one that waits for tomorrow', `${SITE(3)};villageState().up=Date.now();hubOpen();hubPage('village')`],
   ['the bar, a building to make', `${SITE(3)};JOURNEY.forEach(s=>journeyState().claimed[s.id]=1);navHome();renderJourney()`],
+  /* the town's places of work (jobs.js): the card, the strip over the program
+     at every stage, both pickers, the bar, and the boat that asks for more */
+  ...['field', 'yard', 'post'].flatMap(id => [
+    ['the place: ' + id, `${WORKS_ON};villageCardOpen('job:${id}')`],
+    ['its program, empty: ' + id, `${WORKS_ON};R().program=[];jobCode('${id}')`],
+    ['its program, one block: ' + id, `${WORKS_ON};R().program=[Object.assign(newBlock('goNear'),{opt:'${{ field: 'next bed', yard: 'belt', post: 'mailbox' }[id]}'})];jobCode('${id}',R())`]]),
+  ['a place at work, and its best', `${WORKS_ON};jobsState().field.best=9;jobsState().field.n=1240;jobSlips.field={k:'wet',t:now};R().program=[Object.assign(newBlock('goNear'),{opt:'next bed'})];villageCardOpen('job:field')`],
+  ['a robot that has another job', `${WORKS_ON};R().program=[newBlock('goNear'),newBlock('chop')];jobCode('field',R())`],
+  ['where to walk, in the town', `(()=>{${WORKS_ON};const g=newBlock('goNear');R().program=[g];$('editor').classList.add('open');setTab('blocks');renderProgram();wedChoose(g,'tgt')})()`],
+  ['what to ask, in the town', `(()=>{${WORKS_ON};const q=newBlock('if');q.cond='redPlank';R().program=[q];$('editor').classList.add('open');setTab('blocks');renderProgram();wedChoose(q,'cond')})()`],
+  ['the rules of a sorting robot', `(()=>{${WORKS_ON};const q=newBlock('if'),g=newBlock('goNear');q.cond='bluePlank';g.opt='blue crate';q.body=[g,newBlock('water')];const f=newBlock('forever');f.body=[q];R().program=[f];$('editor').classList.add('open');setTab('rules');renderProgram()})()`],
+  ['the bar, a place that opened', `${WORKS_ON};jobsState().field.hi=0;JOURNEY.forEach(s=>journeyState().claimed[s.id]=1);navHome();renderJourney()`],
+  ['another place for the Field', `${WORKS_ON};townPlace('move','field')`],
+  ['the boat asks for what the town makes', `${WORKS_ON};islesState().h=1;jobsState().sail=0;villageSync();villageCardOpen()`],
   /* the cards. Nobody had walked them in Hebrew: "Day 2 of your adventure!" met
      every Hebrew player on every morning, in English */
   ...[['a lesson won', 'academyEnter(0);academySolved(mgState.proj)'], ['the Academy done', 'academyEnter(5);academySolved(mgState.proj)'],
@@ -148,6 +163,7 @@ const PAGES = [
     ['a building that goes up', 'window.ccBuildNow=1;player.village={open:1,n:1,got:{}};villageSync();villageState().got=Object.assign({},villageCur().need);villageCheck();window.ccBuildNow=0'],
     ['a mode still shut', "player.village={open:1,n:0,got:{}};hubOpen();powerLocked('cyber')"],
     ['the third stop', 'todayDone()'], ['the harbour', 'player.village={open:1,n:6,got:{}};villageSync();isleOpened()'],
+    ['a town that works, for who had it already', 'player.village={open:1,n:6,got:{}};player.jobs=null;villageSync();updateHud()'],
     ['an island found', "islesState().h=1;islesState().list=[{t:'gem',r:1}];isleFoundCard(0)"],
     ['an island done', 'packEnter(islePack(0),5);packStageSolved()']].map(([k, js]) => ['card: ' + k, js]),
 ];

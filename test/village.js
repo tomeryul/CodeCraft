@@ -165,6 +165,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   const chips = await pg.evaluate(() => {
     const out = {};
     window.__keep = { stash: Object.assign({}, stash), inv: robots.map(r => Object.assign({}, r.inv)) };
+    for (const J of JOBS) jobsState()[J.id].hi = 1;          // a place is on the bar until its card was seen (test/jobs.js)
     const v = villageState(); v.got = { wood: 23 };
     stash.wood = 12; stash.stone = 5; stash.iron = 0; stash.crystal = 0; stash.water = 0;
     robots.forEach(r => { r.inv = { wood: 0, stone: 0, iron: 0, crystal: 0, water: 0 }; r.running = false; });

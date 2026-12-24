@@ -290,7 +290,7 @@ async function boot(b, lang) {
     J.claimed = had; robots.push(two); totals.collected = 9; totals.earned = 9; checkUnlocks(); totals.laps = 3; checkUnlocks(); o.steps.push(open());
     const solve = (id, to) => { for (let i = 0; i < to; i++) player.stars['pack_' + id + '_' + i] = 1; checkUnlocks(); o.steps.push(open()); };
     solve('machine', puzzlePack('machine').stages.length); solve('errands', puzzlePack('errands').stages.length);
-    player.village.n = 6; checkUnlocks(); o.steps.push(open());
+    player.village.n = 6; villageSync(); checkUnlocks(); o.steps.push(open());
     solve('algo', 1); solve('algo', 2); solve('algo', 5); solve('algo', 6); solve('algo', 7);
     solve('numbers', 1); solve('numbers', 2); solve('numbers', 4); solve('numbers', 6); solve('lists', 2); solve('lists', 3);
     o.locks = document.querySelectorAll('#palette .lockmsg').length; o.pal1 = pal(); o.next = lockNext() || null;
@@ -298,10 +298,10 @@ async function boot(b, lang) {
     return o;
   });
   ck('a new player starts with none of it, and is told of one thing to come', U.start === '' && U.lock0 === 1 && !U.pal0.some(t => ['repeat', 'if', 'calc', 'brk', 'read', 'listNew', 'call'].includes(t)), U);
-  ck('they come one at a time, in the order they are learned', JSON.stringify(U.steps) === JSON.stringify(['loops logic', 'loops logic team', 'loops logic team smart', 'loops logic team smart read',
-    'loops logic team smart read', 'loops logic team smart read vars', 'loops logic team smart read vars', 'loops logic team smart read vars funcs', 'loops logic team smart read vars funcs', 'loops logic team smart read vars funcs',
-    'loops logic team smart read vars funcs calc', 'loops logic team smart read vars funcs calc andor', 'loops logic team smart read vars funcs calc andor brk', 'loops logic team smart read vars funcs calc andor brk',
-    'loops logic team smart read vars funcs calc andor brk lists']), U.steps);
+  ck('they come one at a time, in the order they are learned', JSON.stringify(U.steps) === JSON.stringify(['loops logic', 'loops logic team', 'loops logic team smart', 'loops logic water team smart read',
+    'loops logic water team smart read', 'loops logic water team smart read vars', 'loops logic water team smart read vars', 'loops logic water team smart read vars funcs', 'loops logic water team smart read vars funcs', 'loops logic water team smart read vars funcs',
+    'loops logic water team smart read vars funcs calc', 'loops logic water team smart read vars funcs calc andor', 'loops logic water team smart read vars funcs calc andor brk', 'loops logic water team smart read vars funcs calc andor brk',
+    'loops logic water team smart read vars funcs calc andor brk lists']), U.steps);
   ck('at the end of the road every block is there, and nothing is locked', U.locks === 0 && U.next === null && ['calc', 'brk', 'read', 'call', 'ret', 'listNew', 'listSet', 'eachLoop'].every(t => U.pal1.includes(t)), U);
 
   const O = await pg.evaluate(() => {

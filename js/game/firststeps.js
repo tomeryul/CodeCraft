@@ -183,19 +183,19 @@ function fsHead(em,title){
   t.appendChild(i); t.appendChild(fsEl("span",null,title));
   return t;
 }
-function fsChip(it){
+function fsChip(it,go){
   const b=fsEl("button"); b.type="button";
   const D=it.t&&DEFS[it.t];
   b.className="fs-b"+(D?" c-"+D.cat:" fs-in")+(it.ok?" ok":"");
   const pic=(txt,cls)=>{const s=fsEl("span",cls||"ic",txt);s.setAttribute("aria-hidden","true");b.appendChild(s);};
   if(D){
     pic(D.ic); b.appendChild(fsEl("span","wl",D.lbl));
-    if(it.opt)pic(TGT_EM[it.opt]||"","wt");
-    if(it.cond)b.appendChild(fsEl("span","wl","bag full"));
+    if(it.opt||it.em)pic(it.em||TGT_EM[it.opt]||"","wt");
+    if(it.cond)b.appendChild(fsEl("span","wl",wedSplitEm(COND_LBL[it.cond]).t));
   }else b.appendChild(fsEl("span","wl",it.inside));
   if(it.ok)pic("✓","fs-ok");
   b.disabled=!!it.ok;
-  b.addEventListener("click",()=>{ if(typeof sfx==="function")sfx("tap"); fsGo(it); });
+  b.addEventListener("click",()=>{ if(typeof sfx==="function")sfx("tap"); go?go():fsGo(it); });
   return b;
 }
 /* the walk that sells is the one that will bring: its place is changed */
@@ -218,7 +218,7 @@ function fsCount(s){
   if(s.id==="order")return market&&market.order?orderText(market.order):"";
   if(s.make)return villageMade()?"Choose its place":"Make it";
   const st=villageCur(), got=villageState().got||{};
-  return Object.keys(st.need).map(k=>RES[k].em+" "+Math.min(st.need[k],got[k]||0)+"/"+st.need[k]).join("  ");
+  return Object.keys(st.need).map(k=>resOf(k).em+" "+Math.min(st.need[k],got[k]||0)+"/"+st.need[k]).join("  ");
 }
 /* 🪙 84/100, then the way to the shop; 🪵 3/16, and the way to the board or
    to the site */
@@ -237,13 +237,16 @@ function fsAwayRow(s){
 }
 function fsSync(){
   let g=$("fsGoal");
-  const s=fsNow(), w=s?null:fsAway(), full=s||w?null:fbHere();   // 🎒 a bag the site has no use for (fullbag.js)
+  const at=jobHere();                                // a robot at a place of work in the town (jobs-ui.js)
+  const s=at?null:fsNow(), w=s||at?null:fsAway(), full=s||w?null:fbHere();   // 🎒 a bag the site has no use for (fullbag.js)
+  const job=full?null:at;
   if(!g){
-    const row=document.querySelector("#editor .v5-edrow"); if(!row||!(s||w||full))return;
+    const row=document.querySelector("#editor .v5-edrow"); if(!row||!(s||w||full||job))return;
     g=fsEl("div"); g.id="fsGoal"; g.hidden=true;
     row.insertBefore(g,row.firstChild);
   }
   if(fsCheerT)return;                       // the ✅ of the last step has its moment
+  if(!job)g.classList.remove("job");
   if(w&&fsCount(w)){
     const sig=w.id+fsCount(w)+lang;
     if(sig!==fsSig){
@@ -256,6 +259,12 @@ function fsSync(){
   if(full){
     const sig="bag|"+full.name+"|"+fbWhy([full])+lang;
     if(sig!==fsSig){ fsSig=sig; g.hidden=false; g.innerHTML=""; g.classList.remove("done"); fbStrip(g,full); }
+    fsPoint(null);
+    return;
+  }
+  if(job){
+    const S=jobStripOf(job);
+    if(S.sig!==fsSig){ fsSig=S.sig; g.hidden=false; g.innerHTML=""; g.classList.remove("done"); jobStrip(g,job,S); }
     fsPoint(null);
     return;
   }
@@ -410,9 +419,12 @@ function fsSame(from,to){
   if(typeof updateUndoBtns==="function")updateUndoBtns();
   saveSoon();
 }
-/* the robot whose program is worth copying: one at work, the newest first */
+/* the robot whose program is worth copying: one at work, the newest first.
+   Sent to a place of the town (jobs-ui.js), only one that works there: the
+   field's program is no use at the sorting yard. */
 function fsModel(nr){
-  const l=robots.filter(r=>r!==nr&&r.program&&r.program.length);
+  const at=nr?jobOfRobot(nr):null;
+  const l=robots.filter(r=>r!==nr&&r.program&&r.program.length&&(!at||jobOfProg(r)===at));
   return l.filter(r=>r.running).pop()||l.pop()||null;
 }
 function fsWelcome(nr){

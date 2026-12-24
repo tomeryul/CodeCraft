@@ -310,8 +310,8 @@ function draw(t){
        every level and flew the whole map back on the way out */
     const r=robots[selRobot]||R();
     // the robot stays in sight above the editor's sheet (not at full size: the world is meant to be hidden then)
-    const ty=(r.ry+.5)*TILE-liftAt(r.rx,r.ry)+camEye(t)/cam.scale;
-    cam.x=lerp(cam.x,(r.rx+.5)*TILE,.12);cam.y=lerp(cam.y,ty,.12);
+    const J=jobEye(r,t), ty=(J?J.y:(r.ry+.5)*TILE-liftAt(r.rx,r.ry))+camEye(t)/cam.scale;
+    cam.x=lerp(cam.x,J?J.x:(r.rx+.5)*TILE,.12);cam.y=lerp(cam.y,ty,.12);
   }else if(camAim){cam.x=lerp(cam.x,camAim.x,.12);cam.y=lerp(cam.y,camAim.y,.12);}
   cam.x=clamp(cam.x,0,W*TILE);
   /* a robot on the south shore is seen above the sheet too: the sea goes on
@@ -342,6 +342,7 @@ function draw(t){
      its doors say where home is (town.js) */
   if(villageIsOpen()&&villageCount())townPathDraw();
   else homeFence(x0,y0,x1,y1);
+  jobGroundDraw(t,x0,y0,x1,y1);            // the ground of the town's places of work (jobs-map.js)
   /* What stands on the map, row by row from the back. A row's paths and
      floors, then what stands on it, then the lip of any terrace in the row
      in front that stands higher: its lifted top covers the bottom of this
@@ -421,6 +422,7 @@ function draw(t){
       const k=c.width/S;
       ctx.drawImage(c,(x0-cx*S)*k,(y0-cy*S)*k,(x1-x0)*k,(y1-y0)*k,x0,y0,x1-x0,y1-y0);
     }
+    if(tiles.some(x=>jobAt(x,fy)))jobGroundDraw(t,xa,fy,xb,fy);        // a place of work on that ground (jobs-map.js)
     if(again)for(const x of tiles){groundDecor(x,fy);standing(x,fy);}
     ctx.restore();
     return clip;
@@ -429,6 +431,7 @@ function draw(t){
     // the Robot Village: its build site and its buildings (village.js)
     if(o.type==="site"||o.type==="vill"){if(typeof villageDraw==="function")villageDraw(o,x,y,t,es,bare);return;}
     if(o.type==="boat"){if(typeof isleDraw==="function")isleDraw(o,x,y,t,bare);return;}
+    if(o.type==="job"){jobDraw(o,x,y,t,bare);return;}
     if(o.type==="tree"&&o.stage>=2){treePic(x,y,t,bare);return;}
     let ch=null,sz=es;
     if(o.type==="tree")ch=o.stage===0?"🌱":"🌿";
@@ -484,7 +487,7 @@ function draw(t){
     for(let x=Math.floor(r.rx);x<=Math.ceil(r.rx);x++){
       const o=x>=0&&x<W?objects.get(key(x,fy)):null;
       if(!o||!(o.type==="home"||o.type==="market"||(o.type==="tree"&&o.stage>=2)||
-         (o.type==="decor"&&DECOR_BY[o.deco]&&DECOR_BY[o.deco].gift)||(o.type==="site"&&typeof isleHarbour==="function"&&isleHarbour())))continue;
+         (o.type==="decor"&&DECOR_BY[o.deco]&&DECOR_BY[o.deco].gift)||(o.type==="site"&&typeof isleHarbour==="function"&&isleHarbour())||(o.type==="job"&&o.p==="house")))continue;
       const L=liftOf(x,fy);if(L)ctx.translate(0,-L);
       drawObj(o,x,fy,true);
       if(L)ctx.translate(0,L);
@@ -516,6 +519,13 @@ function draw(t){
     }
   }
   drawTeamLayer(t,x0,y0,x1,y1);
+  jobSigns(t,x0,y0,x1,y1);
+  /* the people of the town, on its streets (jobs-map.js) */
+  folkDraw(t,x0,y0,x1,y1,(rx,ry,L,cx,feet,tall)=>{
+    frontLip(Math.round(ry),Math.floor(rx+.1),Math.floor(rx+.9),L,true);
+    tallFront({rx,ry});
+    townFront(rx,ry,cx,feet,tall);
+  });
   /* where the 🚶 Walk To being edited goes (world-editor.js) */
   if(typeof wedAimDraw==="function")wedAimDraw(t);
   townAimDraw(t);                          // a building being given its place (town.js)
@@ -732,7 +742,7 @@ function popDraw(p,k){
    distance, not the clock, so the feet keep pace with the tile and a speed
    upgrade lengthens the stride into a run; a full bag turns it into a slog
    and an empty battery into a shuffle. */
-const RIG_OF={turnL:"turn",turnR:"turn",collect:"collect",chop:"chop",mine:"mine",scoop:"scoop",
+const RIG_OF={turnL:"turn",turnR:"turn",collect:"collect",chop:"chop",mine:"mine",scoop:"scoop",water:"water",
   drop:"drop",build:"build",rest:"rest",wait:"wait",pickUp:"lift",say:"say",
   bump:"bump",edge:"bump",teeter:"teeter",stuff:"stuff",slump:"slump",sell:"sell",
   done:"done",oops:"oops",hello:"wave",celebrate:"celebrate",cheer:"cheer",yawn:"yawn",startle:"startle"};
@@ -753,7 +763,7 @@ function animMs(type,stepMs,r,A){
 const LEGS=["fLz","fLy","fLp","fRz","fRy","fRp","bob","gp"];
 const MOMENT_SAYS={bump:1,edge:1,teeter:1,stuff:1,slump:1};
 /* the clips done standing in one place (see the robots in draw) */
-const STAND_CLIPS={rest:1,wait:1,chop:1,mine:1,scoop:1,collect:1,drop:1,build:1,say:1,stuff:1,slump:1,sell:1,done:1,yawn:1};
+const STAND_CLIPS={rest:1,wait:1,chop:1,mine:1,scoop:1,water:1,collect:1,drop:1,build:1,say:1,stuff:1,slump:1,sell:1,done:1,yawn:1};
 /* left alone this long, it yawns; this long, it dozes off */
 const YAWN_MS=25000, DOZE_MS=45000;
 const wrapAng=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -817,6 +827,10 @@ function robotPose(r,B,atype,ap,moving,t,i){
      red when the robot is stuck */
   if(key==="idle"||key==="walk"||key==="heavy"||key==="wait")P.bulb=r.running?"run":"idle";
   if(r.blocked&&key!=="done")P.bulb="error";
+  /* a plank or a letter it carries (jobs.js): in both hands from the moment they
+     closed on it, and until they open over the crate, the house or the belt */
+  const inHand=r.hold?performance.now()>=(r.hold.from||0)&&jobItem(r.hold):atype==="drop"&&r.anim.item;
+  if(inHand)P.carry=inHand;
   P.energy=en/100;
   P.packFill=Math.min(1,n/cap);
   if(heavy){P.packFull=true;P.packScale=Math.max(P.packScale,1.16);}
@@ -865,6 +879,11 @@ function robotFx(r,B,atype,ap,cx,gy,t){
     else if(k==="hit"&&clip==="mine")spray(tp,["#ffe27a","#ffffff","#9aa3b8","#c3cad9"],7,130);
     else if(k==="hit"||k==="tap")spray(tp,["#e4dcbe","#cfc3a0"],k==="hit"?4:2,50);
     else if(k==="splash"&&clip==="teeter")spray({x:hit.x+DX[r.dir]*TILE*.2,y:hit.y+6},["#6fd3ff","#bff0ff","#ffffff"],6,70,60);
+    else if(k==="splash"&&clip==="water"){
+      // out of the can and down on the bed
+      if(tp)for(let n=0;n<7;n++)parts.push({x:tp.x+(Math.random()-.5)*12,y:tp.y,vx:DX[r.dir]*30+(Math.random()-.5)*34,vy:-12-Math.random()*20,g:420,
+        s:1.4+Math.random()*1.2,c:n%2?"#6fd3ff":"#bff0ff",t:0,life:.34+Math.random()*.16});
+    }
     else if(k==="splash")spray(tp,["#6fd3ff","#bff0ff"],6,80);
     else if(k==="toss")spray(a.packTop||tp,["#fff6c9","#ffe27a"],3,40);
     else if(k==="pop"){
@@ -915,7 +934,7 @@ function drawTeamLayer(t,x0,y0,x1,y1){
   for(const [k,c] of claims){
     if(now>=c.until){claims.delete(k);continue;}
     const x=k%W, y=(k/W)|0;
-    if(x<x0||x>x1||y<y0||y>y1)continue;
+    if(x<x0||x>x1||y<y0||y>y1||jobAt(x,y))continue;      // a bed, a crate: which one is whose is no riddle there
     const owner=robots[c.by];
     const col=(owner&&owner.color)||"#ffd66b";
     const left=(c.until-now)/CLAIM_MS;               // ring drains as the claim ages

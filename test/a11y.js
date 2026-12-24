@@ -96,6 +96,14 @@ const CONTROLS = ['button', 'link', 'textbox', 'combobox', 'slider', 'tab', 'che
     await pg.evaluate(() => { townPlaceEnd(); roomOpen('camp'); }); await wait(500); await scan('a room');
     await pg.evaluate(() => roomClose()); await wait(500);
 
+    /* the town's places of work: a card, the strip over the program, both pickers */
+    await pg.evaluate(() => { navHome(); player.village = { open: 1, n: 6, got: {} }; villageSync(); checkUnlocks(); HELD.length = 0; villageCardOpen('job:yard'); }); await wait(400); await scan("a place's card");
+    await pg.evaluate(() => { stopRobot(R()); R().program = []; jobCode('yard'); }); await wait(600); await scan("a place's program");
+    await pg.evaluate(() => { const g = newBlock('goNear'), q = newBlock('if'); R().program = [g, q]; renderProgram(); wedChoose(g, 'tgt'); }); await scan('the places to walk to');
+    await pg.evaluate(() => { wedPickClose(); wedChoose(R().program[1], 'cond'); }); await scan('the questions');
+    await pg.evaluate(() => { wedPickClose(); navHome(); townPlace('move', 'field'); }); await scan("a place's place on the map");
+    await pg.evaluate(() => { townPlaceEnd(); navHome(); });
+
     /* the scan has to have looked at something for "none were bad" to mean anything */
     ck(`${lang}: the scan read the controls on ten screens`, seen > 200, seen);
     ck(lang === 'en'

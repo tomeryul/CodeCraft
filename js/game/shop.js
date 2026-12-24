@@ -16,6 +16,8 @@ function checkUnlocks(){
     unlocks.logic=true; renderPalette();
     if(typeof fsLogic==="function")fsLogic();
   }
+  /* 🚿 Water comes with the Field, which is the only place for it (jobs.js) */
+  if(!unlocks.water&&jobOpen("field")){ unlocks.water=true; renderPalette(); }
   /* 🗺️ the rest come from the Island Path (island.js), one at a time: a stop
      walked teaches the robots in the world, with a card of its own */
   if(typeof islTaught!=="function")return;

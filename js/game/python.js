@@ -6,17 +6,19 @@
    under another. */
 /* robot.<name>() for the blocks that take nothing in their brackets */
 const PY_ACT={move:"move",turnL:"turn_left",turnR:"turn_right",collect:"collect",chop:"chop",mine:"mine",
-  scoop:"scoop_water",drop:"drop",pickUp:"lift",climb:"climb",descend:"step_down",jump:"jump",dig:"take_brick",
+  scoop:"scoop_water",water:"water",drop:"drop",pickUp:"lift",climb:"climb",descend:"step_down",jump:"jump",dig:"take_brick",
   goHome:"go_home",sellAll:"sell_all",bankAll:"bank_all",claim:"call_it",give:"give_bag_to_robot_ahead"};
 /* a sensor that looks at the tile in front is robot.sees("thing")… */
 const PY_SEES={treeAhead:"tree",rockAhead:"rock",ironAhead:"iron",waterAhead:"water",wallAhead:"wall",
-  pitAhead:"pit",doorAhead:"door",keyAhead:"key",gateAhead:"gate",gapAhead:"gap",sealAhead:"seal"};
+  pitAhead:"pit",doorAhead:"door",keyAhead:"key",gateAhead:"gate",gapAhead:"gap",sealAhead:"seal",bedDry:"dry bed"};
 /* …and every other one is a question of its own. The Tower's and the Cyber
    Lab's sensors had no entry at all, so `if can climb` printed `if True:`. */
 const PY_ASK={blocked:"robot.is_blocked",bagFull:"robot.bag_full",bagEmpty:"robot.bag_empty",tired:"robot.is_tired",
   taken:"team.already_called",onPlate:"robot.on_plate",brickHere:"robot.on_block",onTarget:"robot.on_target",
   holding:"robot.is_holding",canClimb:"robot.can_climb",stepDown:"robot.can_step_down",canJump:"robot.can_jump",
-  needBrick:"robot.needs_brick",planDone:"robot.plan_done",jammed:"robot.keypad_jammed",bigger:"robot.bigger_than_next"};
+  needBrick:"robot.needs_brick",planDone:"robot.plan_done",jammed:"robot.keypad_jammed",bigger:"robot.bigger_than_next",
+  redPlank:"robot.has_red",bluePlank:"robot.has_blue",yellowPlank:"robot.has_yellow",greenPlank:"robot.has_green",
+  purplePlank:"robot.has_purple"};
 /* what 📖 Read can look at (💰 price takes a resource and is written out below) */
 const PY_READ={here:"robot.read()",ahead:"robot.read_ahead()",held:"robot.holding()",x:"robot.x",y:"robot.y",
   order:"market.order_wants()",orderLeft:"market.order_left()"};

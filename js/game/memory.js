@@ -154,6 +154,7 @@ function condCmp(r,c){
 const LOCK_NEED={          // in the order a player gets to them
   loops:"Sell something at the market 🏪 to unlock 🔁 loops!",
   logic:"Run your program in a 🔁 loop to unlock ❓ If!",
+  water:"Build the ⛺ Builders' Camp to unlock 🚿 Water!",
   team:"Finish 🔘 The Machine on the 🏝️ Island Path to unlock 🤝 teamwork blocks!",
   smart:"Finish 🚶 Errands on the 🏝️ Island Path to unlock 🧭 smart blocks!",
   read:"Build the 🏛️ Town Hall to unlock 📖 Read!",
@@ -166,7 +167,7 @@ const LOCK_NEED={          // in the order a player gets to them
 /* A save from before a lock had a name of its own: all of Memory opened at
    once, functions with it. What a player has had is never taken back. */
 function unlocksFrom(u){
-  const o={loops:false,logic:false,smart:false,team:false,read:false,vars:false,funcs:false,
+  const o={loops:false,logic:false,water:false,smart:false,team:false,read:false,vars:false,funcs:false,
     calc:false,andor:false,brk:false,lists:false};
   if(u&&typeof u==="object")for(const k in u)o[k]=!!u[k];
   if(o.vars&&!(u&&"funcs" in u))o.funcs=true;

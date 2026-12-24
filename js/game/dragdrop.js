@@ -338,7 +338,7 @@ function renderPalette(){
      program that already uses one of them; and of the locked categories only
      the NEXT, as its name and the one thing that unlocks it. */
   const prog=R()?[R().program].concat(ROUTINE_IDS.map(id=>routineOf(R(),id).body)):[];
-  const more=!!player.palMore||prog.some(l=>palUses(l,t=>DEFS[t]&&DEFS[t].cat==="basic"&&PAL_FIRST.indexOf(t)<0));
+  const more=!!player.palMore||prog.some(l=>palUses(l,t=>DEFS[t]&&DEFS[t].cat==="basic"&&PAL_FIRST.indexOf(t)<0&&t!=="water"));
   /* one locked line, about the next thing to open: a whole row, or one block
      of a row that is already here (memory.js) */
   const nx=lockNext();
@@ -349,7 +349,7 @@ function renderPalette(){
     div.className="pcat"+(locked?" locked":"");
     let html='<h4>'+cat.name+(locked?" 🔒":"")+'</h4>';
     if(locked){ div.innerHTML=html+'<div class="lockmsg">'+LOCK_NEED[nx]+'</div>'; pal.appendChild(div); continue; }
-    const types=(cat.id==="basic"&&!more)?open.filter(t=>PAL_FIRST.indexOf(t)>=0):open;
+    const types=(cat.id==="basic"&&!more)?open.filter(t=>PAL_FIRST.indexOf(t)>=0||t==="water"):open;
     html+='<div class="row">';
     for(const t of types){
       const d=DEFS[t];

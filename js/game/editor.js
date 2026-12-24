@@ -507,7 +507,7 @@ function renderList(list,parent,owner,which,rng){
         if(p==="nname")b.n={k:"var",name:promptName(b.n&&b.n.name)};
         if(p==="cond"){
           // inside a challenge the sensor list is the board's, not the world's
-          const L=(mgState&&typeof mgCondList==="function")?mgCondList():CONDS;
+          const L=(mgState&&typeof mgCondList==="function")?mgCondList():jobConds(CONDS);
           /* the list holds plain sensors, so cycle the sensor and put the
              player's is/is-not back on the one they land on */
           const neg=condNeg(b.cond), base=condBase(b.cond);
@@ -540,7 +540,7 @@ function renderList(list,parent,owner,which,rng){
             (typeof villageTargets==="function"?villageTargets():TARGETS);
           b.opt=L[(L.indexOf(b.opt)+1)%L.length];
         }
-        if(p==="tmode")b.src=b.src?null:"what";
+        if(p==="tmode")b.src=b.src?null:wedReadName();
         if(p==="tsrc")b.src=promptName(b.src);
         if(p==="ch")b.opt=RADIO_CH[(RADIO_CH.indexOf(b.opt)+1)%RADIO_CH.length];
         if(b.t==="ret"&&(p==="rkind"||p==="rname"||p==="rdec"||p==="rinc"||p==="rmore"||p==="rless")){
