@@ -1,0 +1,47 @@
+/* =====================================================================
+   The town's places of work (js/game/jobs-ui.js): the card, and the strip
+   over the program
+   ---------------------------------------------------------------------
+   The card is the village's (css/village.css, #vilCard): the same head,
+   buttons and motion. Three numbers in a row, the robots who work there, and
+   the next size under a hairline. No box inside the card.
+   ===================================================================== */
+.jb-ic{flex:0 0 auto;width:52px;height:52px;}
+.vc-head.jb .vil-hd small{line-height:1.35;}
+html.he .jb{direction:rtl;}
+html.he .vc-head.jb .vil-hd{text-align:right;}
+
+.jb-ns{display:flex;gap:8px;padding:2px 0;}
+.jb-n{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:2px;}
+.jb-n + .jb-n{padding-inline-start:12px;border-inline-start:1px solid var(--hair);}
+.jb-n b{font-size:var(--fs-xl);font-weight:var(--fw-bold);line-height:1.1;font-variant-numeric:tabular-nums;}
+.jb-n small{font-size:var(--fs-xs);font-weight:var(--fw-medium);color:var(--ink2);line-height:1.3;}
+
+.jb-crew{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;min-height:44px;font-size:var(--fs-sm);color:var(--ink2);}
+.jb-crew > small{font-size:var(--fs-sm);font-weight:var(--fw-medium);line-height:1.35;}
+.jb-who{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 12px 0 4px;border:0;border-radius:999px;
+  background:var(--glass-hi);box-shadow:none;color:var(--ink);font-family:inherit;font-size:var(--fs-sm);font-weight:var(--fw-bold);
+  transition:transform var(--dur-quick) var(--ease-settle);}
+html.he .jb-who{padding:0 4px 0 12px;}
+.jb-who:active{transform:scale(.96);}
+.jb-who i{display:inline-flex;}
+.jb-who canvas{display:block;}
+.jb-who > span{direction:ltr;unicode-bidi:isolate;}
+.jb-crew .jb-slip{flex:1 1 100%;color:var(--accent);}
+
+#vilCard .vil-btns.jb .vc-btn{min-height:44px;font-family:inherit;}
+#vilCard .vil-btns.jb .vc-btn.main{flex:1 1 auto;}
+.jb-grow{display:flex;align-items:center;gap:12px;padding-top:12px;border-top:1px solid var(--hair);}
+.jb-grow .vil-hd{flex:1 1 auto;min-width:0;}
+.jb-grow .vil-hd b{font-size:var(--fs-md);}
+.jb-buy{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;min-height:44px;font-family:inherit;}
+.jb-buy:disabled{opacity:.5;}
+.jb-cost{display:inline-flex;align-items:center;gap:4px;color:var(--accent);}
+.jb-cost .ui-emoji{width:16px;height:16px;}
+.jb-new{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px;}
+.jb-new .isl-blk{background:var(--glass-hi);}
+
+/* the strip: what the place asks, and under it on the same row how it goes */
+#fsGoal .fs-sub{display:block;margin-top:2px;font-size:var(--fs-sm);font-weight:var(--fw-medium);color:var(--ink2);line-height:1.3;}
+#fsGoal.job .fs-say{flex:1 1 auto;}
+#fsGoal .fs-b.c-vars{background:var(--c-vars);border-bottom-color:var(--c-vars-d);}

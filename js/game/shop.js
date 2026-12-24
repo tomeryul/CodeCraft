@@ -18,6 +18,7 @@ function checkUnlocks(){
   }
   /* 🗺️ the rest come from the Island Path (island.js): a region finished
      teaches the robots in the world, with a card of its own */
+  if(!unlocks.read&&jobOpen("post")){ unlocks.read=true; renderPalette(); }    // the Post's letters are read (jobs.js)
   if(typeof islTaught!=="function")return;
   for(const ab of ["team","smart","vars"]){
     if(unlocks[ab]||!islTaught(ab))continue;

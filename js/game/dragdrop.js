@@ -338,17 +338,17 @@ function renderPalette(){
      program that already uses one of them; and of the locked categories only
      the NEXT, as its name and the one thing that unlocks it. */
   const prog=R()?[R().program].concat(ROUTINE_IDS.map(id=>routineOf(R(),id).body)):[];
-  const more=!!player.palMore||prog.some(l=>palUses(l,t=>DEFS[t]&&DEFS[t].cat==="basic"&&PAL_FIRST.indexOf(t)<0));
+  const more=!!player.palMore||prog.some(l=>palUses(l,t=>DEFS[t]&&DEFS[t].cat==="basic"&&PAL_FIRST.indexOf(t)<0&&t!=="water"));
   let lockShown=false;
   for(const cat of CATS){
-    const locked=cat.lock&&!unlocks[cat.lock];
+    const open=catTypes(cat), locked=!open.length;
     if(locked&&lockShown)continue;      // one locked line: the next one
     if(locked)lockShown=true;
     const div=document.createElement("div");
     div.className="pcat"+(locked?" locked":"");
     let html='<h4>'+cat.name+(locked?" 🔒":"")+'</h4>';
     if(locked){ div.innerHTML=html+'<div class="lockmsg">'+cat.need+'</div>'; pal.appendChild(div); continue; }
-    const types=(cat.id==="basic"&&!more)?cat.types.filter(t=>PAL_FIRST.indexOf(t)>=0):cat.types;
+    const types=(cat.id==="basic"&&!more)?open.filter(t=>PAL_FIRST.indexOf(t)>=0||t==="water"):open;
     html+='<div class="row">';
     for(const t of types){
       const d=DEFS[t];

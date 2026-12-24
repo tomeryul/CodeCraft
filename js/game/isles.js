@@ -123,7 +123,12 @@ VILLAGE_BY.harbour=ISLE_HARBOUR;           // the night's report names it like t
 const ISLE_LOAD=[{wood:.5,stone:.3,water:.2},{stone:.45,iron:.3,water:.25},{wood:.45,iron:.3,water:.25},{wood:.35,stone:.35,iron:.3}];
 function isleCargo(v){
   const sum=Math.min(600,150+30*v), mix=ISLE_LOAD[v%ISLE_LOAD.length], need={};
-  for(const k in mix)need[k]=Math.round(sum*mix[k]/5)*5;
+  /* a town that works sends what it makes (jobs.js): a fifth of the load is
+     vegetables and a fifth is planks, from the first voyage after its places
+     opened. A boat half loaded on that day keeps the list it had. */
+  const from=jobsState().sail, town=from>=0&&v>=from;
+  for(const k in mix)need[k]=Math.round(sum*mix[k]*(town?.6:1)/5)*5;
+  if(town)need.veg=need.plank=Math.min(80,Math.round(sum/25)*5);
   if(v%3===2)need.crystal=Math.min(20,4+v);
   return need;
 }

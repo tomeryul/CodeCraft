@@ -198,6 +198,7 @@ function powerGiftHTML(id){
   /* 🌙 the night shift gets longer (night.js) */
   const H=typeof NIGHT_BUILD!=="undefined"&&NIGHT_BUILD[id];
   if(H)h+='<div class="pw-gl"><span class="pw-gk">Night shift</span><span class="pw-gv"><span aria-hidden="true">🌙</span> <span>'+H+' hours</span></span></div>';
+  h=jobGiftHTML(id)+h;                            // the place of work it opens (jobs-ui.js)
   return h?'<div class="pw-gift">'+h+'</div>':'';
 }
 

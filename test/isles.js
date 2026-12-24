@@ -85,6 +85,8 @@ const GROWN = () => {
   for (const k in unlocks) unlocks[k] = 1;
   ['timber', 'rocky', 'tipi'].forEach(k => { const s = robotSpot(); robots.push(makeRobot(s.x, s.y, null, k)); });
   player.village = { open: 1, n: 6, got: {} };
+  /* the town's places of work were seen, and the boat's load is the old kind: test/jobs.js has theirs */
+  player.jobs = { hi: 1, sail: 99, field: { hi: 1 }, yard: { hi: 1 }, post: { hi: 1 } };
   player.stars = player.stars || {};
   PUZZLE_PACKS.forEach(q => { player.projects['pack_' + q.id] = 1; q.stages.forEach((s, i) => player.stars['pack_' + q.id + '_' + i] = 3); });
   for (const x of PROJECTS) player.projects[x.id] = 1;

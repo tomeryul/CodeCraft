@@ -100,11 +100,12 @@ function nightQuiet(on){
    when the sample is over; it runs in slices so the screen stays alive. */
 function nightSnap(){
   const v=typeof villageState==="function"?villageState():{got:{}};
-  return {coins,stash:Object.assign({},stash),site:Object.assign({},v.got||{}),n:v.n|0};
+  const jobs={}; for(const J of JOBS)jobs[J.id]=jobsState()[J.id].n;
+  return {coins,jobs,stash:Object.assign({},stash),site:Object.assign({},v.got||{}),n:v.n|0};
 }
 function nightSample(crew,ms,wallOf,done){
   const all=robots.slice(), st=new Map();
-  for(const r of crew)st.set(r,{got:{},site:{},bank:{},sold:0,last:0,ended:-1,drops:0});
+  for(const r of crew)st.set(r,{got:{},site:{},bank:{},sold:0,last:0,ended:-1,drops:0,jobs:{}});
   let t=0, xp=0, bonus=0;
   const tick=window.tickRobot, addX=window.addXP;
   /* a robot's every tick, measured: what came into its bag, and where
@@ -125,6 +126,9 @@ function nightSample(crew,ms,wallOf,done){
     }
     for(const k of NIGHT_RES){
       const d=(b.stash[k]|0)-(a.stash[k]|0); if(d>0){s.bank[k]=(s.bank[k]||0)+d;did=true;s.drops++;}
+    }
+    for(const id in b.jobs){                    // …and what it did at the town's places (jobs.js)
+      const d=b.jobs[id]-a.jobs[id]; if(d>0){s.jobs[id]=(s.jobs[id]||0)+d;did=true;}
     }
     /* a level reached on the way pays too, once: it is not a sale, and
        counted as one it would be paid again for every hour of the night */
@@ -169,7 +173,7 @@ function nightRun(away,from,done){
   const H=nightHours(), hrs=Math.min(away/3600000,H);
   const work=Math.round(hrs*NIGHT_WORK);
   const span=hrs*3600000;                  // the part of the absence the robots worked
-  const R={at:Date.now(),from,away,hours:Math.round(hrs*10)/10,cap:H,bots:[],idle:[],tot:{},coins:0,built:[]};
+  const R={at:Date.now(),from,away,hours:Math.round(hrs*10)/10,cap:H,bots:[],idle:[],tot:{},jobs:{},coins:0,built:[]};
   for(const r of robots)if(!crew.includes(r))R.idle.push(r.name);
   if(!crew.length||work<=0){ done(R); return; }
   const sampleMs=Math.min(work,NIGHT_SAMPLE);
@@ -196,6 +200,8 @@ function nightRun(away,from,done){
           const inBag=NIGHT_RES.filter(x=>(r.inv[x]|0)>0);
           why=cur&&inBag.length&&!inBag.some(x=>left[x]>0)?"site":"bag";
         }else if((r.energy==null?100:r.energy)<10)why="tired";
+        /* 🥕 it watered whatever it came to, so nothing ever dried (jobs.js) */
+        if(why==="stuck"&&jobOfRobot(r)==="field"&&fsAny(r.program,b=>b.t==="water")&&!fsAny(r.program,b=>condBase(b.cond||"")==="bedDry"))why="wet";
         stop={t:s.last,why};
       }
       rows.push({r,s,stop});
@@ -210,9 +216,13 @@ function nightRun(away,from,done){
       const need=left[kk]||0;
       fullAt[kk]=need<=0?ms:ms+need/siteRate[kk];
     }
+    /* …and what the town makes for the boat, at the rate of its places */
+    const madeRate={};
+    for(const x of rows)if(!x.stop)for(const id in x.s.jobs)if(JOB_BY[id].good)add(madeRate,JOB_BY[id].good,x.s.jobs[id]/ms);
+    for(const g in madeRate)if(left[g]>0)fullAt[g]=ms+left[g]/madeRate[g];
     let coinsX=0, xpX=0;
     for(const x of rows){
-      const s=x.s, out={got:{},site:{},bank:{},sold:s.sold};
+      const s=x.s, out={got:{},site:{},bank:{},sold:s.sold,jobs:Object.assign({},s.jobs)};
       for(const kk in s.got)out.got[kk]=s.got[kk];
       for(const kk in s.site)out.site[kk]=s.site[kk];
       for(const kk in s.bank)out.bank[kk]=s.bank[kk];
@@ -230,6 +240,7 @@ function nightRun(away,from,done){
           add(out.site,kk,Math.round(all*to)); rest+=(all-Math.round(all*to))*priceOf(kk);
         }
         for(const kk in s.bank){const n=Math.round(s.bank[kk]*kr);add(out.bank,kk,n);stash[kk]=(stash[kk]||0)+n;}
+        for(const id in s.jobs){const n=Math.round(s.jobs[id]*kr);add(out.jobs,id,n);xpX+=n*2;jobNight(id,n);}
         const c=Math.round(s.sold*kr+rest*(1+skills.trade.lvl*.02)); out.sold+=c; coinsX+=c;
         if(until<work&&Object.keys(s.site).length)x.stop={t:until,why:"site"};
         xpX+=s.sold*kr/2+Object.values(s.got).reduce((a,b)=>a+b,0)*kr*2;
@@ -256,11 +267,13 @@ function nightRun(away,from,done){
       const r=x.r, o=x.out;
       const main=Object.keys(o.got).sort((a,b)=>o.got[b]-o.got[a])[0]||null;
       const sumO=ob=>Object.values(ob).reduce((a,b)=>a+b,0);
-      const to=sumO(o.site)>0?"site":o.sold>0?"market":sumO(o.bank)>0?"bank":main?"bag":null;
+      const job=Object.keys(o.jobs).sort((a,b)=>o.jobs[b]-o.jobs[a])[0]||null;
+      const to=job?"job":sumO(o.site)>0?"site":o.sold>0?"market":sumO(o.bank)>0?"bank":main?"bag":null;
       R.bots.push({name:r.name,kind:r.kind||"robo",color:r.color,idx:robots.indexOf(r),
-        res:main,n:main?o.got[main]:0,to,coins:o.sold|0,
+        res:job?null:main,job,n:job?o.jobs[job]:main?o.got[main]:0,to,coins:o.sold|0,
         stop:x.stop?{at:wall(x.stop.t),why:x.stop.why}:null});
       for(const kk in o.got)R.tot[kk]=(R.tot[kk]||0)+o.got[kk];
+      for(const id in o.jobs)R.jobs[id]=(R.jobs[id]||0)+o.jobs[id];
       R.coins+=o.sold|0;
     }
     /* the site filled tonight: it was ready when its last resource came
@@ -337,6 +350,7 @@ document.addEventListener("visibilitychange",()=>{
    On the Today sheet (#quests, power.js), at the top, until it has been
    collected. Each word its own element: Hebrew matches whole text nodes. */
 const NIGHT_TO={site:"→ build site",boat:"→ the boat",market:"→ market",bank:"→ bank",bag:"kept in its bag"};
+const JOB_NIGHT={field:["Vegetables","→ the Field"],yard:["Planks","→ the Sorting Yard"],post:["Letters","→ the Post"]};   // the total's word, the robot's line
 const NIGHT_WHY={
   ended:"Its program came to an end. ♾️ Forever keeps it going all night.",
   site:"The build site already had all of what it brought, so its bag stayed full.",
@@ -348,6 +362,7 @@ const NIGHT_WHY={
   fullSellBoat:"The boat is full. It can sell the rest.",
   bag:"Its bag was full, and its program never emptied it.",
   tired:"Its 🔋 battery ran out.",
+  wet:"It watered beds that were still wet, so nothing grew. Ask if a bed is dry first.",
   stuck:"It kept trying the same thing, and nothing happened."
 };
 function nightFresh(){ const n=nightState(); return !!(n.r&&!n.seen); }
@@ -433,6 +448,7 @@ function nightReport(el){
     c.appendChild(b); c.appendChild(nightEl("span","nt-k",lab)); tot.appendChild(c);
   };
   for(const k of NIGHT_RES)if(R.tot[k]>0)cell(RES[k].em,R.tot[k],(typeof VN_NAME!=="undefined"&&VN_NAME[k])||k);
+  for(const J of JOBS)if(R.jobs&&R.jobs[J.id]>0)cell(J.em,R.jobs[J.id],JOB_NIGHT[J.id][0]);
   if(R.coins>0)cell("🪙",R.coins,"Coins");
   if(tot.children.length)w.appendChild(tot);
   /* robot by robot */
@@ -447,13 +463,15 @@ function nightReport(el){
       mid.appendChild(nightEl("div","nt-nm",b.name));
       const job=nightEl("div","nt-job");
       if(b.res){ job.appendChild(nightEl("span",null,RES[b.res]?RES[b.res].em:"")); }
-      const sea=R.site==="boat";
-      job.appendChild(nightEl("span",null,b.to?NIGHT_TO[sea&&b.to==="site"?"boat":b.to]:"Nothing to carry"));
+      const sea=R.site==="boat", J=JOB_BY[b.job];
+      if(J)job.appendChild(nightEl("span",null,J.em));
+      job.appendChild(nightEl("span",null,J?JOB_NIGHT[J.id][1]:b.to?NIGHT_TO[sea&&b.to==="site"?"boat":b.to]:"Nothing to carry"));
       mid.appendChild(job);
       row.appendChild(mid);
       const end=nightEl("div","nt-end");
       const num=nightEl("div","nt-num");
       if(b.res){ num.appendChild(nightEl("span",null,"+"+b.n)); num.appendChild(nightEl("span",null,RES[b.res].em)); }
+      else if(J){ num.appendChild(nightEl("span",null,"+"+b.n)); num.appendChild(nightEl("span",null,J.em)); }
       else if(b.coins){ num.appendChild(nightEl("span",null,"+"+b.coins)); num.appendChild(nightEl("span",null,"🪙")); }
       end.appendChild(num);
       const st=nightEl("div","nt-st");

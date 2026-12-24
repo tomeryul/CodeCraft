@@ -8,7 +8,7 @@ function solidObj(o){
   // and robots strolled through your house. Structure and bulky props block now;
   // ground you stand on (path/floor/rug), doorways and flat trinkets do not.
   if(o.type==="decor")return !!(DECOR_BY[o.deco]&&DECOR_BY[o.deco].solid);
-  return o.type==="rock"||o.type==="iron"||o.type==="crystal"||o.type==="home"||o.type==="market"||o.type==="chest"||o.type==="gift"||o.type==="proj"||o.type==="site"||o.type==="vill"||o.type==="boat"||(o.type==="tree"&&o.stage>=1);
+  return o.type==="rock"||o.type==="iron"||o.type==="crystal"||o.type==="home"||o.type==="market"||o.type==="chest"||o.type==="gift"||o.type==="proj"||o.type==="site"||o.type==="vill"||o.type==="boat"||(o.type==="job"&&!!o.s)||(o.type==="tree"&&o.stage>=1);
 }
 /* r is optional: without it, the rule for a robot on two feet. Tipi
    floats, so water is ground to it; Zoom is always in the air, so only the
@@ -67,6 +67,9 @@ function evalCond(r,c){
     case "bagFull":return bagCount(r)>=r.cap;
     case "bagEmpty":return bagCount(r)===0;
     case "tired":return (r.energy==null?100:r.energy)<10;
+    case "bedDry":return jobDry(o);
+    case "redPlank":case "bluePlank":case "yellowPlank":case "greenPlank":case "purplePlank":
+      return !!(r.hold&&r.hold.t==="plank"&&JOB_COL[r.hold.n-1]===c.slice(0,-5));
   } return false;
 }
 
@@ -187,7 +190,7 @@ function tickRobot(r){
    nearest one now, or the same spot. False when there is no way at all. */
 function walkAgain(r){
   const g=r.faceAfter; if(!g)return false;
-  const c=g.aim?walkNearest(r,g.aim):{x:g.x,y:g.y,path:pathTo(r,g.x,g.y)};
+  const c=g.aim?aimWalk(r,g.aim,g):{x:g.x,y:g.y,path:pathTo(r,g.x,g.y)};
   if(!c||!c.path)return false;
   if(g.aim)setClaim(r,key(c.x,c.y));
   r.path=c.path;r.faceAfter={x:c.x,y:c.y,aim:g.aim};
@@ -209,7 +212,7 @@ function faceTo(r,x,y){
   if(x>r.x)r.dir=1;else if(x<r.x)r.dir=3;else if(y>r.y)r.dir=2;else if(y<r.y)r.dir=0;
 }
 /* actions that get a draw-time animation (see robot drawing in render.js) */
-const ANIM_ACTS={move:1,turnL:1,turnR:1,collect:1,chop:1,mine:1,scoop:1,drop:1,build:1,rest:1,wait:1,say:1};
+const ANIM_ACTS={move:1,turnL:1,turnR:1,collect:1,chop:1,mine:1,scoop:1,water:1,drop:1,build:1,rest:1,wait:1,say:1};
 /* Where a 🚶 Walk To / 🧭 Face Nearest is aimed. A fixed pick is `opt`; a
    VARIABLE target is `src`, exactly the shape 🔁 Repeat already uses for its
    count. That is what closes the loop on the 📋 board: 📖 Read hands you what
@@ -218,8 +221,13 @@ const ANIM_ACTS={move:1,turnL:1,turnR:1,collect:1,chop:1,mine:1,scoop:1,drop:1,b
 function aimOf(r,b){
   if(!b.src)return b.opt||"tree";
   const v=String(r.vars[b.src]==null?"":r.vars[b.src]);
-  return TARGETS.indexOf(v)>=0?v:null;      // nothing named that → blocked
+  /* a number is the house of the letter it carries, or the crate of the plank */
+  return TARGETS.indexOf(v)>=0?v:jobAimNo(r,v);      // nothing named that → blocked
 }
+/* where a Walk To goes from here: the nearest there is, except the Field's
+   "next bed", which is the one after the last (jobs.js). `at` is the walk
+   already under way, asked again. */
+function aimWalk(r,aim,at){ return aim==="next bed"?jobBedWalk(r,at):walkNearest(r,aim); }
 function doAction(r,b){
   const a=ahead(r), k=inB(a.x,a.y)?key(a.x,a.y):-1, o=k>=0?objects.get(k):null;
   r.blocked=false;
@@ -253,6 +261,7 @@ function doAction(r,b){
       break;}
     case "collect":{
       // generic gather: dropped items, treasure, chop trees, mine rocks/ore, scoop water
+      if(o&&o.type==="job"){jobCollect(r,a,o);break;}          // a plank off the belt, a letter (jobs.js)
       if(o&&o.type==="gift"){
         objects.delete(k);
         const c2=30+Math.floor(Math.random()*40);
@@ -281,7 +290,9 @@ function doAction(r,b){
       else{r.blocked=true;sfxIf(r,"miss");}
       break;}
     case "scoop": scoopWater(r,a,k); break;
+    case "water": jobWater(r,a,o); break;
     case "drop":{
+      if(r.hold){jobDrop(r,a,o);break;}                        // what is in its hands comes before what is in its bag
       if(o&&o.type==="chest"){ for(const res in r.inv){stash[res]=(stash[res]||0)+r.inv[res];r.inv[res]=0;} updateHud();
         atContact(r,()=>{r.pop=1;addPop(r.x,r.y,"🏦");sfxIf(r,"bank");}); break;}
       if(o&&o.type==="market"){ sellInv(r); break;}
@@ -394,7 +405,7 @@ function doAction(r,b){
       // deliberate case: holding a spot you are not walking to yet.
       const aim=aimOf(r,b);
       if(!aim){r.blocked=true;break;}
-      const c=walkNearest(r,aim);
+      const c=aimWalk(r,aim);
       if(!c){r.blocked=true;break;}   // nothing of that kind it can reach, anywhere
       setClaim(r,key(c.x,c.y));
       if(c.path.length){r.path=c.path;r.faceAfter={x:c.x,y:c.y,aim};}
@@ -422,7 +433,7 @@ function doAction(r,b){
         // the 📋 board, as two numbers a program can branch on
         :b.src==="order"?(typeof orderWant==="function"?orderWant():"")
         :b.src==="orderLeft"?(typeof orderLeft==="function"?orderLeft():0)
-        :b.src==="x"?r.x:b.src==="y"?r.y:bagCount(r);
+        :b.src==="x"?r.x:b.src==="y"?r.y:jobRead(r,b.src,o);   // a letter's number, a crate's; else the bag
       break;
     case "say":
       r.say={txt:String(resolveVal(r,b.val)).slice(0,24),until:now+2600};
@@ -553,6 +564,7 @@ function isAim(what,k){
   if(what==="water")return terrain[k]===T_WATER&&!(objects.get(k)||{type:0}).type;
   const o=objects.get(k);
   if(!o)return false;
+  if(o.type==="job")return jobAim(what,o);
   return what==="tree"?(o.type==="tree"&&o.stage===2):o.type===what;
 }
 /* Where a Walk To goes: one breadth-first walk out from the robot over the

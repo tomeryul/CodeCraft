@@ -3,7 +3,7 @@
 /* Bumped with sw.js on every deploy, and shown at the bottom of Settings.
    A player reporting "this change is not there" and a build number in the
    same screenshot answers, in one look, whether they are even running it. */
-const CC_BUILD="v291";
+const CC_BUILD="v292";
 const W=80, H=80, TILE=48;
 const DX=[0,1,0,-1], DY=[-1,0,1,0];
 const T_WATER=0,T_SAND=1,T_GRASS=2,T_ROCKY=3;
@@ -18,7 +18,7 @@ const ROBOT_STEP_MS=420, WORK_TICKS=1.5;
 /* the moments an action can turn into (a bump, a bag that will not shut,
    a sale) take a work action's time too, so they can be seen */
 const WORK_ACTS={collect:WORK_TICKS,chop:WORK_TICKS,mine:WORK_TICKS,scoop:WORK_TICKS,
-  drop:WORK_TICKS,build:WORK_TICKS,bump:WORK_TICKS,edge:WORK_TICKS,
+  drop:WORK_TICKS,build:WORK_TICKS,water:WORK_TICKS,bump:WORK_TICKS,edge:WORK_TICKS,
   teeter:2.2,stuff:2.4,slump:2,sell:2.2};
 /* A Rest of n is a nap of n*REST_TICKS ticks, and its clip lasts exactly
    that long (interpreter.js, render.js animMs). It was one tick under a

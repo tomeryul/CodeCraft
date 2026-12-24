@@ -425,8 +425,7 @@ class Bot{
   arm(g,A,P){
     const {AP,t}=this.ctx;
     const tool=A.isL?null:P.tool;
-    if(tool&&tool!=='bucket')drawTool(g,tool,A,P,this);
-    if(tool==='bucket')drawTool(g,tool,A,P,this);
+    if(tool)drawTool(g,tool,A,P,this);
     if(!A.isL&&P.carry&&P.carryHand==='r')drawItem(g,P.carry,A.H.x+A.F.x*.25,A.H.y+A.F.y*.25+2,P.carryS*.9,t);
     /* Timber's axe and Rocky's pick are in the hand at rest too: it is how
        they are told apart at a glance */
@@ -897,6 +896,19 @@ function drawTool(g,tool,A,P,bot){
     bot.anchors.tool=AP(0,4);
     g.restore();return;
   }
+  /* a watering can: the spout is what waters, so it is where the tool is */
+  if(tool==='can'){
+    const sd=(A.fs||.6)<0?-1:1;
+    g.save();g.translate(H.x,H.y);g.scale(sd,1);g.rotate(P.bucketTilt);
+    g.strokeStyle='#5f86c9';g.lineWidth=2;g.beginPath();g.arc(0,2,5.6,Math.PI,TAU);g.stroke();
+    g.strokeStyle='#6f9be0';g.lineWidth=3;g.lineCap='round';g.beginPath();g.moveTo(5,14);g.lineTo(14,5.4);g.stroke();
+    g.strokeStyle='#dfe9fb';g.lineWidth=2.4;g.beginPath();g.moveTo(11.8,3.2);g.lineTo(16.4,7.6);g.stroke();
+    rr(g,-7.4,3.6,14.8,13.6,3);g.fillStyle='#7ba7ea';g.fill();
+    g.fillStyle='rgba(255,255,255,.42)';rr(g,-5.8,5.4,11.6,2.2,1.1);g.fill();
+    g.fillStyle='rgba(30,50,110,.2)';rr(g,-7.4,13,14.8,4.2,2);g.fill();
+    const e=AP(16,8);bot.anchors.tool=e;
+    g.restore();return;
+  }
   limb(g,[{x:H.x-hx*5*fo,y:H.y-hy*5*fo},tip],3.6,'#a46a35');
   const poly=(pts,fill)=>{g.beginPath();g.moveTo(pts[0].x,pts[0].y);for(let i=1;i<pts.length;i++)g.lineTo(pts[i].x,pts[i].y);g.closePath();g.fillStyle=fill;g.fill();};
   if(tool==='axe'){
@@ -931,6 +943,7 @@ function drawItem(g,kind,x,y,sc,t){
     case'sack':{g.beginPath();g.moveTo(-3,-8);g.quadraticCurveTo(-11,-2,-9,6);g.quadraticCurveTo(0,11,9,6);g.quadraticCurveTo(11,-2,3,-8);g.closePath();
       g.fillStyle='#d8b27a';g.fill();g.fillStyle='#a87b45';rr(g,-4,-10,8,3.4,1.5);g.fill();break;}
     case'coin':{const sp=Math.abs(Math.cos((t||0)/90));g.beginPath();g.ellipse(0,0,Math.max(1,6*sp),6,0,0,TAU);g.fillStyle='#ffd34a';g.fill();break;}
+    default:if(window.CC_JOBS)CC_JOBS.item(g,kind);   // a plank or a letter (jobs-art.js)
   }
   g.restore();
 }
@@ -1009,6 +1022,14 @@ def({id:'scoop',dur:1100,ev:[[.33,'splash']],
     P.bucketTilt=K(t,[[0,0],[.25,0],[.32,1.1],[.42,1.1],[.55,-.15,E.o2],[.66,.08],[.75,0]]);P.bucketFill=t>.4?1:0;
     P.lP=K(t,[[0,.06],[.3,.6],[.62,.1]]);P.lookY=K(t,[[0,0],[.2,.7],[.5,.7],[.65,0]]);
     P.expr=t<.3?'neutral':t<.6?'focus':'happy';}});
+def({id:'water',dur:1000,ev:[[.34,'splash'],[.48,'splash'],[.62,'splash']],
+  pose(P,t,ms){
+    P.tool='can';
+    P.crouch=K(t,[[0,0],[.28,3],[.7,3],[.9,0]]);P.lean=K(t,[[0,0],[.28,.2],[.7,.2],[.9,0]]);
+    P.rP=K(t,[[0,.3],[.26,1.5,E.o2],[.72,1.45],[1,.3]]);P.rE=K(t,[[0,.6],[.26,.35],[.72,.35],[1,.6]]);P.rG=1;
+    P.bucketTilt=K(t,[[0,0],[.2,0],[.32,.62],[.7,.62],[.84,-.06,E.o2],[1,0]])+(t>.32&&t<.7?.05*Math.sin(ms/60):0);
+    P.lP=K(t,[[0,.06],[.28,.5],[.72,.4],[1,.06]]);P.lookY=K(t,[[0,0],[.2,.6],[.7,.6],[.85,0]]);
+    P.expr=t<.25?'neutral':t<.7?'focus':'happy';}});
 def({id:'build',dur:1050,ev:[[.25,'tap'],[.52,'hit']],
   pose(P,t){
     P.tool='hammer';

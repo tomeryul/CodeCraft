@@ -32,7 +32,7 @@ const SKIP=new Set(["SCRIPT","STYLE","CANVAS","TEXTAREA","INPUT","PRE","CODE"]);
    now it is an editor with a hint, a message and a row of keys, and those
    are read like any other part of the game. The code in it is in <pre>,
    <textarea> and <code>, which SKIP above already leaves alone. */
-const SKIP_IN="#pyCode,.mono,#wkBody,#townCard";
+const SKIP_IN="#pyCode,.mono,#wkBody,#townCard,.jb";
 
 const HE={
 /* QA: the object menu's titles, whole (see "{s} — what to do?" in HE_T) */
@@ -468,7 +468,7 @@ const HE={
 /* ---- blocks ---- */
 "Move":"קדימה","Turn Left":"פנה שמאלה","Turn Right":"פנה ימינה",
 "Collect":"אסוף","Chop":"כרות","Mine":"כרה","Scoop":"שאב","Drop":"הנח",
-"Lift":"הרם","Build":"בנה","Rest":"נוח","Wait":"חכה",
+"Water it":"השקה","Lift":"הרם","Build":"בנה","Rest":"נוח","Wait":"חכה",
 "Repeat":"חזור","Forever":"לתמיד","While":"כל עוד","If":"אם",
 "Face Nearest":"פנה לקרוב","Walk To":"לך אל","Go Home":"חזור הביתה",
 "Sell All":"מכור הכול","Bank All":"הפקד הכול",
@@ -623,6 +623,8 @@ const HE={
 "block under me":"בלוק מתחתיי","number under me":"מספר מתחתיי",
 "carrying a block":"נושא בלוק","number I'm holding":"המספר שאני מחזיק",
 "bag full":"התיק מלא","bag empty":"התיק ריק","tired":"עייף","blocked":"חסום",
+/* at the town's places of work (jobs.js) */
+"dry here":"יבש כאן","red plank":"קרש אדום","blue plank":"קרש כחול","yellow plank":"קרש צהוב","green plank":"קרש ירוק","purple plank":"קרש סגול",
 "on a plate":"על לחצן","on a target":"על יעד",
 "my row":"השורה שלי","my column":"העמודה שלי",
 "another robot called it":"רובוט אחר קרא לזה",
@@ -1309,6 +1311,8 @@ const HE={
 "The boat needs no more water.":"הסירה לא צריכה עוד מים.","The boat needs no more of it.":"הסירה לא צריכה עוד מזה.",
 "Collect it all":"לאסוף הכול","Last night's report":"הדוח של אתמול בלילה",
 "Nothing to carry":"אין מה לסחוב","kept in its bag":"נשאר בתיק",
+"→ the Field":"→ השדה","→ the Sorting Yard":"→ חצר המיון","→ the Post":"→ הדואר",
+"from the Field":"מגיע מהשדה","from the Sorting Yard":"מגיע מחצר המיון",
 "→ build site":"→ אתר הבנייה","→ market":"→ שוק","→ bank":"→ בנק",
 "Its program came to an end. ♾️ Forever keeps it going all night.":
   "התוכנית שלו נגמרה. ♾️ לתמיד משאיר אותו בעבודה כל הלילה.",
@@ -1317,6 +1321,7 @@ const HE={
 "The build site has everything it needs. Its job is done: give it a new one.":
   "לאתר הבנייה יש את כל מה שהוא צריך. העבודה שלו נגמרה: תן לו עבודה חדשה.",
 "Its bag was full, and its program never emptied it.":"התיק שלו התמלא, והתוכנית שלו אף פעם לא רוקנה אותו.",
+"It watered beds that were still wet, so nothing grew. Ask if a bed is dry first.":"הוא השקה גם ערוגות רטובות, אז כלום לא גדל. כדאי לשאול קודם אם הערוגה יבשה.",
 "Its 🔋 battery ran out.":"נגמרה לו ה-🔋 סוללה.",
 "It kept trying the same thing, and nothing happened.":"הוא ניסה שוב ושוב את אותו הדבר, ושום דבר לא קרה.",
 "Robots with no program running rested all night. Press ▶ before you go, and they work too.":
@@ -1887,6 +1892,8 @@ const SCOPED=[
   /* the world editor: the ＋ picker's places, a face's "running" (read
      aloud only) and the ＋ robot chip; ▶▶ ALL is with #actionBar above */
   ["#wedPick",       {"tree":"עץ","rock":"סלע","home":"בית","market":"שוק","chest":"תיבה","site":"אתר בנייה",
+                      "next bed":"הערוגה הבאה","belt":"מסוע","mailbox":"תיבת דואר","gift":"אוצר",
+                      "red crate":"ארגז אדום","blue crate":"ארגז כחול","yellow crate":"ארגז צהוב","green crate":"ארגז ירוק","purple crate":"ארגז סגול",
                       "From a variable":"לפי משתנה","When yes":"כשהתשובה כן","When no":"כשהתשובה לא",
                       /* a name, picked in the game (v275) */
                       "Which variable?":"איזה משתנה?","What should it say?":"מה הוא יגיד?",
@@ -1899,11 +1906,14 @@ const SCOPED=[
      and, anywhere else, could be anyone's level or robot name */
   ["#rulesEl",       {"Always":"תמיד","When":"כאשר","Otherwise, when":"אחרת, כאשר","Otherwise":"אחרת","New rule":"חוק חדש",
                       "and":"וגם","not":"לא","nothing":"כלום","First":"בהתחלה","Then":"ואז",
-                      "tree":"עץ","rock":"סלע","home":"בית","market":"שוק","chest":"תיבה","site":"אתר בנייה"}],
+                      "tree":"עץ","rock":"סלע","home":"בית","market":"שוק","chest":"תיבה","site":"אתר בנייה",
+                      "next bed":"הערוגה הבאה","belt":"מסוע","mailbox":"תיבת דואר","gift":"אוצר",
+                      "red crate":"ארגז אדום","blue crate":"ארגז כחול","yellow crate":"ארגז צהוב","green crate":"ארגז ירוק","purple crate":"ארגז סגול"}],
   [".blk",           {"is":"כן","is not":"לא",
                       /* Walk To / Face Nearest targets the global table lacked */
                       "tree":"עץ","rock":"סלע","home":"בית","market":"שוק","chest":"תיבה",
-                      "site":"אתר בנייה"}],
+                      "site":"אתר בנייה","next bed":"הערוגה הבאה","belt":"מסוע","mailbox":"תיבת דואר","gift":"אוצר",
+                      "red crate":"ארגז אדום","blue crate":"ארגז כחול","yellow crate":"ארגז צהוב","green crate":"ארגז ירוק","purple crate":"ארגז סגול"}],
   /* 🏘️ the Robot Village's page and its celebration card: the buildings'
      names and three one-word labels, which anywhere else could be a
      challenge's or a robot's name */
@@ -1928,6 +1938,8 @@ const SCOPED=[
                      {"Builders' Camp":"מחנה הבונים","Sawmill":"מנסרה","Charging Station":"תחנת טעינה",
                       "Forge":"נפחייה","Robot Factory":"מפעל רובוטים","Town Hall":"בניין העירייה",
                       "Harbour":"הנמל",
+                      /* what the town makes: on the boat's list, and in a night's report (jobs.js) */
+                      "Vegetables":"ירקות","Planks":"קרשים","Letters":"מכתבים",
                       "Journey":"המסע","robots":"רובוטים","Robots":"רובוטים","Built":"נבנו"}],
   /* The three preview poses. "Chop" is already a block label — the
      imperative "כרות" a child taps to make the robot swing — and a row of
@@ -2305,8 +2317,9 @@ const HE_RAW={
   "✋ אסוף לוקח כל מה שנמצא ממש לפני הרובוט שלך: עצים בוגרים 🌳 ← עץ, סלעים 🪨 ← אבן, ⛓️ ברזל, 💎 גביש.\n\nקודם תפנה אל הדבר (בלוקי פנייה), ותוודא שהתיק לא מלא — תבדוק 🎒 למעלה!",
 "❓ If blocks let robots make decisions!\n\nExample: If tree ahead → Collect. Otherwise the robot skips it.\n\nCombine with Forever for smart bots:\n♾️ Forever\n  ❓ If tree ahead → ✋ Collect\n  ⬆️ Move\n\nThat robot harvests every tree it walks past!":
   "❓ בלוקי אם נותנים לרובוטים להחליט!\n\nדוגמה: אם עץ לפנים ← אסוף. אחרת הרובוט מדלג עליו.\n\nתשלב עם לתמיד לרובוטים חכמים:\n♾️ לתמיד\n  ❓ אם עץ לפנים ← ✋ אסוף\n  ⬆️ קדימה\n\nהרובוט הזה קוצר כל עץ שהוא עובר לידו!",
-"⭐ Ways to grow:\n• 🏝️ Today — three stops a day on the Island Path; 5 days in a week open the weekly chest\n• ⭐ Level up — every action gives XP; levels give coins and 🎩 hats for your robots (🛒 → Style)\n• 🏅 Skills — the more you chop/mine/build/sell, the better you get at it!\n• 🎁 Daily gift — a present every day you play\n• 🎁 Treasure chests are hidden FAR from home… send an explorer robot!":
-  "⭐ דרכים להתקדם:\n• 🏝️ היום — שלוש תחנות ביום בשביל האי; 5 ימים בשבוע פותחים את התיבה השבועית\n• ⭐ עלייה ברמה — כל פעולה נותנת נקודות ניסיון; רמות נותנות מטבעות ו-🎩 כובעים לרובוטים שלך (🛒 ← סטייל)\n• 🏅 מיומנויות — ככל שתכרות/תכרה/תבנה/תמכור יותר, ככה תשתפר!\n• 🎁 מתנה יומית — מתנה בכל יום שאתה משחק\n• 🎁 תיבות אוצר מוסתרות רחוק מהבית… תשלח רובוט חוקר!",
+"🏘️ The town works! Each place needs a different program:\n• 🥕 The Field — walk bed by bed, and 🚿 Water it only ❓ If it is dry\n• 🟫 The Sorting Yard — take a plank off the 🚃 belt, and ❓ If its colour is red, blue or yellow, go to that crate\n• 📮 The Post — 📖 Read the number on the letter, and 🚶 Walk To the house with that number\n\nTap a place to see how much it does in a minute.":"🏘️ העיר עובדת! כל מקום צריך תוכנית אחרת:\n• 🥕 השדה: ללכת מערוגה לערוגה, ו-🚿 להשקות רק ❓ אם יבש\n• 🟫 חצר המיון: לקחת קרש מה-🚃 מסוע, ו-❓ אם הצבע שלו אדום, כחול או צהוב, ללכת לארגז הזה\n• 📮 הדואר: 📖 לקרוא את המספר שעל המכתב, ו-🚶 ללכת לבית עם המספר הזה\n\nתלחץ על מקום כדי לראות כמה הוא עושה בדקה.",
+"⭐ Ways to grow:\n• 🏝️ Today — three stops a day on the Island Path; 5 days in a week open the weekly chest\n• ⭐ Level up — every action gives XP; levels give coins and 🎩 hats for your robots (🛒 → Style)\n• 🏅 Skills — the more you chop/mine/build/sell, the better you get at it!\n• 🎁 Daily gift — a present every day you play\n• 🎁 Ten treasures are hidden FAR from home… 🚶 Walk To 🎁 sends a robot to the nearest one!":
+  "⭐ דרכים להתקדם:\n• 🏝️ היום — שלוש תחנות ביום בשביל האי; 5 ימים בשבוע פותחים את התיבה השבועית\n• ⭐ עלייה ברמה — כל פעולה נותנת נקודות ניסיון; רמות נותנות מטבעות ו-🎩 כובעים לרובוטים שלך (🛒 ← סטייל)\n• 🏅 מיומנויות — ככל שתכרות/תכרה/תבנה/תמכור יותר, ככה תשתפר!\n• 🎁 מתנה יומית — מתנה בכל יום שאתה משחק\n• 🎁 עשרה אוצרות מוסתרים רחוק מהבית… 🚶 ללכת אל 🎁 שולח רובוט לאוצר הכי קרוב!",
 "🌊 At a river you can 🪣 Scoop water 💧 (face the water first!). To cross, collect 2 stone and 🔨 Build → bridge. Chain bridges to reach islands full of treasure.":
   "🌊 בנהר אפשר 🪣 לדלות מים 💧 (קודם תפנה אל המים!). כדי לעבור, תאסוף 2 אבן ו-🔨 בנה ← גשר. תשרשר גשרים כדי להגיע לאיים מלאי אוצרות.",
 "🏦 The Bank is your shared storage — it never gets sold unless YOU sell it (🛒 shop).\n\n• 🏦 Bank All block stores a robot's whole bag\n• Dropping into a chest 📦 also banks it\n• Any robot can 🔨 Build using bank materials when its own bag runs short — so stockpile wood, then send a builder to raise saplings, bridges and chests from the reserve!":

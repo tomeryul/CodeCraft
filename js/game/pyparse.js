@@ -223,18 +223,18 @@ function pyNear(word,list){
    saying — or a program could not be typed back the way it is. */
 function pyCtx(){
   const r=R(), board=pyOnBoard();
-  const types=new Set(), conds=new Set(), go=new Set(), face=new Set(TARGETS);
+  const types=new Set(), conds=new Set(), go=new Set(), face=new Set(board?TARGETS:villageTargets());
   if(board){
     for(const t of (mgState.proj.allowed||CHALLENGE_BLOCKS))types.add(t);
     for(const c of mgCondList())conds.add(c);
     for(const g of mgGoList(mgState.proj))go.add(g);
   }else{
     ["move","turnL","turnR"].forEach(t=>types.add(t));
-    for(const c of CATS)if(!c.lock||unlocks[c.lock])c.types.forEach(t=>types.add(t));
-    CONDS.forEach(c=>conds.add(c));
-    TARGETS.forEach(g=>go.add(g));
+    for(const c of CATS)catTypes(c).forEach(t=>types.add(t));
+    jobConds(CONDS).forEach(c=>conds.add(c));
+    villageTargets().forEach(g=>go.add(g));
   }
-  const X={board,types,conds,go,face,cmp:board||!!unlocks.vars,byVar:!board&&!!unlocks.vars,
+  const X={board,types,conds,go,face,cmp:board||!!unlocks.vars,byVar:!board&&varGo(),
     repVar:board||!!unlocks.vars};
   const seen=l=>{for(const b of l||[]){
     types.add(b.t);

@@ -71,7 +71,7 @@ const VILLAGE_BY={}; for(const s of VILLAGE)VILLAGE_BY[s.id]=s;
    middle of its front row, town.js): a village round the house the player
    started in, with a street between any two of them */
 const VIL_SPOT=[[-4,4],[4,4],[-4,-2],[4,-2],[0,6],[0,-4]];
-const VIL_RES=["wood","stone","iron","crystal","water"];
+const VIL_RES=["wood","stone","iron","crystal","water","veg","plank"];   // the last two are the boat's (jobs.js GOODS)
 const vHasOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 
 /* ---------------- state ---------------- */
@@ -164,7 +164,7 @@ function villageSync(){
   /* the ones that know their place first, then those that look for one */
   const holds=at=>townTiles(at.x,at.y).every(([x,y])=>{
     if(!inB(x,y)||terrain[key(x,y)]===T_WATER)return false;
-    const q=objects.get(key(x,y)); return !q||!!TOWN_SOFT[q.type]||q.type==="item"||!!NODE_TYPES[q.type];
+    const q=objects.get(key(x,y)); return !q||!!TOWN_SOFT[q.type]||q.type==="item"||!!NODE_TYPES[q.type]||q.type==="job";
   });
   const lay=at=>{ if(at&&holds(at)){townLay(at.o,at.x,at.y);return true;} return false; };
   for(const id in seen)if(!lay(seen[id]))delete seen[id];
@@ -177,6 +177,7 @@ function villageSync(){
   else if(v.n<VILLAGE.length&&!site){
     const p=villageSpot(v.n); if(p)townLay({type:"site"},p.x,p.y);
   }
+  jobsSync();                                                     // and the places of work they opened (jobs.js)
 }
 
 /* ---------------- delivering ----------------
@@ -428,7 +429,7 @@ function villageNeeds(i){
   const v=villageState(), built=v.open&&i<v.n, now=v.open&&i===v.n, out=[];
   for(const k in st.need){
     const need=st.need[k], got=built?need:now?Math.min(need,v.got[k]||0):0, h=villageOnHand(k);
-    out.push({k,em:RES[k].em,name:VN_NAME[k]||k,got,need,left:need-got,bank:h.bank,bag:h.bag});
+    out.push({k,em:resOf(k).em,name:VN_NAME[k]||resOf(k).name,got,need,left:need-got,bank:h.bank,bag:h.bag});
   }
   if(st.robots){
     const got=built?st.robots:Math.min(robots.length,st.robots);
@@ -442,7 +443,8 @@ function villageChips(i){
     r.em+' '+r.got+'/'+r.need+'</span>').join("");
 }
 function vnRow(r){
-  const hold=r.k==="robots"?"":
+  const made=typeof GOODS!=="undefined"&&GOODS[r.k];
+  const hold=r.k==="robots"?"":made?'<span class="vn-bag">'+made.from+'</span>':
     '<span class="vn-bank" hidden><span aria-hidden="true">🏦</span><span class="t"></span></span>'+
     '<span class="vn-bag" hidden><span aria-hidden="true">🎒</span><span class="t"></span></span>';
   return '<div class="vn-row" data-res="'+r.k+'">'+
@@ -487,7 +489,7 @@ function vnFill(root,i){
     if(hv&&hv.style.width!==pct(have))hv.style.width=pct(have);
     const miss=row.querySelector(".vn-miss");
     vnShow(miss,!done); if(!done)vnSet(miss,r.left+" more");
-    const bank=row.querySelector(".vn-bank"), bag=row.querySelector(".vn-bag");
+    const bank=row.querySelector(".vn-bank"), bag=GOODS[r.k]?null:row.querySelector(".vn-bag");
     vnShow(bank,!done&&r.bank>0); if(bank&&!done&&r.bank>0)vnSet(bank.querySelector(".t"),r.bank+" in the bank");
     vnShow(bag,!done&&r.bag>0);   if(bag&&!done&&r.bag>0)vnSet(bag.querySelector(".t"),r.bag+" in bags");
   }
@@ -649,8 +651,11 @@ function villageLive(force){
    glides so the site sits above the card. It grows out of what was
    tapped and shrinks back into it (the object menu's motion, apple.css
    §7), and closes on ✕, Back, Escape, or a tap anywhere else.
-   A building already standing is gone into instead (rooms.js). */
+   A building already standing is gone into instead (rooms.js).
+   A place of work has its card here too: "job:field" stands where a building's
+   number does, and jobs-ui.js says what is on it. */
 let vcI=-1, vcKeep=null;
+const vcJob=i=>typeof i==="string"?i.slice(4):"";
 function vcEl(){
   let el=$("vilCard"); if(el)return el;
   el=document.createElement("div"); el.id="vilCard";
@@ -661,6 +666,7 @@ function vcEl(){
 }
 function villageCardIsOpen(){ const el=$("vilCard"); return !!el&&el.classList.contains("open"); }
 function vcHTML(i){
+  if(vcJob(i))return jobCardHTML(vcJob(i));
   if(i>=VILLAGE.length&&isleHarbour())return isleCardHTML();   // ⛵ the boat (isles.js)
   const v=villageState(), st=vilAt(i);
   let h='<div class="vc-head"><span class="vil-em" aria-hidden="true">'+st.em+'</span>'+
@@ -687,6 +693,7 @@ function vcHTML(i){
   return h;
 }
 function vcShape(i){
+  if(vcJob(i))return jobCardShape(vcJob(i));
   const v=villageState(), st=vilAt(i);
   return [i,v.n,villageBankHas()?1:0,villageFleetOk(st)?1:0,villageStep()?villageStep().hint:"",v.ready?1:0,villageCanMake()?1+v.mk:0,i>=VILLAGE.length?isleShape():"",i===v.n?fbShape():""].join("|");
 }
@@ -694,13 +701,15 @@ function vcRender(force){
   const el=vcEl(), i=vcI; if(i<0)return;
   const sh=vcShape(i);
   if(force||el.dataset.shape!==sh){el.dataset.shape=sh;el.innerHTML=vcHTML(i);if(i>=VILLAGE.length)islePaint(el);}
-  if(i>=villageCount())vnFill(el,i);
+  if(vcJob(i))jobCardFill(el,vcJob(i));
+  else if(i>=villageCount())vnFill(el,i);
   vnBankBtn(el.querySelector('[data-act="bank"]'));
 }
 function vcClick(e){
   const b=e.target.closest("[data-act]"); if(!b)return;
   const a=b.dataset.act;
   if(a==="x"){villageCardClose();return;}
+  if(vcJob(vcI)){jobCardAct(vcJob(vcI),a);return;}
   if(a==="bank"){villageFromBank();if(villageCardIsOpen())vcRender(true);return;}
   if(a.slice(0,3)==="to-"){isleChoose(a.slice(3));vcRender(true);return;}
   if(a==="make"){villageMake();return;}
@@ -713,6 +722,7 @@ function vcClick(e){
 }
 /* where building i stands on the map: the site for the one being built */
 function vcKeyOf(i){
+  if(vcJob(i)){const P=jobPlot(vcJob(i));return P?key(P.x,P.y-(P.S.d>>1)):-1;}
   const v=villageState();
   if(i===v.n)return villageSiteKey();
   const id=VILLAGE[i]&&VILLAGE[i].id;
@@ -733,7 +743,7 @@ function vcRest(el){
 function villageCardOpen(i,sx,sy){
   const v=villageState(); if(!v.open)return false;
   if(i==null||i<0)i=v.n;
-  if(!vilAt(i)){villageGo();return false;}
+  if(vcJob(i)?!jobPlot(vcJob(i)):!vilAt(i)){villageGo();return false;}
   if(i<v.n)return typeof roomOpen==="function"&&roomOpen(VILLAGE[i].id,sx,sy);
   if(typeof closeObjMenu==="function")closeObjMenu();
   if(sx==="journey"){
@@ -774,7 +784,7 @@ function villageCardClose(){
 function villageCardAway(tx,ty){
   if(!villageCardIsOpen())return;
   const o=inB(tx,ty)?objects.get(key(tx,ty)):null;
-  if(!(o&&(o.type==="site"||o.type==="vill"||o.type==="boat")))villageCardClose();
+  if(!(o&&(o.type==="site"||o.type==="vill"||o.type==="boat"||o.type==="job")))villageCardClose();
 }
 /* anything that covers the world closes it */
 function vcCovered(){
@@ -785,7 +795,7 @@ function vcCovered(){
 }
 function villageCardLive(){
   if(!villageCardIsOpen())return;
-  if(vcCovered()||!villageIsOpen()||!vilAt(vcI)){villageCardClose();return;}
+  if(vcCovered()||!villageIsOpen()||!(vcJob(vcI)?jobPlot(vcJob(vcI)):vilAt(vcI))){villageCardClose();return;}
   vcRender(false);
 }
 /* a press anywhere outside it that is not the world (the tab bar, the top
@@ -827,10 +837,14 @@ function villageTap(o,sx,sy){
   const i=o&&o.type==="vill"?VILLAGE.findIndex(s=>s.id===o.id):null;
   if(!villageCardOpen(i,sx,sy))villageGo();
 }
-/* the world's 🚶 Walk To targets: the site only once there is one */
+/* the world's 🚶 Walk To targets: the site only once there is one, a place of
+   work once it stands, a 🎁 while any is hidden */
 function villageTargets(){
-  return villageIsOpen()&&villageCur()?TARGETS:TARGETS.filter(t=>t!=="site");
+  const jobs=jobTargets(), site=villageIsOpen()&&!!villageCur();
+  return TARGETS.filter(t=>t==="site"?site:t==="gift"?giftsLeft():!JOB_WORLD[t]||jobs.includes(t));
 }
+/* the hidden treasures: a place to send a robot to while there is one left */
+function giftsLeft(){ for(const o of objects.values())if(o.type==="gift")return true; return false; }
 
 /* ---------------- the tick ----------------
    Rides updateHud like the journey does (once a second, and after

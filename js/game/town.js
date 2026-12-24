@@ -30,7 +30,11 @@ const TOWN_SAY={
   charger:{name:["Charging Station","תחנת הטעינה"],where:["Where will the Charging Station stand?","איפה תעמוד תחנת הטעינה?"],move:["Where to move the Charging Station?","לאן להזיז את תחנת הטעינה?"]},
   forge:  {name:["Forge","הנפחייה"],where:["Where will the Forge stand?","איפה תעמוד הנפחייה?"],move:["Where to move the Forge?","לאן להזיז את הנפחייה?"]},
   factory:{name:["Robot Factory","מפעל הרובוטים"],where:["Where will the Robot Factory stand?","איפה יעמוד מפעל הרובוטים?"],move:["Where to move the Robot Factory?","לאן להזיז את מפעל הרובוטים?"]},
-  hall:   {name:["Town Hall","בניין העירייה"],where:["Where will the Town Hall stand?","איפה יעמוד בניין העירייה?"],move:["Where to move the Town Hall?","לאן להזיז את בניין העירייה?"]}
+  hall:   {name:["Town Hall","בניין העירייה"],where:["Where will the Town Hall stand?","איפה יעמוד בניין העירייה?"],move:["Where to move the Town Hall?","לאן להזיז את בניין העירייה?"]},
+  /* the places of work (jobs.js) are carried the same way */
+  field:  {name:["The Field","השדה"],move:["Where to move the Field?","לאן להזיז את השדה?"]},
+  yard:   {name:["The Sorting Yard","חצר המיון"],move:["Where to move the Sorting Yard?","לאן להזיז את חצר המיון?"]},
+  post:   {name:["The Post","הדואר"],move:["Where to move the Post?","לאן להזיז את הדואר?"]}
 };
 
 /* ---------------- six tiles ---------------- */
@@ -122,9 +126,10 @@ function townWalk(C,T){
 const TOWN_CUT=4;
 /* why it cannot stand at (x,y), as a word TOWN_WHY explains; "" when it can.
    `easy` lets a slope and a cut-off corner pass: the last thing tried for a
-   village on an island with hardly any room. */
-function townWhy(x,y,C,easy){
-  const T=townTiles(x,y);
+   village on an island with hardly any room. `S` is the shape of a place of
+   work (jobShape, jobs.js): its tiles, and of those the ones that are solid. */
+function townWhy(x,y,C,easy,S){
+  const T=S?S.tiles(x,y):townTiles(x,y), B=S?S.solid(x,y):T;
   for(const [i,j] of T)if(i<1||j<1||i>W-2||j>H-2)return "edge";
   for(const [i,j] of T)if(terrain[key(i,j)]===T_WATER)return "water";
   for(const [i,j] of T){
@@ -139,24 +144,27 @@ function townWhy(x,y,C,easy){
     const l=CC_LAND.lift(x,y);
     for(const [i,j] of T)if(CC_LAND.lift(i,j)!==l)return "step";
   }
-  const A=townWalk(C,T);
+  const A=townWalk(C,B);
   let lost=0, ring=0;
-  for(const [i,j] of T)if(C.free.seen[key(i,j)])lost++;
-  for(let j=y-TOWN_D;j<=y+1;j++)for(let i=x-2;i<=x+2;i++)
+  for(const [i,j] of B)if(C.free.seen[key(i,j)])lost++;
+  if(S){                                        // every bed, crate and house of it can be walked up to
+    if(!B.every(([i,j])=>DX.some((_,d)=>inB(i+DX[d],j+DY[d])&&A.seen[key(i+DX[d],j+DY[d])])))return "shut";
+  }else for(let j=y-TOWN_D;j<=y+1;j++)for(let i=x-2;i<=x+2;i++)
     if(inB(i,j)&&A.seen[key(i,j)])ring++;
-  if(ring<2)return "shut";                      // nobody could bring it anything
+  if(!S&&ring<2)return "shut";                  // nobody could bring it anything
   if(!easy){
     if(C.free.n-lost-A.n>TOWN_CUT||doors.some(k=>!A.seen[k]))return "shut";
     for(const r of robots){
       const k=key(r.x,r.y);
-      if(C.free.seen[k]&&!A.seen[k]&&!T.some(p=>p[0]===r.x&&p[1]===r.y))return "shut";
+      if(C.free.seen[k]&&!A.seen[k]&&!B.some(p=>p[0]===r.x&&p[1]===r.y))return "shut";
     }
   }
   return "";
 }
 /* a tile of air between it and the next building */
 function townRoom(x,y,C){
-  return !townMains().some(m=>!C.own.has(m.k)&&Math.abs(m.x-x)<TOWN_W+1&&Math.abs(m.y-y)<TOWN_D+1);
+  return !townMains().some(m=>!C.own.has(m.k)&&Math.abs(m.x-x)<TOWN_W+1&&Math.abs(m.y-y)<TOWN_D+1)&&
+    !jobNear(x-1,y-TOWN_D,x+1,y);        // and not on the road behind it: a building is three tiles tall
 }
 const TOWN_NEAR=(()=>{
   const a=[];
@@ -194,28 +202,34 @@ function townMove(id,x,y){
 }
 
 /* ---------------- the way to each door ----------------
-   A path of trodden earth from the front of every building to the front of
-   the house, in the colours of the one worn at home (terrain.js). It is laid
-   over tiles a robot can walk, prefers one that is already there and does not
-   like turning, so six buildings share a street and not six lines. Worked
-   out when the village changes and drawn as a few strokes a frame. */
+   A path of trodden earth from the front of every building, and of every place
+   of work (jobs.js, from its front or its back edge), to the front of the
+   house, in the colours of the one worn at home (terrain.js). It is laid over
+   tiles a robot can walk, prefers one that is already there and does not like
+   turning, so six buildings share a street and not six lines. Worked out when
+   the village changes and drawn as a few strokes a frame. */
 let townWays={at:-1,of:null,lines:[]};
 function townPaths(){
   const mains=townMains();
   if(townWays.at===townStamp&&townWays.of===objects)return townWays.lines;
   townWays={at:townStamp,of:objects,lines:[]};
-  const ends=mains.filter(m=>m.o.type==="vill"); if(!ends.length)return townWays.lines;
+  const ends=mains.filter(m=>m.o.type==="vill").map(m=>({x:m.x,y:m.y,gates:[[m.x,m.y+1,0]]})); if(!ends.length)return townWays.lines;
   const base=typeof baseObjects==="function"?baseObjects():new Map();
   const lift=liftOf(homePos.x,homePos.y), gx=homePos.x, gy=homePos.y+1, on=new Set([key(gx,gy)]);
   const B=16, free=(x,y)=>{
     if(!inB(x,y)||Math.abs(x-gx)>B||Math.abs(y-gy)>B)return false;
     const k=key(x,y);
-    return terrain[k]!==T_WATER&&liftOf(x,y)===lift&&!objects.has(k)&&!base.has(k);
+    const o=objects.get(k), sign=o&&o.type==="job"&&o.p==="front";      // the ground before a place of work (jobs.js)
+    return terrain[k]!==T_WATER&&liftOf(x,y)===lift&&(sign||(!o&&!base.has(k)));
   };
+  for(const P of jobsHere()){
+    P.gate=null;
+    ends.push({x:P.x,y:P.y,P,gates:jobGates(P).sort((a,b)=>Math.abs(a[0]-gx)+Math.abs(a[1]-gy)-Math.abs(b[0]-gx)-Math.abs(b[1]-gy))});
+  }
   /* the nearest first, so the far ones join its street */
   ends.sort((a,b)=>Math.abs(a.x-gx)+Math.abs(a.y-gy)-Math.abs(b.x-gx)-Math.abs(b.y-gy));
-  for(const m of ends){
-    const s=key(m.x,m.y+1); if(!free(m.x,m.y+1))continue;
+  for(const m of ends)for(const [sx,sy,side] of m.gates){
+    const s=key(sx,sy); if((m.P&&m.P.gate)||!free(sx,sy))continue;
     const best=new Map([[s+"_",0]]), from=new Map(), todo=[[0,s,-1]];
     let end=null;
     while(todo.length){
@@ -234,28 +248,34 @@ function townPaths(){
     if(!end)continue;
     const line=[]; let at=end;
     for(let i=0;at&&i<200;i++){ line.push([at[0]%W,(at[0]/W)|0]); on.add(at[0]); at=at[1]<0?null:from.get(at[0]+"_"+at[1]); }
-    line.reverse(); line.door=1;
+    line.reverse(); line.door=side;        // which way from its first tile the door is, as DX and DY count
+    if(m.P)m.P.gate=[sx,sy,side];
     townWays.lines.push(line);
   }
   return townWays.lines;
 }
+/* the line that was just drawn, as trodden earth */
+function townEarth(){
+  for(const [w,c] of [[25,"rgba(120,92,46,.38)"],[20,"#cdb377"],[13,"rgba(232,212,158,.55)"]]){ctx.lineWidth=w;ctx.strokeStyle=c;ctx.stroke();}
+}
 function townPathDraw(){
-  const P=townPaths(); if(!P.length)return;
+  const P=townPaths(); if(!P.length&&!jobPlot("post"))return;
   const L=liftOf(homePos.x,homePos.y), mid=v=>(v+.5)*TILE;
   ctx.save();ctx.translate(0,-L);ctx.lineJoin="round";ctx.lineCap="round";
   ctx.beginPath();
   for(const p of P){
     /* it starts under the doorstep, on the building's own bottom edge */
-    ctx.moveTo(mid(p[0][0]),p[0][1]*TILE-2);
+    ctx.moveTo(mid(p[0][0])+DX[p.door]*(TILE/2+2),mid(p[0][1])+DY[p.door]*(TILE/2+2));
     for(let i=0;i<p.length;i++){
-      const q=p[i], n=p[i+1], b=p[i-1]||[q[0],q[1]-1];
+      const q=p[i], n=p[i+1], b=p[i-1]||[q[0]+DX[p.door],q[1]+DY[p.door]];
       if(n&&(n[0]-q[0]!==q[0]-b[0]||n[1]-q[1]!==q[1]-b[1])){       // a bend, rounded
         ctx.lineTo(mid(q[0])+(b[0]-q[0])*15,mid(q[1])+(b[1]-q[1])*15);
         ctx.quadraticCurveTo(mid(q[0]),mid(q[1]),mid(q[0])+(n[0]-q[0])*15,mid(q[1])+(n[1]-q[1])*15);
       }else ctx.lineTo(mid(q[0]),mid(q[1]));
     }
   }
-  for(const [w,c] of [[25,"rgba(120,92,46,.38)"],[20,"#cdb377"],[13,"rgba(232,212,158,.55)"]]){ctx.lineWidth=w;ctx.strokeStyle=c;ctx.stroke();}
+  jobRoads(L);                                  // the Post's own street, one line with them (jobs-map.js)
+  townEarth();
   ctx.restore();
 }
 
@@ -340,7 +360,7 @@ function townSite(st,x,y,t,bare){
     const got=Math.min(1,(v.got[k]||0)/st.need[k]), n=got>=1?3:got>.45?2:got>0?1:0;
     const bx=fx+(i-(kinds.length-1)/2)*step;
     for(let j=0;j<n;j++){
-      const sp=sprite(RES[k].em,22), dx=j===2?0:j?6:-6, dy=j===2?-9:0;
+      const sp=sprite(resOf(k).em,22), dx=j===2?0:j?6:-6, dy=j===2?-9:0;
       ctx.drawImage(sp,bx+(n===1?0:dx)-sp.lw/2,fy-12+dy-sp.lw/2,sp.lw,sp.lw);
     }
   });
@@ -398,16 +418,19 @@ function townCard(){
   return el;
 }
 /* kind "new": the building on the site, made and ready to stand.
-   kind "move": one that stands (id). */
+   kind "move": one that stands (id), or a place of work (jobs.js), which is
+   carried by the same hand: S is its shape then. */
 function townPlace(kind,id){
-  const m=kind==="move"?townFind(id):townMains().find(q=>q.o.type==="site");
+  const P=jobPlot(id), S=P&&P.S;
+  const m=P?{x:P.x,y:P.y,k:-1}:kind==="move"?townFind(id):townMains().find(q=>q.o.type==="site");
   if(!m||!TOWN_SAY[id])return false;
   if(TP)townPlaceEnd(true);
   if(typeof navHome==="function"&&document.querySelector(".sheet.open,#shopWrap.open"))navHome();
   if(typeof villageCardClose==="function")villageCardClose();
   if(typeof closeObjMenu==="function")closeObjMenu();
   if(typeof buildMode!=="undefined"&&buildMode&&typeof toggleBuild==="function")toggleBuild();
-  TP={kind,id,m,x:m.x,y:m.y,px:townFx(m.x),py:townFy(m.y),up:0,C:townCtx(townOwn(m)),why:"",follow,drag:null};
+  TP={kind,id,m,x:m.x,y:m.y,px:townFx(m.x),py:townFy(m.y),up:0,C:P?jobCtx(P):townCtx(townOwn(m)),why:"",follow,drag:null,S,
+    hw:S?S.hw:1,d:S?S.d:TOWN_D};
   const el=townCard();
   $("tcT").textContent=twL(TOWN_SAY[id][kind==="move"?"move":"where"]);
   $("tcGo").textContent=twL(kind==="move"?TOWN_TXT.put:TOWN_TXT.build);
@@ -418,16 +441,16 @@ function townPlace(kind,id){
   /* the building in the middle of what the card leaves of the world, with
      enough of the village round it to choose from */
   follow=false;
-  const z=Math.min(cam.scale,Math.max(.62,Math.min(1,VW/(9.4*TILE))));
+  const z=Math.min(cam.scale,Math.max(.5,Math.min(1,VW/((7.4+TP.hw*2)*TILE))));
   TP.zoom=z; TP.zoom0=townBack||cam.scale; townBack=0;
   const top=($("topbar")||el).getBoundingClientRect().bottom, bot=innerHeight-el.offsetHeight-24;
-  camAim={x:TP.px,y:TP.py-liftOf(m.x,m.y)-40-((top+bot)/2-VH/2)/z};
+  camAim={x:TP.px,y:TP.py-liftOf(m.x,m.y)-(S?(S.d-1)*TILE/2:40)-((top+bot)/2-VH/2)/z};
   if(typeof sfx==="function")sfx("open");
   return true;
 }
 function townSay(){
   if(!TP)return;
-  const why=townWhy(TP.x,TP.y,TP.C), p=$("tcP"), go=$("tcGo"), txt=twL(why?TOWN_WHY[why]:TOWN_TXT.drag);
+  const why=townWhy(TP.x,TP.y,TP.C,0,TP.S), p=$("tcP"), go=$("tcGo"), txt=twL(why?TOWN_WHY[why]:TOWN_TXT.drag);
   TP.why=why;
   if(p.textContent!==txt)p.textContent=txt;
   $("townCard").classList.toggle("no",!!why);
@@ -448,7 +471,7 @@ function townDone(){
   townPlaceEnd(true);
   if(typeof ccFeel==="function")ccFeel("commit");
   if(kind==="move"){
-    if(!townMove(id,x,y))return;
+    if(!(JOB_BY[id]?jobMove(id,x,y):townMove(id,x,y)))return;
     townDust(x,y); if(typeof sfx==="function")sfx("build");
   }else villageRaise(x,y);
 }
@@ -459,10 +482,10 @@ function townDust(x,y){
 function townHit(sx,sy){
   if(!TP)return false;
   const wx=(sx-VW/2)/cam.scale+cam.x, wy=(sy-VH/2)/cam.scale+cam.y+liftOf(TP.x,TP.y);
-  return Math.abs(wx-TP.px)<TILE*1.75&&wy<TP.py+TILE*.3&&wy>TP.py-TILE*3.1;
+  return Math.abs(wx-TP.px)<TILE*(TP.hw+.75)&&wy<TP.py+TILE*.3&&wy>TP.py-TILE*(TP.S?TP.d:3.1);
 }
 function townTo(px,py){
-  const x=clamp(Math.round(px/TILE-.5),2,W-3), y=clamp(Math.round(py/TILE-TOWN_FOOT),2,H-3);
+  const x=clamp(Math.round(px/TILE-.5),TP.hw+1,W-2-TP.hw), y=clamp(Math.round(py/TILE-TOWN_FOOT),TP.d,H-3);
   if(x===TP.x&&y===TP.y)return;
   TP.x=x;TP.y=y;TP.moved=true; townSay();
 }
@@ -535,14 +558,17 @@ function townAimDraw(t){
   ctx.save();ctx.translate(0,-L);
   /* the grid round it, so that a tile can be counted */
   ctx.strokeStyle="rgba(255,255,255,.28)";ctx.lineWidth=1.5;
-  for(let j=-3;j<=2;j++)for(let i=-3;i<=3;i++)if(inB(x+i,y+j))ctx.strokeRect((x+i)*TILE+1,(y+j)*TILE+1,TILE-2,TILE-2);
-  ctx.fillStyle=bad?"rgba(255,86,100,.5)":"rgba(70,240,120,.6)";rr(ctx,(x-1)*TILE,(y-1)*TILE,3*TILE,2*TILE,10);ctx.fill();
+  const w=TP.hw*2+1, h=TP.d, X=(x-TP.hw)*TILE, Y=(y-h+1)*TILE;
+  for(let j=-1-h;j<=2;j++)for(let i=-2-TP.hw;i<=2+TP.hw;i++)if(inB(x+i,y+j))ctx.strokeRect((x+i)*TILE+1,(y+j)*TILE+1,TILE-2,TILE-2);
+  ctx.fillStyle=bad?"rgba(255,86,100,.5)":"rgba(70,240,120,.6)";rr(ctx,X,Y,w*TILE,h*TILE,10);ctx.fill();
   ctx.strokeStyle=bad?"#ffe3e6":"#eafff0";ctx.lineWidth=3.5;ctx.setLineDash(bad?[4,7]:[10,7]);
-  rr(ctx,(x-1)*TILE+2,(y-1)*TILE+2,3*TILE-4,2*TILE-4,9);ctx.stroke();ctx.setLineDash([]);
-  ctx.fillStyle="rgba(20,40,10,.28)";ctx.beginPath();ctx.ellipse(TP.px,TP.py-TILE*.3,62,13,0,0,7);ctx.fill();
+  rr(ctx,X+2,Y+2,w*TILE-4,h*TILE-4,9);ctx.stroke();ctx.setLineDash([]);
+  if(!TP.S){ctx.fillStyle="rgba(20,40,10,.28)";ctx.beginPath();ctx.ellipse(TP.px,TP.py-TILE*.3,62,13,0,0,7);ctx.fill();}
   ctx.globalAlpha=bad?.78:.94;
-  townPic(TP.id,TP.px,TP.py-TILE*.42*TP.up);
+  if(TP.S)jobGhost(TP.S,TP.px,TP.py-TILE*.2*TP.up,t);
+  else townPic(TP.id,TP.px,TP.py-TILE*.42*TP.up);
   ctx.restore();
 }
 /* what is being placed is in the hand, not on the map */
-function townInHand(k){ return !!TP&&TP.m.k===k; }
+function townInHand(k){ return !!TP&&!TP.S&&TP.m.k===k; }
+const jobInHand=id=>!!TP&&!!TP.S&&TP.id===id;

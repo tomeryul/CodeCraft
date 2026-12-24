@@ -14,7 +14,7 @@
 
    So a release that does not bump CACHE reaches nobody who has been here
    before. test/web-start.js walks all of this. */
-const CACHE = "codecraft-v291";
+const CACHE = "codecraft-v292";
 const ASSETS = [
   "./",
   "./index.html",
@@ -34,6 +34,7 @@ const ASSETS = [
   "./css/hud.css",
   "./css/village.css",
   "./css/town.css",
+  "./css/jobs.css",
   "./css/designer.css",
   "./css/hints.css",
   "./css/share.css",
@@ -89,6 +90,9 @@ const ASSETS = [
   "./js/game/firststeps.js",
   "./js/game/town-art.js",
   "./js/game/town.js",
+  "./js/game/jobs-art.js",
+  "./js/game/jobs.js",
+  "./js/game/jobs-map.js",
   "./js/game/village.js",
   "./js/game/workshop.js",
   "./js/game/rooms.js",
@@ -96,6 +100,7 @@ const ASSETS = [
   "./js/game/today.js",
   "./js/game/night.js",
   "./js/game/fullbag.js",
+  "./js/game/jobs-ui.js",
   "./js/game/island.js",
   "./js/game/qr.js",
   "./js/game/share.js",

@@ -928,6 +928,68 @@ from 4 a.m.", never a countdown. The first is made the moment its wood is in,
 and a save with no `v.up` has nothing to wait for. A test about something else
 sets `window.ccBuildNow = 1`: raised at once, no workshop.
 
+## 🥕 The town works
+
+Since v292 (`js/game/jobs.js` rules, `jobs-map.js` ground, signs and people,
+`jobs-ui.js` card, strip and bar, `jobs-art.js` pictures, `css/jobs.css`,
+`test/jobs.js`), asked for by the owner ("what is a player meant to do in the
+open world?") and picked from mock-ups. Measured on v290: ONE program of eight
+blocks, only its nouns changed, did all six buildings, the harbour and the
+first boat. The world asked for more and never for something ELSE. So a
+building opens a **place of work**, and each takes another program because of
+what changes there by itself:
+
+- **the Field** (Builders' Camp): beds dry one by one, and watering a wet one
+  only puts off the moment it dries. "Water everything" grows next to nothing;
+  ❓ If "dry here" is the lesson. 🚶 Walk To "next bed" goes bed by bed, dry or
+  not: the looking is the program's.
+- **the Sorting Yard** (Sawmill): a plank off the belt goes in the crate of its
+  colour, If and Else.
+- **the Post** (Town Hall): 📖 Read the number on the letter, Walk To the house
+  with that number (a Walk To from a variable). `unlocks.read` opens those two
+  blocks before the rest of 🧠 Memory.
+
+More places (a chain of two robots, an oven, a packing floor) are to come, each
+its own release: a new one is a row in `JOBS`, its shape in `jobShape`, its four
+verbs (`jobCollect`, `jobWater`, `jobDrop`, `jobRead`), a gate in `jobGates`, its
+words in `JOB_TXT`, `TOWN_SAY` and `JOB_NIGHT`, and what it needs in `jobNeeds`.
+
+**A mistake costs nothing and says what it was.** The plank goes back to the
+belt; the robot says it (`jobSay`), and the card and the strip keep it for a
+while (`jobSlip`). Nothing is ever lost and nothing runs out: a place never
+ends, has no clock and asks nobody to hurry. Its sign says how many in the last
+minute, its card the best minute there was (a new best turns the sign gold, no
+toast), people move in as the work goes on (`jobFolk`; only the first is
+announced), and for coins and residents it grows.
+
+**The record is `player.jobs`, the map is worked out from it** (`jobsSync`, at
+the end of `villageSync`), as the buildings are. Every tile of a place holds
+`{type:"job",id,p}`; `p` keeps it out of the save, so an older version sees
+plain ground. The row before a place is its own as well (`p:"front"`): the sign
+stands there and no tree does. It is put near its building where a robot can
+walk to all of it, never behind a building, with room for its next size where
+there is any, and "Move it" on its card is the building's own placing mode
+(`townPlace("move",id)`).
+
+**What the town makes is never in a bag or a bank** (`GOODS`, read through
+`resOf(k)`, never `RES[k]`, wherever a site's needs are read). It goes straight
+onto the boat, whose load asks for vegetables and planks from the first voyage
+after both places opened (`sail`): a list half filled never changes. A night
+works there too, and changes neither the sign nor the best minute.
+
+**The strip over the program** (`#fsGoal.job`) shows the blocks that are still
+missing and nothing else, opens the picker at the right seam, and once they are
+in it turns into how it is going. `jobNeeds` reads the program however it was
+written. In the pickers what this robot's place takes stands first, and while its
+program is written the camera is on the place, not on the robot (`jobEye`): the
+beds and the crates are what the blocks are about.
+`test/jobs.js` starts from an empty program in both languages and taps only the
+strip, until the robot works. Whatever changes a block's place or a picker has
+to keep that walking.
+
+**The ten treasures** can be walked to (🎁 in the place picker, until the last is
+found). Nothing in the world could reach them before.
+
 ## 🌙 The night shift, the 🏝️ Island Path, and the village that opens the game
 
 v253 gave the player energy ⚡ and a ticket per new level; the owner said

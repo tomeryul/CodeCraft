@@ -243,11 +243,11 @@ function wedFillGrid(mode,b){
     opts=L.map(v=>({v,em:TGT_EM[v]||"❓",t:v,on:!b.src&&b.opt===v}));
     /* "wherever a variable says" is one more place, not a 📦 switch on
        every Walk To (the block keeps its 🗺️ way back while it is one) */
-    if(!lv&&typeof unlocks!=="undefined"&&unlocks.vars)
+    if(!lv&&varGo())
       opts.push({v:WED_VAR,em:"📦",t:"From a variable",on:!!b.src});
   }else if(mode==="cond"){
     const base=condBase(b.cond);
-    const L=lv&&typeof mgCondList==="function"?mgCondList():CONDS;
+    const L=lv&&typeof mgCondList==="function"?mgCondList():jobConds(CONDS);
     opts=L.map(v=>{const s=wedSplitEm(COND_LBL[v]);return {v,em:s.em,t:s.t,on:base===v};});
     if(lv?wedLvVars(b):(typeof unlocks!=="undefined"&&unlocks.vars))
       opts.push({v:"cmp",em:"📦",t:"Compare numbers",on:typeof b.cond==="object"});
@@ -255,6 +255,9 @@ function wedFillGrid(mode,b){
        the questions — the answer the If waits for */
     if(typeof b.cond!=="object")grid.appendChild(wedSeg(b));
   }
+  /* what the place this robot works at takes comes first (jobs-ui.js) */
+  const here=lv?null:jobHere();
+  if(here){ const mine=o=>jobPlaceOf(o.v)===here.id||(o.v===WED_VAR&&here.id==="post"); opts=opts.filter(mine).concat(opts.filter(o=>!mine(o))); }
   for(const o of opts){
     const t=document.createElement("button");
     t.type="button";t.className="wtile"+(o.on?" on":"");
@@ -302,7 +305,7 @@ function wedChooseVal(v){
   wedPickClose();
   if(!b)return;
   if(!fresh)pushUndo();
-  if(mode==="tgt"&&v===WED_VAR){ b.src=b.src||"what"; }
+  if(mode==="tgt"&&v===WED_VAR){ b.src=b.src||wedReadName(); }
   else if(mode==="tgt"){ b.opt=v; b.src=null; if(wedOn())wedAimUid=b.uid; }
   else if(mode==="cond"){
     if(v==="cmp"){ if(typeof b.cond!=="object")b.cond={var:"x",op:">",val:3}; }
@@ -354,6 +357,13 @@ function wedNameSet(b,p,i,v){
   else if(p==="vtxt")b.val.s=v;
 }
 /* every name the robot's program and its functions use, in order of use */
+/* what a "from a variable" starts with: the name the program's last 📖 Read gave */
+function wedReadName(){
+  let n="what";
+  const walk=l=>{ for(const b of l||[]){ if(b.t==="read")n=b.name; walk(b.body); walk(b.els); } };
+  walk(curList());
+  return n;
+}
 function wedNames(){
   const out=[], add=n=>{ if(typeof n==="string"&&/^\w{1,10}$/.test(n)&&out.indexOf(n)<0)out.push(n); };
   const r=typeof R==="function"?R():null; if(!r)return out;
@@ -634,7 +644,10 @@ function wedWatchSync(live){
 const WED_NEAR={tree:["the nearest tree","העץ הקרוב"],rock:["the nearest rock","הסלע הקרוב"],
   iron:["the nearest iron","הברזל הקרוב"],crystal:["the nearest crystal","הקריסטל הקרוב"],
   water:["the nearest water","המים הקרובים"],market:["the market","השוק"],home:["home","הבית"],
-  chest:["the nearest chest","התיבה הקרובה"],site:["the build site","אתר הבנייה"]};
+  chest:["the nearest chest","התיבה הקרובה"],site:["the build site","אתר הבנייה"],
+  gift:["the nearest treasure","האוצר הקרוב"],"next bed":["the next bed","הערוגה הבאה"],belt:["the belt","המסוע"],
+  mailbox:["the mailbox","תיבת הדואר"],"red crate":["the red crate","הארגז האדום"],"blue crate":["the blue crate","הארגז הכחול"],
+  "yellow crate":["the yellow crate","הארגז הצהוב"],"green crate":["the green crate","הארגז הירוק"],"purple crate":["the purple crate","הארגז הסגול"]};
 let wedAimCache={k:"",at:0,p:null};
 function wedAimBlock(){
   if(!wedOn())return null;
@@ -658,7 +671,9 @@ function wedAimDraw(t){
   const r=R(), k=r.x+","+r.y+","+b.opt;
   if(k!==wedAimCache.k||t-wedAimCache.at>250){
     let p=null;
-    try{ const L=b.t==='goNear'?walkNearest(r,b.opt):findNearestList(r,b.opt,1)[0]; p=L?{x:L.x,y:L.y}:null; }catch(_){}
+    const bed=r.bed;                       // a look at the next bed is not a step to it
+    try{ const L=b.t==='goNear'?aimWalk(r,b.opt):findNearestList(r,b.opt,1)[0]; p=L?{x:L.x,y:L.y}:null; }catch(_){}
+    r.bed=bed;
     wedAimCache={k,at:t,p};
   }
   const p=wedAimCache.p; if(!p)return;

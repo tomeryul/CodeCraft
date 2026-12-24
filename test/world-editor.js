@@ -38,6 +38,7 @@ async function boot(b, lang) {
        the strip that guides a new one is test/first-world.js */
     Object.assign(totals, { collected: 200, earned: 600, laps: 1, bags: 1 }); player.orders = 1;
     JOURNEY.forEach(s => journeyState().claimed[s.id] = 1); player.village = { open: 1, n: 6, got: {} };
+    player.jobs = { hi: 1, field: { hi: 1 }, yard: { hi: 1 }, post: { hi: 1 } };   // …and the town's places of work (test/jobs.js)
     islesState().o = 1; villageSync();                      // the harbour's card has been seen (test/isles.js)
     while (robots.length < 4) robots.push(makeRobot(homePos.x + robots.length, homePos.y + 1));
     robots.forEach((r, i) => { r.kind = ['robo', 'timber', 'rocky', 'sabli'][i]; r.program = []; r.routines = {}; });
@@ -143,7 +144,7 @@ async function boot(b, lang) {
     return out;
   });
   ck('a new 🚶 Walk To asks where at once, as pictures of every place', T.mode === 'tgt' &&
-    T.tiles === 'tree,rock,iron,crystal,water,market,home,chest,@var' && T.pressed === 'tree', T);
+    T.tiles === 'tree,rock,iron,crystal,water,market,home,chest,gift,next bed,belt,red crate,blue crate,yellow crate,mailbox,@var' && T.pressed === 'tree', T);
   ck('one tap on 🏪 and it is Walk To market', T.prog === '[["goNear","market"]]' && T.closed, T);
   ck('a tap on a Walk To\'s place opens the pictures instead of stepping to the next', T.chipMode === 'tgt' && T.still === 'market', T);
   ck('the build site is only offered once there is one', T.site === false && T.then === true, T);
@@ -171,7 +172,7 @@ async function boot(b, lang) {
     out.obj = typeof R().program[0].cond;
     return out;
   });
-  ck('a new If opens its questions: the nine sensors and "compare numbers"', Q.mode === 'cond' && Q.tiles === 10 && Q.cmp, Q);
+  ck('a new If opens its questions: the nine sensors, the town\'s four and "compare numbers"', Q.mode === 'cond' && Q.tiles === 14 && Q.cmp, Q);
   ck('one tap sets the question', Q.cond === 'bagFull', Q);
   ck('"is not" is kept when the question changes', Q.neg === '!tired', Q);
   ck('"compare numbers" turns it into a comparison', Q.obj === 'object', Q);

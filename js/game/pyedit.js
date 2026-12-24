@@ -422,7 +422,7 @@ function snipTypes(){
     return [].concat.apply([],order.map(c=>by[c]));
   }
   const out=[];
-  for(const c of CATS)if(!c.lock||unlocks[c.lock])for(const t of c.types)out.push(t);
+  for(const c of CATS)for(const t of catTypes(c))out.push(t);
   return out;
 }
 function snips(){

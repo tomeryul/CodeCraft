@@ -128,6 +128,7 @@ async function boot(b, locale) {
     totals.laps = 1; totals.bags = 1;            // a loop that ran, a whole bag sold (journey.js)
     while (robots.length < 2) robots.push(makeRobot(homePos.x + 1, homePos.y + 1));
     player.orders = 1;
+    player.jobs = { hi: 1, field: { hi: 1 } };   // the Field the Camp opens comes before it on the bar, until it is seen (test/jobs.js)
     journeyCheck(); updateHud(); await w(100);
     out.villageOpen = villageIsOpen();
     out.step0 = journeyNext() && journeyNext().id;

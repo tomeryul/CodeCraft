@@ -280,7 +280,7 @@ function applySave(d){
   /* never undefined: everything that asks "has anything been sold yet"
      (the journey, the 📈, the blocks) reads it every second */
   totals=saveCounts({collected:0,earned:0},d.totals);
-  unlocks=Object.assign({loops:false,logic:false,smart:false,vars:false,team:false},isTable(d.unlocks)?d.unlocks:{});
+  unlocks=Object.assign({loops:false,logic:false,smart:false,read:false,vars:false,team:false},isTable(d.unlocks)?d.unlocks:{});
   savePart("settings",()=>{
     muted=!!d.muted;
     musicOff=!!d.musicOff;
@@ -304,6 +304,7 @@ function applySave(d){
   player=savePlayer(d.player);
   savePart("stars",()=>{if(typeof starsClean==="function")player.stars=starsClean(player.stars);},()=>{player.stars={};});   // ⭐ stars.js
   savePart("daily",()=>{if(typeof dayClean==="function")player.daily=dayClean(player.daily);},()=>{player.daily={};});       // 🧩 daily.js
+  savePart("jobs",()=>{player.jobs=jobsClean(player.jobs);},()=>{player.jobs=null;});       // 🥕 the town's places of work (jobs.js)
   savePart("isles",()=>{if(typeof islesClean==="function")player.isles=islesClean(player.isles);},()=>{player.isles=null;});  // ⛵ isles.js
   /* pieces the player painted. A save can come from a file somebody else
      wrote, and these are both drawn and named on screen, so they are
