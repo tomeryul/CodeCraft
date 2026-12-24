@@ -40,7 +40,7 @@ const BUILD_LBL={sapling:"🌱 sapling (1🪵)",bridge:"🌉 bridge (2🪨)",che
 /* 🏗️ site is the Robot Village's build site (village.js): a robot walks
    there and ⤵️ Drops what the next building needs. */
 /* 🎁 gift is a treasure hidden far from home: ✋ Collect always opened one, and
-   until v292 no block could reach it. The rest are the town's places of work
+   until v294 no block could reach it. The rest are the town's places of work
    (jobs.js); which of all of these a player may pick is villageTargets(). */
 const TARGETS=["tree","rock","iron","crystal","water","market","home","chest","site","gift",
   "next bed","belt","red crate","blue crate","yellow crate","green crate","purple crate","mailbox"];

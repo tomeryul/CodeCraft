@@ -419,9 +419,12 @@ function fsSame(from,to){
   if(typeof updateUndoBtns==="function")updateUndoBtns();
   saveSoon();
 }
-/* the robot whose program is worth copying: one at work, the newest first */
+/* the robot whose program is worth copying: one at work, the newest first.
+   Sent to a place of the town (jobs-ui.js), only one that works there: the
+   field's program is no use at the sorting yard. */
 function fsModel(nr){
-  const l=robots.filter(r=>r!==nr&&r.program&&r.program.length);
+  const at=nr?jobOfRobot(nr):null;
+  const l=robots.filter(r=>r!==nr&&r.program&&r.program.length&&(!at||jobOfProg(r)===at));
   return l.filter(r=>r.running).pop()||l.pop()||null;
 }
 function fsWelcome(nr){

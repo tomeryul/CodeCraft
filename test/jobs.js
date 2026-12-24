@@ -189,6 +189,9 @@ async function strip(b, he) {
   ck(T + 'the bar names the place that opened', /^job-/.test(bar.step) && (he ? /נפתח/ : /is open/).test(bar.t) && !(he && /[A-Za-z]{3,}/.test(bar.t)), bar);
   const line = await pg.evaluate(() => { const e = document.querySelector('#journey .j-h,#journey small'); if (!e) return null; const r = document.createRange(); r.selectNodeContents(e); return new Set([...r.getClientRects()].map(q => Math.round(q.top / 6))).size; });
   ck(T + '…in one line', line === 1, line);
+  const same = await pg.evaluate(() => { const r = R(), n = { name: 'Two', kind: 'tipi', program: PROG.field() }; robots.push(n); r.program = [];
+    const at = id => { jobGoal.set(r, id); const m = fsModel(r); return m && m.name; }; const out = [at('field'), at('yard')]; jobGoal.delete(r); out.push(fsModel(r) && fsModel(r).name); robots.splice(robots.indexOf(n), 1); return out; });
+  ck(T + '"the same as" offers a program of this place, never another place\'s', same.join() === 'Two,,Two', same);
   for (const id of ['field', 'yard', 'post']) {
     await pg.evaluate(i => { CALM(); navHome(); R().program = []; if (R().running) stopRobot(R()); villageCardOpen('job:' + i); }, id); await wait(650);
     const c = await pg.evaluate(() => { const e = document.querySelector('#vilCard'); return { t: e.innerText.replace(/\s+/g, ' ').trim(), open: e.classList.contains('open'), over: [...e.querySelectorAll('button,b,small')].filter(q => q.scrollWidth > q.clientWidth + 1 && getComputedStyle(q).display !== 'inline').map(q => q.textContent) }; });
