@@ -2337,6 +2337,7 @@ function mgEnter(proj0){
   // when they have nothing of their own saved for this level yet.
   if(proj.preset&&!mgRobot.program.length&&!ROUTINE_IDS.some(id=>mgRobot.routines[id].length))
     applyProg(mgRobot,proj.preset);
+  giftsPut(mgRobot,proj);      // …or functions that are the level's to the end: ready-made ones (gifts.js)
   const rs={x:proj.start.x,y:proj.start.y,dir:proj.start.dir};mgSeed(rs,proj);
   mgState={proj,robot:rs,
     steps:0,running:false,frames:null,timer:null};
@@ -2515,6 +2516,7 @@ function mgStartCase(fast){
   st.frames=[{blocks:mgRobot.program,i:0,reps:1}];
   st.steps=0;st.wait=0;st.walk=null;
   st.broke=null;st.saw={air:0,hit:0,went:0,goal:0};   // academy.js acadMiss reads it
+  st.gift=null;clearInterval(st.giftT);st.giftT=null;
   mgRobot.vars={};mgRobot.say=null;mgRobot.curUid=null;
   st.running=true;mgRobot.running=true;
   clearInterval(st.timer);st.timer=null;
@@ -2537,6 +2539,7 @@ function mgStartCase(fast){
 function mgStep(){
   if(!mgState)return;
   const st=mgState;
+  giftFlush(st);                         // still going through a ready-made one: that step is over
   if(!st.running){                       // first tap: set the run up, then advance once
     const prog=mgRobot.program;
     if(!progSize(mgRobot)){
@@ -2553,7 +2556,7 @@ function mgStep(){
     mgStartCase(false);
   }else{clearInterval(st.timer);st.timer=null;st.stepping=true;} // pause a live run
   mgTick();
-  if(mgState){mgVarsUI();updateChips();updateFab();}
+  if(mgState){giftStep(st);mgVarsUI();updateChips();updateFab();}
 }
 function mgSpeedCycle(){
   const steps=[1,2,4];
@@ -2564,7 +2567,7 @@ function mgSpeedCycle(){
 }
 // the robot's variables, live, right under the board
 function mgVarsUI(){
-  const el=$("mgVars");if(!el||(mgState&&mgState.sim))return;
+  const el=$("mgVars");if(!el||(mgState&&(mgState.sim||mgState.gift)))return;
   const v=(mgRobot&&mgRobot.vars)||{},ks=Object.keys(v);
   const rb=mgState&&mgState.robot; // `held` lives on the BOARD state, not on mgRobot
   /* a carried block is worth a chip too, before the program has set a variable.
@@ -2652,6 +2655,7 @@ function mgStop(){
   if(!mgState)return;
   if(mgState.sim){mgState.running=false;return;}   // a hint's quiet run (hints.js)
   clearInterval(mgState.timer);mgState.timer=null;
+  clearInterval(mgState.giftT);mgState.giftT=null;mgState.gift=null;
   mgState.running=false;
   if(mgRobot){mgRobot.running=false;mgRobot.curUid=null;}
   if(window.tmStop)tmStop();
@@ -2665,6 +2669,7 @@ function mgRunTick(){
   const st=mgState;
   if(st&&st.running&&st.hold>0){st.hold--;return;}
   mgTick();
+  if(st&&st.gift)giftHurry(st);         // a long ready-made function picks up speed (gifts.js)
 }
 /* One action has run. On the board it is a step on the time machine's
    track; in a hint's quiet run (hints.js, `st.sim`) it is a line in that
@@ -2679,6 +2684,10 @@ function mgTick(){
   // the time machine may be showing an earlier step: the run carries on from
   // where it really is, never from the step being looked at
   if(window.tmLive&&!st.sim)tmLive();
+  /* inside a ready-made function: one step of the player's, however many it
+     takes. One that is lost (sent to a place there is none of) ends the run */
+  if(st.gift){ if(++st.gift.n>GIFT_CAP){giftOut(st);mgFinish();return;} }
+  else
   // Runaway guard. It has to scale with the level's own block budget: a
   // straight-line program executes every block at least once, so a 999-block level
   // could never finish under a flat 500. ×20 leaves generous room for loops, and
@@ -2714,10 +2723,12 @@ function mgTick(){
       // falling off the end of a function returns 0 and restores the caller's scope
       if(fr.fn)fnExit(mgRobot,fr,[]);
       const p=st.frames[st.frames.length-1];
+      if(p&&fr.gift)return mgGiftDone(st,p);
       if(p){p.i++;continue;}
       mgFinish();return;
     }
     const b=fr.blocks[fr.i];
+    if(st.gift&&giftThink(b)){fr.i++;continue;}
     if(b.t==="repeat"){
       const times=b.src?Math.floor(Number(mgRobot.vars[b.src])||0):Math.max(1,b.n|0);
       if(!b.body.length||times<1){fr.i++;continue;}
@@ -2730,19 +2741,22 @@ function mgTick(){
         if(st.sim){st.running=false;st.end="deep";return;}
         mgStop();toast("🔁 Function "+b.fn+" called itself too many times — it never stops!");return;
       }
+      const gift=!!f.gift&&!st.gift;
+      if(gift)giftIn(st,b);
       const saved=fnEnter(mgRobot,f,b);
-      mgRobot.curUid=b.uid;
-      st.frames.push({blocks:f.body,i:0,reps:1,fn:1,outs:callOuts(b),saved});continue;
+      giftLit(st,b);
+      st.frames.push({blocks:f.body,i:0,reps:1,fn:1,outs:callOuts(b),saved,gift});continue;
     }
     if(b.t==="ret"){
       // hand a value back: unwind to and including the nearest function frame
       const vals=retVals(b).map(v=>resolveVal(mgRobot,v));
-      let done=false;
+      let done=false, gift=false;
       while(st.frames.length){
         const f2=st.frames.pop();
-        if(f2.fn){fnExit(mgRobot,f2,vals);done=true;break;}
+        if(f2.fn){fnExit(mgRobot,f2,vals);done=true;gift=f2.gift;break;}
       }
       const pr=st.frames[st.frames.length-1];
+      if(pr&&gift)return mgGiftDone(st,pr);
       if(pr&&done){pr.i++;continue;}
       mgFinish();return;
     }
@@ -2750,14 +2764,14 @@ function mgTick(){
       // re-tests its condition every pass: an endless frame tagged with the cond,
       // popped by the frame-exhausted branch above the moment it goes false
       if(!b.body.length||!mgCond(st,b.cond)){fr.i++;continue;}
-      mgRobot.curUid=b.uid;
+      giftLit(st,b);
       st.frames.push({blocks:b.body,i:0,reps:Infinity,wc:b.cond});continue;
     }
     if(b.t==="forever"){
       // same shape as the world interpreter: an endless frame. The program never
       // drains its stack, so the goal is checked after every action instead.
       if(!b.body.length){fr.i++;continue;}
-      mgRobot.curUid=b.uid;
+      giftLit(st,b);
       st.frames.push({blocks:b.body,i:0,reps:Infinity});continue;
     }
     if(b.t==="countLoop"){
@@ -2767,11 +2781,11 @@ function mgTick(){
     }
     if(b.t==="if"){
       const br=mgCond(st,b.cond)?b.body:(b.els||[]);
-      if(br.length){mgRobot.curUid=b.uid;st.frames.push({blocks:br,i:0,reps:1});}
+      if(br.length){giftLit(st,b);st.frames.push({blocks:br,i:0,reps:1});}
       else fr.i++;
       continue;
     }
-    mgRobot.curUid=b.uid;
+    giftLit(st,b);
     const rb=st.robot;
     // what the board was, so the look can tell a step from a bump
     let snd=null;                          // what this action sounds like (mgSound)
@@ -2821,16 +2835,22 @@ function mgTick(){
     fr.i++;
     // one action, one step on the time machine's track — taken before the
     // goal is judged, so the step that wins a level is on it too
-    mgRec(st,b,was);
+    if(!st.gift)mgRec(st,b,was);
     mgLookAct(st,b.t,was);mgSound(st,b,snd);
     mgDraw();mgVarsUI();
     // A ♾️ Forever program never runs out of blocks, so the goal can't be checked
     // when the stack empties — check it after every action instead. This is also
     // what makes "loop until it's done" puzzles work.
     // via mgFinish, not mgSuccess — the run may still have other inputs to try
-    if(st.frames.some(f=>f.reps===Infinity)&&mgGoalMet(st)){mgFinish();return;}
+    if(!st.gift&&st.frames.some(f=>f.reps===Infinity)&&mgGoalMet(st)){mgFinish();return;}
     return;
   }
+}
+/* a ready-made function has handed back: a tick of its own, on the way to the
+   next block of the main (gifts.js) */
+function mgGiftDone(st,fr){
+  fr.i++; giftOut(st);
+  if(st.frames.some(f=>f.reps===Infinity)&&mgGoalMet(st))mgFinish();
 }
 /* what this run did, counted: how often a 🪓 or ✋ found something or only air,
    how many cells it walked, whether it was ever on the 🚩. The rules never read
@@ -2865,7 +2885,7 @@ function mgCondList(){
   if(has("gate"))L.push("gateAhead");
   if(has("plate"))L.push("onPlate");
   if((p.trees||[]).length)L.push("treeAhead");
-  return L;
+  return (p.sees||[]).concat(L);      // a question the level is about comes first
 }
 // 📖 Read — the only path from the board INTO a variable. This is what makes the
 // grid a data structure a program can inspect (and so what makes sorting,
@@ -2898,6 +2918,8 @@ function mgCond(st,c){
     case "onPlate":   {const t=T&&T.at(rb,kh);return !!(t&&t.t==="plate");}
     case "treeAhead": return !!(rb.trees&&rb.trees.has(ka));
     case "brickHere": return rb.bricks.has(kh);
+    /* two numbers side by side, the first the bigger. Off the end of the row there is no next one */
+    case "bigger":    return rb.brickNo[kh]!=null&&rb.brickNo[ka]!=null&&rb.brickNo[kh]>rb.brickNo[ka];
     case "onTarget":  return (st.proj.cells||[]).some(c2=>c2[0]===rb.x&&c2[1]===rb.y);
     case "holding":   return rb.held!=null;
     case "bagEmpty":  return rb.held==null;  // "empty hands" is the challenge-grid reading
@@ -3177,7 +3199,7 @@ function mgLook(){
 function mgLookAct(st,t,was){
   if(st.sim)return;
   const L=mgLook();if(!L)return;
-  const rb=L.rb, T=mgClock(), ms=st.tickMs||340, quick=st.stepping||st.fast;
+  const rb=L.rb, T=mgClock(), ms=st.tickMs||340, quick=st.stepping||st.fast||!!st.gift;
   const z=rb.z||0, d=Math.abs(rb.x-was.x)+Math.abs(rb.y-was.y);
   if(d>0){
     // a step, a climb, a jump two cells along the facing: walked. A portal is not.
@@ -3229,6 +3251,7 @@ function mgSound(st,b,snd){
   if(st.sim)return;
   const A=mgLk&&mgLk.anim, c=A&&window.CC_RIG&&CC_RIG.anim[A.clip], ev=c&&c.ev&&c.ev.find(e=>CONTACT[e[1]]);
   const at=ev?A.dur*ev[0]*.0005:0, rb=st.robot;
+  if(st.gift&&b!==st.gift.b){ if(snd&&snd!=="miss")sfx(snd,{gain:.4}); return; }   // busy hands, and no tune of its own (gifts.js)
   if(snd)sfx(snd,{at,n:snd==="get"&&rb.items?8-rb.items.size:null});
   if(snd==="chop")sfx("fell",{at:at+.05,gain:.7});
   if(b.t==="say")sfx("talk",{at:.05});

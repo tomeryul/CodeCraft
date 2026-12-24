@@ -384,7 +384,8 @@ function title(cv,w,h,foot){
 }
 /* ---------------- a region of the Island Path ----------------
    Each chapter has land of its own: a meadow with old walls, a canyon, a
-   pine wood, a works yard, a town, a blossom grove, a crystal height. The
+   pine wood, a works yard, a town, a blossom grove, a builders' yard, a
+   crystal height. The
    canvas lies under the road (island.js) and reaches BLEED past the map on
    every side, for the beach and the surf. `pts` is the road, in px, and
    nothing is put where it would touch the road or a stop. */
@@ -396,6 +397,7 @@ const LAND={
   machine:{g:["#8fb7b4","#84acaa"],edge:"#547c80",put:[["vcharger",36],["iron",30],["vfactory",48],["iron",24],["pine",34],["numblocks",28]]},
   errands:{g:["#a5d95c","#9acf51"],edge:"#5f9c34",put:[["home",42],["treeB",38],["flower",20],["market",40],["treeA",38],["log",24]]},
   bugs   :{g:["#a9d27a","#9dc86e"],edge:"#659a48",put:[["treeP",42],["flower",22],["treeP",36],["bunny",22],["treeP",46],["flower",18]]},
+  toolbox:{g:["#ecc196","#e3b588"],edge:"#ab7348",put:[["vsawmill",42],["log",24],["brick",24],["vsite",38],["treeA",36],["brick",28]]},
   algo   :{g:["#b9b4ec","#aca6e2"],edge:"#7a72bd",put:[["crystal",34],["peak",56],["pine",38],["crystal",26],["peak",44],["crystal",30]]},
   /* the islands the boat finds (isles.js): the ground, and what grows there.
      A name with a : is a tile of the boards, drawn by puzzle-tiles.js */

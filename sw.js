@@ -14,7 +14,7 @@
 
    So a release that does not bump CACHE reaches nobody who has been here
    before. test/web-start.js walks all of this. */
-const CACHE = "codecraft-v291";
+const CACHE = "codecraft-v292";
 const ASSETS = [
   "./",
   "./index.html",
@@ -74,6 +74,7 @@ const ASSETS = [
   "./js/game/pytrack.js",
   "./js/game/hints.js",
   "./js/game/chapters.js",
+  "./js/game/gifts.js",
   "./js/game/stars.js",
   "./js/game/constants.js",
   "./js/game/dragdrop.js",

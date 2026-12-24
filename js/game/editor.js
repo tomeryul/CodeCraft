@@ -81,14 +81,14 @@ function curList(){
 // the budget instead of punished by it.
 function progSize(r){
   let n=countBlocks(r.program);
-  for(const id of ROUTINE_IDS)n+=countBlocks(routineOf(r,id).body);
+  for(const id of ROUTINE_IDS)if(!isGift(r,id))n+=countBlocks(routineOf(r,id).body);   // a ready-made one is nobody's work (gifts.js)
   return n;
 }
 // stored form: a plain array while no routines are used (so every existing save
 // and every stored solution keeps loading), an object once they are.
 function packProg(r){
   const R2=robotRoutines(r);
-  const used=ROUTINE_IDS.some(id=>routineOf(r,id).body.length);
+  const used=ROUTINE_IDS.some(id=>!isGift(r,id)&&routineOf(r,id).body.length);   // the level brings its own again (gifts.js)
   return used?{main:r.program,routines:JSON.parse(JSON.stringify(R2))}:r.program;
 }
 function unpackProg(stored){
@@ -99,8 +99,10 @@ function unpackProg(stored){
 function applyProg(r,stored){
   const u=unpackProg(stored);
   r.program=u.program; reUid(r.program);
+  const had=r.routines||{};
   r.routines={};
   for(const id of ROUTINE_IDS){
+    if(had[id]&&had[id].gift){r.routines[id]=had[id];continue;}     // the level's, whatever program goes in (gifts.js)
     r.routines[id]=(u.routines&&u.routines[id])||{params:[],body:[]};
     reUid(routineOf(r,id).body);          // routineOf upgrades an old bare array
   }
@@ -182,9 +184,11 @@ function programChanged(){
   renderProgram();renderPy();saveSoon();updateUndoBtns();
 }
 let lastAdded=null, lastTapDel={uid:0,t:0};
-function addBlock(t){
+/* `fn`: which function a 🔧 Call calls, when the palette has a block for each (gifts.js) */
+function addBlock(t,fn){
+  giftPeekOff();                      // a ready-made function is read, never written in
   pushUndo();
-  const b=newBlock(t), r=R();
+  const b=fn?giftCall(fn):newBlock(t), r=R();
   lastAdded=b.uid;
   /* in the world a ＋ between two blocks says exactly where (world-editor.js);
      without one — a level, or a test calling this directly — it goes where
@@ -277,7 +281,12 @@ function renderRoutineTabs(){
     return '<button class="rtab'+(edTarget===id?" on":"")+'" data-rt="'+id+'">'+
       label+' <span class="rn">'+countBlocks(list)+'</span>'+(running?' ●':'')+'</button>';
   };
-  el.innerHTML=tab("main","🧩 Main",r.program)+
+  /* a level with ready-made functions: the main, and a look into each of them
+     (gifts.js). Nothing to count there, no inputs to choose, nothing to save */
+  const ready=giftIds(r);
+  if(ready.length)el.innerHTML=tab("main","🧩 Main",r.program)+ready.map(id=>'<button class="rtab gf'+(edTarget===id?" on":"")+
+    '" data-rt="'+id+'">'+giftName(giftOf(routineOf(r,id)))+'</button>').join("");
+  else el.innerHTML=tab("main","🧩 Main",r.program)+
     ROUTINE_IDS.map(id=>tab(id,"🔧 "+fnLabel(r,id),routineOf(r,id).body)).join("")+
     (edTarget!=="main"?'<button class="rtab rp" data-params="1" title="Edit this function\'s parameters">🏷️ inputs</button>':"")+
     '<button class="rtab rlib" data-lib="1" title="My saved functions">📚</button>';
@@ -346,7 +355,8 @@ function renderProgram(){
   const r=R(), root=$("programEl");
   renderRoutineTabs();
   root.innerHTML="";
-  if(!curList().length){
+  if(edTarget!=="main"&&isGift(r,edTarget))giftRead(routineOf(r,edTarget),root);
+  else if(!curList().length){
     root.innerHTML=edTarget==="main"?emptyMain(r)
       : '<div class="empty">🔧 Routine <b>'+edTarget+'</b> is empty.<br>Put the steps you repeat in here, then 🔧 Call it from your main program.</div>';
     if(typeof wedGap==="function"&&wedOn())root.appendChild(wedGap(null,null,0,true));
@@ -373,7 +383,9 @@ function renderList(list,parent,owner,which,rng){
     row.className="blk c-"+d.cat+(b===selBlock?" sel":"")+(b.uid===lastAdded?" new":"");
     if(b.uid===lastAdded)setTimeout(()=>{lastAdded=null;},50);
     row.dataset.uid=b.uid;
-    let inner='<span class="ic">'+d.ic+'</span><span class="lbl">'+d.lbl+'</span>';
+    /* a ready-made function's block is that function by name, never "Call A" (gifts.js) */
+    const G=b.t==="call"?giftOf(routineOf(R(),b.fn||"A")):null;
+    let inner='<span class="ic">'+(G?G.em:d.ic)+'</span><span class="lbl'+(G?" gf-n":"")+'">'+(G?G.lbl:d.lbl)+'</span>';
     const valCtl=v=>{
       let s='<button class="pbtn" data-p="vkind">'+(v.k==="num"?"🔢":v.k==="str"?"🔤":"📦")+'</button>';
       if(v.k==="num")s+='<button class="pbtn" data-p="vdec">−</button><span class="num">'+v.n+'</span><button class="pbtn" data-p="vinc">＋</button>';
@@ -430,7 +442,7 @@ function renderList(list,parent,owner,which,rng){
     }
     if(b.t==="call"){
       const f=routineOf(R(),b.fn||"A");
-      inner+='<button class="pbtn" data-p="fn">🔧 '+(b.fn||"A")+'</button>';
+      if(!G)inner+='<button class="pbtn" data-p="fn">🔧 '+(b.fn||"A")+'</button>';
       (f.params||[]).forEach((pn,i)=>{
         const av=(b.args&&b.args[i])||{k:"num",n:0};
         inner+='<span class="pnm">'+esc(pn)+'=</span>'+
@@ -440,7 +452,8 @@ function renderList(list,parent,owner,which,rng){
             : '<button class="pbtn" data-p="adec" data-i="'+i+'">−</button><span class="num">'+(av.n|0)+'</span><button class="pbtn" data-p="ainc" data-i="'+i+'">＋</button>');
       });
       const outs=callOuts(b);
-      inner+='<button class="pbtn" data-p="out">'+(outs.length?"→ 📦 "+outs.map(esc).join(", "):"→ —")+'</button>';
+      if(G)(G.outs||[]).forEach((o,i)=>{ inner+='<span class="pnm">→</span><button class="pbtn" data-p="gout" data-i="'+i+'">📦 '+esc(outs[i]||o)+'</button>'; });
+      else inner+='<button class="pbtn" data-p="out">'+(outs.length?"→ 📦 "+outs.map(esc).join(", "):"→ —")+'</button>';
     }
     if(b.t==="ret"){
       // one chip group per value handed back, plus ＋ / ✂ to change how many
@@ -556,7 +569,8 @@ function renderList(list,parent,owner,which,rng){
           b.args=b.args||[];
           if(!b.args[i])b.args[i]={k:"num",n:0};
           const av=b.args[i];
-          if(p==="akind")b.args[i]=av.k==="var"?{k:"num",n:0}:{k:"var",name:"x"};
+          // a ready-made one is handed a variable the program has, not an "x" it has never seen
+          if(p==="akind")b.args[i]=av.k==="var"?{k:"num",n:G?1:0}:{k:"var",name:(G&&wedNames()[0])||"x"};
           else if(p==="aname")av.name=promptName(av.name);
           else if(p==="adec")av.n=(av.n|0)-1;
           else if(p==="ainc")av.n=(av.n|0)+1;

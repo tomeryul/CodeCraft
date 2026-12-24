@@ -320,11 +320,11 @@ function renderPalette(){
     for(const c of order){
       const div=document.createElement("div");div.className="pcat";
       let html='<h4>'+(catName[c]||c)+'</h4><div class="row">';
-      for(const t of groups[c]){const d=DEFS[t];html+='<button class="pblk c-'+d.cat+'" data-t="'+t+'">'+d.ic+' '+d.lbl+'</button>';}
+      for(const t of groups[c]){const d=DEFS[t];html+=t==="call"&&giftOn()?giftPalette(R()):'<button class="pblk c-'+d.cat+'" data-t="'+t+'">'+d.ic+' '+d.lbl+'</button>';}
       div.innerHTML=html+'</div>';pal.appendChild(div);
     }
     pal.querySelectorAll(".pblk").forEach(btn=>btn.addEventListener("click",()=>{
-      addBlock(btn.dataset.t);
+      addBlock(btn.dataset.t,btn.dataset.fn);
       if(typeof wedAsk==="function")wedAsk(btn.dataset.t);
     }));
     return;

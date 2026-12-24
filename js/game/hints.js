@@ -58,10 +58,12 @@ const hasBody=b=>!!b&&Array.isArray(b.body);
 
 /* ---------------- programs as lists ---------------- */
 /* the player's own blocks, the very objects on screen — a trace of their
-   run names blocks by uid, and "show me" has to find the real one */
+   run names blocks by uid, and "show me" has to find the real one. A
+   ready-made function (gifts.js) is not theirs to change: left empty here,
+   and brought again for the quiet run */
 function fromRobot(r){
   const L={main:r.program,P:{}};
-  for(const id of ROUTINE_IDS){const f=routineOf(r,id);L[id]=f.body;L.P[id]=f.params||[];}
+  for(const id of ROUTINE_IDS){const f=routineOf(r,id);L[id]=isGift(r,id)?[]:f.body;L.P[id]=f.params||[];}
   return L;
 }
 /* a level's stored solution, copied, with uids of its own */
@@ -192,6 +194,7 @@ function run(L,ci){
   const rb=makeRobot(0,0,"hint");
   rb.program=L.main;rb.routines={};
   for(const id of ROUTINE_IDS)rb.routines[id]={params:(L.P&&L.P[id])||[],body:L[id]||[]};
+  giftsPut(rb,proj);
   const st={proj,robot:null,steps:0,running:false,frames:null,timer:null,sim:true,trace:[],end:null,
     cases:mgCases(proj),ci,results:[],costs:[],failAt:-1,caseExpect:proj.expect,
     caseBase:real.caseBase?JSON.parse(JSON.stringify(real.caseBase)):null,

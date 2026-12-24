@@ -78,7 +78,7 @@ async function open(he) {
       solStars: starsFor(s, n), maxStars: starsFor(s, s.maxBlocks), over: starsFor(s, s.maxBlocks + 1),
       ordered: t[0] >= t[1] && t[1] >= t[2] && t[2] >= 1 };
   })));
-  ck('34 chapter levels, every one with a `sol`', T.length === 34, T.length);
+  ck('43 chapter levels, every one with a `sol`', T.length === 43, T.length);
   ck('the three limits never cross: ★ ≥ ★★ ≥ ★★★ blocks', T.every(l => l.ordered), T.filter(l => !l.ordered));
   ck('the game\'s own solution fits its budget, and is worth all three',
     T.every(l => l.sol <= l.max && l.solStars === 3), T.filter(l => !(l.sol <= l.max && l.solStars === 3)));
@@ -87,7 +87,7 @@ async function open(he) {
   ck('★★ sits halfway between the solution and the budget',
     T.every(l => l.t[1] === Math.floor((l.sol + l.max) / 2)), T.map(l => l.id + ':' + l.t.join('/')));
   ck('over the budget (⏭ Step never checks it) is still a solve: one star', T.every(l => l.over === 1), T.map(l => l.over));
-  ck('the stars on offer add up to 102', await pg.evaluate(() => starsTotal()[1]) === 102);
+  ck('the stars on offer add up to 129', await pg.evaluate(() => starsTotal()[1]) === 129);
 
   console.log('▶ a real run of every level\'s own solution earns three, paid once');
   const R = await pg.evaluate(() => PUZZLE_PACKS.flatMap(p => p.stages.map((s, i) => {
@@ -99,7 +99,7 @@ async function open(he) {
     R.every(r => r.a.best === 3 && r.a.card), R.filter(r => !(r.a.best === 3 && r.a.card)));
   ck('…and pays 10 🪙 a star, 30 in all, the first time', R.every(r => r.a.paid === 30), R.map(r => r.id + ':' + r.a.paid));
   ck('solving it again pays nothing and keeps three', R.every(r => r.again.paid === 0 && r.again.best === 3), R.filter(r => r.again.paid));
-  ck('all 102 stars are in player.stars', await pg.evaluate(() => starsTotal()[0]) === 102);
+  ck('all 129 stars are in player.stars', await pg.evaluate(() => starsTotal()[0]) === 129);
 
   console.log('▶ fewer stars for a longer program, and the best never goes down');
   const P = await pg.evaluate(() => {
@@ -232,12 +232,12 @@ async function open(he) {
     hubClose && hubClose();
     return out;
   });
-  ck('every region of the path has its stars by its name', C.n === 7 && C.maze.sum === '4/12' && C.gap.sum === '2/12' && C.keys.sum === '0/12', C);
+  ck('every region of the path has its stars by its name', C.n === 8 && C.maze.sum === '4/12' && C.gap.sum === '2/12' && C.keys.sum === '0/12', C);
   ck('…read out as a sentence, not as shapes', C.maze.label === '4 of 12 stars', C.maze);
   ck('each stop carries its own stars, and is done once it has one',
     C.maze.dots.join() === '3d,1d,0,0' && C.gap.dots.join() === '0,0,2d,0', C);
   ck('a stop behind you still opens its own level', C.door === true, C);
-  ck('the Play tab counts the stops walked', C.tile === '3/34', C.tile);
+  ck('the Play tab counts the stops walked', C.tile === '3/43', C.tile);
 
   console.log('▶ the save');
   const S = await pg.evaluate(() => {

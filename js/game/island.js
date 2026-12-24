@@ -8,7 +8,7 @@
    (night.js) and this — a path of stops on an island, the shape every
    game a child already knows uses for "how far have I come".
 
-   THE PATH is the 34 chapter levels in order, one REGION per chapter.
+   THE PATH is the 43 chapter levels in order, one REGION per chapter.
    Stops are taken in order: the next stop glows with your robot on it,
    stops behind you are green with their stars, stops ahead wait. A stop
    behind you can always be played again — a better program is a new star,
@@ -58,8 +58,12 @@ function islStarted(pack){ return pack.stages.some((s,i)=>islStopDone(pack,i)); 
 function islShut(pack){
   if(islStarted(pack))return null;                    // a save keeps what it played
   if(typeof todayOn==="function"&&!todayOn())return {why:"academy"};
-  const k=PUZZLE_PACKS.indexOf(pack);
-  if(k>0&&!islRegionDone(PUZZLE_PACKS[k-1]))return {why:"before",pack:PUZZLE_PACKS[k-1]};
+  /* the one before it on the road. A region beside the road (`side`: the
+     Toolbox) keeps nobody waiting, and is open to whoever is past it already */
+  let k=PUZZLE_PACKS.indexOf(pack)-1;
+  while(k>0&&PUZZLE_PACKS[k].side)k--;
+  if(k>=0&&!islRegionDone(PUZZLE_PACKS[k])&&!(pack.side&&PUZZLE_PACKS.slice(k+2).some(islStarted)))
+    return {why:"before",pack:PUZZLE_PACKS[k]};
   const b=ISL_GATE[pack.id];
   if(b&&!(typeof villageHas==="function"&&villageHas(b)))
     return {why:"build",b:typeof VILLAGE_BY!=="undefined"?VILLAGE_BY[b]:{em:"🏗️",name:b}};

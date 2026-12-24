@@ -946,6 +946,72 @@ const HE={
 "🐞 Start over from the buggy program":"🐞 להתחיל מחדש מהתוכנית עם הבאג",
 "🐞 The buggy program is back.":"🐞 התוכנית עם הבאג חזרה.",
 "Delivery":"משלוח","Hold the Gate":"להחזיק את השער",
+/* 🧰 the Toolbox chapter: ready-made functions (gifts.js). Their names are in
+   SCOPED, under .gf-n: "Wall" or "Swap" anywhere else could be a level's name */
+"The Toolbox":"ארגז הכלים",
+"Somebody already wrote the functions. You write the main program that uses them.":
+  "מישהו כבר כתב את הפונקציות. אתה כותב את התוכנית הראשית שמשתמשת בהן.",
+"Hop, Ready-Made":"דילוג מוכן מראש","Walls Anywhere":"קירות בכל מקום","The Castle":"הטירה","Swap Two":"להחליף שניים",
+"One Walk":"מעבר אחד","Sort the Row":"למיין את השורה","Biggest and Smallest":"הגדול והקטן",
+"Every Number Home":"כל מספר הביתה","Flip to Sort":"למיין בהיפוכים",
+"This time a function is ready for you: 🦘 Hop Over goes round one wall, all by itself. You only write the main program.":
+  "הפעם מחכה לך פונקציה מוכנה: 🦘 דלג מעל עוקפת קיר אחד, לגמרי לבד. אתה כותב רק את התוכנית הראשית.",
+"Walk up to the wall, then let the function do the hard part. After it, the robot stands right behind the wall.":
+  "תגיע עד הקיר, ואז תן לפונקציה לעשות את החלק הקשה. אחריה הרובוט עומד בדיוק מאחורי הקיר.",
+"The walls stand somewhere else every time. One main program has to get to the 🚩 on every board.":
+  "בכל פעם הקירות עומדים במקום אחר. תוכנית ראשית אחת צריכה להגיע אל ה-🚩 בכל הלוחות.",
+"Don't count steps. At every step ask one question: is there a wall in front of me? Then hop. If not, move.":
+  "אל תספור צעדים. בכל צעד תשאל שאלה אחת: יש קיר לפניי? אם כן, לדלג. אם לא, להתקדם.",
+"Two functions, one castle. Each of them builds its part and leaves the robot where the next part begins.":
+  "שתי פונקציות, טירה אחת. כל אחת בונה את החלק שלה ומשאירה את הרובוט במקום שבו מתחיל החלק הבא.",
+"Read the plan from left to right and say its parts out loud. The same two come again.":
+  "תקרא את התוכנית משמאל לימין ותגיד את החלקים שלה בקול. אותם שניים חוזרים שוב.",
+"Put the two numbers in order, the smaller one first. 🔀 Swap trades them, but sometimes they are in order already.":
+  "תסדר את שני המספרים, הקטן קודם. 🔀 החלף מחליפה ביניהם, אבל לפעמים הם כבר מסודרים.",
+"Swap only when it is needed. When is it needed? When the first number is bigger than the next one.":
+  "תחליף רק כשצריך. מתי צריך? כשהמספר הראשון גדול מהבא אחריו.",
+"A longer row. In these rows one walk is enough: look at every two neighbours and 🔀 Swap those that stand the wrong way round.":
+  "שורה ארוכה יותר. בשורות האלה מספיק מעבר אחד: תסתכל על כל שני שכנים, ו-🔀 החלף את אלה שעומדים הפוך.",
+"You already know what to do with two neighbours. Do it, take one step, and do it again.":
+  "אתה כבר יודע מה עושים עם שני שכנים. תעשה את זה, תתקדם צעד אחד, ותעשה את זה שוב.",
+"Now any row at all, and one walk is not enough. 🏁 Back to Start brings the robot back, ready to walk the row again.":
+  "עכשיו כל שורה שהיא, ומעבר אחד לא מספיק. 🏁 חזור להתחלה מחזירה את הרובוט, מוכן לעבור על השורה שוב.",
+"One walk takes the biggest number to the end. Go back and walk again, as many times as the longest row may need.":
+  "מעבר אחד מביא את המספר הגדול ביותר לסוף. תחזור ותעבור שוב, כמה פעמים שהשורה הכי ארוכה עלולה להצטרך.",
+"What do the biggest and the smallest number add up to?":"כמה הם המספר הגדול ביותר והקטן ביותר יחד?",
+"These functions hand something back: the number they found goes into a 📦 variable. Use the two of them and 💬 Say the answer.":
+  "הפונקציות האלה מחזירות משהו: המספר שמצאו נכנס למשתנה 📦. תשתמש בשתיהן ו-💬 אמור את התשובה.",
+"First let both functions run. Then change one variable by the other, and say it.":
+  "קודם תן לשתי הפונקציות לרוץ. אחר כך תשנה משתנה אחד בערך של השני, ותגיד אותו.",
+"🚚 Deliver has an input: tell it n, and it carries the block under the robot to place n on the top row. Bring every number home.":
+  "ל-🚚 העבר יש קלט: אומרים לה n, והיא מעבירה את הבלוק שמתחת לרובוט למקום n בשורה העליונה. תביא כל מספר הביתה.",
+"The number on the block is the place it belongs to. 📖 Read it into a variable and hand that variable to the function.":
+  "המספר שעל הבלוק הוא המקום שהוא שייך אליו. 📖 קרא אותו לתוך משתנה, ותן את המשתנה הזה לפונקציה.",
+"No swap here. ↔️ Flip turns the first n blocks around, and 🔍 Find the Biggest tells you which of them is the biggest.":
+  "כאן אין החלפה. ↔️ הפוך הופכת את n הבלוקים הראשונים, ו-🔍 מצא את הגדול אומרת מי מהם הגדול ביותר.",
+"Flip the biggest to the front, then flip it to the end. Now it is home, and the rest of the row is one shorter.":
+  "תהפוך כדי להביא את הגדול להתחלה, ואז תהפוך שוב כדי לשלוח אותו לסוף. עכשיו הוא במקום, ושאר השורה קצרה באחד.",
+/* what is inside one, over its blocks */
+"Walks round the wall in front and stops right behind it.":"עוקפת את הקיר שלפני הרובוט ועוצרת בדיוק מאחוריו.",
+"Builds a tower three blocks tall, comes down and takes one step on.":"בונה מגדל בגובה שלושה בלוקים, יורדת ומתקדמת צעד אחד.",
+"Builds a low wall two blocks long and steps off its end.":"בונה קיר נמוך באורך שני בלוקים ויוצאת מהקצה שלו.",
+"Trades the number under the robot with the next one. The robot ends where it began.":
+  "מחליפה בין המספר שמתחת לרובוט לבין הבא אחריו. הרובוט מסיים איפה שהתחיל.",
+"Walks back to the start of the row and turns round, ready to go again.":"חוזרת לתחילת השורה ומסתובבת, מוכנה לצאת שוב.",
+"Walks the row, comes back and hands you its biggest number.":"עוברת על השורה, חוזרת ונותנת לך את המספר הגדול ביותר.",
+"Walks the row, comes back and hands you its smallest number.":"עוברת על השורה, חוזרת ונותנת לך את המספר הקטן ביותר.",
+"Carries the block under the robot to place n on the top row, and comes back.":
+  "מעבירה את הבלוק שמתחת לרובוט למקום n בשורה העליונה, וחוזרת.",
+"Turns the first n blocks around: 3 1 2 becomes 2 1 3.":"הופכת את n הבלוקים הראשונים: \u20663 1 2\u2069 נהיה \u20662 1 3\u2069.",
+"Looks at the first n blocks and tells you the place of the biggest.":"מסתכלת על n הבלוקים הראשונים ואומרת לך את המקום של הגדול ביותר.",
+"bigger than the next one":"גדול מהבא",
+/* what the robot says of them after a miss */
+"I never used the ready-made function!":"לא השתמשתי בכלל בפונקציה המוכנה!",
+"I never used the ready-made functions!":"לא השתמשתי בכלל בפונקציות המוכנות!",
+"They do the hard part for you.":"הן עושות בשבילך את החלק הקשה.",
+"It does the hard part for you.":"היא עושה בשבילך את החלק הקשה.",
+"I used only one of the two functions!":"השתמשתי רק באחת משתי הפונקציות!",
+"This level needs them both.":"בשלב הזה צריך את שתיהן.",
 "Stop counting steps. Name WHERE to go and the robot finds its own way — then think about what to fetch, and in which order.":
   "די לספור צעדים. תגיד לאן ללכת והרובוט ימצא לבד את הדרך — ואז תחשוב מה להביא, ובאיזה סדר.",
 "Mind the Gap":"להיזהר מהפער",
@@ -1790,6 +1856,7 @@ const HE_N={
   "Almost! {n} more steps to the 🚩.":"כמעט! עוד {n} צעדים עד ה-🚩.",
   "{n} more steps, then turn me to the 🚩.":"עוד {n} צעדים, ואז תסובב אותי אל ה-🚩.",
   "{n} 🌳 left!":"נשארו {n} 🌳!",
+  "{n} still stands before {n}.":"{n} עדיין עומד לפני {n}.","{n} is not home yet.":"{n} עוד לא בבית.",
   "Walk me {n} more steps first.":"קודם תזיז אותי עוד {n} צעדים.",
   "That's {n} blocks. I can only take {n}!":"זה {n} בלוקים. אני יכול לקבל רק {n}!",
   "{n} blocks did the work of {n}!":"{n} בלוקים עשו עבודה של {n}!",
@@ -1846,6 +1913,12 @@ const SCOPED=[
   ["#orders",        {"pipeline":"פס ייצור","parallel":"במקביל"}],
   /* 🏷️ a function's inputs, in the row over the program */
   ["#routineTabs",   {"inputs":"קלטים"}],
+  /* 🧰 ready-made functions, on their block, their tab and the time machine (gifts.js) */
+  [".gf-n,#mgTime,#pySnips,#pySg",{"Hop Over":"דלג מעל","Tower":"בנה מגדל","Wall":"בנה קיר","Swap":"החלף","Back to Start":"חזור להתחלה",
+                      "Biggest":"הגדול ביותר","Smallest":"הקטן ביותר","Deliver":"העבר","Flip":"הפוך","Find the Biggest":"מצא את הגדול"}],
+  [".gf-note",       {"Ready-made":"מוכנה מראש"}],
+  /* ➕ Change x by 3: "by" is also who made a thing, "מאת", in the table */
+  ["#programEl,#rulesEl", {"by":"ב־"}],
   /* the head of a level's desk: "4 / 11 blocks", the number its own node */
   ["#lvCount",       {"blocks":"בלוקים"}],
   /* the way back to a level's blocks while its run is watched (academy.js) */
