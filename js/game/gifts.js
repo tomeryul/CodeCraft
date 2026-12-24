@@ -149,7 +149,8 @@ function giftOut(st){
 }
 function giftPace(st,ms){
   st.tickMs=ms;
-  if(st.timer){ clearInterval(st.timer); st.timer=setInterval(mgRunTick,ms||340); }
+  /* the main may be on the quicker clock of a program that remembers (mgRunTick) */
+  if(st.timer){ clearInterval(st.timer); st.timer=setInterval(mgRunTick,(ms||340)/(st.gift?1:st.quick||1)); }
 }
 /* A hop is eight steps and a flip of four is sixty: the longer one goes on, the
    more of its steps go into a beat, so that waiting for it is never the level */
@@ -158,11 +159,8 @@ function giftHurry(st){
 }
 /* what it does to its own variables takes no time at all */
 function giftThink(b){
-  const v=mgRobot.vars;
-  if(b.t==="read")v[b.name]=mgReadSrc(mgState,b.src);
-  else if(b.t==="setVar")v[b.name]=resolveVal(mgRobot,b.val);
-  else if(b.t==="changeVar")v[b.name]=(Number(v[b.name])||0)+changeBy(mgRobot,b);
-  else return false;
+  if(b.t!=="read")return memAct(mgRobot,b);            // boxes, sums and lists (memory.js)
+  mgRobot.vars[b.name]=mgReadSrc(mgState,b.src,b.opt);
   return true;
 }
 /* what the robot says after a miss, where this level is about them: [what

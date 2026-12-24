@@ -178,7 +178,7 @@ function words(a,max){
   for(const w of a)if(typeof w==="string"&&WORD.test(w)&&r.indexOf(w)<0&&r.length<max)r.push(w);
   return r.length?r:null;
 }
-function blocks(a){const r=words(a,48);return r?r.filter(isBlock):null;}
+function blocks(a){const r=words(a,48);return r?r.filter(t=>isBlock(t)||Object.prototype.hasOwnProperty.call(FEATS,t)):null;}
 /* A program the author hands out: blocks of types that exist, no keys
    that reach an object's prototype, and a cap on its size. Anything off
    and the whole starter is dropped — the level still plays without it. */
@@ -204,7 +204,13 @@ function prog(p){
   };
   try{
     const r=val(p,0);
-    return (Array.isArray(r)||(r&&typeof r==="object"))?r:null;
+    if(!r||typeof r!=="object")return null;
+    /* and each block holds what its kind holds, as one out of a save does */
+    if(has("saveBlocks")){
+      const f=r.routines&&typeof r.routines==="object"?Object.values(r.routines):[];
+      for(const l of [r,r.main].concat(f,f.map(x=>x&&x.body)))if(Array.isArray(l))saveBlocks(l);
+    }
+    return r;
   }catch(_){return null;}
 }
 function cases(a,gw,gh){

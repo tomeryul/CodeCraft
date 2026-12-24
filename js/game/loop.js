@@ -125,14 +125,14 @@ function updateExecHighlight(){
   if(ed.contains("desk"))return;
   /* rebuilt only when a value changed: this runs three times a second */
   const vw=$("varWatch"), ks=Object.keys(r.vars||{});
-  const sig=ks.map(k2=>k2+"="+r.vars[k2]).join("\n");
+  const sig=ks.map(k2=>k2+"="+boxText(r.vars[k2])).join("\n");
   if(vw.dataset.sig===sig)return;
   vw.dataset.sig=sig;
   if(ks.length){
     vw.style.display="flex";vw.innerHTML="";
     for(const k2 of ks){
       const s=document.createElement("span");
-      s.textContent="📦 "+k2+" = "+r.vars[k2];
+      s.textContent="📦 "+k2+" = "+boxText(r.vars[k2]);
       vw.appendChild(s);
     }
   }else vw.style.display="none";

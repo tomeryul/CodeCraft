@@ -6,7 +6,7 @@ function newGame(){
   genAnimals();
   coins=25;stash={wood:0,stone:0,iron:0,crystal:0,water:0};
   totals={collected:0,earned:0,dist:0};
-  unlocks={loops:false,logic:false,smart:false,vars:false,team:false};
+  unlocks=unlocksFrom(null);
   /* Day one's gift is in the starting purse instead of a card: a first
      session is one thing at a time, and a reward the player did nothing to
      earn is not that thing (game-app-design §7). The daily gift starts

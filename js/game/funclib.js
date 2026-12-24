@@ -3,8 +3,9 @@
    A function you wrote once should be yours forever. This is a personal library
    that lives in `player.funcLib`, so it rides the normal save — localStorage AND
    the cloud sync — and is available everywhere the editor is: the open world and
-   every minigame alike. Save 🔧 A or 🔧 B into it, load any entry back into a
-   slot later, and stop rewriting the same swap / the same trip to market. */
+   every minigame alike. Save a robot's function into it under the name it has,
+   put any entry on another robot later, and stop rewriting the same swap / the
+   same trip to market. */
 
 const FUNCLIB_MAX=24;
 
@@ -17,12 +18,12 @@ function funcSig(f){return (f.name||"?")+"("+((f.params||[]).join(", "))+")";}
 // bank the slot the editor is on (or the given one) into the library
 function saveFuncToLib(id){
   const r=R(), f=routineOf(r,id);
-  if(!f.body.length){toast("🔧 Function "+id+" is empty — write something in it first.");sfx("no");return;}
+  if(!f.body.length){toast("🔧 This function is empty — write something in it first.");sfx("no");return;}
   const lib=funcLib();
-  if(lib.length>=FUNCLIB_MAX){toast("📚 Your library is full ("+FUNCLIB_MAX+"). Delete one first.");return;}
-  const nm=prompt("Save function "+id+" as:", "my_"+id.toLowerCase());
-  if(nm===null)return;
-  const name=nm.trim().replace(/\W+/g,"_").slice(0,14)||("fn"+(lib.length+1));
+  /* under its own name (✏️ beside it, in the editor); one that has none is
+     called after its letter */
+  const name=f.name||"my_"+id.toLowerCase();
+  if(lib.length>=FUNCLIB_MAX&&!lib.some(x=>x.name===name)){toast("📚 Your library is full ("+FUNCLIB_MAX+"). Delete one first.");return;}
   const entry={id:"f_"+Date.now(),name,
     params:JSON.parse(JSON.stringify(f.params||[])),
     body:JSON.parse(JSON.stringify(f.body))};
@@ -33,19 +34,23 @@ function saveFuncToLib(id){
   sfx("save");
   renderFuncLib();
 }
-// copy a library entry into slot A or B, with fresh uids so editing it here can
-// never reach back and mutate the stored copy
+// copy a library entry onto the robot, with fresh uids so editing it here can
+// never reach back and mutate the stored copy: in the place of the function that
+// has its name, or in the first place that is empty
 function loadFuncFromLib(entryId,slot){
   const e=funcLib().find(x=>x.id===entryId); if(!e)return;
-  const r=R();
+  const r=R(), bare=id=>{const f=routineOf(r,id);return !f.body.length&&!f.params.length&&!f.name;};
+  if(!slot)slot=ROUTINE_IDS.find(id=>routineOf(r,id).name===e.name)||ROUTINE_IDS.find(bare);
+  if(!slot){toast("🔧 This robot has no room for another function.");sfx("no");return;}
   pushUndo();
   r.routines=r.routines||{};
   r.routines[slot]={params:JSON.parse(JSON.stringify(e.params||[])),
                     body:JSON.parse(JSON.stringify(e.body||[]))};
+  if(fnNameOk(r,slot,e.name))r.routines[slot].name=e.name;
   reUid(routineOf(r,slot).body);
   edTarget=slot;
   sfx("snap");
-  toast("🔧 "+funcSig(e)+" loaded into "+slot+".");
+  toast("🔧 "+funcSig(e)+" is on this robot now.");
   closeFuncLib();
   programChanged();
 }
@@ -63,11 +68,11 @@ function renderFuncLib(){
   const sec=t=>{const h=document.createElement("h4");h.className="qsec";h.textContent=t;el.appendChild(h);};
   sec("💾 Save one of this robot's functions");
   const row=document.createElement("div");row.className="fl-save";
-  for(const id of ROUTINE_IDS){
+  for(const id of fnShown(r)){
     const f=routineOf(r,id);
     const b=document.createElement("button");
     b.className="rowbtn";
-    b.innerHTML='💾 <span class="lb">Save 🔧 '+id+" ("+countBlocks(f.body)+" blocks"+
+    b.innerHTML='💾 <span class="lb">Save 🔧 '+esc(fnName(r,id))+" ("+countBlocks(f.body)+" blocks"+
       ((f.params||[]).length?", takes "+esc(f.params.join(", ")):"")+")</span>";
     b.addEventListener("click",()=>saveFuncToLib(id));
     row.appendChild(b);
@@ -77,7 +82,7 @@ function renderFuncLib(){
   const lib=funcLib();
   if(!lib.length){
     const n=document.createElement("div");n.className="authnote";
-    n.textContent="Nothing saved yet. Write something in 🔧 A or 🔧 B, then save it here — it will be waiting in every world and every minigame.";
+    n.textContent="Nothing saved yet. Write a 🔧 function, then save it here — it will be waiting in every world and every minigame.";
     el.appendChild(n);
     /* the empty shelf points at where a function gets written */
     const b=document.createElement("button");b.type="button";b.className="ord-go ord-code";
@@ -88,10 +93,9 @@ function renderFuncLib(){
     return;
   }
   for(const e of lib){
-    const card=ccCard(el,{em:"🔧",name:esc(funcSig(e)),badge:"A",
+    const card=ccCard(el,{em:"🔧",name:esc(funcSig(e)),
       meta:'<i>'+countBlocks(e.body||[])+' blocks</i>'+((e.params||[]).length?" · takes "+esc(e.params.join(", ")):" · takes nothing"),
-      onTap:()=>loadFuncFromLib(e.id,"A")});
-    ccSideBtn(card,"B","Load into 🔧 B",()=>loadFuncFromLib(e.id,"B"));
+      onTap:()=>loadFuncFromLib(e.id)});
     ccSideBtn(card,"🗑","Delete",()=>deleteFuncFromLib(e.id));
   }
 }

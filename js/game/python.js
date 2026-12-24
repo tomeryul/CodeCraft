@@ -20,6 +20,11 @@ const PY_ASK={blocked:"robot.is_blocked",bagFull:"robot.bag_full",bagEmpty:"robo
 /* what 📖 Read can look at (💰 price takes a resource and is written out below) */
 const PY_READ={here:"robot.read()",ahead:"robot.read_ahead()",held:"robot.holding()",x:"robot.x",y:"robot.y",
   order:"market.order_wants()",orderLeft:"market.order_left()"};
+/* …and the readings that are asked "of what", with the names each may be given */
+const PY_READ_OF={price:"market.price",dist:"robot.steps_to",bag:"robot.in_bag",bank:"robot.in_bank"};
+const pyReadList=src=>src==="dist"?TARGETS:MKT_RES;
+/* the sums; `/` is a whole number here, which Python writes // */
+const PY_CALC={"+":"+","-":"-","*":"*","/":"//","%":"%"};
 const pyOnBoard=()=>typeof mgState!=="undefined"&&!!mgState;
 /* the number a value comes to when it is not a variable */
 function pyNum(v){
@@ -33,9 +38,10 @@ function pyBuildKind(opt){return opt==="sapling"||opt==="bridge"?opt:"chest";}
 function pyUsesVar(list,name){
   const val=v=>!!(v&&typeof v==="object"&&v.k==="var"&&v.name===name);
   for(const b of list||[]){
-    if((b.t==="setVar"||b.t==="changeVar"||b.t==="read"||b.t==="countLoop")&&b.name===name)return true;
-    if(val(b.val)||val(b.n)||b.src===name)return true;
-    if(b.cond&&typeof b.cond==="object"&&(b.cond.var===name||val(b.cond.val)))return true;
+    if((b.t==="setVar"||b.t==="changeVar"||b.t==="read"||b.t==="countLoop"||b.t==="calc"||b.t==="listGet"||b.t==="listPop"||b.t==="eachLoop")&&b.name===name)return true;
+    if(val(b.val)||val(b.n)||val(b.a)||val(b.b)||val(b.at)||val(b.to)||b.src===name||b.list===name||(b.src==="len"&&b.opt===name))return true;
+    let asked=false; if(b.cond)condEach(b.cond,c=>{if(isCmp(c)&&(c.var===name||val(c.val)))asked=true;});
+    if(asked)return true;
     if(b.t==="call"&&((b.args||[]).some(val)||callOuts(b).indexOf(name)>=0))return true;
     if(b.t==="ret"&&retVals(b).some(val))return true;
     if(pyUsesVar(b.body,name)||pyUsesVar(b.els,name))return true;
@@ -66,8 +72,18 @@ function toPy(list,ind){
         P.push(ind+"for "+(pyUsesVar(b.body,"i")?"_":"i")+" in range("+(b.src?b.src:Math.max(1,b.n|0))+"):");
         P.push(b.body.length?toPy(b.body,ind+"    "):ind+"    pass");break;
       case "countLoop":
-        P.push(ind+"for "+b.name+" in range(1, "+(Math.max(0,b.to|0)+1)+"):");
+        P.push(ind+"for "+b.name+" in range(1, "+(b.to&&typeof b.to==="object"?b.to.name+" + 1":Math.max(0,b.to|0)+1)+"):");
         P.push(b.body.length?toPy(b.body,ind+"    "):ind+"    pass");break;
+      case "eachLoop":
+        P.push(ind+"for "+b.name+" in "+b.list+":");
+        P.push(b.body.length?toPy(b.body,ind+"    "):ind+"    pass");break;
+      case "brk":P.push(ind+"break");break;
+      case "calc":P.push(ind+b.name+" = "+pyVal(b.a)+" "+(PY_CALC[b.op]||"+")+" "+pyVal(b.b));break;
+      case "listNew":P.push(ind+b.list+" = []");break;
+      case "listAdd":P.push(ind+b.list+".append("+pyVal(b.val)+")");break;
+      case "listGet":P.push(ind+b.name+" = "+b.list+"["+pyVal(b.at)+"]");break;
+      case "listSet":P.push(ind+b.list+"["+pyVal(b.at)+"] = "+pyVal(b.val));break;
+      case "listPop":P.push(ind+b.name+" = "+b.list+".pop("+(b.end==="first"?"0":"")+")");break;
       case "setVar":P.push(ind+b.name+" = "+pyVal(b.val));break;
       case "changeVar":
         if(b.n&&typeof b.n==="object"&&b.n.k==="var")P.push(ind+b.name+" = "+b.name+" + "+b.n.name);
@@ -81,7 +97,7 @@ function toPy(list,ind){
            exactly as it runs, and real Python would refuse the call without it */
         const f=pyRoutine(b.fn||"A"), args=[];
         for(let i=0;i<f.params.length;i++)args.push(pyVal((b.args||[])[i]));
-        const c=(f.name||"routine_"+String(b.fn||"A").toLowerCase())+"("+args.join(", ")+")";
+        const c=pyFnName(b.fn||"A")+"("+args.join(", ")+")";
         const outs=callOuts(b);
         P.push(ind+(outs.length?outs.join(", ")+" = "+c:c));break;}
       case "ret":{
@@ -108,6 +124,10 @@ function pyRoutine(id){
   const r=pyFor||(typeof R==="function"?R():null);
   return r?routineOf(r,id):{params:[],body:[]};
 }
+function pyFnName(id){
+  const r=pyFor||(typeof R==="function"?R():null);
+  return r?fnPy(r,id):"routine_"+String(id).toLowerCase();
+}
 function pyVal(v){
   if(!v)return "0";
   if(v.k==="num")return String(Number(v.n)||0);
@@ -115,11 +135,14 @@ function pyVal(v){
   return v.name;
 }
 function pyRead(src,opt){
-  if(src==="price")return 'market.price("'+(opt||"wood")+'")';
+  if(PY_READ_OF[src])return PY_READ_OF[src]+'("'+(opt||pyReadList(src)[0])+'")';
+  if(src==="len")return "len("+(opt||"nums")+")";
   return PY_READ[src]||PY_READ.here;
 }
 function pyCond(c){
   // the right side is a value: a number, or another variable
+  const j=condJoin(c);
+  if(j)return condParts(c).map(pyCond).join(" "+j+" ");
   if(c&&typeof c==="object"){
     const w=c.val;
     return c.var+" "+(OP_PY[c.op]||"==")+" "+((w&&typeof w==="object"&&w.k==="var")?w.name:pyNum(w));
@@ -148,9 +171,8 @@ function pyDoc(r){
     for(const id of ROUTINE_IDS)scan(routineOf(r,id).body);
     for(const id of ROUTINE_IDS){
       const f=routineOf(r,id);
-      if(f.gift)continue;
-      if(!f.body.length&&!f.params.length&&!called.has(id))continue;
-      defs+="def routine_"+id.toLowerCase()+"("+f.params.join(", ")+"):\n"+
+      if(f.gift||!f.body.length&&!f.params.length&&!f.name&&!called.has(id))continue;
+      defs+="def "+fnPy(r,id)+"("+f.params.join(", ")+"):\n"+
         (f.body.length?toPy(f.body,"    "):"    pass")+"\n\n";
     }
   }

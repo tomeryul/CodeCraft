@@ -906,6 +906,161 @@ const HE={
   "הנח את קירות הבית הגדול: צבע כל משבצת במסגרת 4×4. הרובוט שלך מניח לבנה על המשבצת שהוא עומד עליה. תקציב: 8 בלוקים — תצטרך לולאה בתוך לולאה!",
 "Six rules that make a level worth solving, what turns a puzzle into a real algorithm question, and five ready boards you can build on.":
   "שישה כללים שהופכים שלב לכזה ששווה לפתור, מה הופך חידה לשאלת אלגוריתם אמיתית, וחמישה לוחות מוכנים לבנות עליהם.",
+/* ---- 🧮 sums, 📋 lists, 🛑, joined questions (memory.js, values.js, blocks.js);
+   the short words of a row — to, in, at, of — are in SCOPED ---- */
+"Stop Loop":"עצור לולאה","Work Out":"חשב","New List":"רשימה חדשה","Add to List":"הוסף לרשימה",
+"Look in List":"הצץ ברשימה","Put in List":"כתוב ברשימה","Take from List":"הוצא מהרשימה","For Each":"עבור כל",
+"And / Or":"וגם / או",
+"Which value?":"איזה ערך?","Which sum?":"איזה חישוב?","Read what?":"מה לקרוא?","Of what?":"של מה?",
+"Which function?":"איזו פונקציה?","This function":"הפונקציה הזאת","Where do its answers go?":"לאן הולכות התשובות שלה?",
+"take away":"פחות","share out":"חלקי","what is left over":"מה נשאר","or a box":"או קופסה",
+"Its name":"השם שלה","What it takes in":"מה היא מקבלת",
+"Tap a box to catch what it gives back, in order.":"תבחר קופסה לכל תשובה שהיא מחזירה, לפי הסדר.",
+"One less":"אחד פחות","One more":"אחד יותר","Ask one more question":"לשאול עוד שאלה","New function":"פונקציה חדשה",
+"Its name and what it takes in":"השם שלה ומה היא מקבלת","Take this question out":"להוציא את השאלה הזאת",
+"Left over":"שארית","Open square bracket":"סוגר מרובע פותח","Close square bracket":"סוגר מרובע סוגר",
+"steps to":"כמה צעדים עד","steps to the nearest":"כמה צעדים עד הקרוב","how many in":"כמה יש ב","in my bag":"כמה יש בתיק","in the bank":"כמה יש בבנק","how many in the list":"כמה יש ברשימה",
+"needs a loop":"חסרה לולאה","Lists":"רשימות","Numbers":"מספרים","Which list?":"איזו רשימה?",
+"Leaves the loop it stands in, at once, and goes on with what comes after. Give it out when the player should stop as soon as something is found.":
+  "יוצא מיד מהלולאה שהוא נמצא בה וממשיך למה שבא אחריה. תן אותו כשהשחקן צריך לעצור ברגע שמצא משהו.",
+"Does a sum with two numbers or boxes and keeps the answer: + − × ÷, and % for what is left over. Give it out when adding one at a time is not the point.":
+  "מחשב עם שני מספרים או קופסאות ושומר את התשובה: + − × ÷, ו-% בשביל השארית. תן אותו כשלהוסיף אחד בכל פעם זה לא העיקר.",
+"Starts an empty list. A list is one box that holds many numbers in a row, so nobody has to count the bricks first.":
+  "מתחיל רשימה ריקה. רשימה היא קופסה אחת שמחזיקה הרבה מספרים בשורה, אז לא צריך לספור את הלבנים מראש.",
+"Puts a number at the end of a list. Walk the row, read a brick, add it: now the robot remembers the whole row.":
+  "שם מספר בסוף הרשימה. הולכים לאורך השורה, קוראים לבנה, מוסיפים: עכשיו הרובוט זוכר את כל השורה.",
+"Copies one number out of a list by its place. The first place is 0, as in real Python.":
+  "מעתיק מספר אחד מהרשימה לפי המקום שלו. המקום הראשון הוא 0, כמו בפייתון אמיתי.",
+"Writes a new number over one place in a list. Two of these swap two numbers without lifting a brick.":
+  "כותב מספר חדש במקום אחד ברשימה. שניים כאלה מחליפים בין שני מספרים בלי להרים אף לבנה.",
+"Takes the first or the last number out of a list and hands it over. The last one back is how a robot retraces its steps.":
+  "מוציא מהרשימה את המספר הראשון או האחרון ונותן אותו. לקחת כל פעם את האחרון זו הדרך של רובוט לחזור על עקבותיו.",
+"Goes over a list, one number at a time, and does the blocks inside with each. The player never needs to know how long it is.":
+  "עובר על הרשימה, מספר אחד בכל פעם, ועושה את הבלוקים שבפנים עם כל אחד. השחקן לא צריך לדעת כמה היא ארוכה.",
+"Lets the player join two questions with “and” or “or”, and use ≥ and ≤. Give it out when one question is not enough.":
+  "נותן לשחקן לחבר שתי שאלות עם ”וגם“ או ”או“, ולהשתמש ב-≥ וב-≤. תן אותו כששאלה אחת לא מספיקה.",
+/* what opens each of them in the world (memory.js LOCK_NEED, island.js ISL_ABIL) */
+"Build the 🏛️ Town Hall to unlock 📖 Read!":"תבנה את 🏛️ בניין העירייה כדי לפתוח את 📖 קרא!",
+"Go on along 🧠 Algorithms on the 🏝️ Island Path to unlock 📦 Set!":
+  "תמשיך ב-🧠 אלגוריתמים בשביל האי 🏝️ כדי לפתוח את 📦 קבע!",
+"Play 🧮 Numbers on the 🏝️ Island Path to unlock 🧮 Work Out!":
+  "תשחק ב-🧮 מספרים בשביל האי 🏝️ כדי לפתוח את 🧮 חשב!",
+"Play 🧮 Numbers on the 🏝️ Island Path to join two questions!":
+  "תשחק ב-🧮 מספרים בשביל האי 🏝️ כדי לחבר שתי שאלות!",
+"Play 🧮 Numbers on the 🏝️ Island Path to unlock 🛑 Stop Loop!":
+  "תשחק ב-🧮 מספרים בשביל האי 🏝️ כדי לפתוח את 🛑 עצור לולאה!",
+"Play 📋 Lists on the 🏝️ Island Path to unlock 📋 lists!":
+  "תשחק ב-📋 רשימות בשביל האי 🏝️ כדי לפתוח 📋 רשימות!",
+"You solved":"פתרת את","You built":"בנית את",
+"Your robots can find things out: how far the nearest tree is, how much is in the bag or the bank, and what the market pays.":
+  "הרובוטים שלך יכולים לברר דברים: כמה רחוק העץ הקרוב, כמה יש בתיק או בבנק, וכמה השוק משלם.",
+"Your robots can remember and count: put a number in a box, change it, and use it anywhere.":
+  "הרובוטים שלך יכולים לזכור ולספור: לשים מספר בקופסה, לשנות אותו ולהשתמש בו בכל מקום.",
+"Write a job once, give it a name, and call it as often as you need.":
+  "כותבים עבודה פעם אחת, נותנים לה שם, וקוראים לה כמה פעמים שצריך.",
+"Your robots can do sums: add, take away, times, share out, and what is left over.":
+  "הרובוטים שלך יכולים לחשב: חיבור, חיסור, כפל, חילוק, וגם מה נשאר.",
+"Two questions in one: tap ＋ and beside a question. And comparing can say ≥ and ≤.":
+  "שתי שאלות באחת: תלחץ על ＋ וגם ליד שאלה. ובהשוואה אפשר להשתמש גם ב-≥ וב-≤.",
+"Found it? A robot can leave a loop in the middle and go on with the next block.":
+  "מצאת? רובוט יכול לצאת מלולאה באמצע ולהמשיך לבלוק הבא.",
+"One box that holds many things, in order: add to it, look in it, go over all of it.":
+  "קופסה אחת שמחזיקה הרבה דברים לפי הסדר: מוסיפים לה, מציצים בה, עוברים על כולה.",
+/* 🔧 functions with names (values.js, funclib.js) */
+"That name is taken. Pick another one.":"השם הזה תפוס. תבחר שם אחר.",
+"This function is empty — write something in it first.":"הפונקציה הזאת ריקה, קודם תכתוב בה משהו.",
+"This robot has no room for another function.":"לרובוט הזה אין מקום לעוד פונקציה.",
+"Nothing saved yet. Write a 🔧 function, then save it here — it will be waiting in every world and every minigame.":
+  "עוד לא שמרת כלום. תכתוב 🔧 פונקציה ותשמור אותה כאן, והיא תחכה לך בכל עולם ובכל מיני-משחק.",
+/* ---- the last two chapters of the Island Path (chapters.js) ---- */
+"Times, share out, what is left over: with a few sums your robot can answer questions people have asked for two thousand years.":
+  "כפול, חלקי, מה נשאר: עם כמה חישובים הרובוט שלך יכול לענות על שאלות שאנשים שואלים כבר אלפיים שנה.",
+"Rows of Trees":"שורות של עצים","Every Third One":"כל שלישי","Just Right":"בדיוק במידה","Fizz Buzz":"פיז באז",
+"Stop at the Zero":"לעצור באפס","Is It Prime?":"האם הוא ראשוני?","Take It Apart":"לפרק מספר","The Longest Piece":"החתיכה הארוכה ביותר",
+"How many trees are there in all?":"כמה עצים יש בסך הכול?",
+"The first block says how many rows of trees there are, the next one how many trees in a row. 🧮 Work Out does the sum and puts it in a box.":
+  "הבלוק הראשון אומר כמה שורות של עצים יש, והבא אחריו כמה עצים בכל שורה. 🧮 חשב עושה את החישוב ושם אותו בקופסה.",
+"Three rows of four trees are 3 × 4. Read both numbers into boxes, and let 🧮 do the times.":
+  "שלוש שורות של ארבעה עצים הן 3 × 4. תקרא את שני המספרים לתוך קופסאות, ותן ל-🧮 לכפול.",
+"How many of the numbers can be shared among 3?":"כמה מהמספרים מתחלקים ב-3?",
+"Share 7 among 3 and 1 is left over. Share 6 and nothing is. The % in 🧮 Work Out gives you what is LEFT OVER.":
+  "כשמחלקים 7 ל-3 נשאר 1. כשמחלקים 6 לא נשאר כלום. הסימן % ב-🧮 חשב נותן לך את מה שנשאר.",
+"A number can be shared among 3 when nothing is left over: work out number % 3 and ask if it is 0.":
+  "מספר מתחלק ב-3 כשלא נשאר כלום: תחשב את המספר % 3 ותשאל אם יצא 0.",
+"How many numbers are from 3 to 6?":"כמה מספרים הם בין 3 ל-6, כולל?",
+"Not too small AND not too big. Tap ＋ and on the ❓ If to ask two things in one question. 3 and 6 count too, so you need ≥ and ≤.":
+  "לא קטן מדי וגם לא גדול מדי. תלחץ על ＋ וגם בבלוק ❓ אם כדי לשאול שני דברים בשאלה אחת. גם 3 ו-6 נחשבים, אז צריך ≥ ו-≤.",
+"A number is just right when it is ≥ 3 and also ≤ 6. Both have to be true, so join them with “and”.":
+  "מספר הוא בדיוק במידה כשהוא ≥ 3 וגם ≤ 6. שני הדברים צריכים להיות נכונים, אז תחבר אותם עם ”וגם“.",
+"How many numbers can be shared among 3 or among 5?":"כמה מספרים מתחלקים ב-3 או ב-5?",
+"A famous one! 15 can be shared both ways, and it still counts only ONCE. Tap the word “and” between two questions to turn it into “or”.":
+  "חידה מפורסמת! 15 מתחלק גם ב-3 וגם ב-5, ועדיין סופרים אותו רק פעם אחת. תלחץ על המילה ”וגם“ שבין שתי שאלות כדי להפוך אותה ל”או“.",
+"Work out what is left over from 3 and what is left over from 5, each in its own box. One question asks if this one or that one is 0.":
+  "תחשב מה נשאר בחילוק ב-3 ומה נשאר בחילוק ב-5, כל אחד בקופסה משלו. שאלה אחת שואלת אם זה או זה הוא 0.",
+"What do the numbers before the 0 add up to?":"כמה יחד כל המספרים שלפני ה-0?",
+"♾️ Forever never ends by itself. 🛑 Stop Loop gets the robot out of it, and the program goes on with the block after the loop.":
+  "♾️ לתמיד אף פעם לא נגמר לבד. 🛑 עצור לולאה מוציא את הרובוט ממנו, והתוכנית ממשיכה לבלוק שאחרי הלולאה.",
+"Inside the loop, read a number first. If it is 0, stop the loop. If not, add it and move on.":
+  "בתוך הלולאה, קודם תקרא מספר. אם הוא 0, תעצור את הלולאה. אם לא, תוסיף אותו ותתקדם.",
+"Is the number prime? Say 1 for yes and 0 for no.":"האם המספר ראשוני? אמור 1 אם כן ו-0 אם לא.",
+"A prime can't be shared out evenly, except among 1 and itself. Try 2, then 3, then 4 … and the moment one of them fits, you know: 🛑 no need to go on.":
+  "מספר ראשוני לא מתחלק בלי שארית, חוץ מב-1 ובעצמו. תנסה 2, אחר כך 3, אחר כך 4 … וברגע שאחד מהם מתאים, כבר יודעים: 🛑 אין טעם להמשיך.",
+"Begin by saying yes: put 1 in a box. Then try every number from 2 up. If nothing is left over, the answer turns to 0 and the loop can stop.":
+  "תתחיל מ”כן“: תשים 1 בקופסה. אחר כך תנסה כל מספר מ-2 ומעלה. אם לא נשאר כלום, התשובה הופכת ל-0 והלולאה יכולה להיעצר.",
+"What do the digits of the number add up to?":"מה סכום הספרות של המספר?",
+"47 is 4 and 7, so the answer is 11. How do you get at a digit? Share 47 among 10: you get 4, and 7 is left over.":
+  "47 הוא 4 ו-7, אז התשובה היא 11. איך מגיעים לספרה? מחלקים 47 ב-10: יוצא 4, ונשאר 7.",
+"n % 10 is the last digit: add it. n ÷ 10 is the number without it. Go round while there is still a number.":
+  "הספרה האחרונה היא n % 10: תוסיף אותה. המספר בלעדיה הוא n ÷ 10. תמשיך כל עוד נשאר מספר.",
+"How long is the longest piece that fits both ropes exactly?":"מה אורך החתיכה הארוכה ביותר שמתאימה בדיוק לשני החבלים?",
+"Two ropes, cut into equal pieces with nothing wasted, as long as they can be. Ropes of 12 and 18 make pieces of 6. Euclid wrote this program 2,300 years ago!":
+  "שני חבלים שחותכים לחתיכות שוות, ארוכות ככל האפשר, בלי שיישאר כלום. מחבלים של 12 ו-18 יוצאות חתיכות של 6. אוקלידס כתב את התוכנית הזאת לפני 2,300 שנה!",
+"Measure the long rope with the short one and look at what is left over. Now do the same with the short rope and the leftover, until nothing is left.":
+  "תמדוד את החבל הארוך בעזרת הקצר ותראה מה נשאר. עכשיו אותו דבר עם החבל הקצר ומה שנשאר, עד שלא נשאר כלום.",
+"One box that holds a whole row. Remember it, turn it round, search it, and put it in order without lifting a single block.":
+  "קופסה אחת שמחזיקה שורה שלמה. לזכור אותה, להפוך אותה, לחפש בה, ולסדר אותה בלי להרים אף בלוק.",
+"Remember the Row":"לזכור את השורה","Look It Up":"לחפש ברשימה","Bigger Than the Last":"גדולים מהאחרון","Above Average":"מעל הממוצע",
+"Turn It Round":"להפוך את הסדר","Seen It Before":"כבר ראיתי אותו","The Same Both Ways":"אותו דבר משני הצדדים","Sort It in Your Head":"למיין בראש",
+"What are all the numbers, in order?":"מהם כל המספרים, לפי הסדר?",
+"A box holds one number. A 📋 list holds as many as you like, in order. Make a new list, walk the row, add every number to it, and 💬 Say the whole list.":
+  "קופסה מחזיקה מספר אחד. 📋 רשימה מחזיקה כמה שרוצים, לפי הסדר. תפתח רשימה חדשה, תעבור על השורה, תוסיף לה כל מספר, ו-💬 אמור את כל הרשימה.",
+"The 📋 New List goes before the loop, so it starts empty once. Inside the loop: read, add, move.":
+  "📋 רשימה חדשה באה לפני הלולאה, כדי שהיא תתחיל ריקה רק פעם אחת. בתוך הלולאה: לקרוא, להוסיף, להתקדם.",
+"The first block says a place. Which number is there?":"הבלוק הראשון אומר מקום. איזה מספר נמצא שם?",
+"Places in a list are counted from 0, so the first number is at place 0. If the row is 2 5 8 9, the first block says 2, and at place 2 stands the 8.":
+  "את המקומות ברשימה סופרים מ-0, אז המספר הראשון נמצא במקום 0. אם השורה היא 2 5 8 9, הבלוק הראשון אומר 2, ובמקום 2 עומד ה-8.",
+"Put the whole row in a list first. The number at place 0 is itself a place: look there next.":
+  "קודם תשים את כל השורה ברשימה. המספר שבמקום 0 הוא בעצמו מקום: תציץ שם.",
+"How many numbers are bigger than the last one?":"כמה מספרים גדולים מהאחרון?",
+"You only find out which one is last at the end of the row, and then it is too late to look again. Unless you kept them! 🔂 For Each goes over a list, one number at a time.":
+  "רק בסוף השורה מגלים מי האחרון, ואז כבר מאוחר מדי להסתכל שוב. אלא אם שמרת אותם! 🔂 עבור כל עובר על רשימה, מספר אחד בכל פעם.",
+"After the walk, the box you read into still holds the last number. Now go over the list and count the ones that are bigger.":
+  "בסוף ההליכה, הקופסה שאליה קראת עדיין מחזיקה את המספר האחרון. עכשיו תעבור על הרשימה ותספור את הגדולים ממנו.",
+"How many numbers are bigger than the average?":"כמה מספרים גדולים מהממוצע?",
+"The average is everything added up, shared among how many there are. The robot already puts the row in a list. 📖 Read can tell you how many are in it.":
+  "ממוצע הוא כל המספרים יחד, חלקי כמה שיש. הרובוט כבר שם את השורה ברשימה. 📖 קרא יכול להגיד לך כמה יש בה.",
+"Go over the list twice. The first time add everything up, then share it among how many there are. The second time count what is bigger.":
+  "תעבור על הרשימה פעמיים. בפעם הראשונה תחבר הכול, ואז תחלק בכמה שיש. בפעם השנייה תספור את מי שגדול יותר.",
+"What is the row from the last number to the first?":"מהי השורה מהמספר האחרון עד הראשון?",
+"Think of a pile of plates: the last one you put on is the first one you take off. 📤 Take from List takes a number out and hands it to you.":
+  "תחשוב על ערימת צלחות: האחרונה ששמת היא הראשונה שתוריד. 📤 הוצא מהרשימה מוציא מספר ונותן לך אותו.",
+"Make a second list. Take the last number out of the first one and add it to the second, as many times as there are numbers.":
+  "תפתח רשימה שנייה. תוציא את המספר האחרון מהראשונה ותוסיף אותו לשנייה, כמה פעמים שיש מספרים.",
+"How many blocks show a number that already came before?":"כמה בלוקים מראים מספר שכבר היה קודם?",
+"At every block, look back at all the numbers you kept so far. In 7 7 7 the answer is 2. Found it? 🛑 Stop looking, or you will count it twice.":
+  "בכל בלוק תסתכל אחורה על כל המספרים ששמרת עד עכשיו. ב-7 7 7 התשובה היא 2. מצאת? 🛑 תפסיק לחפש, אחרת תספור אותו פעמיים.",
+"First look for the new number in the list, and only then add it. When it is found, count one and stop the loop you are in.":
+  "קודם תחפש את המספר החדש ברשימה, ורק אחר כך תוסיף אותו. כשהוא נמצא, תספור אחד ותעצור את הלולאה שאתה בה.",
+"Does the row read the same from both ends? Say 1 for yes and 0 for no.":"האם השורה נקראת אותו דבר משני הצדדים? אמור 1 אם כן ו-0 אם לא.",
+"3 7 3 does, and so does 4 6 6 4. Take one number from each end of the list and compare them. Then the next two, for as long as there are two.":
+  "השורה 3 7 3 כן, וגם 4 6 6 4. תוציא מספר אחד מכל קצה של הרשימה ותשווה ביניהם. אחר כך את השניים הבאים, כל עוד יש שניים.",
+"Start with yes. While the list has more than one number, take the first and the last. If they are different, the answer is no.":
+  "תתחיל מ”כן“. כל עוד יש ברשימה יותר ממספר אחד, תוציא את הראשון ואת האחרון. אם הם שונים, התשובה היא לא.",
+"What is the row in order, smallest first?":"מהי השורה לפי הסדר, מהקטן לגדול?",
+"You sorted blocks by carrying them. In a list nobody has to walk: look at two neighbours, and if they are the wrong way round, put each in the other's place.":
+  "מיינת בלוקים כשסחבת אותם. ברשימה אף אחד לא צריך ללכת: תסתכל על שני שכנים, ואם הם בסדר הפוך, תשים כל אחד במקום של השני.",
+"🔢 Count j from 1 to the last place and compare place j with the one before it. One pass moves the biggest to the end, so do the whole pass once for every number.":
+  "🔢 מנה את j מ-1 עד המקום האחרון ותשווה את מקום j לזה שלפניו. מעבר אחד מזיז את הגדול ביותר לסוף, אז תעשה את כל המעבר פעם אחת לכל מספר.",
 /* ---- puzzle chapters ---- */
 "Add Up the Row":"לחבר את השורה",
 "Bridge It":"לגשר",
@@ -1217,11 +1372,9 @@ const HE={
 "new blocks → inside Else":"בלוקים חדשים ← בתוך אחרת",
 "Hold & drag to move":"החזק וגרור כדי להזיז",
 "Text:":"טקסט:",
-"is empty.":"ריק.",
+"This function is empty.":"הפונקציה הזאת ריקה.",
 "Put the steps you repeat in here, then 🔧 Call it from your main program.":
   "שים כאן את הצעדים שאתה חוזר עליהם, ואז 🔧 קרא לזה מהתוכנית הראשית שלך.",
-"Catch the values it gives back in which variables?\nComma-separated, in order. Empty = throw them away.":
-  "לתפוס את הערכים שהיא מחזירה לאילו משתנים?\nמופרדים בפסיקים, לפי הסדר. ריק = לזרוק אותם.",
 "Robot team":"צוות רובוטים",
 "Steps walked":"צעדים שהלכת",
 "Coding challenges: Big House, Car, Theme Park…":"אתגרי תכנות: בית גדול, מכונית, פארק שעשועים…",
@@ -1234,7 +1387,6 @@ const HE={
 "or a":"או",
 /* ---- walkthrough leftovers ---- */
 "My saved functions":"הפונקציות השמורות שלי",
-"Edit this function's parameters":"מה הפונקציה מקבלת",
 "Refresh":"רענן",
 "Tap":"לחץ על",
 "to write your program, then press":"כדי לכתוב את התוכנית שלך, ואז תלחץ",
@@ -1448,16 +1600,12 @@ const HE={
   "הרובוטים שלך יכולים להתחלק בעבודה: אחד מוצא את המקום, וכל הצי הולך לשם.",
 "Go Home, Sell All and Bank All: one block for a whole errand.":
   "הביתה, מכור הכול ושמור הכול בבנק: בלוק אחד לסידור שלם.",
-"Your robots can remember and count: variables, counting loops and functions.":
-  "הרובוטים שלך יכולים לזכור ולספור: משתנים, לולאות ספירה ופונקציות.",
 "Smart blocks":"בלוקים חכמים",
 /* a palette category waits for its region (blocks.js) */
 "Finish 🔘 The Machine on the 🏝️ Island Path to unlock 🤝 teamwork blocks!":
   "תסיים את 🔘 המכונה בשביל האי 🏝️ כדי לפתוח בלוקים של 🤝 עבודת צוות!",
 "Finish 🚶 Errands on the 🏝️ Island Path to unlock 🧭 smart blocks!":
   "תסיים את 🚶 שליחויות בשביל האי 🏝️ כדי לפתוח 🧭 בלוקים חכמים!",
-"Finish 🧠 Algorithms on the 🏝️ Island Path to unlock memory & variables!":
-  "תסיים את 🧠 אלגוריתמים בשביל האי 🏝️ כדי לפתוח זיכרון ומשתנים!",
 "Finish 🧠 Algorithms on the 🏝️ Island Path to unlock 🔧 functions!":
   "תסיים את 🧠 אלגוריתמים בשביל האי 🏝️ כדי לפתוח 🔧 פונקציות!",
 /* ---- 💡 the hint ladder (hints.js), and every level's idea (chapters.js, PROJECTS) ---- */
@@ -1963,7 +2111,8 @@ const SCOPED=[
                       "From a variable":"לפי משתנה","When yes":"כשהתשובה כן","When no":"כשהתשובה לא",
                       /* a name, picked in the game (v275) */
                       "Which variable?":"איזה משתנה?","What should it say?":"מה הוא יגיד?",
-                      "New name":"שם חדש","Words to say":"מילים להגיד","Use":"להשתמש"}],
+                      "New name":"שם חדש","Words to say":"מילים להגיד","Use":"להשתמש",
+                      "Name":"שם","Number":"מספר","add":"ועוד","times":"כפול"}],
   /* an If's empty Else in the world: the one word on its slim row */
   [".welse",         {"Else":"אחרת"}],
   ["#robotChips",    {"running":"רץ עכשיו","robot":"רובוט"}],
@@ -1971,12 +2120,16 @@ const SCOPED=[
   /* 📜 Rules: the words a rule is made of. Each is a whole text node there
      and, anywhere else, could be anyone's level or robot name */
   ["#rulesEl",       {"Always":"תמיד","When":"כאשר","Otherwise, when":"אחרת, כאשר","Otherwise":"אחרת","New rule":"חוק חדש",
-                      "and":"וגם","not":"לא","nothing":"כלום","First":"בהתחלה","Then":"ואז",
+                      "and":"וגם","or":"או","in":"בתוך","not":"לא","nothing":"כלום","First":"בהתחלה","Then":"ואז",
                       "tree":"עץ","rock":"סלע","home":"בית","market":"שוק","chest":"תיבה","site":"אתר בנייה"}],
   [".blk",           {"is":"כן","is not":"לא",
                       /* Walk To / Face Nearest targets the global table lacked */
                       "tree":"עץ","rock":"סלע","home":"בית","market":"שוק","chest":"תיבה",
-                      "site":"אתר בנייה"}],
+                      "site":"אתר בנייה",
+                      /* a list block's row, and what joins two questions (values.js) */
+                      "Add":"הוסף","Look":"הצץ","Put":"כתוב","Take":"הוצא",
+                      "to":"אל","in":"בתוך","at":"במקום","of":"מתוך","and":"וגם","or":"או",
+                      "the first":"הראשון","the last":"האחרון"}],
   /* 🏘️ the Robot Village's page and its celebration card: the buildings'
      names and three one-word labels, which anywhere else could be a
      challenge's or a robot's name */
@@ -1997,7 +2150,7 @@ const SCOPED=[
                      {"Crystal Tree":"עץ הקריסטלים","Treasure Chest":"תיבת אוצר","Windmill":"טחנת רוח","Treehouse":"בית עץ",
                       "Portal Ring":"טבעת השער","Stone Arch":"קשת אבן","Lighthouse":"מגדלור","Little Castle":"טירה קטנה",
                       "Stone Robot":"רובוט אבן","Souvenirs":"מזכרות","Free":"חינם"}],
-  [".vil-sec,#vilCard,#ccCele .cc-title,#questList .nt-rep,.isl-sec",
+  [".vil-sec,.isl-from,#vilCard,#ccCele .cc-title,#questList .nt-rep,.isl-sec",
                      {"Builders' Camp":"מחנה הבונים","Sawmill":"מנסרה","Charging Station":"תחנת טעינה",
                       "Forge":"נפחייה","Robot Factory":"מפעל רובוטים","Town Hall":"בניין העירייה",
                       "Harbour":"הנמל",
@@ -2236,8 +2389,8 @@ const HE_RAW={
 "🎈 Community opens up when you're older.":"🎈 הקהילה נפתחת כשתהיה מבוגר יותר.",
 "🎬 Add at least one level first!":"🎬 קודם תוסיף לפחות שלב אחד!",
 "💎 Gems left behind — collect them all!":"💎 נשארו אבנים — תאסוף את כולן!",
-"💬 Say your answer at the end — the robot has to tell us the number!":
-  "💬 אמור את התשובה שלך בסוף — הרובוט צריך להגיד לנו את המספר!",
+"💬 Say your answer at the end — the robot has to tell us!":
+  "💬 אמור את התשובה שלך בסוף — הרובוט צריך להגיד לנו אותה!",
 "💾 Saved to “My Challenges”!":"💾 נשמר ל„האתגרים שלי”!",
 "🔌 Not connected yet.":"🔌 עוד לא מחובר.",
 "🔌 Online accounts & shared challenges are coming online soon — everything else works offline!":
@@ -2248,8 +2401,8 @@ const HE_RAW={
 "🔢 Block number":"🔢 מספר הבלוק","🧭 Direction":"🧭 כיוון",
 "🔢 Not sorted yet — get every numbered block onto its target cell in order!":
   "🔢 עוד לא ממוין — תביא כל בלוק ממוספר למשבצת היעד שלו לפי הסדר!",
-"🔧 Write something in routine A or B first — that is what players will be given.":
-  "🔧 קודם תכתוב משהו בשגרה A או B — זה מה שהשחקנים יקבלו.",
+"🔧 Write a function first — that is what players will be given.":
+  "🔧 קודם תכתוב פונקציה — זה מה שהשחקנים יקבלו.",
 "🖌️ Design a level and solve it first, then Save it!":
   "🖌️ קודם תעצב שלב ותפתור אותו, ואז תשמור!",
 "🖌️ Design this level first — paint tiles or 🔢 place blocks.":
@@ -2390,8 +2543,8 @@ const HE_RAW={
   "🏘️ כפר הרובוטים הוא המטרה הגדולה אחרי המסע: שישה מבנים — מחנה הבונים, מנסרה, תחנת טעינה, נפחייה, מפעל רובוטים ובניין העירייה.\n\nבכל פעם עומד בעולם שלך אתר בנייה 🏗️ אחד. תשלח לשם רובוטים עם 🚶 לך אל 🏗️ ו-⤵️ הנח — האתר לוקח את מה שעוד חסר לו. כל מבנה נותן לצי שלך כוח חדש. תלחץ על 🏘️ כפר הרובוטים בלשונית אני כדי לראות את התוכנית!",
 "🌙 The night shift: when the game is closed, every robot that is running its program keeps working, for up to 6 hours. Each new building adds more hours.\n\nWhen you come back, the morning report says what each robot brought, and which one stopped and why, with a button to fix its program.\n\nA build site that has everything is built at night: one new building a day. Every building opens the next part of the 🏝️ Island Path.":
   "🌙 משמרת הלילה: כשהמשחק סגור, כל רובוט שהתוכנית שלו רצה ממשיך לעבוד, עד 6 שעות. כל מבנה חדש מוסיף עוד שעות.\n\nכשאתה חוזר, דוח הבוקר מספר מה כל רובוט הביא, ומי עצר ולמה, עם כפתור לתקן את התוכנית שלו.\n\nאתר בנייה שיש בו הכול נבנה בלילה: מבנה חדש אחד ביום. כל מבנה פותח את החלק הבא של 🏝️ שביל האי.",
-"🔓 You unlock powers by PLAYING:\n• 🔁 Loops — sell something at the market\n• ❓ If — run your program in a loop\n• 🤝 Teamwork, 🧭 Smart blocks and 🧠 Memory — finish their region of the 🏝️ Island Path\n• 🏘️ New parts of the game — each building in your Robot Village opens one":
-  "🔓 אתה פותח כוחות על ידי משחק:\n• 🔁 לולאות — תמכור משהו בשוק\n• ❓ אם — תריץ את התוכנית שלך בתוך לולאה\n• 🤝 עבודת צוות, 🧭 בלוקים חכמים ו-🧠 זיכרון — תסיים את האזור שלהם ב-🏝️ שביל האי\n• 🏘️ חלקים חדשים במשחק — כל מבנה בכפר הרובוטים שלך פותח אחד",
+"🔓 You unlock powers by PLAYING:\n• 🔁 Loops — sell something at the market\n• ❓ If — run your program in a loop\n• 🤝 Teamwork, 🧭 Smart blocks, 🧠 Memory, 🔧 Functions and 📋 Lists — on the 🏝️ Island Path, each after the level that teaches it\n• 🏘️ New parts of the game — each building in your Robot Village opens one":
+  "🔓 אתה פותח כוחות על ידי משחק:\n• 🔁 לולאות — תמכור משהו בשוק\n• ❓ אם — תריץ את התוכנית שלך בתוך לולאה\n• 🤝 עבודת צוות, 🧭 בלוקים חכמים, 🧠 זיכרון, 🔧 פונקציות ו-📋 רשימות — בשביל האי 🏝️, כל אחד אחרי השלב שמלמד אותו\n• 🏘️ חלקים חדשים במשחק — כל מבנה בכפר הרובוטים שלך פותח אחד",
 "🔨 Build creates things on the tile ahead:\n• 🌱 Sapling (1 wood) — grows into a tree. Renewable farming!\n• 🌉 Bridge (2 stone) — cross water into new lands!\n• 📦 Chest (5 wood) — Drop while facing a chest to store items, then sell storage in the shop.":
   "🔨 בנה יוצר דברים על המשבצת שלפנים:\n• 🌱 שתיל (1 עץ) — גדל לעץ. חקלאות מתחדשת!\n• 🌉 גשר (2 אבן) — לעבור מים לארצות חדשות!\n• 📦 תיבה (5 עץ) — הפל כשאתה פונה לתיבה כדי לאחסן פריטים, ואז תמכור את האחסון בחנות.",
 "😴 Working drains a robot\'s 🔋 battery, and 🔋 shows up top when it runs low. When a robot runs out it gets too tired to chop, mine or build!\n\nAdd a 😴 Rest block to recover — the smart trick is to put Rest INSIDE your loop, or use ❓ If tired → Rest, so your robot paces itself and never conks out. 🔋":
@@ -2404,14 +2557,14 @@ const HE_RAW={
   "בעולם לא סופרים צעדים — אומרים לאן ללכת. תוסיף 🚶 לך אל ותבחר אל מה (🌳 עץ, 🪨 סלע, 🏪 שוק…). הרובוט מוצא לבד את הדרך מסביב לכל מה שבאמצע, ומגיע כשהוא כבר מסתכל על זה — אז ✋ אסוף או 🪓 כרות מיד אחרי פשוט עובדים.\n\nאם הוא לא זז, תבדוק:\n1️⃣ לחצת ▶ הרצה?\n2️⃣ נשאר מהדבר הזה משהו על המפה?\n3️⃣ יש בתוכנית בלוקים?",
 "🐍 Tap the Python tab in the editor! Every block you place is shown as real Python code — the same language used at NASA, Google and in AI.\n\nAnd you can type it: write robot.move() there and its block appears. Make a mistake and the line tells you how to fix it.":
   "🐍 תלחץ על הלשונית פייתון בעורך! כל בלוק שאתה מניח מופיע כקוד פייתון אמיתי — אותה שפה שמשתמשים בה בנאס״א, בגוגל ובבינה מלאכותית.\n\nואפשר גם להקליד: תכתוב שם robot.move() והבלוק שלו יופיע. אם תטעה, השורה תגיד לך איך לתקן.",
-"Great question! In this world:\n• A robot's program is like a function — a reusable recipe\n• 📦 Memory blocks ARE variables — real ones\n• Your robot team is like an array of workers\n\nSwitch to the 🐍 Python tab to see the real syntax. When you're ready, try Python on a computer — you already know the ideas!":
-  "שאלה מצוינת! בעולם הזה:\n• התוכנית של רובוט היא כמו פונקציה — מתכון שאפשר להשתמש בו שוב ושוב\n• 📦 בלוקי זיכרון הם משתנים — אמיתיים\n• צוות הרובוטים שלך הוא כמו מערך של עובדים\n\nתעבור ללשונית 🐍 פייתון כדי לראות איך זה נכתב באמת. כשתרגיש מוכן, תנסה פייתון במחשב — את הרעיונות אתה כבר מכיר!",
+"Great question! In this world they are the real thing:\n• 🔧 A function is a job you write once and give a name. Then one 🔧 Call does all of it\n• 📦 A box is a variable\n• 📋 A list is an array: many numbers in order, counted from 0\n\nYou meet each of them on the 🏝️ Island Path. Switch to the 🐍 Python tab to see the real syntax. When you're ready, try Python on a computer — you already know the ideas!":
+  "שאלה מצוינת! בעולם הזה הם הדבר האמיתי:\n• 🔧 פונקציה היא עבודה שכותבים פעם אחת ונותנים לה שם. ואז בלוק אחד, 🔧 קרא לפונקציה, עושה את כולה\n• 📦 קופסה היא משתנה\n• 📋 רשימה היא מערך: הרבה מספרים לפי הסדר, וסופרים אותם מ-0\n\nתפגוש כל אחד מהם בשביל האי 🏝️. תעבור ללשונית 🐍 פייתון כדי לראות איך זה נכתב באמת. כשתרגיש מוכן, תנסה פייתון במחשב — את הרעיונות אתה כבר מכיר!",
 "🏗️ Build Projects (on the Play tab, once your robots build the ⛺ Builders\' Camp) are coding challenges a few levels above normal play!\n\nYou get a blueprint and a tiny block budget — the only way to fit is smart loops (even loops inside loops!). Finished builds appear near home (tap one to 🚚 Move or 🗑 Delete it).\n\n✏️ Make your OWN: paint a blueprint, set the map size 📐 and budget, use ANY blocks (loops, variables, conditions!), solve it, and 🌍 Publish it for other players to try!":
   "🏗️ פרויקטי בנייה (בלשונית לשחק, אחרי שהרובוטים בונים את ⛺ מחנה הבונים) הם אתגרי קוד כמה רמות מעל המשחק הרגיל!\n\nמקבלים תוכנית בנייה ותקציב בלוקים קטנטן — הדרך היחידה להיכנס בו היא לולאות חכמות (אפילו לולאות בתוך לולאות!). מבנים שגמרת מופיעים ליד הבית (לחץ על אחד כדי 🚚 להזיז או 🗑 למחוק אותו).\n\n✏️ תכין משלך: תצייר תוכנית בנייה, תקבע את גודל המפה 📐 ואת התקציב, תשתמש בכל בלוק (לולאות, משתנים, תנאים!), תפתור, ו-🌍 תפרסם לשחקנים אחרים!",
 "🧭 Smart blocks (finish Errands on the 🏝️ Island Path to get them):\n• Face Nearest — auto-aims at the closest tree/rock/iron/crystal\n• Go Home — pathfinds back to base, walking around obstacles\n• Sell All — sells your bag when near the market\n• 🏦 Bank All — stores your whole bag in the Bank\n\nThe ultimate combo: Forever → Face Nearest tree → If tree ahead: Collect, else Move → If bag full: Go Home + Sell All.":
   "🧭 בלוקים חכמים (מסיימים את שליחויות ב-🏝️ שביל האי כדי לקבל אותם):\n• פנה לקרוב — מכוון לבד אל העץ, הסלע, הברזל או הגביש הכי קרוב\n• חזור הביתה — מוצא את הדרך חזרה לבסיס ועוקף מכשולים\n• מכור הכול — מוכר את התיק כשאתה ליד השוק\n• 🏦 הפקד הכול — שומר את כל התיק בבנק\n\nהשילוב המנצח: לתמיד ← פנה לעץ הקרוב ← אם עץ לפנים: אסוף, אחרת קדימה ← אם התיק מלא: חזור הביתה + מכור הכול.",
-"🧠 Memory blocks (finish Algorithms on the 🏝️ Island Path to get them):\n• 📦 Set x = 5 — store a number or text\n• ➕ Change x by 1 — count things!\n• 🔢 Count i from 1 to N — a loop where i goes UP each time\n• 💬 Say — your robot shows the value in a speech bubble\n\nTry: Set c = 0 → Forever → Collect → Change c by 1 → Say c. A robot that counts its harvest!\n\nIn Python: for i in range(1, 6): — you're writing real code!":
-  "🧠 בלוקי זיכרון (מסיימים את אלגוריתמים ב-🏝️ שביל האי כדי לקבל אותם):\n• 📦 קבע x = 5 — לאחסן מספר או טקסט\n• ➕ שנה את x ב-1 — לספור דברים!\n• 🔢 ספור i מ-1 עד N — לולאה שבה i עולה בכל פעם\n• 💬 אמור — הרובוט שלך מציג את הערך בבועת דיבור\n\nתנסה: קבע c = 0 ← לתמיד ← אסוף ← שנה את c ב-1 ← אמור c. רובוט שסופר את היבול שלו!\n\nבפייתון: for i in range(1, 6): — אתה כותב קוד אמיתי!",
+"🧠 Memory blocks open one at a time on the 🏝️ Island Path, each after the level that uses it:\n• 📖 Read — how far the nearest tree is, or how much is in the bag\n• 📦 Set x = 5 and ➕ Change x by 1 — a box that remembers a number\n• 🧮 Work Out — add, take away, times, share out\n• 📋 Lists — one box for a whole row of numbers\n• 💬 Say — your robot shows it in a speech bubble\n\nTry: Set c = 0 → Forever → Collect → Change c by 1 → Say c. A robot that counts its harvest!":
+  "🧠 בלוקי הזיכרון נפתחים אחד אחד בשביל האי 🏝️, כל אחד אחרי השלב שמשתמש בו:\n• 📖 קרא — כמה רחוק העץ הקרוב, או כמה יש בתיק\n• 📦 קבע x = 5 ו-➕ שנה x ב-1 — קופסה שזוכרת מספר\n• 🧮 חשב — ועוד, פחות, כפול, חלקי\n• 📋 רשימות — קופסה אחת לשורה שלמה של מספרים\n• 💬 אמור — הרובוט מראה את זה בבועת דיבור\n\nתנסה: קבע c = 0 ← לתמיד ← אסוף ← שנה c ב-1 ← אמור c. רובוט שסופר את היבול שלו!",
 "🪓 Different jobs, different tools!\n• 🪓 Chop — trees (into wood)\n• ⛏️ Mine — rocks, iron & crystal\n• 🪣 Scoop — water from a river\n• ✋ Collect — does the right thing to whatever is in front (and picks up dropped items)\n\nBig things take a few swings, and your robot keeps at it until the job is done: one 🪓 Chop brings down one tree.":
   "🪓 עבודות שונות, כלים שונים!\n• 🪓 כרות — עצים (לעץ)\n• ⛏️ כרה — סלעים, ברזל וגביש\n• 🪣 דלה — מים מנהר\n• ✋ אסוף — עושה את הדבר הנכון לכל מה שלפנים (וגם מרים פריטים שהופלו)\n\nדברים גדולים דורשים כמה מכות, והרובוט ממשיך עד שהוא גומר: 🪓 כרות אחד מפיל עץ אחד.",
 /* ---- tower editor ---- */
@@ -2572,8 +2725,6 @@ const HE_RAW={
 "🌙 Nightfall":"🌙 לילה",
 "💎 Rich seam — on 📻":"💎 עורק עשיר — ב-📻","💎 Rich seam":"💎 עורק עשיר",
 "📋 The order expired — a new one will come up.":"📋 ההזמנה פגה — תעלה אחת חדשה.",
-"Nothing saved yet. Write something in 🔧 A or 🔧 B, then save it here — it will be waiting in every world and every minigame.":
-  "עוד לא נשמר כלום. תכתוב משהו ב-🔧 A או 🔧 B, ואז תשמור אותו כאן — הוא יחכה לך בכל עולם ובכל משחקון.",
 "💾 Save one of this robot's functions":"💾 שמור אחת מהפונקציות של הרובוט הזה",
 "📚 My functions":"📚 הפונקציות שלי",
 ": leave the gatherers at the seam and give one robot the job of hauling. 📦 Give Bag hands a full bag to a robot standing next to you.":
@@ -2968,15 +3119,11 @@ const HE_T={
    trDialog, so these were finally worth writing ---- */
 "Start a new board?\n\n“{s}” is not saved — it will be gone.":
   "להתחיל לוח חדש?\n\n„{1}” לא נשמר — הוא ייעלם.",
-"What does function {s} take in?\nComma-separated names, or leave empty for none:":
-  "מה הפונקציה {1} מקבלת?\nשמות מופרדים בפסיקים, או ריק אם כלום:",
 "Save function {s} as:":"לשמור את הפונקציה {1} בשם:",
 "Save 🔧 {s} ({n} blocks{n})":"לשמור 🔧 {1} ({2} בלוקים{3})",
 "📚 Saved {s} — use it in any world or minigame.":
   "📚 {1} נשמר — אפשר להשתמש בו בכל עולם ובכל משחקון.",
 "📚 Your library is full ({s}). Delete one first.":"📚 הספרייה שלך מלאה ({1}). תמחק אחת קודם.",
-"🔧 Function {s} is empty — write something in it first.":
-  "🔧 הפונקציה {1} ריקה — קודם תכתוב בה משהו.",
 "🔧 {s} loaded into {s}.":"🔧 {1} נטען אל {2}.",
 "🪙 {s} on delivery":"🪙 {1} במסירה",
 "Sell the Bank — +{s} 🪙":"מכירת הבנק — +{1} 🪙",

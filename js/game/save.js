@@ -180,11 +180,34 @@ function saveBlocks(list){
 function saveFields(b){
   let went=false;
   if((b.t==="if"||b.t==="whileLoop")&&!isTable(b.cond)&&!(b.cond&&typeof b.cond==="string")){b.cond="treeAhead";went=true;}
+  const j=condJoin(b.cond);
+  if(j){                                             // joined questions: the ones that are questions
+    const q=b.cond[j].filter(c=>typeof c==="string"?!!c:isTable(c)&&typeof c.var==="string").slice(0,COND_MAX);
+    if(q.length!==b.cond[j].length)went=true;
+    b.cond=q.length?condMake(j,q):"treeAhead";
+  }
+  /* 🧮 and 📋: a value is a number, a text or a box, and a name is a name */
+  if(b.t==="calc"||LIST_BLOCKS.includes(b.t)){
+    const d=newBlock(b.t);
+    for(const k of ["a","b","at","val"])if(k in d&&!saveVal(b[k])){b[k]=d[k];went=true;}
+    for(const k of ["name","list","end","op"])if(k in d&&(typeof b[k]!=="string"||!b[k])){b[k]=d[k];went=true;}
+    if(b.t==="calc"&&!CALC_OPS.includes(b.op)){b.op="+";went=true;}
+  }
   if(["setVar","say","tryCode"].includes(b.t)&&!isTable(b.val)){
     b.val=b.t==="say"?{k:"str",s:String(b.val==null?"":b.val)}:{k:"num",n:Number(b.val)||0};went=true;
   }
   for(const k of ["args","outs","vals"])if(b[k]!=null&&!Array.isArray(b[k])){delete b[k];went=true;}
   return went;
+}
+const saveVal=v=>isTable(v)&&(v.k==="num"?typeof v.n==="number"&&isFinite(v.n):v.k==="var"?typeof v.name==="string"&&!!v.name:v.k==="str"&&typeof v.s==="string");
+/* what a robot had in its boxes: numbers, words, and lists of those */
+function saveVars(v){
+  const o={}, one=x=>(typeof x==="number"&&isFinite(x))||typeof x==="string";
+  if(isTable(v))for(const k in v){
+    if(one(v[k]))o[k]=v[k];
+    else if(Array.isArray(v[k]))o[k]=v[k].filter(one).slice(0,LIST_MAX);
+  }
+  return o;
 }
 function saveProgram(p){
   const u=JSON.parse(JSON.stringify(p||[]));
@@ -246,7 +269,7 @@ function saveRobot(rd){
   /* a bag only ever grows, and a speed is between a crawl and a dash: at none, or
      less than none, the world's clock would run on the spot (worldStep, loop.js) */
   Object.assign(r,{dir:clamp(saveNum(rd.dir,1)|0,0,3),color:safeColor(rd.color),cap:Math.max(r.cap,saveNum(rd.cap,r.cap)),speed:clamp(saveNum(rd.speed,1),1,8),
-    vars:isTable(rd.vars)?rd.vars:{},hat:rd.hat||null,outfit:rd.outfit||null,shoes:rd.shoes||null,
+    vars:saveVars(rd.vars),hat:rd.hat||null,outfit:rd.outfit||null,shoes:rd.shoes||null,
     inv:saveCounts({wood:0,stone:0,iron:0,crystal:0,water:0},rd.inv),
     energy:clamp(saveNum(rd.energy,100),0,100)});
   applyProg(r,saveProgram(rd.program)); // an array (old saves) or {main,routines} — both load
@@ -280,7 +303,7 @@ function applySave(d){
   /* never undefined: everything that asks "has anything been sold yet"
      (the journey, the 📈, the blocks) reads it every second */
   totals=saveCounts({collected:0,earned:0},d.totals);
-  unlocks=Object.assign({loops:false,logic:false,smart:false,vars:false,team:false},isTable(d.unlocks)?d.unlocks:{});
+  unlocks=unlocksFrom(isTable(d.unlocks)?d.unlocks:null);
   savePart("settings",()=>{
     muted=!!d.muted;
     musicOff=!!d.musicOff;

@@ -839,7 +839,7 @@ function mgBlockRows(host,list,allowed,locked,onToggle,tips){
   host.innerHTML="";
   const set=new Set(allowed||[]);
   for(const t of list){
-    const d=(typeof DEFS!=="undefined")&&DEFS[t]; if(!d)continue;
+    const d=(typeof DEFS!=="undefined")&&(DEFS[t]||FEATS[t]); if(!d)continue;
     const lock=!!(locked&&locked[t]), on=set.has(t)||lock;
     const b=document.createElement("button");
     b.className="blkrow"+(on?" on":"")+(lock?" lock":"");
@@ -893,10 +893,17 @@ window.mgRegisterBlocks=mgRegisterBlocks;
    that already exists keeps exactly the blocks it had, and an author has
    to choose to hand it out. */
 const FLAT_BLOCKS=CHALLENGE_BLOCKS.slice(0,3).concat(["goNear"],CHALLENGE_BLOCKS.slice(3));
+/* What the last two regions of the Island Path teach is on the list once this
+   author has learned it, or once this level has it. In nobody's default either. */
+const FLAT_LATER=["brk","andor","calc"].concat(LIST_BLOCKS);
+const flatLater=p=>FLAT_LATER.filter(t=>(p&&p.allowed||[]).indexOf(t)>=0||(FEATS[t]?lockOpen(t):typeOpen(t)));
+/* a single level's row in the table has no column for its blocks: one that
+   hands out any of these goes up as a level of a pack, which has */
+const flatOwnBlocks=p=>["goNear"].concat(FLAT_LATER).some(t=>(p.allowed||[]).indexOf(t)>=0);
 mgRegisterBlocks({
   id:"flat",
   when:p=>!p.cyber&&!p.mode3d,
-  list:()=>FLAT_BLOCKS,
+  list:()=>FLAT_BLOCKS.concat(flatLater(mgState&&mgState.proj)),
   locked:{move:1,turnL:1,turnR:1},  // a board you cannot walk is not a level
   tips:()=>({goNear:"Walks to the nearest thing you name — a target, a block, a key — and finds its own way round walls on the way. That makes a level about WHAT to fetch and in which order, not about the route, so hand it out only where that is the point."}),
   after:host=>mgGoPick(host)
@@ -1774,7 +1781,7 @@ function mgTogglePreset(){
   else{
     const R2=robotRoutines(mgRobot);
     const n=ROUTINE_IDS.reduce((a,id)=>a+countBlocks(routineOf(mgRobot,id).body),0);
-    if(!n){toast("🔧 Write something in routine A or B first — that is what players will be given.");sfx("no");return;}
+    if(!n){toast("🔧 Write a function first — that is what players will be given.");sfx("no");return;}
     p.preset={main:[],routines:JSON.parse(JSON.stringify(R2))};
     toast("🎁 Players will open this challenge with your routines ("+n+" blocks) already written.");
   }
@@ -1985,7 +1992,7 @@ async function publishChallenge(){
      Walk To is, and its destinations are the author's choice. So a level
      that hands it out goes up as a one-level pack, whose level carries
      `allowed` and `goTargets` whole — the way a Tower level already does. */
-  else if(curHas&&(p.allowed||[]).indexOf("goNear")>=0)stages=[snapshotStage(p)];
+  else if(curHas&&flatOwnBlocks(p))stages=[snapshotStage(p)];
   const multi=stages.length>0;
   const base=multi?stages[0]:Object.assign(baseBoard(p),{maxBlocks:p.maxBlocks,gw:p.gw,gh:p.gh});
   // Author's solution: level 1's for the top-level column (multi levels keep their
@@ -2335,7 +2342,7 @@ function mgEnter(proj0){
   // a level may HAND the player a starter routine (e.g. a ready-made 🔧 Swap) so the
   // exercise is writing the algorithm, not re-deriving its primitive. Only applied
   // when they have nothing of their own saved for this level yet.
-  if(proj.preset&&!mgRobot.program.length&&!ROUTINE_IDS.some(id=>mgRobot.routines[id].length))
+  if(proj.preset&&!mgRobot.program.length&&!ROUTINE_IDS.some(id=>routineOf(mgRobot,id).body.length))
     applyProg(mgRobot,proj.preset);
   giftsPut(mgRobot,proj);      // …or functions that are the level's to the end: ready-made ones (gifts.js)
   const rs={x:proj.start.x,y:proj.start.y,dir:proj.start.dir};mgSeed(rs,proj);
@@ -2514,7 +2521,7 @@ function mgCaseLabel(c,i){
 function mgStartCase(fast){
   const st=mgState;
   st.frames=[{blocks:mgRobot.program,i:0,reps:1}];
-  st.steps=0;st.wait=0;st.walk=null;
+  st.steps=0;st.thinks=0;st.slot=0;st.wait=0;st.walk=null;
   st.broke=null;st.saw={air:0,hit:0,went:0,goal:0};   // academy.js acadMiss reads it
   st.gift=null;clearInterval(st.giftT);st.giftT=null;
   mgRobot.vars={};mgRobot.say=null;mgRobot.curUid=null;
@@ -2527,7 +2534,9 @@ function mgStartCase(fast){
   if(!st.stepping){
     const base=fast?60:340;
     st.tickMs=Math.max(25,Math.round(base/(player.mgSpeed||1)));
-    st.timer=setInterval(mgRunTick,st.tickMs);
+    /* a program that remembers things gets a quicker clock inside the step (mgRunTick) */
+    st.quick=progThinks(mgRobot)?THINK_STEP:1;
+    st.timer=setInterval(mgRunTick,st.tickMs/st.quick);
   }
   if(window.tmBegin)tmBegin(st);   // js/game/timemachine.js: step 0 of this input
   mgCaseStrip();mgVarsUI();
@@ -2565,6 +2574,10 @@ function mgSpeedCycle(){
   if(mgState&&mgState.running&&mgState.timer)mgStartCase(mgState.ci>0);
   saveSoon();
 }
+/* a box on its chip: a long list shows its two ends */
+function boxText(v){
+  return isList(v)&&v.length>9?"["+v.slice(0,4).map(valText).join(", ")+", … "+v.slice(-3).map(valText).join(", ")+"]":valText(v);
+}
 // the robot's variables, live, right under the board
 function mgVarsUI(){
   const el=$("mgVars");if(!el||(mgState&&(mgState.sim||mgState.gift)))return;
@@ -2572,7 +2585,7 @@ function mgVarsUI(){
   const rb=mgState&&mgState.robot; // `held` lives on the BOARD state, not on mgRobot
   /* a carried block is worth a chip too, before the program has set a variable.
      Written only when it says something else: this is asked at every step */
-  const h=ks.slice(0,8).map(k=>'<span class="vchip">📦 '+esc(k)+" = "+esc(String(v[k]))+"</span>").join("")+
+  const h=ks.slice(0,8).map(k=>'<span class="vchip">📦 '+esc(k)+" = "+esc(boxText(v[k]))+"</span>").join("")+
     (rb&&rb.held!=null?'<span class="vchip">✊ holding '+rb.held+"</span>":"");
   if(el._h!==h){ el._h=h; el.innerHTML=h; }
 }
@@ -2664,13 +2677,31 @@ function mgStop(){
 /* ▶ Run's timer. A swing — a block set down, a tree felled — holds the
    board for a tick more than a step does (mgLookAct says how long), so it
    can be seen. Only the timer waits: ⏭ Step, and anything that calls
-   mgTick itself, gets one action per call exactly as before. */
+   mgTick itself, gets one action per call exactly as before.
+   A step in the robot's head (THINK, memory.js) takes a quarter of a step on
+   the board: between two beats the run goes on for as long as it is only
+   remembering, and waits for the next beat with anything that moves. A program
+   that sorts spent most of its time on "x = x + 1", at the pace of a walk. */
 function mgRunTick(){
   const st=mgState;
-  if(st&&st.running&&st.hold>0){st.hold--;return;}
+  if(st&&st.running){
+    if(st.quick>1&&!st.gift&&st.slot++%st.quick){
+      if(!(st.hold>0)&&!(st.wait>0)&&!st.broke)mgTick(true);
+      return;
+    }
+    if(st.hold>0){st.hold--;return;}
+  }
   mgTick();
   if(st&&st.gift)giftHurry(st);         // a long ready-made function picks up speed (gifts.js)
 }
+/* does it remember anything at all? */
+function progThinks(r){
+  const any=l=>(l||[]).some(b=>THINK[b.t]||any(b.body)||any(b.els));
+  return any(r.program)||ROUTINE_IDS.some(id=>!isGift(r,id)&&any(routineOf(r,id).body));
+}
+/* how many of those a run may take: no program of a level's size needs a
+   tenth of it, so it is one that never ends */
+const THINK_CAP=3000;
 /* One action has run. On the board it is a step on the time machine's
    track; in a hint's quiet run (hints.js, `st.sim`) it is a line in that
    run's own trace instead, and nothing on screen hears of it. */
@@ -2678,7 +2709,10 @@ function mgRec(st,b,was){
   if(st.sim){if(st.onRec)st.onRec(st,b,was);return;}
   if(window.tmRec)tmRec(st,b,was);
 }
-function mgTick(){
+/* `only`: take the next step if it is one in the robot's head, and otherwise
+   leave it for the beat it belongs to (the program has nowhere else to go in
+   between, so it stands ready at that block) */
+function mgTick(only){
   const st=mgState;
   if(!st||!st.running)return;
   // the time machine may be showing an earlier step: the run carries on from
@@ -2687,12 +2721,12 @@ function mgTick(){
   /* inside a ready-made function: one step of the player's, however many it
      takes. One that is lost (sent to a place there is none of) ends the run */
   if(st.gift){ if(++st.gift.n>GIFT_CAP){giftOut(st);mgFinish();return;} }
-  else
   // Runaway guard. It has to scale with the level's own block budget: a
   // straight-line program executes every block at least once, so a 999-block level
   // could never finish under a flat 500. ×20 leaves generous room for loops, and
   // every level built before budgets grew past 25 keeps exactly the old cap.
-  if(++st.steps>Math.max(500,(st.proj.maxBlocks|0)*20)){
+  else if(!only)st.steps++;
+  if(st.steps-st.thinks>Math.max(500,(st.proj.maxBlocks|0)*20)||st.thinks>THINK_CAP){
     if(st.sim){st.running=false;st.end="long";return;}   // judged by the hint, not told
     mgStop();
     // A ♾️ program is SUPPOSED to run out of steps — it wins early when the goal
@@ -2709,10 +2743,11 @@ function mgTick(){
   let guard=0;
   while(guard++<60){
     const fr=st.frames[st.frames.length-1];
-    if(!fr){mgFinish();return;}
+    if(!fr){if(!only)mgFinish();return;}
     if(fr.i>=fr.blocks.length){
       // a 🔄 While frame re-checks its condition here and falls out when it's false
-      if(fr.wc!==undefined&&!mgCond(st,fr.wc)){st.frames.pop();const pw=st.frames[st.frames.length-1];if(pw){pw.i++;continue;}mgFinish();return;}
+      if(fr.wc!==undefined&&!mgCond(st,fr.wc)){st.frames.pop();const pw=st.frames[st.frames.length-1];if(pw)pw.i++;continue;}
+      if(fr.each&&eachNext(mgRobot,fr))continue;
       if(fr.reps===Infinity){fr.i=0;continue;}
       if(fr.reps>1){
         fr.reps--;fr.i=0;
@@ -2724,25 +2759,25 @@ function mgTick(){
       if(fr.fn)fnExit(mgRobot,fr,[]);
       const p=st.frames[st.frames.length-1];
       if(p&&fr.gift)return mgGiftDone(st,p);
-      if(p){p.i++;continue;}
-      mgFinish();return;
+      if(p)p.i++;
+      continue;                            // the last one gone: the run ends on its beat, above
     }
     const b=fr.blocks[fr.i];
     if(st.gift&&giftThink(b)){fr.i++;continue;}
     if(b.t==="repeat"){
-      const times=b.src?Math.floor(Number(mgRobot.vars[b.src])||0):Math.max(1,b.n|0);
+      const times=repTimes(mgRobot,b);
       if(!b.body.length||times<1){fr.i++;continue;}
-      st.frames.push({blocks:b.body,i:0,reps:times});continue;
+      st.frames.push({blocks:b.body,i:0,reps:times,lp:1});continue;
     }
     if(b.t==="call"){
       const f=routineOf(mgRobot,b.fn);
       if(!f.body.length){fr.i++;continue;}
-      if(st.frames.length>30){ // recursion without a base case — say so, don't hang
+      if(st.frames.length>DEEP_MAX){ // recursion without a base case — say so, don't hang
         if(st.sim){st.running=false;st.end="deep";return;}
-        mgStop();toast("🔁 Function "+b.fn+" called itself too many times — it never stops!");return;
+        mgStop();toast("🔁 Function "+fnName(mgRobot,b.fn)+" called itself too many times — it never stops!");return;
       }
       const gift=!!f.gift&&!st.gift;
-      if(gift)giftIn(st,b);
+      if(gift){ if(only)return; giftIn(st,b); }   // the call of one is a step of its own
       const saved=fnEnter(mgRobot,f,b);
       giftLit(st,b);
       st.frames.push({blocks:f.body,i:0,reps:1,fn:1,outs:callOuts(b),saved,gift});continue;
@@ -2757,34 +2792,43 @@ function mgTick(){
       }
       const pr=st.frames[st.frames.length-1];
       if(pr&&gift)return mgGiftDone(st,pr);
-      if(pr&&done){pr.i++;continue;}
-      mgFinish();return;
+      if(pr&&done)pr.i++; else st.frames.length=0;
+      continue;
     }
     if(b.t==="whileLoop"){
       // re-tests its condition every pass: an endless frame tagged with the cond,
       // popped by the frame-exhausted branch above the moment it goes false
       if(!b.body.length||!mgCond(st,b.cond)){fr.i++;continue;}
       giftLit(st,b);
-      st.frames.push({blocks:b.body,i:0,reps:Infinity,wc:b.cond});continue;
+      st.frames.push({blocks:b.body,i:0,reps:Infinity,lp:1,wc:b.cond});continue;
     }
     if(b.t==="forever"){
       // same shape as the world interpreter: an endless frame. The program never
       // drains its stack, so the goal is checked after every action instead.
       if(!b.body.length){fr.i++;continue;}
       giftLit(st,b);
-      st.frames.push({blocks:b.body,i:0,reps:Infinity});continue;
+      st.frames.push({blocks:b.body,i:0,reps:Infinity,lp:1});continue;
     }
     if(b.t==="countLoop"){
-      if(!b.body.length||(b.to|0)<1){fr.i++;continue;}
+      const to=countTo(mgRobot,b);
+      if(!b.body.length||to<1){fr.i++;continue;}
       mgRobot.vars[b.name]=1;
-      st.frames.push({blocks:b.body,i:0,reps:Math.max(1,b.to|0),cv:b.name,cur:1});continue;
+      st.frames.push({blocks:b.body,i:0,reps:to,lp:1,cv:b.name,cur:1});continue;
     }
+    if(b.t==="eachLoop"){
+      const f=eachStart(mgRobot,b);
+      if(!f){fr.i++;continue;}
+      giftLit(st,b);st.frames.push(f);continue;
+    }
+    if(b.t==="brk"){loopBreak(st.frames);continue;}
     if(b.t==="if"){
       const br=mgCond(st,b.cond)?b.body:(b.els||[]);
       if(br.length){giftLit(st,b);st.frames.push({blocks:br,i:0,reps:1});}
       else fr.i++;
       continue;
     }
+    if(THINK[b.t]){st.thinks++;if(only)st.steps++;}
+    else if(only)return;
     giftLit(st,b);
     const rb=st.robot;
     // what the board was, so the look can tell a step from a bump
@@ -2825,10 +2869,9 @@ function mgTick(){
       const hit=rb.items&&(rb.items.has(kk)?kk:rb.items.has(ka)?ka:null);
       if(hit){rb.items.delete(hit);snd="get";}else snd="miss";
       mgSaw(st,hit?"hit":"air");}
-    else if(b.t==="read")mgRobot.vars[b.name]=mgReadSrc(st,b.src);
-    else if(b.t==="setVar")mgRobot.vars[b.name]=resolveVal(mgRobot,b.val);
-    else if(b.t==="changeVar")mgRobot.vars[b.name]=(Number(mgRobot.vars[b.name])||0)+changeBy(mgRobot,b);
-    else if(b.t==="say")mgRobot.say={txt:String(resolveVal(mgRobot,b.val)).slice(0,24),until:1e18};
+    else if(b.t==="read")mgRobot.vars[b.name]=mgReadSrc(st,b.src,b.opt);
+    else if(memAct(mgRobot,b)){}            // boxes, sums and lists (memory.js)
+    else if(b.t==="say")mgRobot.say={txt:valText(resolveVal(mgRobot,b.val)).slice(0,SAY_MAX),until:1e18};
     else if(b.t==="wait")st.wait=Math.max(0,(b.n|0)-1); // this tick counts as the first
     // any remaining world-only action is a harmless no-op on the challenge grid
     mgWent(st,rb,was);
@@ -2836,7 +2879,7 @@ function mgTick(){
     // one action, one step on the time machine's track — taken before the
     // goal is judged, so the step that wins a level is on it too
     if(!st.gift)mgRec(st,b,was);
-    mgLookAct(st,b.t,was);mgSound(st,b,snd);
+    if(!only){mgLookAct(st,b.t,was);mgSound(st,b,snd);}
     mgDraw();mgVarsUI();
     // A ♾️ Forever program never runs out of blocks, so the goal can't be checked
     // when the stack empties — check it after every action instead. This is also
@@ -2890,7 +2933,8 @@ function mgCondList(){
 // 📖 Read — the only path from the board INTO a variable. This is what makes the
 // grid a data structure a program can inspect (and so what makes sorting,
 // searching and counting expressible at all). Missing values read as 0.
-function mgReadSrc(st,src){
+function mgReadSrc(st,src,opt){
+  if(src==="len"){const L=listIn(mgRobot,opt);return L?L.length:0;}
   const rb=st.robot, kh=rb.x+"_"+rb.y, ka=(rb.x+DX[rb.dir])+"_"+(rb.y+DY[rb.dir]);
   if(src==="held")return rb.held!=null?rb.held:0;
   if(src==="x")return rb.x;
@@ -2900,8 +2944,9 @@ function mgReadSrc(st,src){
 }
 function mgCond(st,c){
   if(c&&typeof c==="object"){
-    const v=Number(mgRobot.vars[c.var])||0, w=condRhs(mgRobot,c);
-    return c.op===">"?v>w:c.op==="<"?v<w:c.op==="!="?v!==w:v===w;
+    if(c.and)return c.and.every(x=>mgCond(st,x));
+    if(c.or)return c.or.some(x=>mgCond(st,x));
+    return condCmp(mgRobot,c);
   }
   if(condNeg(c))return !mgCond(st,condBase(c));
   const rb=st.robot, ax=rb.x+DX[rb.dir], ay=rb.y+DY[rb.dir];
@@ -2954,7 +2999,7 @@ function mgCheck(st){
     const want=st.caseExpect,said=mgRobot&&mgRobot.say?String(mgRobot.say.txt):null;
     if(want==null)return {ok:false,msg:"⚠️ This level is missing its expected answer."};
     return {ok:said!==null&&said===String(want),
-      msg:said===null?"💬 Say your answer at the end — the robot has to tell us the number!"
+      msg:said===null?"💬 Say your answer at the end — the robot has to tell us!"
         :"❌ You answered "+said+", but that's not right for this row. Check your algorithm!"};
   }
   // Academy goals: reach the flag / chop every tree / collect every gem

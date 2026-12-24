@@ -399,6 +399,8 @@ const LAND={
   bugs   :{g:["#a9d27a","#9dc86e"],edge:"#659a48",put:[["treeP",42],["flower",22],["treeP",36],["bunny",22],["treeP",46],["flower",18]]},
   toolbox:{g:["#ecc196","#e3b588"],edge:"#ab7348",put:[["vsawmill",42],["log",24],["brick",24],["vsite",38],["treeA",36],["brick",28]]},
   algo   :{g:["#b9b4ec","#aca6e2"],edge:"#7a72bd",put:[["crystal",34],["peak",56],["pine",38],["crystal",26],["peak",44],["crystal",30]]},
+  numbers:{g:["#e9d583","#dfca74"],edge:"#a8923f",put:[["numblocks",32],["treeB",38],["flower",20],["numblocks",28],["stone",22],["treeA",38]]},
+  lists  :{g:["#8fd0e0","#84c6d7"],edge:"#3f8aa0",put:[["chest",30],["palm",42],["log",24],["chest",26],["stone",22],["palm",38]]},
   /* the islands the boat finds (isles.js): the ground, and what grows there.
      A name with a : is a tile of the boards, drawn by puzzle-tiles.js */
   "isle-gem"   :{g:["#8fd0c4","#84c5ba"],edge:"#3f8a84",put:[["crystal",36],["stone",26],["crystal",26],["pine",36],["crystal",40],["stone",20]]},

@@ -39,7 +39,7 @@ const visible=()=>ed.classList.contains("open")&&tab.style.display!=="none";
 
 /* ---- colours ---- */
 const ESC=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-const RX=/(#.*$)|("(?:[^"\\]|\\.)*"?|'(?:[^'\\]|\\.)*'?|[“”„][^“”„"]*[“”„"]?|[‘’][^‘’']*[‘’']?)|\b(for|in|if|elif|else|while|def|return|not|and|or|pass|True|False|None|from|import)\b|\b(robot|team|market|toolbox)\b|\b(range|print|routine_[ab]|[A-Za-z_]\w*(?=\())|\b(\d+(?:\.\d+)?)\b|\.([A-Za-z_]\w*)(?=\s*\()/g;
+const RX=/(#.*$)|("(?:[^"\\]|\\.)*"?|'(?:[^'\\]|\\.)*'?|[“”„][^“”„"]*[“”„"]?|[‘’][^‘’']*[‘’']?)|\b(for|in|if|elif|else|while|def|return|not|and|or|pass|break|True|False|None|from|import)\b|\b(robot|team|market|toolbox)\b|\b(range|print|routine_[a-f]|[A-Za-z_]\w*(?=\())|\b(\d+(?:\.\d+)?)\b|\.([A-Za-z_]\w*)(?=\s*\()/g;
 function segs(line){
   const out=[]; let last=0, m; RX.lastIndex=0;
   while((m=RX.exec(line))){
@@ -206,7 +206,9 @@ function check(now){
     /* The game's own listing, unable to be read back as the program it was
        written from: something in there has no Python yet. Typing over it
        would lose that block, so this one is read-only. */
-    S.ro=!!r.py.gen&&mine!==canon;
+    /* (A 🛑 left outside a loop is no such thing: the text has it, and the
+       sentence about it is the one that helps.) */
+    S.ro=!!r.py.gen&&mine!==canon&&!(p.err&&p.err.key==="brkAlone");
     ta.readOnly=S.ro;
     if(S.ro){S.err=null;S.shown=false;}
     else if(p.ok){
@@ -226,7 +228,10 @@ function commit(r,p){
   pushUndo();
   r.program=p.program;
   r.routines={};
-  for(const id of ROUTINE_IDS){const f=p.routines[id];r.routines[id]=f.gift?f:{params:f.params.slice(),body:f.body};}
+  for(const id of ROUTINE_IDS){
+    const f=p.routines[id];
+    r.routines[id]=f.gift?f:Object.assign({params:f.params.slice(),body:f.body},f.name?{name:f.name}:null);
+  }
   r.py.base=pyCanon(r); r.py.gen=false;
   selBlock=null; elseSel=null;
   programChanged();
@@ -400,19 +405,24 @@ function chipWord(t){
   return {rest:"rest(2)",wait:"wait(1)",build:"build()",tryCode:"try_code(1)",faceNearest:"face_nearest()",
     goNear:"walk_to()",broadcast:"tell()",goTo:"go_to()",say:"say()",repeat:"for range(3)",
     countLoop:"for range(1, 6)",forever:"while True",whileLoop:"while","if":"if",setVar:"x = 5",
-    changeVar:"x = x + 1",read:"x = read()",call:"routine_a()",ret:"return"}[t]||t;
+    changeVar:"x = x + 1",read:"x = read()",call:"routine_a()",ret:"return",brk:"break",calc:"x = x * 2",
+    listNew:"nums = []",listAdd:"append()",listGet:"nums[0]",listSet:"nums[0] = x",listPop:"pop()",eachLoop:"for x in nums"}[t]||t;
 }
 /* the line a chip writes: the block's own Python, as a new block would have it */
 function chipLine(t,fn){
   if(fn)return toPy([giftCall(fn)],"");          // a ready-made function, by its name (gifts.js)
   const X=pyCtx(), b=newBlock(t);
   if(typeof b.cond==="string"&&!X.conds.has(condBase(b.cond))&&X.conds.size)b.cond=[...X.conds][0];
-  if(t==="call"){const d=defsIn(ta.value);b.fn=d.A||!d.B?"A":"B";}
+  if(t==="call"){const d=defsIn(ta.value);b.fn=ROUTINE_IDS.find(id=>d[id])||"A";}
   return toPy([b],"").split("\n")[0];
 }
 function defsIn(text){
   const d={};
-  text.replace(/^def\s+routine_([ab])\b/gmi,(m,x)=>{d[x.toUpperCase()]=1;});
+  const r=R();
+  text.replace(/^def\s+([A-Za-z_]\w*)/gm,(m,x)=>{
+    const own=/^routine_([a-f])$/i.exec(x), id=own?own[1].toUpperCase():ROUTINE_IDS.find(k=>r&&fnName(r,k)===x);
+    if(id)d[id]=1;
+  });
   return d;
 }
 function snipTypes(){
@@ -423,7 +433,7 @@ function snipTypes(){
     return [].concat.apply([],order.map(c=>by[c]));
   }
   const out=[];
-  for(const c of CATS)if(!c.lock||unlocks[c.lock])for(const t of c.types)out.push(t);
+  for(const c of CATS)out.push(...catTypes(c));
   return out;
 }
 function snips(){
@@ -473,8 +483,9 @@ function addLine(code){
 }
 /* a new function goes above the main program, under the notes at the top */
 function addDef(){
-  const d=defsIn(ta.value), id=!d.A?"a":!d.B?"b":null;
-  if(!id)return;
+  const d=defsIn(ta.value), free=ROUTINE_IDS.find(k=>!d[k]);
+  if(!free)return;
+  const id=free.toLowerCase();
   const lines=ta.value.split("\n");
   let i=0, at=0;
   while(i<lines.length&&/^\s*(#.*)?$/.test(lines[i])&&lines[i].trim()){at+=lines[i].length+1;i++;}
@@ -562,9 +573,9 @@ addEventListener("scroll",()=>{if(S.kb&&document.activeElement===ta&&(scrollX||s
    inside a say(""): the old way, kbSync, is all still there for it. */
 const OWN=!!(window.matchMedia&&matchMedia("(hover: none) and (pointer: coarse)").matches);
 const kbEl=$("pyKb");
-const SYMS=[["(",")",":","=",'"',".","_","#"],["+","-","*","/","<",">",",","!"]];
+const SYMS=[["(",")",":","=",'"',".","_",","],["+","-","*","/","%","<",">","!","[","]"]];
 const SYM_NAME={"(":"Open bracket",")":"Close bracket",":":"Colon","=":"Equals",'"':"Quote",".":"Dot",
-  "_":"Underscore","#":"Note","+":"Plus","-":"Minus","*":"Times","/":"Divided by","<":"Less than",
+  "_":"Underscore","%":"Left over","[":"Open square bracket","]":"Close square bracket","+":"Plus","-":"Minus","*":"Times","/":"Divided by","<":"Less than",
   ">":"More than",",":"Comma","!":"Not"};
 const KIC={
   shift:SVG+'<path d="M12 4l7.5 8H15v7H9v-7H4.5z"/></svg>',
@@ -580,8 +591,9 @@ const SG={el:null,sig:"",list:[],cSig:"",base:[],full:[],t:0};
 const kKey=(k,cls,label,html)=>'<button type="button" class="k'+(cls?" "+cls:"")+'" data-k="'+ESC(k).replace(/"/g,"&quot;")+'"'+
   (label?' aria-label="'+label+'"':"")+'>'+(html===undefined?ESC(k):html)+'</button>';
 function symRow(){
-  return SYMS[S.sym].map(c=>kKey(c,"sym",SYM_NAME[c])).join("")+
-    kKey("undo","fn","Undo typing",IC.undo)+kKey("redo","fn","Redo typing",IC.redo);
+  /* the first set shares its row with undo and redo; the second needs all of it */
+  return SYMS[S.sym].map(c=>kKey(c,"sym",SYM_NAME[c])).join("")+(S.sym?"":
+    kKey("undo","fn","Undo typing",IC.undo)+kKey("redo","fn","Redo typing",IC.redo));
 }
 function kbBuild(){
   if(!kbEl)return;
@@ -625,11 +637,11 @@ const lineEnd=(v,a)=>{const e=v.indexOf("\n",a);return e<0?v.length:e;};
 function typeCh(c){
   const v=ta.value, a=ta.selectionStart, b=ta.selectionEnd, next=v[b]||"", prev=v[a-1]||"";
   /* a closer that is already there is stepped over, the way it was opened */
-  if(a===b&&(c===")"||c==='"')&&next===c){ta.setSelectionRange(a+1,a+1);revealX();return;}
-  /* ( and " come as a pair, caret inside, when nothing follows them */
-  const open=a===b&&/^[\s):,]?$/.test(next)&&(c==="("||(c==='"'&&!/\w/.test(prev)&&
+  if(a===b&&(c===")"||c==="]"||c==='"')&&next===c){ta.setSelectionRange(a+1,a+1);revealX();return;}
+  /* ( [ and " come as a pair, caret inside, when nothing follows them */
+  const open=a===b&&/^[\s)\]:,]?$/.test(next)&&(c==="("||c==="["||(c==='"'&&!/\w/.test(prev)&&
     ((v.slice(v.lastIndexOf("\n",a-1)+1,a).match(/"/g)||[]).length%2===0)));
-  ta.setRangeText(open?c+(c==="("?")":'"'):c,a,b,"end");
+  ta.setRangeText(open?c+({"(":")","[":"]"}[c]||'"'):c,a,b,"end");
   if(open)ta.setSelectionRange(a+1,a+1);
   ta.dispatchEvent(new InputEvent("input",{inputType:"insertText",data:c}));
 }
@@ -638,7 +650,7 @@ function newLine(){
   const v=ta.value;
   /* Enter with only closers after the caret — move(|) — finishes the line
      rather than breaking the call in two */
-  if(a===b){const e=lineEnd(v,a);if(e>a&&/^[)"']*:?\s*$/.test(v.slice(a,e)))a=b=e;}
+  if(a===b){const e=lineEnd(v,a);if(e>a&&/^[)\]"']*:?\s*$/.test(v.slice(a,e)))a=b=e;}
   ta.setRangeText("\n",a,b,"end");
   ta.dispatchEvent(new InputEvent("input",{inputType:"insertLineBreak"}));
 }
@@ -650,7 +662,7 @@ function backKey(){
     const lead=v.slice(v.lastIndexOf("\n",a-1)+1,a);
     from=a-1;
     if(lead.length&&/^ +$/.test(lead))from=a-(lead.length%4||4);   // the indent goes back a step
-    else if((v[a-1]==="("&&v[a]===")")||(v[a-1]==='"'&&v[a]==='"'))to=a+1;   // an empty pair goes together
+    else if((v[a-1]==="("&&v[a]===")")||(v[a-1]==="["&&v[a]==="]")||(v[a-1]==='"'&&v[a]==='"'))to=a+1;   // an empty pair goes together
   }
   ta.setRangeText("",from,to,"end");
   changed(false); reveal(caretLine()); revealX();
@@ -822,7 +834,8 @@ ta.addEventListener("keyup",()=>sgSoon());
 const lineOf=b=>toPy([b],"").split("\n")[0];
 function sgCands(){
   const types=snipTypes(), X=pyCtx(), d=defsIn(ta.value), ready=X.ready;
-  const sig=types.join(",")+"|"+[...X.conds].join(",")+"|"+[...X.go].join(",")+"|"+[...X.face].join(",")+"|"+(d.A?1:0)+(d.B?1:0)+ready.map(g=>g.f.name).join(",");
+  const sig=types.join(",")+"|"+[...X.conds].join(",")+"|"+[...X.go].join(",")+"|"+[...X.face].join(",")+"|"+
+    Object.keys(d).concat(ready.map(g=>g.id)).map(id=>id+fnPy(R(),id)).join(",");
   if(sig===SG.cSig)return SG;
   const base=[], full=[], seen=new Set();
   const one=(t,code,to,G)=>{
@@ -838,8 +851,8 @@ function sgCands(){
     if(t==="if"||t==="whileLoop")for(const c of X.conds){const b=newBlock(t);b.cond=c;one(t,lineOf(b),full);}
     else if(t==="goNear"||t==="faceNearest")for(const g of (t==="goNear"?X.go:X.face)){const b=newBlock(t);b.opt=g;b.src=null;one(t,lineOf(b),full);}
     else if(t==="call"){
-      for(const id of ["A","B"])if(d[id]){const b=newBlock(t);b.fn=id;one(t,lineOf(b),full);}
-      for(const id of ["a","b"])if(!d[id.toUpperCase()]){one(t,"def routine_"+id+"():",full);break;}
+      for(const id of ROUTINE_IDS)if(d[id]){const b=newBlock(t);b.fn=id;one(t,lineOf(b),full);}
+      const nx=ROUTINE_IDS.find(id=>!d[id]); if(nx)one(t,"def routine_"+nx.toLowerCase()+"():",full);
     }
   }
   SG.base=base; SG.full=base.concat(full); SG.cSig=sig;
@@ -862,8 +875,8 @@ function sgClose(p){
   for(const c of p){
     if(c==='"'){q=!q;continue;}
     if(q)continue;
-    if(c==="(")st+=")";
-    else if(c===")"&&st)st=st.slice(1);
+    if(c==="("||c==="[")st=(c==="("?")":"]")+st;
+    else if((c===")"||c==="]")&&st)st=st.slice(1);
   }
   let out=(q?'"':"")+st;
   if(/^(for|if|elif|while|def)\b/.test(p)&&!/:\s*$/.test(p))out+=":";
@@ -893,7 +906,7 @@ function sgFind(){
   if(a!==ta.selectionEnd||S.ro)return {mode:"",list:[]};
   const ls=v.lastIndexOf("\n",a-1)+1, le=lineEnd(v,a), line=v.slice(ls,le);
   const ind=/^ */.exec(line)[0], col=a-ls;
-  if(!/^[)"'\s:]*$/.test(v.slice(a,le)))return {mode:"",list:[]};       // in the middle of a line
+  if(!/^[)\]"'\s:]*$/.test(v.slice(a,le)))return {mode:"",list:[]};       // in the middle of a line
   const p=col<=ind.length?"":line.slice(ind.length,col), P=p.toLowerCase();
   const C=sgCands(), lesson=ed.classList.contains("pyl");
   const words=list=>{
@@ -944,7 +957,7 @@ function sgFind(){
   }
   if(L.length)return {mode:"line",list:L.slice(0,12)};
   /* a finished line: what can come after it */
-  if(/[):]\s*$|^\w+\s*=\s*\S/.test(p)||/^(pass|break|return|from)\b/.test(p))
+  if(/[)\]:]\s*$|^\w+\s*=\s*\S/.test(p)||/^(pass|break|return|from)\b/.test(p))
     return {mode:"next",list:(lesson?words(C.base):C.base)};
   return {mode:"",list:[]};
 }
