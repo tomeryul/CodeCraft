@@ -136,7 +136,7 @@ const PAGES = [
     ['a bonus lesson won', 'academyEnter(6);academySolved(mgState.proj)'], ['every lesson done', 'academyEnter(9);academySolved(mgState.proj)'],
     ['a level won', 'packEnter(PUZZLE_PACKS[0],0);packStageSolved()'], ['a chapter done', 'packEnter(PUZZLE_PACKS[0],PUZZLE_PACKS[0].stages.length-1);packStageSolved()'],
     ['a python lesson won', 'pyTrackEnter(0);pyTrackSolved(mgState.proj)'], ["the day's puzzle won", 'dayPlay();daySolved(mgState.proj)'],
-    ['the first sale', 'fsFirstSale()'], ['❓ If', 'fsLogic()'], ['a region that teaches', "islLearned('team')"],
+    ['the first sale', 'fsFirstSale()'], ['❓ If', 'robots.forEach(r=>r.program=[]);fsLogic()'], ['a region that teaches', "islLearned('team')"],
     ...['read', 'vars', 'funcs', 'calc', 'andor', 'brk', 'lists'].map(k => ['learned: ' + k, `player.village={open:1,n:6,got:{}};islLearned('${k}')`]),
     ['a new robot', 'robots.push(makeRobot(homePos.x+2,homePos.y+1));fsWelcome(robots[robots.length-1])'],
     ['the daily gift', "player.lastGift='';dailyGift()"],
