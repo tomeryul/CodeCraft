@@ -68,6 +68,11 @@ async function until(expr, max) {
   for (let t = 0; t < max; t += 250) { if (await ev(expr) === true) return true; await sleep(250); }
   return false;
 }
+/* A robot's program runs on the world's clock, and that clock counts a frame for
+   100ms at the most: while a slow machine draws its first ones the world all but
+   stands still. So wait for the program, never for a time. A fixed 2.5 seconds
+   stopped v297 on its way to TestFlight, with nothing wrong in the game. */
+const ran = () => until("R().running === false", 30000);
 function get(p) {
   return new Promise((res, rej) => {
     http.get({ host: "127.0.0.1", port: PORT, path: p }, r => {
@@ -174,7 +179,7 @@ async function ev(expr) {
     const rep=newBlock('repeat'); rep.n=3; rep.body.push(newBlock('move'));
     r.program=[rep]; unlocks.loops=true; startRobot(r); return 'ok';
   })()`);
-  await sleep(2500);
+  await ran();
   check("repeat 3 × move advances 3 tiles", await ev("R().x") === await ev("homePos.x"), await ev("JSON.stringify([R().x,homePos.x])"));
   check("program terminates", await ev("R().running") === false);
 
@@ -185,7 +190,7 @@ async function ev(expr) {
     iff.body.push(newBlock('turnL')); iff.els.push(newBlock('turnR'));
     r.program=[iff]; unlocks.logic=true; startRobot(r); return 'ok';
   })()`);
-  await sleep(1200);
+  await ran();
   check("false condition runs else branch (turnR: dir 1→2)", await ev("R().dir") === 2, await ev("R().dir"));
 
   console.log("▶ Python generation");
@@ -215,7 +220,7 @@ async function ev(expr) {
     objects.set(key(r.x+1,r.y),{type:'tree',stage:2,hp:1}); // hp:1 → one collect harvests it
     r.program=[newBlock('collect')]; startRobot(r); return 'ok';
   })()`);
-  await sleep(1200);
+  await ran();
   check("collecting queues a respawn", await ev("respawnQ.length") >= 1, await ev("respawnQ.length"));
   const saved = await ev(`(()=>{
     objects.set(key(homePos.x+3,homePos.y+3),{type:'tree',stage:0,growAt:now+20000});
@@ -258,10 +263,12 @@ async function ev(expr) {
     const sy=newBlock('say'); sy.val={k:'var',name:'c'};
     r.program=[s1,cl,sy]; unlocks.vars=true; startRobot(r); return 'ok';
   })()`);
-  await sleep(2800);
+  // what it says is up for 2.6 seconds, so look as soon as it is there
+  await until("!!R().say", 30000);
+  check("say shows the variable's value", await ev("R().say && R().say.txt") === "6", await ev("JSON.stringify(R().say)"));
+  await ran();
   check("count loop ran body 3 times (c=0+2*3=6)", await ev("R().vars.c") === 6, await ev("JSON.stringify(R().vars)"));
   check("loop variable counted up to 3", await ev("R().vars.i") === 3, await ev("R().vars.i"));
-  check("say shows the variable's value", await ev("R().say && R().say.txt") === "6", await ev("JSON.stringify(R().say)"));
 
   console.log("▶ VM: comparison condition");
   await ev(`(()=>{
@@ -270,7 +277,7 @@ async function ev(expr) {
     iff.body.push(newBlock('turnR')); iff.els.push(newBlock('turnL'));
     r.program=[iff]; startRobot(r); return 'ok';
   })()`);
-  await sleep(1000);
+  await ran();
   check("c > 5 takes the true branch (turnR: dir 1→2)", await ev("R().dir") === 2, await ev("R().dir"));
 
   console.log("▶ Python: variables");
@@ -317,7 +324,7 @@ async function ev(expr) {
   /* a ▶ run is paced to be watched (340ms a step, a swing one tick more):
      the house is ~14s of robot, so wait for it rather than a fixed time */
   await until("player.projects.house === 1", 30000);
-  await sleep(1500);   // and the card that follows the win
+  await until("!!document.querySelector('#ccCele .cc-cta')", 15000);   // and the card that follows the win
   check("house project completed", await ev("player.projects.house") === 1, await ev("JSON.stringify(player.projects)"));
   check("monument placed in the world", await ev(`[...objects.values()].some(o=>o.type==='proj'&&o.em==='🏡')`) === true);
   /* the level stays on screen under its card until the player moves on
@@ -407,25 +414,23 @@ async function ev(expr) {
   check("online configured: auth box shows the username/password form", await ev(`(()=>{renderAuthBox();return !!document.getElementById('authUser')&&!!document.getElementById('authPass')&&!document.querySelector('#authBox input[type=email]');})()`) === true);
   check("Supabase project is wired up", await ev("sbReady()") === true);
 
-  console.log("▶ world actions: multi-hit nodes need loops");
-  const chop = await ev(`(()=>{
+  console.log("▶ world actions: a tree takes three swings, and one Chop makes them");
+  const chop = JSON.parse(await ev(`(()=>{
     mgState=null; mgRobot=null;
-    const r=R(); r.x=homePos.x-3; r.y=homePos.y+2; r.rx=r.x; r.ry=r.y; r.dir=1; r.energy=100;
-    const before=r.inv.wood;
-    objects.set(key(r.x+1,r.y),{type:'tree',stage:2}); // full HP (3)
-    r.program=[newBlock('chop')]; startRobot(r);
-    return before;
-  })()`);
-  await sleep(900);
-  check("one Chop does NOT fell a full tree (needs repeats)", await ev(`objects.get(key(R().x+1,R().y)) && objects.get(key(R().x+1,R().y)).type==='tree'`) === true);
-  const looped = await ev(`(()=>{
-    const r=R(); r.dir=1; r.energy=100;
-    if(!objects.get(key(r.x+1,r.y))) objects.set(key(r.x+1,r.y),{type:'tree',stage:2});
+    const r=R(), at=key(homePos.x-2,homePos.y+2);
+    const go=prog=>{                       // the world's own steps, one after another, until the program is over
+      r.x=homePos.x-3; r.y=homePos.y+2; r.rx=r.x; r.ry=r.y; r.dir=1; r.energy=100; r.inv.wood=0;
+      objects.set(at,{type:'tree',stage:2}); r.program=prog; startRobot(r);
+      const hits=[3];
+      for(let i=0;i<600&&r.running;i++){ worldStep(24,false); const o=objects.get(at), h=o?(o.hp===undefined?3:o.hp):0; if(h!==hits[hits.length-1])hits.push(h); }
+      return {hits,wood:r.inv.wood,over:!r.running};
+    };
     const rep=newBlock('repeat'); rep.n=5; rep.body.push(newBlock('chop'));
-    r.program=[rep]; startRobot(r); return 'ok';
-  })()`);
-  await sleep(2600);
-  check("a loop of Chop fells the tree and yields wood", await ev("R().inv.wood") >= 1, await ev("R().inv.wood"));
+    return JSON.stringify({one:go([newBlock('chop')]),loop:go([rep])});
+  })()`));
+  check("a swing takes one hit off a tree, never the whole tree", chop.one.hits.join() === "3,2,1,0", chop.one);
+  check("one Chop goes on until the tree is down", chop.one.over && chop.one.wood >= 1, chop.one);
+  check("a loop of Chop fells the tree and yields wood", chop.loop.over && chop.loop.wood >= 1, chop.loop);
 
   console.log("▶ energy & rest");
   const tired = await ev(`(()=>{
@@ -437,7 +442,7 @@ async function ev(expr) {
     r.program=[newBlock('mine')]; startRobot(r);
     return 'ok';
   })()`);
-  await sleep(700);
+  await until("R().tired === true", 30000);
   check("a worn-out robot is too tired to work", await ev("R().tired") === true, await ev("JSON.stringify({e:R().energy,tired:R().tired})"));
   check("Rest restores energy", await ev(`(()=>{const r=R();stopRobot(r);r.energy=5;doAction(r,{t:'rest',n:2});return r.energy;})()`) >= 60);
 
@@ -1164,7 +1169,7 @@ async function ev(expr) {
     r.program=[w]; unlocks.loops=true; unlocks.logic=true; startRobot(r);
     window.__negStart=r.x; return 'ok';
   })()`);
-  await sleep(2600);
+  await ran();
   check("'while is not blocked → move' walks up to the wall and stops",
     await ev("R().x - window.__negStart") === 2 && await ev("R().running") === false,
     await ev("JSON.stringify([R().x, window.__negStart, R().running])"));
@@ -3552,7 +3557,8 @@ async function ev(expr) {
   check("saving with banked levels creates a multi-level pack", PS.isPack === true && PS.levels === 2, packSetup);
   check("pack keeps the chosen difficulty", PS.diff === 2, packSetup);
   check("pack starts on its first level", PS.startCtx === 0, packSetup);
-  await sleep(950); // the win card comes up after a beat
+  await sleep(950);
+  await until("!!document.querySelector('#ccCele .cc-cta')", 15000); // the win card comes up after a beat
   /* A win is a moment and a choice: the level does NOT load the next one
      by itself any more (it used to, 0.7s later, under a toast). The card
      offers Next; pressing it is what advances. */

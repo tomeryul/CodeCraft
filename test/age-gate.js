@@ -43,11 +43,13 @@ const thisYear = new Date().getFullYear();
     await pg.selectOption('#ageYear', String(thisYear-age));
     await pg.tap('#ageGo'); await wait(500);
   }
-  /* a player who has graduated and built the whole village: every mode is open */
+  /* a player who has graduated and built the whole village: every mode is open,
+     and what a town like that is told once it has been told (on a slow machine
+     that card came up over the next tap) */
   const grown = pg => pg.evaluate(()=>{
     if(mgState)mgExit(false); navHome(); tutSet(0);
     TUTS.slice(0,ACADEMY_CORE).forEach(t=>player.academy[t.id]=1);
-    totals.collected=50; totals.earned=900; player.village={open:1,n:6,got:{},free:1}; villageSync();
+    totals.collected=50; totals.earned=900; player.village={open:1,n:6,got:{},free:1}; player.jobs={hi:1}; player.plans={hi:2}; villageSync();
   });
   const toDesign = pg => pg.evaluate(()=>{
     navHome(); mgEnterCreator();
