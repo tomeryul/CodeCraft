@@ -43,6 +43,9 @@ jobs:
           node test/algorithms.js
           # a world from before the map grew opens with everything where it stood
           node test/land.js
+          # what people order can be built, by a program of its own every time,
+          # and a player who only taps gets the first two of them standing
+          node test/build-code.js
 
   # The game in Safari's engine, which an iPhone runs and Chromium is not.
   # Ubuntu 24.04 by name: later ones do not have the package under this name.

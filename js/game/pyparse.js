@@ -83,6 +83,9 @@ const PY_MSG={
   unknownFunc:["There is no function called `{0}` here.","אין כאן פונקציה בשם `{0}`."],
   defReady:["The functions here are ready-made. You only write the main program.","הפונקציות כאן כבר מוכנות. אתה כותב רק את התוכנית הראשית."],
   readyNames:["There is no `{0}` in this toolbox. It holds: {1}.","אין `{0}` בארגז הכלים הזה. יש בו: {1}."],
+  townNames:["You haven't built a `{0}` yet. You have: {1}.","עוד לא בנית `{0}`. יש לך: {1}."],
+  siteNo:["A robot that builds has no use for `{0}`.","רובוט שבונה לא צריך את `{0}`."],
+  siteAsk:["There is nothing to look at here. Ask about a box, like `{0}`.","אין כאן על מה להסתכל. שואלים על קופסה, כמו `{0}`."],
   needParens:["Add brackets so it happens: `{0}`.","תוסיף סוגריים כדי שזה יקרה: `{0}`."],
   noArgs:["`{0}` takes nothing in its brackets. Write `{1}`.","`{0}` לא מקבל כלום בסוגריים. תכתוב `{1}`."],
   shape:["`{0}` is written like this: `{1}`.","את `{0}` כותבים ככה: `{1}`."],
@@ -248,9 +251,11 @@ function pyNear(word,list){
    unlocked. Either way, anything the program already says it may go on
    saying — or a program could not be typed back the way it is. */
 function pyCtx(){
-  const r=R(), board=pyOnBoard();
+  const r=R(), board=pyOnBoard(), site=edSite();
   const types=new Set(), conds=new Set(), go=new Set(), face=new Set(board?TARGETS:villageTargets());
-  if(board){
+  const builds={}; for(const id of site?PLAN_PIECES:BUILDS)builds[pyBuildKind(id)]=id;      // "blue roof" → roofBlue
+  if(site)planTypes().forEach(t=>types.add(t));                 // it builds and it counts, and there is nothing to see (plans.js)
+  else if(board){
     for(const t of (mgState.proj.allowed||CHALLENGE_BLOCKS))types.add(t);
     for(const c of mgCondList())conds.add(c);
     for(const g of mgGoList(mgState.proj))go.add(g);
@@ -261,7 +266,8 @@ function pyCtx(){
     jobConds(CONDS).forEach(c=>conds.add(c));
     villageTargets().forEach(g=>go.add(g));
   }
-  const X={board,types,conds,go,face,cmp:board||boxesOpen(),byVar:!board&&boxesOpen(),
+  if(site&&lockOpen("andor"))types.add("andor");
+  const X={board,site,types,conds,go,face,builds,cmp:board||boxesOpen(),byVar:!board&&boxesOpen(),
     repVar:board||boxesOpen(),fn:{}};
   const seen=l=>{for(const b of l||[]){
     types.add(b.t);
@@ -271,12 +277,14 @@ function pyCtx(){
     }
     if(b.t==="goNear"||b.t==="faceNearest"){ if(b.src)X.byVar=true; else (b.t==="goNear"?go:face).add(b.opt||"tree"); }
     if(b.t==="repeat"&&b.src)X.repVar=true;
+    if(b.t==="build")builds[pyBuildKind(b.opt)]=b.opt;
     if(b.t==="read"&&b.src==="len")X.len=true;
     seen(b.body);seen(b.els);
   }};
   seen(r.program);
-  /* the level's ready-made functions (gifts.js): called by name, never written */
-  X.ready=giftIds(r).map(id=>({id,f:routineOf(r,id)}));
+  /* the level's ready-made functions (gifts.js): called by name, never written.
+     At a building site, everything the player has built (plans.js) */
+  X.ready=site?planReady(r):giftIds(r).map(id=>({id,f:routineOf(r,id)}));
   for(const id of ROUTINE_IDS){
     const f=routineOf(r,id);
     if(f.gift)continue;
@@ -304,6 +312,7 @@ function pyExample(X){
 }
 function pyAskExample(X){
   for(const c of X.conds)return pyCond(c);
+  if(X.site)return "i == 1";
   return "robot.is_blocked()";
 }
 
@@ -443,7 +452,8 @@ function pyScanDefs(P){
 function pyScanDef(P,L){
   const S=pyCur(L,1), nm=S.peek();
   if(!nm||nm.k!=="name")throw S.err("defWhat",[]);
-  if(P.X.ready.length)throw S.err("defReady",[]);
+  if(P.X.ready.length&&!P.X.site)throw S.err("defReady",[]);
+  if(P.X.site)planDefFirst(P,nm.v);
   const own=/^routine_([a-z])$/i.exec(nm.v);
   if(!own&&(PY_KEPT.has(nm.v)||PY_BUILT.has(nm.v)))throw S.err("defName",[nm.v]);
   if(nm.v.length>10&&!own)throw S.err("nameLong",[nm.v]);
@@ -520,6 +530,7 @@ function pyNeed(P,S,type,shown,tok){
   const X=P.X;
   if(X.types.has(type))return;
   if(X.board)throw S.err("notHere",[shown],tok);
+  if(X.site&&!planKnows(type))throw S.err("siteNo",[shown],tok);
   const cat=CATS.find(c=>c.types.indexOf(type)>=0);
   if(!cat)throw S.err("boardOnly",[shown],tok);
   const e=S.err("locked",[shown],tok);
@@ -699,10 +710,12 @@ function pyCallStmt(P,S){
       return pyMk(P,S,type,{n});
     }
     if(type==="build"){
-      /* a brick on a board has no kind; the world's is one of three */
+      /* a brick on a board has no kind; the world's is one of three, and at a
+         building site it is one of the pieces */
       let opt="sapling";
-      if(!S.isOp(")")&&!X.board)opt=pyPlace(S,BUILDS,shown,'robot.build("sapling")',mt);
-      close(shown,X.board?shown:'robot.build("sapling")');
+      const ex=X.board?shown:'robot.build("'+(X.site?pyPiece(planPiece0()):"sapling")+'")';
+      if(X.site||(!S.isOp(")")&&!X.board))opt=X.builds[pyPlace(S,pyBuildNames(X,S.peek()),shown,ex,mt)];
+      close(shown,ex);
       return pyMk(P,S,"build",{opt});
     }
     if(type==="faceNearest"||type==="goNear"){
@@ -744,6 +757,13 @@ function pyCallStmt(P,S){
   const sug=pyNear(m,known)||pyNear(m,Object.keys(PY_ACT_R).concat(Object.keys(PY_ARG)));
   throw S.err(sug?"unknownMethodSug":"unknownMethod",["robot."+m+"()","robot."+sug+"()"],mt);
 }
+/* What robot.build( ) knows here, for the word that is written: with thirty pieces
+   and a word that is none of them, the answer names the nearest one, or this
+   drawing's own */
+function pyBuildNames(X,t){
+  const all=Object.keys(X.builds); if(!X.site||!t||t.k!=="str"||X.builds[t.v])return all;
+  const near=pyNear(t.v,all); return near?[near]:planPieces().slice(0,6).map(pyPiece);
+}
 /* "name" from a list, in quotes */
 function pyPlace(S,list,shown,ex,tok){
   const t=S.peek();
@@ -770,21 +790,23 @@ function pyValue(S,text){
   }
   return null;
 }
-/* from toolbox import swap, back — the level's ready-made functions. They are
-   here with the line and without it: it says where they come from */
+/* from toolbox import swap, back — the level's ready-made functions, or from town
+   import house — what the player built. They are here with the line and without
+   it: it says where they come from */
 function pyToolbox(P,S){
-  const names=P.X.ready.map(g=>g.f.name), line="from toolbox import "+names.join(", ");
-  if(!S.isName("toolbox",1)||!S.isName("import",2))throw S.err("shape",["from",line],S.peek());
+  const names=P.X.ready.map(g=>pyReadyName(g)), box=P.X.site?"town":"toolbox", line="from "+box+" import "+names.slice(0,3).join(", ");
+  if(!S.isName(box,1)||!S.isName("import",2))throw S.err("shape",["from",line],S.peek());
   S.i=3;
   if(S.isOp("*")){S.i++;pyEnd(S);return;}
   do{
     const t=S.peek();
     if(!t||t.k!=="name")throw S.err("shape",["from",line],t||S.peek(-1));
-    if(names.indexOf(t.v)<0)throw S.err("readyNames",[t.v,names],t);
+    if(names.indexOf(t.v)<0)throw S.err(P.X.site?"townNames":"readyNames",[t.v,names.slice(0,8)],t);
     S.i++;
   }while(S.isOp(",")&&++S.i);
   pyEnd(S);
 }
+const pyReadyName=g=>g.f.name||"routine_"+g.id.toLowerCase();
 /* market.price, robot.steps_to…: which reading asks "of what" */
 const pyReadOf=full=>Object.keys(PY_READ_OF).find(k=>PY_READ_OF[k]===full)||null;
 /* routine_a(3, x), with the boxes that catch what it gives back */
@@ -795,15 +817,15 @@ function pyRoutineCall(P,S,outs){
     if(PY_ACT_R[nm.v]||PY_ARG[nm.v])throw S.err("needRobot",["robot."+nm.v+"()"]);
     if(nm.v==="range"||PY_BUILT.has(nm.v))throw S.err("notYet",[nm.v+"()"]);
     if(X.ready.length){                     // these are all there are: nothing can be written here
-      const sug=pyNear(nm.v,X.ready.map(g=>g.f.name));
-      throw sug?S.err("unknownMethodSug",[nm.v+"()",sug+"()"]):S.err("unknownFunc",[nm.v+"()"]);
+      const sug=pyNear(nm.v,X.ready.map(pyReadyName));
+      if(sug||!X.site)throw sug?S.err("unknownMethodSug",[nm.v+"()",sug+"()"]):S.err("unknownFunc",[nm.v+"()"]);
     }
     if(/^routine_[a-z]$/i.test(nm.v)){pyNeed(P,S,"call",fname+"()",nm);throw S.err("callUndefined",[fname]);}
     /* a function nobody wrote: where there are none, its name is only a word */
     throw S.err(X.types.has("call")&&fnNameShape(nm.v)&&!PY_KEPT.has(nm.v)?"callUndefined":"unknownFunc",
       [X.types.has("call")&&fnNameShape(nm.v)&&!PY_KEPT.has(nm.v)?fname:nm.v+"()"]);
   }
-  pyNeed(P,S,"call",fname+"()",nm);
+  if(!X.site||!P.routines[id]||!P.routines[id].gift)pyNeed(P,S,"call",fname+"()",nm);     // what was built needs no lock
   const def=P.defs[id];
   S.i+=2;
   const args=[];
@@ -1207,6 +1229,7 @@ function pyCondOne(P,S,kw,end){
     }
     rest();
     if(!X.conds.has(c)){
+      if(X.site)throw pyErr("siteAsk",[pyAskExample(X)],S.n,m.c,m.l);
       const can=[...X.conds].map(k=>pyCond(k));
       throw pyErr("condNotHere",[pyCond(c),can],S.n,m.c,m.l);
     }
@@ -1311,7 +1334,8 @@ function pyCanonList(list,r,board){
       case "call":{
         const f=routineOf(r,b.fn||"A"), args=[];
         for(let i=0;i<f.params.length;i++)args.push(pyCanonVal((b.args||[])[i]));
-        o.push(String(b.fn||"A"),args,callOuts(b).map(String));break;}
+        /* a building of the town is itself, whatever slot it has here */
+        o.push(String(r.site!==undefined&&f.gift||b.fn||"A"),args,callOuts(b).map(String));break;}
       case "ret":{const vs=retVals(b);o.push(vs.length?vs.map(pyCanonVal):[0]);break;}
     }
     return o;
@@ -1340,6 +1364,7 @@ function pyCanon(r){
 /* the same, for what the parser just read — before it is anyone's program */
 function pyCanonOf(res){
   const r={program:res.program,routines:res.routines};
+  if(edSite())r.site=siteBot.site;
   return pyCanon(r);
 }
 /* which line each live block was written on: walk the parsed tree and the

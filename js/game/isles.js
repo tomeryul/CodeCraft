@@ -39,6 +39,7 @@
            its programs and its reward where every chapter's are
      to    the land the boat is loaded for
      free  souvenirs on the shelf, by land
+     v     what of it was looked at: 0 the harbour, 1 the first voyage… (-1 nothing)
    The boat's load is the village's own record (village.got, village.ready):
    it is the seventh thing on the site, and all that comes after it.
    village.n stays 6, so an older version of the game reads this save.
@@ -64,7 +65,7 @@ const ISLE_BY=Object.create(null); for(const L of ISLE_LANDS)ISLE_BY[L.id]=L;   
    island after it would take another one's number and stars; it is only not
    shown. */
 function islesClean(v){
-  const o={o:0,h:0,list:[],to:null,free:{}};
+  const o={o:0,h:0,list:[],to:null,free:{},v:-1};
   if(!v||typeof v!=="object"||Array.isArray(v))return o;
   o.h=v.h?1:0; o.o=v.o||o.h?1:0;
   if(Array.isArray(v.list))for(const q of v.list.slice(0,500)){
@@ -76,6 +77,7 @@ function islesClean(v){
   if(v.free&&typeof v.free==="object")for(const L of ISLE_LANDS){
     const n=Math.floor(+v.free[L.id]); if(n>0)o.free[L.id]=Math.min(99,n);
   }
+  o.v=Number.isInteger(v.v)?clamp(v.v,-1,501):o.h?o.list.length+1:-1;      // a save from before it was asked has seen its boat
   return o;
 }
 function islesState(){
@@ -83,6 +85,10 @@ function islesState(){
   if(!s||!Array.isArray(s.list)||!s.free)player.isles=islesClean(s);
   return player.isles;
 }
+/* the harbour, or this voyage: has its card been open? Until it has, the bar in
+   the world names it before a drawing (plans-ui.js) */
+const isleLeg=()=>islesState().h?islesState().list.length+1:0;
+const isleAsks=()=>isleOn()&&!villageReady()&&islesState().v!==isleLeg();
 /* past the sixth building: the harbour, or the boat */
 const isleOn=()=>villageIsOpen()&&villageCount()>=VILLAGE.length;
 const isleHarbour=()=>isleOn()&&!!islesState().h;

@@ -104,6 +104,20 @@ const CONTROLS = ['button', 'link', 'textbox', 'combobox', 'slider', 'tab', 'che
     await pg.evaluate(() => { wedPickClose(); navHome(); townPlace('move', 'field'); }); await scan("a place's place on the map");
     await pg.evaluate(() => { townPlaceEnd(); navHome(); });
 
+    /* a drawing that somebody ordered (plans.js): its card, the strip over its
+       program, the blocks, the pieces, the hint, and an idea of the player's own */
+    await pg.evaluate(() => { for (const k in unlocks) unlocks[k] = true; player.plans = null; const P = planState(); P.hi = 2; P.n = 5;
+      const q = CC_PLANS.LIST[3]; planShelf({ k: q.k, w: 3 }, planProg(CC_PLANS.prog(q)));
+      const s = CC_PLANS.LIST[6]; P.order = { i: 6, s: s.s, p: s.p, k: s.k, w: 6, x: -1, y: -1, prog: null, hi: 1, hint: 0 }; planPut(); HELD.length = 0; villageCardOpen('plan:order'); }); await wait(400); await scan('an order');
+    await pg.evaluate(() => { planCode('order'); R().program = [newBlock('build'), newBlock('repeat')]; reUid(R().program); programChanged(); }); await wait(600); await scan('its program');
+    await pg.evaluate(() => wedPickAt(null, null, 0, null)); await scan('its blocks');
+    await pg.evaluate(() => { wedPickClose(); wedChoose(R().program[0], 'piece'); }); await scan('its pieces');
+    await pg.evaluate(() => { wedPickClose(); planState().order.hint = 3; planHint(); }); await scan('its hint');
+    await pg.evaluate(() => { wedPickClose(); $('editor').classList.remove('open'); planLeave(); const p = planOwnSpot(); planOwn(p.x, p.y, null); planCode('own'); R().program = [newBlock('build')]; reUid(R().program); programChanged(); }); await wait(500);
+    await pg.evaluate(() => { $('runBtn').click(); }); await wait(1500); await scan('an idea that was built');
+    await pg.evaluate(() => { const k = document.querySelector('.pl-keep'); if (k) { k.disabled = false; k.click(); } }); await scan('its name');
+    await pg.evaluate(() => { wedPickClose(); $('editor').classList.remove('open'); planOwnStop(); navHome(); });
+
     /* the scan has to have looked at something for "none were bad" to mean anything */
     ck(`${lang}: the scan read the controls on ten screens`, seen > 200, seen);
     ck(lang === 'en'

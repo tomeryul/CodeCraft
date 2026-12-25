@@ -35,7 +35,9 @@ function pyNum(v){
 }
 /* In the world a 🔨 Build with no kind is a chest — that is what doAction
    does with anything that is not a sapling or a bridge. */
-function pyBuildKind(opt){return opt==="sapling"||opt==="bridge"?opt:"chest";}
+/* (a piece of a building has the name Build mode gave it: "blue roof") */
+const pyPiece=id=>DECOR_BY[id].name.toLowerCase();
+function pyBuildKind(opt){return isPiece(opt)?pyPiece(opt):opt==="sapling"||opt==="bridge"?opt:"chest";}
 /* does any block in here use a variable called `name`? */
 function pyUsesVar(list,name){
   const val=v=>!!(v&&typeof v==="object"&&v.k==="var"&&v.name===name);
@@ -162,15 +164,16 @@ function pyCond(c){
    in Python, so an empty one that is called gets a body of `pass`. */
 function pyDoc(r){
   const was=pyFor; pyFor=r;
+  const called=new Set();
+  const scan=l=>{for(const b of l||[]){if(b.t==="call")called.add(b.fn||"A");scan(b.body);scan(b.els);}};
+  scan(r.program);
+  for(const id of ROUTINE_IDS)scan(routineOf(r,id).body);
   /* ready-made functions (gifts.js) are somebody else's: they come in by name,
-     the way Python brings in anything it did not write itself */
-  const ready=giftIds(r).map(id=>fnPy(r,id));
-  let defs=ready.length?"from toolbox import "+ready.join(", ")+"\n":"";
+     the way Python brings in anything it did not write itself. So do the buildings
+     of the town that are a block of this program (plans.js) */
+  const ready=giftIds(r).filter(id=>!r.site||called.has(id)).map(id=>fnPy(r,id));
+  let defs=ready.length?"from "+(r.site?"town":"toolbox")+" import "+ready.join(", ")+"\n":"";
   if(typeof ROUTINE_IDS!=="undefined"){
-    const called=new Set();
-    const scan=l=>{for(const b of l||[]){if(b.t==="call")called.add(b.fn||"A");scan(b.body);scan(b.els);}};
-    scan(r.program);
-    for(const id of ROUTINE_IDS)scan(routineOf(r,id).body);
     for(const id of ROUTINE_IDS){
       const f=routineOf(r,id);
       if(f.gift||!f.body.length&&!f.params.length&&!f.name&&!called.has(id))continue;

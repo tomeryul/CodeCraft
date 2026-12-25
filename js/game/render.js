@@ -310,9 +310,13 @@ function draw(t){
        every level and flew the whole map back on the way out */
     const r=robots[selRobot]||R();
     // the robot stays in sight above the editor's sheet (not at full size: the world is meant to be hidden then)
-    const J=jobEye(r,t), ty=(J?J.y:(r.ry+.5)*TILE-liftAt(r.rx,r.ry))+camEye(t)/cam.scale;
+    const J=planEye(t)||jobEye(r,t), ty=(J?J.y:(r.ry+.5)*TILE-liftAt(r.rx,r.ry))+(J&&J.up!=null?J.up:camEye(t))/cam.scale;
     cam.x=lerp(cam.x,J?J.x:(r.rx+.5)*TILE,.12);cam.y=lerp(cam.y,ty,.12);
-  }else if(camAim){cam.x=lerp(cam.x,camAim.x,.12);cam.y=lerp(cam.y,camAim.y,.12);}
+  }else if(camAim){
+    cam.x=lerp(cam.x,camAim.x,.12);cam.y=lerp(cam.y,camAim.y,.12);
+    if(camAim.z&&planCam){cam.scale=lerp(cam.scale,camAim.z,.12);planCam.w=cam.scale;}      // a whole drawing in view (planAim)
+  }
+  else if(!siteBot)planBack();
   cam.x=clamp(cam.x,0,W*TILE);
   /* a robot on the south shore is seen above the sheet too: the sea goes on
      past the map, so the camera may stand over it while it follows */
@@ -343,6 +347,7 @@ function draw(t){
   if(villageIsOpen()&&villageCount())townPathDraw();
   else homeFence(x0,y0,x1,y1);
   jobGroundDraw(t,x0,y0,x1,y1);            // the ground of the town's places of work (jobs-map.js)
+  planGroundDraw(t,x0,y0,x1,y1);           // a drawing that waits to be built (plans-map.js)
   /* What stands on the map, row by row from the back. A row's paths and
      floors, then what stands on it, then the lip of any terrace in the row
      in front that stands higher: its lifted top covers the bottom of this
@@ -365,8 +370,8 @@ function draw(t){
   function groundDecor(x,y){
     const o=objects.get(key(x,y));
     if(o&&o.type==="decor"&&window.CC_DECOR&&CC_DECOR.layer(o.deco)==="ground"){
-      const L=liftOf(x,y);if(L)ctx.translate(0,-L);
-      CC_DECOR.draw(ctx,o.deco,x,y,t);
+      const L=liftOf(x,y)-(o.t0?planFall(o,tNow):0);if(L)ctx.translate(0,-L);
+      CC_DECOR.put(ctx,o.deco,x,y,t,DPR*cam.scale);
       if(L)ctx.translate(0,L);
     }
   }
@@ -384,8 +389,9 @@ function draw(t){
     if(nodeHidden.size&&nodeHidden.has(k2)&&tNow<nodeHidden.get(k2))return;
     /* what lies on the grass fades out over its last seconds (loop.js) */
     if(o.type==="item"&&o.until!==undefined)fade=Math.min(fade,Math.max(0,Math.min(1,(o.until-now)/ITEM_FADE_MS)));
+    if(PLAN_SOFT[o.type])fade*=planFade(k2,o);                // a tree where a drawing will stand (plans-map.js)
     if(fade<1)ctx.globalAlpha=fade;
-    const L=liftOf(x,y);if(L)ctx.translate(0,-L);
+    const L=liftOf(x,y)-(o.t0?planFall(o,tNow):0);if(L)ctx.translate(0,-L);
     drawObj(o,x,y);
     if(L)ctx.translate(0,L);
     if(fade<1)ctx.globalAlpha=1;
@@ -442,7 +448,7 @@ function draw(t){
       if(window.CC_DECOR){
         const ly=CC_DECOR.layer(o.deco);
         if(ly==="ground"||ly==="roof")return;       // handled in their own passes
-        if(ly==="mid"&&CC_DECOR.draw(ctx,o.deco,x,y,t))return; // autotiled / procedural
+        if(ly==="mid"&&CC_DECOR.put(ctx,o.deco,x,y,t,DPR*cam.scale))return; // autotiled / procedural
       }
       ch=o.em;
     }
@@ -513,19 +519,21 @@ function draw(t){
   if(window.CC_DECOR)for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
     const o=objects.get(key(x,y));
     if(o&&o.type==="decor"&&CC_DECOR.layer(o.deco)==="roof"){
-      const L=liftOf(x,y);if(L)ctx.translate(0,-L);
-      CC_DECOR.draw(ctx,o.deco,x,y,t);
+      const L=liftOf(x,y)-(o.t0?planFall(o,tNow):0);if(L)ctx.translate(0,-L);
+      CC_DECOR.put(ctx,o.deco,x,y,t,DPR*cam.scale);
       if(L)ctx.translate(0,L);
     }
   }
   drawTeamLayer(t,x0,y0,x1,y1);
   jobSigns(t,x0,y0,x1,y1);
   /* the people of the town, on its streets (jobs-map.js) */
-  folkDraw(t,x0,y0,x1,y1,(rx,ry,L,cx,feet,tall)=>{
+  const folkFront=(rx,ry,L,cx,feet,tall)=>{
     frontLip(Math.round(ry),Math.floor(rx+.1),Math.floor(rx+.9),L,true);
     tallFront({rx,ry});
     townFront(rx,ry,cx,feet,tall);
-  });
+  };
+  folkDraw(t,x0,y0,x1,y1,folkFront);
+  planOverDraw(t,folkFront);               // what is not right in a drawing, and who ordered it (plans-map.js)
   /* where the 🚶 Walk To being edited goes (world-editor.js) */
   if(typeof wedAimDraw==="function")wedAimDraw(t);
   townAimDraw(t);                          // a building being given its place (town.js)
@@ -541,7 +549,7 @@ function draw(t){
   // robots
   /* nearer the camera (further down the map) is drawn later, so in front;
      the index stays the robot's own (selection, the stagger of their idles) */
-  robots.map((r,i)=>[r,i]).sort((a,b)=>a[0].ry-b[0].ry).forEach(([r,i])=>{
+  planCrew().map((r,i)=>[r,i]).sort((a,b)=>a[0].ry-b[0].ry).forEach(([r,i])=>{
     /* a step is walked at an even pace that fills the tick, so a run of
        steps is one unbroken walk rather than a dart and a wait */
     const stepMs=robotStepMs(r), v=lastDtSec*1000/(stepMs*.96);

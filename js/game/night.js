@@ -314,6 +314,7 @@ function nightCheck0(away,from){
   const due=typeof villageDue==="function"&&villageDue();
   const went=typeof villageNightBuilt!=="undefined"&&villageNightBuilt.length;
   if(!crew.length&&!due&&!went)return false;
+  if(siteBot){$("editor").classList.remove("open");planLeave();}      // nobody builds in the dark: its own work is what it did (plans.js)
   nightOn=true;
   nightRun(away,from,R=>{
     /* the buildings whose night has passed go up now (village.js), and

@@ -106,6 +106,7 @@ function applyProg(r,stored){
     r.routines[id]=(u.routines&&u.routines[id])||{params:[],body:[]};
     reUid(routineOf(r,id).body);          // routineOf upgrades an old bare array
   }
+  if(r.site)planKeepSlots(r,u.routines);  // and the buildings that are blocks (plans.js)
 }
 /* move a block to a new spot in the program tree (drag & drop core; also unit-tested) */
 function moveBlock(dragUid,mode,anchorUid,which){
@@ -153,6 +154,7 @@ function restoreProgram(r,json,toStack){
     r.routines[id]=(s.routines&&s.routines[id])||{params:[],body:[]};
     reUid(routineOf(r,id).body);
   }
+  if(r.site)planKeepSlots(r,s.routines);
   selBlock=null;elseSel=null;selHole=null;programChanged();
 }
 function doUndo(){const r=R();if(r.hist&&r.hist.length)restoreProgram(r,r.hist.pop(),(r.redoS=r.redoS||[]));}
@@ -180,7 +182,9 @@ function programChanged(){
     if(typeof acadFresh==="function")acadFresh();   // what the robot said about the last run may not be so any more
     return;
   }
-  if(r.running){stopRobot(r);toast("⏹ "+r.name+" stopped — program changed");}
+  /* at a building site what the last run left goes, and nothing has to be said */
+  if(r.site)planEdited(r);
+  else if(r.running){stopRobot(r);toast("⏹ "+r.name+" stopped — program changed");}
   renderProgram();renderPy();saveSoon();updateUndoBtns();
 }
 let lastAdded=null, lastTapDel={uid:0,t:0};
@@ -271,7 +275,7 @@ function renderRoutineTabs(){
   const fnOn=(typeof mgState!=="undefined"&&mgState
       ? (mgState.proj.allowed||CHALLENGE_BLOCKS).indexOf("call")>=0
       : lockOpen("funcs"))
-    || ROUTINE_IDS.some(id=>countBlocks(routineOf(r,id).body)>0);
+    || ROUTINE_IDS.some(id=>countBlocks(routineOf(r,id).body)>0) || !!r.site&&giftIds(r).length>0;
   el.hidden=!fnOn;
   $("editor").classList.toggle("has-fns",fnOn);   // for the stylesheets: a :has() that reads this costs every step of a run
   if(!fnOn){ if(edTarget!=="main"){edTarget="main";selBlock=null;elseSel=null;} el.innerHTML=""; return; }
@@ -285,7 +289,8 @@ function renderRoutineTabs(){
   /* a level with ready-made functions: the main, and a look into each of them
      (gifts.js). Nothing to count there, no inputs to choose, nothing to save */
   const ready=giftIds(r);
-  if(ready.length)el.innerHTML=tab("main","🧩 Main",r.program)+ready.map(id=>'<button class="rtab gf'+(edTarget===id?" on":"")+
+  if(r.site)planTabs(el,r,tab);                    // its own functions and what it built, side by side (plans-ui.js)
+  else if(ready.length)el.innerHTML=tab("main","🧩 Main",r.program)+ready.map(id=>'<button class="rtab gf'+(edTarget===id?" on":"")+
     '" data-rt="'+id+'">'+giftName(giftOf(routineOf(r,id)))+'</button>').join("");
   else el.innerHTML=tab("main","🧩 Main",r.program)+
     ids.map(id=>tab(id,"🔧 "+esc(fnLabel(r,id)),routineOf(r,id).body)).join("")+
@@ -338,6 +343,7 @@ function emptyMain(r){
     line("Tap ＋ Add a block to start.");      // while the blocks have stepped aside (academy.js lvAway)
   }else{
     /* the world's palette is behind the ＋ under this (world-editor.js) */
+    if(edSite()){ line(planT("fresh")); d.firstChild.className="jb"; d.firstChild.setAttribute("translate","no"); return d.outerHTML; }
     line("Tap ＋ Add a block to start.");
     /* the recipe as the blocks themselves, small, in their own colours —
        it read as a line of text with arrows in it. Each word is a text node
@@ -361,7 +367,8 @@ function renderProgram(){
   const r=R(), root=$("programEl");
   renderRoutineTabs();
   root.innerHTML="";
-  if(edTarget!=="main"&&isGift(r,edTarget))giftRead(routineOf(r,edTarget),root);
+  const gift=edTarget!=="main"&&isGift(r,edTarget)&&routineOf(r,edTarget);
+  if(gift)(giftOf(gift).plan?planRead(edTarget,gift,root):giftRead(gift,root));
   else if(!curList().length){
     root.innerHTML=edTarget==="main"?emptyMain(r)
       : '<div class="empty">This function is empty.<br>Put the steps you repeat in here, then 🔧 Call it from your main program.</div>';
@@ -372,6 +379,8 @@ function renderProgram(){
   if(typeof fsSync==="function")fsSync();           // 👣 the step over the program, and its pulse onto the new ＋
   if(typeof rulesSync==="function")rulesSync();     // 📜 the same program as rules (rules.js)
 }
+/* what VoiceOver says for a chip that is only a sign */
+const CHIP_SAYS={"−":"One less","＋":"One more","📦":"From a variable","🔢":"A plain number","🔤":"Plain words","🗺️":"A place on the map"};
 /* `owner`/`which` name the list being drawn — the block it belongs to and
    which of its lists — so a ＋ between two of its blocks knows where it is */
 /* `rng` draws only blocks from..to-1 of the list (📜 an "Always" rule is a
@@ -386,12 +395,12 @@ function renderList(list,parent,owner,which,rng){
     if(gaps)parent.appendChild(wedGap(owner,which,bi,false));
     const d=DEFS[b.t];
     const row=document.createElement("div");
-    row.className="blk c-"+d.cat+(b===selBlock?" sel":"")+(b.uid===lastAdded?" new":"");
+    row.className="blk c-"+d.cat+(b.t==="countLoop"?" ct":"")+(b===selBlock?" sel":"")+(b.uid===lastAdded?" new":"");
     if(b.uid===lastAdded)setTimeout(()=>{lastAdded=null;},50);
     row.dataset.uid=b.uid;
     /* a ready-made function's block is that function by name, never "Call A" (gifts.js) */
     const G=b.t==="call"?giftOf(routineOf(R(),b.fn||"A")):null;
-    let inner='<span class="ic">'+(G?G.em:d.ic)+'</span><span class="lbl'+(G?" gf-n":"")+'">'+(G?G.lbl:d.row||d.lbl)+'</span>'+memChips(b);
+    let inner='<span class="ic">'+(G?G.em:d.ic)+'</span><span class="lbl'+(G?" gf-n":"")+(G&&G.plan?' jb" translate="no':"")+'">'+(G?G.lbl:d.row||d.lbl)+'</span>'+(G&&G.pic?'<span class="pl-end">'+G.pic+'</span>':"")+memChips(b);
     if(b.t==="brk"&&!inLoop(curList(),b))inner+='<span class="pw lost">needs a loop</span>';
     const valCtl=v=>{
       let s='<button class="pbtn" data-p="vkind">'+(v.k==="num"?"🔢":v.k==="str"?"🔤":"📦")+'</button>';
@@ -441,7 +450,7 @@ function renderList(list,parent,owner,which,rng){
       inner+=condMore(b);
     }
     // on a board a Build lays a brick: there is nothing to pick there and nothing to pay
-    if(b.t==="build"&&!edLevel())inner+='<button class="pbtn" data-p="build">'+(BUILD_LBL[b.opt]||BUILD_LBL.sapling)+'</button>';
+    if(b.t==="build"&&!edLevel())inner+=edSite()||isPiece(b.opt)?planChipHTML(b):'<button class="pbtn" data-p="build">'+(BUILD_LBL[b.opt]||BUILD_LBL.sapling)+'</button>';
     if(b.t==="faceNearest"||b.t==="goNear"){
       // a fixed place, or wherever a variable says — "walk to what the order wants"
       if(b.src)inner+='<button class="pbtn" data-p="tsrc">📦 '+esc(b.src)+'</button>';
@@ -481,7 +490,7 @@ function renderList(list,parent,owner,which,rng){
       if(vs.length>1)inner+='<button class="pbtn" data-p="rless" title="One fewer">✂</button>';
     }
     if(b.t==="broadcast"||b.t==="goTo")inner+='<button class="pbtn" data-p="ch">'+(RADIO_EM[b.opt]||"📻")+' '+b.opt+'</button>';
-    row.innerHTML=inner;
+    row.innerHTML=inner.replace(/(<button class="pbtn"[^>]*)>(−|＋|📦|🔢|🔤|🗺️)<\/button>/gu,(m,a,s)=>a+' aria-label="'+CHIP_SAYS[s]+'">'+s+'</button>');
     row.title="Hold & drag to move";
     attachDrag(row,b);
     row.addEventListener("click",e=>{
@@ -523,6 +532,7 @@ function renderList(list,parent,owner,which,rng){
           // cycle > < = ≠, then fall back out to the sensor list
           const O=opsHere(b), oi=O.indexOf(b.cond.op);
           if(oi>=0&&oi<O.length-1)b.cond.op=O[oi+1];
+          else if(edSite())b.cond.op=O[0];
           else b.cond=((mgState&&typeof mgCondList==="function")?mgCondList():CONDS)[0];
         }
         if(p==="cvdec")condSetNum(b.cond,condNum(b.cond)-1);

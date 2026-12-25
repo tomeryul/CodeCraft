@@ -98,7 +98,7 @@ function screenTile(sx,sy){
 }
 function handleTap(sx,sy){
   const [tx,ty,wx,wy]=screenTile(sx,sy);
-  if(typeof villageCardAway==="function")villageCardAway(tx,ty);   // the build card: any tap but its own building closes it
+  if(typeof villageCardAway==="function")villageCardAway(tx,ty,wx,wy);   // the build card: any tap but its own building closes it
   if(!inB(tx,ty)){closeObjMenu();return;}
   if(typeof townTap==="function"&&townTap(tx,ty))return;           // a building is being given its place (town.js)
   if(buildMode){buildTap(tx,ty);return;} // manual build mode owns taps (place/remove decor)
@@ -118,7 +118,7 @@ function handleTap(sx,sy){
   const ri=(()=>{
     const U=window.CC_RIG?TILE*CC_RIG.UNIT:0, F=window.CC_RIG?TILE*CC_RIG.FOOT:0;
     let best=-1,bd=1e9;
-    robots.forEach((r,i)=>{
+    planCrew().forEach((r,i)=>{                       // the one that builds is at its site (plans.js)
       const cx=(r.rx+.5)*TILE, gy=(r.ry+.5)*TILE+F-(typeof liftAt==="function"?liftAt(r.rx,r.ry):0);
       const tall=CC_RIG.tallOf?CC_RIG.tallOf(r.kind):CC_RIG.TALL;
       const inBody=U&&Math.abs(wx-cx)<TILE*.42&&wy<gy+TILE*.12&&wy>gy-(tall+4)*U;
@@ -129,8 +129,9 @@ function handleTap(sx,sy){
     return best;
   })();
   if(ri>=0){selRobot=ri;selBlock=null;elseSel=null;follow=true;updateChips();updateHud();updateFab();renderProgram();renderPy();toast("🤖 Selected "+robots[ri].name);
-    if(typeof robotHello==="function")robotHello(robots[ri]);return;}
+    if(typeof robotHello==="function")robotHello(planCrew()[ri]);return;}
   if(folkTap(wx,wy))return;                                        // somebody who lives in the town (jobs-map.js)
+  if(planTap(tx,ty,wx,wy,sx,sy))return;                            // a drawing, or what was built by a program (plans-map.js)
   const o=objects.get(key(tx,ty));
   if(o&&o.type==="job"){villageCardOpen("job:"+o.id,sx,sy);return;}
   if(o&&PLAYER_BUILT[o.type]){openObjMenu(key(tx,ty),o,sx,sy);return;}

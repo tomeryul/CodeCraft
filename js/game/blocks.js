@@ -203,10 +203,10 @@ function newBlock(t){
   if(t==="repeat"){b.n=3;b.body=[];}
   if(t==="forever"){b.body=[];}
   /* on a board, a question the board can answer (a tree is a world thing) */
-  if(t==="if"){b.cond=(typeof mgState!=="undefined"&&mgState)?"blocked":"treeAhead";b.body=[];b.els=[];}
+  if(t==="if"){b.cond=(typeof mgState!=="undefined"&&mgState)?"blocked":edSite()?planAsk0():"treeAhead";b.body=[];b.els=[];}
   if(t==="whileLoop"){
     const L=(typeof mgState!=="undefined"&&mgState)?mgCondList():null;
-    b.cond=L?(L.indexOf("brickHere")>=0?"brickHere":L[0]):"treeAhead";b.body=[];
+    b.cond=L?(L.indexOf("brickHere")>=0?"brickHere":L[0]):edSite()?planAsk0():"treeAhead";b.body=[];
   }
   /* on a board, the brick underfoot; out in the world, what the bag holds, and
      at the Post (jobs.js) the number on the letter */
@@ -215,7 +215,7 @@ function newBlock(t){
   if(t==="ret")b.vals=[{k:"num",n:0}];
   if(t==="wait")b.n=1;
   if(t==="rest")b.n=2;
-  if(t==="build")b.opt="sapling";
+  if(t==="build")b.opt=edSite()?planPiece0():"sapling";
   if(t==="faceNearest"||t==="goNear")b.opt="tree";
   // on a board it starts on the first destination the level allows
   if(t==="goNear"&&typeof mgState!=="undefined"&&mgState&&typeof mgGoList==="function")
@@ -223,7 +223,7 @@ function newBlock(t){
   if(t==="broadcast"||t==="goTo")b.opt="tree"; // which channel on the noticeboard
   if(t==="setVar"){b.name="x";b.val={k:"num",n:5};}
   if(t==="changeVar"){b.name="x";b.n=1;}
-  if(t==="countLoop"){b.name="i";b.to=5;b.body=[];}
+  if(t==="countLoop"){b.name=edSite()?planLetter():"i";b.to=5;b.body=[];}
   if(t==="calc"){b.name="x";b.a={k:"var",name:"x"};b.op="*";b.b={k:"num",n:2};}
   if(LIST_BLOCKS.includes(t))b.list="nums";
   if(t==="listAdd")b.val={k:"var",name:"x"};
@@ -309,7 +309,7 @@ function fnPy(r,id){ return routineOf(r,id).name||"routine_"+String(id).toLowerC
 /* may this function be called that? Not what Python keeps for itself, and not
    what another one here is called */
 function fnNameOk(r,id,n){
-  return fnNameShape(n)&&!PY_KEPT.has(n)&&!PY_BUILT.has(n)&&!ROUTINE_IDS.some(o=>o!==id&&(fnName(r,o)===n||fnPy(r,o)===n));
+  return fnNameShape(n)&&!PY_KEPT.has(n)&&!PY_BUILT.has(n)&&!ROUTINE_IDS.concat(r.site?planSlots(r):[]).some(o=>o!==id&&(fnName(r,o)===n||fnPy(r,o)===n));
 }
 function fnLabel(r,id){
   return fnName(r,id)+"("+routineOf(r,id).params.join(",")+")";

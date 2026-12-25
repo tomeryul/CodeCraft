@@ -425,7 +425,7 @@ html.he .acad-path b{margin-left:0;margin-right:4px;}
 .gf-note .gf-k{font-size:var(--fs-xs);font-weight:var(--fw-bold);opacity:.7;}
 .gf-note .gf-l{font-size:var(--fs-sm);line-height:1.4;}
 .gf-read{pointer-events:none;opacity:.82;}
-#programEl .gf-read .blk .pbtn{background:none;box-shadow:none;border-color:transparent;padding-inline:2px;min-width:0;color:inherit;opacity:1;}
-#programEl .gf-read .pbtn:is([data-p="dec"],[data-p="inc"],[data-p="cvdec"],[data-p="cvinc"],[data-p="vdec"],[data-p="vinc"],
+:is(#programEl,#wedGrid) .gf-read .blk .pbtn{background:none;box-shadow:none;border-color:transparent;padding-inline:2px;min-width:0;color:inherit;opacity:1;}
+:is(#programEl,#wedGrid) .gf-read .pbtn:is([data-p="dec"],[data-p="inc"],[data-p="cvdec"],[data-p="cvinc"],[data-p="vdec"],[data-p="vinc"],
   [data-p="nkind"],[data-p="vkind"],[data-p="rkind"],[data-p="akind"],[data-p="cvkind"],[data-p="rmode"],[data-p="rmore"],[data-p="rless"]){display:none;}
 .pblk .gf-e{margin-inline-end:0;}        /* a palette block spaces its own picture */

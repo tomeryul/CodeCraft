@@ -7,7 +7,10 @@
    Everything is drawn procedurally in canvas 2D in the toy-bevel style
    (rounded corners, top highlight, dark bottom edge). No new assets,
    no data-model changes: pieces are still {type:"decor",deco,em} in
-   the objects Map. */
+   the objects Map.
+   Since v296 whole streets of them are built by programs (plans.js), so
+   the map keeps the picture of every kind of piece it shows (put, below)
+   and does not paint each one anew sixty times a second. */
 (function(){
 const T=48; // logical tile size (matches TILE)
 /* bit values: N=1 E=2 S=4 W=8 */
@@ -728,19 +731,61 @@ function icon(id,variant){
   return iconCache[k];
 }
 
+/* what a piece looks like where it stands: its joins… */
+function joins(id,x,y){
+  const gp=GROUP[id];
+  let m=gp?maskAt(x,y,gp):0;
+  // cross-group bits: a roof/awning fuses onto the wall/glass below it just
+  // like a wall-to-wall join (shared edge vanishes); the wall top under it
+  // falls into the roof's shade
+  if(ROOFISH[gp]&&WALLISH[grpAt(x,y+1)])m|=4|64;
+  if(WALLISH[gp]&&ROOFISH[grpAt(x,y-1)])m|=1|32;
+  return m;
+}
+/* …and the tile its pattern is painted for: the boards of a facade run on from
+   tile to tile (they come round every five), the stripes of an awning every two,
+   and of cobbles, planks and leaves there are twelve, dealt out by the tile */
+const DEALT={path:1,floor:1,bush:1}, BOARDS={wall:1,door:1,window:1};
+function patternAt(id,x,y){
+  if(DEALT[id])return [Math.floor(dhash(x,y)*12),3];
+  return [id==="awning"?x&1:0,BOARDS[id]?y%5:0];
+}
+/* what moves is painted as it moves */
+const LIVE={fountain:1,gem:1,flag:1,campfire:1};
+/* the kept pictures, at one size at a time: from close by few are in view, and
+   they are painted as they always were */
+const KEEP=700, EDGE=12;                        // how far a piece reaches past its tile
+let kept=new Map(), keptAt=0, keptSeed=null;
+function keptOff(){ for(const c of kept.values())c.width=c.height=0; kept.clear(); }
+function picOf(id,m,p,R){
+  if(R!==keptAt||keptSeed!==seed||kept.size>KEEP){keptOff();keptAt=R;keptSeed=seed;}
+  const at=id+"|"+m+"|"+p[0]+"|"+p[1]; let c=kept.get(at);
+  if(!c){
+    c=document.createElement("canvas");c.width=c.height=(T+EDGE*2)*R;
+    const g=c.getContext("2d");g.setTransform(R,0,0,R,(EDGE-p[0]*T)*R,(EDGE-p[1]*T)*R);
+    DRAW[id](g,p[0]*T,p[1]*T,m,dhash(p[0],p[1]),0);
+    kept.set(at,c);
+  }
+  return c;
+}
+
 window.CC_DECOR={
   LAYER, GROUP,
   layer:id=>LAYER[id]||null,
   draw(g,id,x,y,t){
     const fn=DRAW[id];if(!fn)return false;
-    const gp=GROUP[id];
-    let m=gp?maskAt(x,y,gp):0;
-    // cross-group bits: a roof/awning fuses onto the wall/glass below it just
-    // like a wall-to-wall join (shared edge vanishes); the wall top under it
-    // falls into the roof's shade
-    if(ROOFISH[gp]&&WALLISH[grpAt(x,y+1)])m|=4|64;
-    if(WALLISH[gp]&&ROOFISH[grpAt(x,y-1)])m|=1|32;
-    fn(g,x*T,y*T,m,dhash(x,y),t);
+    const [i,j]=LIVE[id]?[x,y]:patternAt(id,x,y), dx=(x-i)*T, dy=(y-j)*T;
+    if(dx||dy)g.translate(dx,dy);
+    fn(g,i*T,j*T,joins(id,x,y),dhash(i,j),t);
+    if(dx||dy)g.translate(-dx,-dy);
+    return true;
+  },
+  /* the same on the map, where a tile is `px` pixels to its unit now */
+  put(g,id,x,y,t,px){
+    if(!DRAW[id])return false;
+    if(LIVE[id]||px>2.2)return this.draw(g,id,x,y,t);
+    const c=picOf(id,joins(id,x,y),patternAt(id,x,y),px>1.1?2:1);
+    g.drawImage(c,x*T-EDGE,y*T-EDGE,T+EDGE*2,T+EDGE*2);
     return true;
   },
   icon

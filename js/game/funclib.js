@@ -26,7 +26,7 @@ function saveFuncToLib(id){
   if(lib.length>=FUNCLIB_MAX&&!lib.some(x=>x.name===name)){toast("📚 Your library is full ("+FUNCLIB_MAX+"). Delete one first.");return;}
   const entry={id:"f_"+Date.now(),name,
     params:JSON.parse(JSON.stringify(f.params||[])),
-    body:JSON.parse(JSON.stringify(f.body))};
+    body:planTake(r,f.body)};
   const at=lib.findIndex(x=>x.name===name);
   if(at>=0)lib[at]=entry; else lib.push(entry);
   saveNow();
@@ -44,8 +44,9 @@ function loadFuncFromLib(entryId,slot){
   if(!slot){toast("🔧 This robot has no room for another function.");sfx("no");return;}
   pushUndo();
   r.routines=r.routines||{};
-  r.routines[slot]={params:JSON.parse(JSON.stringify(e.params||[])),
-                    body:JSON.parse(JSON.stringify(e.body||[]))};
+  const body=planGive(r,JSON.parse(JSON.stringify(e.body||[])));
+  if(!body.length){r.hist.pop();updateUndoBtns();toast(planT("noUse"));sfx("no");return;}
+  r.routines[slot]={params:JSON.parse(JSON.stringify(e.params||[])),body};
   if(fnNameOk(r,slot,e.name))r.routines[slot].name=e.name;
   reUid(routineOf(r,slot).body);
   edTarget=slot;

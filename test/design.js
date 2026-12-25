@@ -98,6 +98,9 @@ const WEIGHTS = ['400', '600', '700'];
   await pg.evaluate(() => { window.powerModeOpen = () => true; powerGive(89); });
   await pg.evaluate(() => { player.fresh = false; HELD.length = 0; document.querySelectorAll('#ccCele').forEach(e => e.remove());
     if (mgState) mgExit(false); navHome(); });
+  /* a town whose people order drawings (plans.js), with a street on the grass */
+  const PLAN = "window.wasOpen=Object.assign({},unlocks);for(const k in unlocks)unlocks[k]=true;player.village={open:1,n:6,got:{}};player.jobs={hi:1};villageSync();player.plans=null;const P=planState(),h=CC_PLANS.LIST[3],s=CC_PLANS.LIST[6];P.hi=2;P.n=5;" +
+    "planShelf({k:h.k,w:3},planProg(CC_PLANS.prog(h)));P.order={i:6,s:s.s,p:s.p,k:s.k,w:6,x:-1,y:-1,prog:null,hi:1,hint:0};planPut();HELD.length=0;";
   const pages = [
     ['world', 'navHome()'], ['menu', 'hubOpen()'], ['me', "hubOpen('me')"], ['create', "hubOpen('create')"],
     ['academy', "hubOpen();hubPage('academy')"], ['python', "hubOpen();hubPage('python')"], ['chapters', "hubOpen();hubPage('puzzles')"],
@@ -116,11 +119,16 @@ const WEIGHTS = ['400', '600', '700'];
     ['the workshop', "while(robots.length<4)robots.push(makeRobot(homePos.x+2,homePos.y+1));player.village={open:1,n:3,got:Object.assign({},VILLAGE[3].need),ready:Date.now()};villageSync();workOpen('forge')"],
     ['a building\'s place', "while(robots.length<4)robots.push(makeRobot(homePos.x+2,homePos.y+1));player.village={open:1,n:3,got:Object.assign({},VILLAGE[3].need),ready:Date.now()};villageSync();townPlace('new','forge')"],
     ['a room', "roomOpen('camp')"],
+    ['an order', PLAN + "villageCardOpen('plan:order')"], ['its program', PLAN + "planCode('order');R().program=[newBlock('build'),newBlock('repeat')];reUid(R().program);programChanged()"],
+    ['its pieces', PLAN + "planCode('order');R().program=[newBlock('build')];reUid(R().program);programChanged();wedChoose(R().program[0],'piece')"],
+    ['its hint', PLAN + "planState().order.hint=3;planCode('order');planHint()"],
+    ['an idea of your own, built', PLAN + "const p=planOwnSpot();planOwn(p.x,p.y,null);planCode('own');R().program=[newBlock('build')];reUid(R().program);programChanged();$('runBtn').click()"],
     ['the designer', "window.confirm=()=>true;mgEnterCreator();setTab('board')"],
   ];
   for (const [name, js] of pages) {
     await pg.evaluate(() => { document.querySelectorAll('#ccCele').forEach(e => e.remove());
-      $('shopWrap').classList.remove('open'); if (mgState) mgExit(false); navHome(); if (roomIs()) roomClose(); if (townPlacing()) townPlaceEnd(1); });
+      $('shopWrap').classList.remove('open'); if (mgState) mgExit(false); navHome(); if (roomIs()) roomClose(); if (townPlacing()) townPlaceEnd(1);
+      if (window.wasOpen) { planLeave(); Object.assign(unlocks, wasOpen); window.wasOpen = null; } });
     await wait(250);
     await pg.evaluate(js); await wait(700);
     where = name; add(await survey(name));
@@ -141,7 +149,9 @@ const WEIGHTS = ['400', '600', '700'];
   ck('every section title on every page is the same label (it was 8 styles)', seen.secs.size === 1, [...seen.secs]);
   /* the world's editor is the one that is not: its title is a row of faces
      with a name under each, and in 71 they stood right under the grip (v291) */
-  const { editor: edHead, ...pageHeads } = seen.heads, hs = new Set(Object.values(pageHeads));
+  const { editor: edHead, ...pageHeads } = seen.heads;
+  for (const k of ['its program', 'its pieces', 'its hint', 'an idea of your own, built']) { seen.heads[k] === edHead && delete pageHeads[k]; }   // it is the same editor
+  const hs = new Set(Object.values(pageHeads));
   ck('every page header is the same height (it was 85, 75 and 71)', hs.size === 1, seen.heads);
   ck("…but the world editor's, by the height of its robots' names", edHead - [...hs][0] === 16, seen.heads);
   ck('no header subtitle is cut — each says it in one line', seen.cut.length === 0, seen.cut);
