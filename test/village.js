@@ -446,7 +446,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     /* a save that claims too much, or carries junk */
     const bad = JSON.parse(JSON.stringify(buildSave()));
     bad.player.village = { open: 1, n: 99, got: { wood: -5, gold: 3, stone: 'x' } };
-    bad.objects.push([key(1, 1), { type: 'vill', id: 'castle' }], [key(2, 1), { type: 'site' }]);
+    bad.objects.push([saveKey(9, 9), { type: 'vill', id: 'castle' }], [saveKey(10, 9), { type: 'site' }]);
     applySave(bad); updateHud();
     const v = villageState();
     out.badN = v.n; out.badGot = JSON.stringify(v.got);

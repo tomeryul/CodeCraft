@@ -63,6 +63,19 @@ function jobsClean(v){
   }
   return o;
 }
+/* the record with every place that is at least `least` moved d tiles each way:
+   a save counts tiles from another corner (save.js). Below that is no place. */
+function jobsShift(v,d,least){
+  if(!isTable(v))return v;
+  const o=Object.assign({},v);
+  for(const J of JOBS){
+    const q=o[J.id]; if(!isTable(q))continue;
+    const on=q.x>=least&&q.y>=least;
+    o[J.id]=Object.assign({},q,{x:on?q.x+d:JOB_NONE,y:on?q.y+d:JOB_NONE});
+  }
+  return o;
+}
+const JOB_NONE=-99;
 let jobsFor=null;
 function jobsState(){
   if(player.jobs&&jobsFor===player.jobs)return jobsFor;

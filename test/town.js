@@ -61,7 +61,7 @@ async function land(b) {
   const S = await pg.evaluate(async () => {
     const o = { worlds: 0, bad: [], ms: 0, far: 0, save: [] };
     const keepSeed = seed;
-    for (let i = 0; i < 36; i++) {
+    for (let i = 0; i < 120 && o.worlds < 28; i++) {
       seed = 1000 + i * 7919; buildTerrain(); objects.clear(); genObjects(); if (!worldFits()) continue;
       robots.length = 1; robots[0].x = homePos.x; robots[0].y = homePos.y + 1; o.worlds++;
       const t = performance.now(); player.village = { open: 1, n: 5, got: {} }; villageSync(); o.ms = Math.max(o.ms, performance.now() - t);
@@ -91,7 +91,7 @@ async function land(b) {
     /* as v289 saved it: single tiles, the Forge half brought */
     TOWN(3); const d = JSON.parse(JSON.stringify(buildSave())), at = [[-3, 3], [3, 3], [-3, -3]];
     d.objects = d.objects.filter(([, q]) => q.type !== 'vill' && q.type !== 'site');
-    IDS3 = ['camp', 'sawmill', 'charger']; const free = (x, y) => { d.objects = d.objects.filter(([k]) => k !== key(x, y)); return key(x, y); };
+    IDS3 = ['camp', 'sawmill', 'charger']; const free = (x, y) => { d.objects = d.objects.filter(([k]) => k !== saveKey(x, y)); return saveKey(x, y); };
     IDS3.forEach((id, i) => d.objects.push([free(homePos.x + at[i][0], homePos.y + at[i][1]), { type: 'vill', id }]));
     d.objects.push([free(homePos.x + 3, homePos.y - 3), { type: 'site' }]);
     d.player.village = { open: 1, n: 3, got: { wood: 12, iron: 4 } };
@@ -103,8 +103,8 @@ async function land(b) {
     o.recs = recs.length; o.fill = recs.filter(([, q]) => q.p).length;
     const was = M.map(m => (m.o.id || 'site') + m.k).sort().join(); applySave(s); updateHud(); o.same = townMains().map(m => (m.o.id || 'site') + m.k).sort().join() === was;
     /* a file that lies: a building in the sea, one on the house, a filler alone, twice the same */
-    const l = JSON.parse(JSON.stringify(s)); let sea = 0; while (terrain[sea] !== T_WATER) sea++;
-    l.objects = l.objects.filter(([, q]) => q.type !== 'vill'); l.objects.push([sea, { type: 'vill', id: 'camp', w: 3 }], [key(homePos.x + 1, homePos.y), { type: 'vill', id: 'sawmill', w: 3 }], [key(9, 9), { type: 'vill', id: 'charger', p: 1 }], [key(homePos.x + 9, homePos.y + 5), { type: 'vill', id: 'camp', w: 3 }]);
+    const l = JSON.parse(JSON.stringify(s)); let sea = 0; while (terrain[key(sea % MAP0 + RIM, (sea / MAP0 | 0) + RIM)] !== T_WATER) sea++;
+    l.objects = l.objects.filter(([, q]) => q.type !== 'vill'); l.objects.push([sea, { type: 'vill', id: 'camp', w: 3 }], [saveKey(homePos.x + 1, homePos.y), { type: 'vill', id: 'sawmill', w: 3 }], [saveKey(9, 9), { type: 'vill', id: 'charger', p: 1 }], [saveKey(homePos.x + 9, homePos.y + 5), { type: 'vill', id: 'camp', w: 3 }]);
     applySave(l); updateHud(); const Q = townMains();
     o.lie = Q.filter(m => m.o.type === 'vill').map(m => m.o.id).sort().join() + ' ' + Q.every(m => townTiles(m.x, m.y).every(([x, y]) => terrain[key(x, y)] !== T_WATER)) + ' ' + (objects.get(key(homePos.x, homePos.y)) || {}).type;
     return o;

@@ -189,7 +189,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     const fresh=key(homePos.x+5,homePos.y-5); objects.delete(fresh);
     objects.set(fresh,{type:'item',item:'stone',n:1,until:now+20000});
     const d=buildSave();
-    const row=d.objects.find(e=>e[0]===fresh);
+    const row=d.objects.find(e=>e[0]===saveKey(homePos.x+5,homePos.y-5));
     o.savedAsLeft=row&&row[1].goneIn>19000&&row[1].goneIn<=20000&&row[1].until===undefined;
     d.savedAt=Date.now()-5000;                           // closed five seconds ago
     applySave(d);

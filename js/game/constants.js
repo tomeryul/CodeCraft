@@ -3,8 +3,12 @@
 /* Bumped with sw.js on every deploy, and shown at the bottom of Settings.
    A player reporting "this change is not there" and a build number in the
    same screenshot answers, in one look, whether they are even running it. */
-const CC_BUILD="v294";
-const W=80, H=80, TILE=48;
+const CC_BUILD="v295";
+/* The map. It was 80 by 80 until v295, and every world made before that is
+   still in the middle of this one, tile for tile, with RIM tiles of new land
+   and sea all round it (world.js). What is written down counts its tiles as
+   that first map did (save.js), so an older version can still read it. */
+const MAP0=80, RIM=8, W=MAP0+2*RIM, H=MAP0+2*RIM, TILE=48;
 const DX=[0,1,0,-1], DY=[-1,0,1,0];
 const T_WATER=0,T_SAND=1,T_GRASS=2,T_ROCKY=3;
 const RES={wood:{em:"🪵",price:2},stone:{em:"🪨",price:3},iron:{em:"⛓️",price:6},crystal:{em:"💎",price:15},water:{em:"💧",price:1}};

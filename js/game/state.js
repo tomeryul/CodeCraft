@@ -14,7 +14,7 @@ let claims=new Map();   // tileKey -> {by: robotIndex, until: ms}
 let radio={};           // channel -> {x, y, by, n, at}
 let homePos={x:0,y:0}, marketPos={x:0,y:0};
 let selRobot=0, muted=false, musicOff=false, sheetFull=false, lang="en", isNew=true;
-let tut={step:0,done:false}, pendingAway=null;
+let tut={step:0,done:false}, pendingAway=null, landGrew=false;   // landGrew: an older world was opened on the bigger map (world.js)
 let player={xp:0,level:1,quests:[],lastGift:"",days:0,projects:{},projPrograms:{}};
 const HATS=[{lvl:2,em:"⛑️"},{lvl:4,em:"🎩"},{lvl:6,em:"🎓"},{lvl:8,em:"🤠"},{lvl:10,em:"👑"},{lvl:12,em:"🥳"}];
 /* Outfits and shoes are painted by js/game/cosmetics.js, not sprites: an

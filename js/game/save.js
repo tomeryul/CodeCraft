@@ -4,24 +4,47 @@ const GROW_MS=20000;
 // which account this in-memory/local save belongs to (null = guest / never signed in).
 // Used to stop one signed-in user's local progress leaking into a different new account.
 let saveOwner=null;
+/* ---- where a thing stands ----
+   A save counts tiles as the first map did, 80 by 80 (MAP0, constants.js): what
+   stands on it is in `objects` under its old number, and what stands on the land
+   round it in `rim`, by column and row, from -RIM up. So a world keeps its
+   places however big the map gets, and a version from before v295 reads the
+   middle of it right instead of all of it scrambled. That version must not send
+   its half up over the whole, and what stops one is a thing it cannot read
+   (cloudAdopt, challenges.js): SAVE_MARK, a friend's level that is none. */
+const saveKey=(x,y)=>(y-RIM)*MAP0+x-RIM;
+const SAVE_MAP=2, SAVE_MARK={map:SAVE_MAP};
+const isMark=l=>isTable(l)&&!!l.map;
+function savePlaces(){
+  const objs=[], rim=[], back=[], rimBack=[];
+  /* the other five tiles of a big building are worked out from its own (town.js) */
+  for(const [k2,o] of objects){
+    if(o.p)continue;
+    const c={...o}, x=k2%W, y=(k2/W)|0;
+    if(c.growAt!==undefined){c.growIn=Math.max(0,c.growAt-now);delete c.growAt;} // timers as ms-remaining
+    if(c.type==="item"&&c.until!==undefined){c.goneIn=Math.max(0,c.until-now);delete c.until;}
+    if(inMap0(x,y))objs.push([saveKey(x,y),c]); else rim.push([x-RIM,y-RIM,c]);
+  }
+  for(const e of respawnQ)(inMap0(e.x,e.y)?back:rimBack).push({rin:Math.max(0,e.at-now),x:e.x-RIM,y:e.y-RIM,type:e.type});
+  return {map:SAVE_MAP,objects:objs,rim,respawns:back,rimBack};
+}
+/* the player's record as it is written: the places of work move with the map */
+function savePlayerOut(){
+  const p=Object.assign({},player,{friendLevels:(player.friendLevels||[]).concat([SAVE_MARK])});
+  if(player.jobs)p.jobs=jobsShift(player.jobs,-RIM,0);
+  return p;
+}
 let saveAt=0;                      // when the world on screen was last written down (or read from)
 /* serialize the whole game into a plain object (used for both localStorage and the cloud).
    The owner is whose world this IS (applySave, cloudAdopt), never who is signed
    in: a guest's world saved in the second a sign-in took was stamped as the
    account's own and newest, and went up over the real one. */
 function buildSave(){
-  return {v:2,owner:saveOwner,cloudAt:cloudTag||undefined,cloudShut:cloudShut||undefined,savedAt:Date.now(),seed,coins,stash,totals,unlocks,muted,musicOff,sheetFull,lang,selRobot,tutDone:tut.done,player,skills,
-    robots:robots.map(r=>({x:r.x,y:r.y,dir:r.dir,kind:r.kind||"robo",name:r.name,color:r.color,inv:r.inv,cap:r.cap,speed:r.speed,energy:r.energy,program:packProg(r),vars:r.vars,hat:r.hat,outfit:r.outfit,shoes:r.shoes,
+  return {v:2,owner:saveOwner,cloudAt:cloudTag||undefined,cloudShut:cloudShut||undefined,savedAt:Date.now(),seed,coins,stash,totals,unlocks,muted,musicOff,sheetFull,lang,selRobot,tutDone:tut.done,player:savePlayerOut(),skills,
+    robots:robots.map(r=>({x:r.x-RIM,y:r.y-RIM,dir:r.dir,kind:r.kind||"robo",name:r.name,color:r.color,inv:r.inv,cap:r.cap,speed:r.speed,energy:r.energy,program:packProg(r),vars:r.vars,hat:r.hat,outfit:r.outfit,shoes:r.shoes,
       py:typeof pyKept==="function"?pyKept(r):undefined,      // the Python as the player typed it, notes and all
       run:r.running?1:0})),                                    // 🌙 running when the game closed: it works the night (night.js)
-    /* the other five tiles of a big building are worked out from its own (town.js) */
-    objects:[...objects.entries()].filter(([,o])=>!o.p).map(([k2,o])=>{
-      const c={...o};
-      if(c.growAt!==undefined){c.growIn=Math.max(0,c.growAt-now);delete c.growAt;} // timers as ms-remaining
-      if(c.type==="item"&&c.until!==undefined){c.goneIn=Math.max(0,c.until-now);delete c.until;}
-      return [k2,c];
-    }),
-    respawns:respawnQ.map(e=>({rin:Math.max(0,e.at-now),x:e.x,y:e.y,type:e.type})),
+    ...savePlaces(),
     // the living market: prices and the order survive; timers go as ms-remaining
     // so they resume correctly on a clock that restarts at 0. Events are transient
     // by design and simply do not come back.
@@ -235,7 +258,7 @@ const SAVE_LISTS={myChallenges:isLevel,friendLevels:isLevel,
 function savePlayer(d){
   const p=Object.assign({xp:0,level:1,quests:[],lastGift:"",days:0,projects:{},projPrograms:{},myChallenges:[],academy:{},funcLib:[]},isTable(d)?d:{});
   for(const k in SAVE_LISTS){
-    const was=p[k];
+    const was=k==="friendLevels"&&Array.isArray(p[k])?p[k].filter(l=>!isMark(l)):p[k];
     p[k]=Array.isArray(was)?was.filter(SAVE_LISTS[k]):[];
     if(was!=null&&p[k].length!==was.length)saveLose("work");
   }
@@ -264,7 +287,7 @@ function saveRobot(rd){
   /* a kind this game does not know is a Robo: it is read off a list, never trusted */
   const kind=ROBOT_KINDS[rd.kind]?rd.kind:"robo";
   if(rd.kind&&kind!==rd.kind)saveLose("kind");      // one a newer version has, perhaps
-  const at=(v,hi,or)=>clamp(Math.round(saveNum(v,or)),0,hi-1);
+  const at=(v,hi,or)=>clamp(Math.round(saveNum(v,or-RIM))+RIM,0,hi-1);
   const r=makeRobot(at(rd.x,W,homePos.x-1),at(rd.y,H,homePos.y+1),safeText(rd.name,24),kind);
   /* a bag only ever grows, and a speed is between a crawl and a dash: at none, or
      less than none, the world's clock would run on the spot (worldStep, loop.js) */
@@ -291,9 +314,15 @@ function applySave(d){
   cloudShut=typeof d.cloudShut==="string"?d.cloudShut:null;   // and which would not open here (challenges.js)
   savePart("objects",()=>{
     const m=new Map();
+    const ok=o=>isTable(o)&&typeof o.type==="string";
     for(const e of d.objects){                       // no list at all: thrown, and the land is planted afresh
       const k2=Array.isArray(e)?e[0]:null, o=e&&e[1];
-      if(Number.isInteger(k2)&&k2>=0&&k2<W*H&&isTable(o)&&typeof o.type==="string")m.set(k2,o);
+      if(Number.isInteger(k2)&&k2>=0&&k2<MAP0*MAP0&&ok(o))m.set(key(k2%MAP0+RIM,((k2/MAP0)|0)+RIM),o);
+      else saveLose("thing");
+    }
+    for(const e of Array.isArray(d.rim)?d.rim:[]){   // the land round the first map (savePlaces)
+      const [x,y,o]=Array.isArray(e)?e:[];
+      if(Number.isInteger(x)&&Number.isInteger(y)&&inB(x+RIM,y+RIM)&&ok(o))m.set(key(x+RIM,y+RIM),o);
       else saveLose("thing");
     }
     objects=m;
@@ -327,7 +356,7 @@ function applySave(d){
   player=savePlayer(d.player);
   savePart("stars",()=>{if(typeof starsClean==="function")player.stars=starsClean(player.stars);},()=>{player.stars={};});   // ⭐ stars.js
   savePart("daily",()=>{if(typeof dayClean==="function")player.daily=dayClean(player.daily);},()=>{player.daily={};});       // 🧩 daily.js
-  savePart("jobs",()=>{player.jobs=jobsClean(player.jobs);},()=>{player.jobs=null;});       // 🥕 the town's places of work (jobs.js)
+  savePart("jobs",()=>{player.jobs=jobsClean(jobsShift(player.jobs,RIM,d.map>=SAVE_MAP?-RIM:0));},()=>{player.jobs=null;});       // 🥕 the town's places of work (jobs.js)
   savePart("isles",()=>{if(typeof islesClean==="function")player.isles=islesClean(player.isles);},()=>{player.isles=null;});  // ⛵ isles.js
   /* pieces the player painted. A save can come from a file somebody else
      wrote, and these are both drawn and named on screen, so they are
@@ -392,11 +421,12 @@ function applySave(d){
         if(o.stage<2)o.growAt=rem;
       }
     }
-    for(const e of (d.respawns||[])){
+    for(const e of (d.respawns||[]).concat(d.rimBack||[])){
       if(!isTable(e)||!Number.isInteger(e.x)||!Number.isInteger(e.y)||typeof e.type!=="string")continue;
-      const rem=saveNum(e.rin,0)-elapsed;
-      if(rem>0){respawnQ.push({at:rem,x:e.x,y:e.y,type:e.type});continue;}
-      const k2=key(e.x,e.y);
+      const rem=saveNum(e.rin,0)-elapsed, x=e.x+RIM, y=e.y+RIM;
+      if(!inB(x,y))continue;
+      if(rem>0){respawnQ.push({at:rem,x,y,type:e.type});continue;}
+      const k2=key(x,y);
       if(objects.has(k2))continue;
       if(e.type==="tree"){
         const stage=Math.min(2,Math.floor(-rem/GROW_MS));
@@ -406,6 +436,8 @@ function applySave(d){
       }else{objects.set(k2,{type:e.type});back++;}
     }
   });
+  landGrew=!(d.map>=SAVE_MAP);
+  if(landGrew)savePart("respawns",worldGrow);         // a world from before v295, on the bigger map (world.js)
   savePart("respawns",worldTidy); // seams that outlived their event, and what they left behind
   if(elapsed>60000&&(grew||back))
     pendingAway="🌍 While you were away: "+(grew?grew+" 🌳 grew":"")+(grew&&back?", ":"")+(back?back+" 🪨 returned":"")+"!";

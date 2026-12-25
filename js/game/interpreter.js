@@ -449,8 +449,9 @@ function lookUp(r,b){
     // the 📋 board, as two numbers a program can branch on
     case "order":return typeof orderWant==="function"?orderWant():"";
     case "orderLeft":return typeof orderLeft==="function"?orderLeft():0;
-    case "x":return r.x;
-    case "y":return r.y;
+    // from the first map's corner, as every program written before v295 counts (constants.js)
+    case "x":return r.x-RIM;
+    case "y":return r.y-RIM;
     // as 🚶 Walk To would go: the steps on the way, not as a bird flies
     case "dist":{const c=walkNearest(r,TARGETS.indexOf(b.opt)>=0?b.opt:"tree");return c&&c.path?c.path.length:DIST_NONE;}
     case "bag":return r.inv[b.opt||"wood"]|0;

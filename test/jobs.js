@@ -86,7 +86,7 @@ async function programs(b) {
   const F = await pg.evaluate(async () => { TOWN(1); GIVE(R(), PROG.field()); await RUN(2); const good = await RUN(4); TOWN(1); GIVE(R(), PROG.all()); await RUN(2); const all = await RUN(4); return { good, all, slip: jobSlips.field && jobSlips.field.k }; });
   ck('the Field: "water it if it is dry" keeps it growing', F.good.field >= 16, F.good);
   ck('…watering everything does almost nothing, and it knows why', F.all.field * 4 <= F.good.field && F.slip === 'wet', F);
-  const Y = await pg.evaluate(async () => { TOWN(2); GIVE(R(), PROG.yard()); const c = coins, good = await RUN(4), paid = coins - c; TOWN(2); GIVE(R(), PROG.number()); const no = await RUN(4); TOWN(2); GIVE(R(), PROG.red()); const red = await RUN(4); return { good, no, red, paid, slip: jobSlips.yard && jobSlips.yard.k, hold: R().hold }; });
+  const Y = await pg.evaluate(async () => { TOWN(2); GIVE(R(), PROG.yard()); const c = coins, good = await RUN(4), paid = coins - c; TOWN(2); GIVE(R(), PROG.number()); const no = await RUN(4); const red = { yard: 0 }; for (let i = 0; i < 3; i++) { TOWN(2); GIVE(R(), PROG.red()); red.yard += (await RUN(4)).yard / 3; } return { good, no, red, paid, slip: jobSlips.yard && jobSlips.yard.k, hold: R().hold }; });
   ck('the Yard: a question for each colour', Y.good.yard >= 20 && Y.paid >= Y.good.yard * 3, Y);
   ck('…reading the number of the plank is as right', Y.no.yard >= 20, Y.no);
   ck('…all to the red crate gets far less done, and it knows why', Y.red.yard > 0 && Y.red.yard < Y.good.yard * .7 && Y.slip === 'wrong', Y);
