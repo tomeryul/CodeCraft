@@ -16,7 +16,9 @@
      first drawings only), how many pieces are in place while it is built, what
      went wrong first when it is not right.
    - It is right: the robot is glad, and one card says so and offers the next
-     drawing. It is a block from here on, in the picker of every site.
+     drawing. It is a block from here on, in the picker of every site. Ten stand at a
+     time, and once one more is up the card shows which went into the album for it
+     (planTurn, plans.js).
    - 💡 has three hints, each asked for: the way that was walked, on the grass;
      the part of it that comes again; the program itself, to read.
    - An idea of the player's own begins in 🔨 Build, or with "Build another" on
@@ -39,9 +41,7 @@ const PLAN_UI={
   drop:["Let it go","לוותר עליה"], start:["Build with code","לבנות עם קוד"],
   where:["Where should it start?","איפה להתחיל?"], moving:["Where should it stand?","איפה להעמיד את זה?"],
   built:["Built by a program of {0} blocks.","נבנה בתוכנית של {0} בלוקים."], again:["Build another","לבנות עוד אחד כזה"],
-  down:["Take it down","לפרק"], leave:["Leave it","להשאיר"],
-  downLine:["Its materials go back to the bank. Its block stays yours.","החומרים חוזרים לבנק. הבלוק נשאר שלך."],
-  back:["The materials are back in the bank.","החומרים חזרו לבנק."],
+  down:["To the album","לאלבום"], gone:["{0} is in your album now.","{0} עכשיו באלבום."],
   /* the strip */
   count:["{0} of {1} in place","{0} מתוך {1} במקום"], idle:["{0} pieces. {1} did it in {2} blocks.","{0} חלקים. אצל {1} זה {2} בלוקים."],
   right:["All {0} pieces are in place!","כל {0} החלקים במקום!"], run:["Everything is in. Run it and watch.","הכול בפנים. להריץ ולהסתכל."],
@@ -70,10 +70,13 @@ const PLAN_UI={
   ownKick:["It stands","זה עומד"], ownWon:["You built: {0}","בנית: {0}"],
   short3:["As short as {0}'s program: {1} coins more!","קצר כמו התוכנית של {0}: עוד {1} מטבעות!"],
   block:["It is one block now, for your next building.","זה בלוק אחד עכשיו, לבנייה הבאה."],
+  went:["{0} made room. It is in your album now.","{0} פינתה מקום. היא באלבום עכשיו.","{0} פינה מקום. הוא באלבום עכשיו."],
+  wentN:["{0} older ones made room. They are in your album now.","{0} ותיקים פינו מקום. הם באלבום עכשיו."],
+  ten:["Ten stand in the town now. When the next one is up, the oldest moves into your album.","עשרה עומדים עכשיו בעיר. כשהבא יעמוד, הוותיק ביותר יעבור לאלבום שלך."],
   go:["Next drawing","לציור הבא"], home:["Back to the world","חזרה לעולם"], fine:["Great!","יופי!"],
   newKick:["NEW IN YOUR TOWN","חדש בעיר שלך"], newTitle:["Build with code","לבנות עם קוד"],
-  newLine:["People draw what they would like. You write the program and one robot builds it. What you build stays, and turns into a block.",
-    "תושבים מציירים מה שהם רוצים. כותבים תוכנית, ורובוט אחד בונה. מה שנבנה נשאר, והופך לבלוק."], show:["Show me","להראות לי"],
+  newLine:["People draw what they would like. You write the program and one robot builds it. Each building turns into a block, and has its picture in your album.",
+    "תושבים מציירים מה שהם רוצים. כותבים תוכנית, ורובוט אחד בונה. כל בניין הופך לבלוק, ומקבל תמונה באלבום."], show:["Show me","להראות לי"],
   /* the picker */
   mineCat:["What you built","מה שבנית"], all:["All {0}","כל ה-{0}"], noRoom:["There are too many different buildings in this program.","יש בתוכנית הזאת יותר מדי בניינים שונים."],
   readMe:["What you built. It is one block here.","מה שבנית. כאן זה בלוק אחד."], change:["Change it","לשנות"],
@@ -85,6 +88,8 @@ const planT=(k,...a)=>a.reduce((s,v,i)=>s.replace("{"+i+"}",v),twL(PLAN_UI[k]));
 /* the same with a he or a she in it: whose turn it is says which */
 const planTw=(k,w,...a)=>{const T=PLAN_UI[k];return [planWho(w),...a].reduce((s,v,i)=>s.replace("{"+i+"}",v),twL([T[0],PLAN_FOLK[w][2]?T[1]:T[2]]));};
 const planTitle=o=>planTw("order",o.w,planA(o.k));
+/* a building in a sentence: whose it is, or the name the player gave it */
+const planThe=f=>f.k?planHis(f):planLabel(f);
 /* what a piece is called, as Build mode says it */
 const planPiece=id=>{const n=DECOR_BY[id]?DECOR_BY[id].name:"";return lang==="he"?heIn("#buildBar",n):n;};
 const PLAN_RES={wood:["wood","עץ"],stone:["stone","אבן"],iron:["iron","ברזל"],crystal:["crystal","קריסטל"],water:["water","מים"]};
@@ -408,7 +413,6 @@ function planRead(id,f,root){
 
 /* ---------------- the card ----------------
    "plan:order", "plan:own", or "plan:3": the fourth of what stands (village.js) */
-let planSure=false;                             // "Take it down" was pressed once
 const planCardOn=()=>villageCardIsOpen()&&!!vcPlan(vcI);
 const planCardOk=k=>k==="order"?!!planState().order:k==="own"?!!planState().own:!!planState().built[+k];
 const planStat=(v,l,em)=>'<div class="jb-n"><b>'+(em?'<span aria-hidden="true">'+em+'</span> ':"")+v+'</b><small>'+l+'</small></div>';
@@ -416,14 +420,14 @@ function planCardHTML(k){
   const P=planState();
   const head=(pic,t,s,cls)=>'<div class="vc-head jb" translate="no"><img class="pl-ic" src="'+pic+'" alt=""><div class="vil-hd"><b id="vcName">'+t+'</b><small'+(cls?' class="'+cls+'"':"")+'>'+s+'</small></div>'+
     '<button type="button" class="vc-x" data-act="x" aria-label="'+planT("close")+'">✕</button></div>';
-  const btns=l=>'<div class="vil-btns jb" translate="no">'+l.map(([a,t,cls],i)=>'<button type="button" class="vc-btn'+(cls?" "+cls:i?"":" main")+'" data-act="'+a+'">'+t+'</button>').join("")+'</div>';
+  const btns=(l,main)=>'<div class="vil-btns jb" translate="no">'+l.map(([a,t])=>'<button type="button" class="vc-btn'+(a===(main||l[0][0])?" main":"")+'" data-act="'+a+'">'+t+'</button>').join("")+'</div>';
   if(k==="order"){
     const o=P.order, D=CC_PLANS.draw(o), bill=planBill(D.cells), buy=planWorth(planShort(bill)), full=o.x<0, old=full&&planWay(o);
     const bad=siteBot&&siteBot.site==="order"&&!siteBot.running&&planGot&&planGot.why&&!planGot.cut;
     let h=head(planPicOrder(o,132),planTitle(o),full?planT("full"):bad?planWhyText(planGot):planT(o.prog?"goon":"wait"),bad||full?"pl-bad":"");
     h+='<div class="jb-ns jb" translate="no">'+planStat(D.cells.length,planT("pieces"))+planStat(D.size,planT("par",planWho(o.w)))+planStat(hudNum(planReward(o,0).coins),planT("coins"),"🪙")+'</div>';
     h+='<div class="pl-mat jb" translate="no">'+planMat(bill)+'<small>'+(buy?planT("buy",hudNum(buy)):planT("bank"))+'</small></div>';
-    return h+btns(full?(old?[["old",planT("down")+": "+esc(planLabel(planLib(old.l)))]]:[]).concat([["other",planT("other")]])
+    return h+btns(full?(old?[["old",planT("down")+": "+esc(planThe(planPage(old.l)))]]:[]).concat([["other",planT("other")]])
       :[["code",planT(o.prog?"more":"write")],["other",planT("other")],["move",planT("move")]]);
   }
   if(k==="own"){
@@ -431,35 +435,36 @@ function planCardHTML(k){
     return head(planThumb(D&&D.cells.length&&D.cells.length<900?D.cells:[[0,0,"wall"],[1,0,"flower"]],132),planT("own"),planT(D?"ownWait":"ownLine"))+
       btns([["code",planT(D?"more":"write")],["move",planT("move")],["drop",planT("drop")]]);
   }
-  const B=P.built[+k], L=planLib(B.l);
-  return head(planPicOf(L,132),esc(planLabel(L)),planSure?planT("downLine"):planT("built",planCountOf(L)))+
-    btns(planSure?[["down",planT("down"),"no"],["leave",planT("leave")]]:[["again",planT("again")],["move",planT("move")],["sure",planT("down")]]);
-}
-/* how many blocks its program had */
-function planCountOf(L){
-  const p=L.prog, own=Array.isArray(p)?p:p.main; let n=countBlocks(own);
-  if(!Array.isArray(p))for(const id in p.routines)if(!p.routines[id].gift)n+=countBlocks(p.routines[id].body);
-  return n;
+  const B=P.built[+k], L=planPage(B.l);
+  return head(planPicOf(L,132),esc(planLabel(L)),L.n?planT("built",L.n):"")+
+    btns((planLib(B.l)?[["again",planT("again")]]:[]).concat([["move",planT("move")],["down",planT("down")]]),"again");
 }
 function planCardShape(k){
   const P=planState(), o=P.order, B=P.built[+k];
-  return ["plan",k,k==="order"?o.s+o.w+"|"+(o.x<0)+(o.prog?1:0)+(planGot?planWhyText(planGot):"")+(siteBot?siteBot.running:""):k==="own"?(P.own.prog?1:0):B.l+(planSure?"?":""),
+  return ["plan",k,k==="order"?o.s+o.w+"|"+(o.x<0)+(o.prog?1:0)+(planGot?planWhyText(planGot):"")+(siteBot?siteBot.running:""):k==="own"?(P.own.prog?1:0):B.l,
     k==="order"?JSON.stringify(planShort(planBill(CC_PLANS.draw(o).cells))):"",lang].join("|");
 }
 function planCardAct(k,a){
   const P=planState();
-  if(a==="sure"||a==="leave"){planSure=a==="sure";vcRender(true);return;}
   if(a==="other"){
     planSkip(); if(typeof sfx==="function")sfx("tap");
     villageCardOpen("plan:order"); return;
   }
-  if(a==="old"){ planDown(planWay(P.order)); planPut(); if(typeof sfx==="function")sfx("gone"); toast(planT("back")); villageCardOpen("plan:order"); return; }
+  if(a==="old"){ planGone(planWay(P.order)); planPut(); villageCardOpen("plan:order"); return; }
   villageCardClose();
   if(a==="code")planCode(k);
   else if(a==="move")planPlace(k==="order"||k==="own"?k:+k,k==="order"?()=>villageCardOpen("plan:order"):null);
   else if(a==="drop")planOwnStop();
-  else if(a==="down"){ planDown(P.built[+k]); if(typeof sfx==="function")sfx("gone"); toast(planT("back")); }
+  else if(a==="down"){ planGone(P.built[+k]); follow=false; }        // the player sees it go
   else if(a==="again"){ const B=P.built[+k], L=planLib(B.l), b=planBox(planCells(L).cells); planOwnNew(L,{x:B.x+b[2]-b[0]+3,y:B.y}); }
+}
+
+/* off the map by hand: it is in the album, and can go back from there */
+function planGone(b){
+  const A=planPage(b.l), q=planBox(planCells(A).cells), x=b.x+(q[0]+q[2]+1)/2, y=b.y+(q[1]+q[3]+1)/2;
+  albFly(albShot(A,96,72),{left:(x*TILE-cam.x)*cam.scale+VW/2,top:(y*TILE-liftOf(b.x,b.y)-cam.y)*cam.scale+VH/2,width:0,height:0});
+  planDown(b);
+  if(typeof sfx==="function")sfx("gone"); toast("🖼️ "+planT("gone",planThe(A)));
 }
 
 /* ---------------- to the site ----------------
@@ -520,15 +525,25 @@ function planDone(){
 function planCele(w){
   if(!window.CC_EXTRAS){planLeave();return;}
   if(typeof sfx==="function")sfx("level");
+  const room=w.own?"":planRoomHTML(planTurn());
   const pic='<img class="pl-win" src="'+planPicWide(planCells(w.L).cells,520,260)+'" alt="">', nm=esc(planLabel(w.L));
   const h='<span class="pl-wc jb" translate="no">'+pic+
     (w.own?"":'<span class="pl-rw"><span><span aria-hidden="true">🪙</span> '+(w.got<0?"−":"+")+hudNum(Math.abs(w.got))+'</span></span>')+
     (w.extra?'<span>'+planT("short3",planWho(w.w),w.extra)+'</span>':"")+
-    '<span class="pl-bl"><span class="pblk c-funcs gf">'+planIcon(w.L)+' <span class="gf-n">'+nm+'</span></span></span><span>'+planT("block")+'</span></span>';
+    (room||'<span class="pl-bl"><span class="pblk c-funcs gf">'+planIcon(w.L)+' <span class="gf-n">'+nm+'</span></span></span><span>'+planT("block")+'</span>')+'</span>';
   const say=(k,...a)=>'<span class="jb" translate="no">'+(w.own?planT(k,...a):planTw(k,w.w,...a))+'</span>';
   CC_EXTRAS.celebrate("🏗️",say(w.own?"ownKick":"wonKick"),w.own?say("ownWon",nm):say("won",planA(w.k)),h,
     '<span class="jb" translate="no">'+planT(w.own?"fine":"go")+'</span>',
-    Object.assign({onClose:why=>{ planLeave(); if(!planState().order)planNew(); if(why==="cta"&&!w.own)planNextGo(); else updateHud(); }},w.own?null:{alt:'<span class="jb" translate="no">'+planT("home")+'</span>'}));
+    Object.assign({onClose:why=>{ const p=document.querySelector("#ccCele .pl-room.went img"); if(p)albFly(p.src,p.getBoundingClientRect()); planLeave(); if(!planState().order)planNew(); if(why==="cta"&&!w.own)planNextGo(); else updateHud(); }},w.own?null:{alt:'<span class="jb" translate="no">'+planT("home")+'</span>'}));
+}
+/* Ten at a time: which one went into the album for this one, or, once the tenth is
+   up, that the oldest of them is next. It stands where the line about the block was,
+   which ten cards have said by then. */
+function planRoomHTML(out){
+  if(out.length)villageCardClose();                     // the buildings have other numbers now
+  const L=planOrders(), A=out[0]||(L.length===PLAN_TOWN?planPage(L[0].l):null); if(!A)return "";
+  const t=!out.length?planT("ten"):out.length>1?planT("wentN",out.length):twL([PLAN_UI.went[0],PLAN_UI.went[PLAN_KIND[A.k][4]?1:2]]).replace("{0}",planThe(A));
+  return '<span class="pl-room'+(out.length?" went":"")+'"><img src="'+albShot(A,96,72)+'" alt=""><span>'+t+'</span></span>';
 }
 function planNextGo(){
   planState().order.hi=1; saveSoon();

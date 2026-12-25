@@ -1,6 +1,6 @@
 /* =====================================================================
    🧩 Build with code (js/game/plan-maker.js, plans.js, plans-map.js,
-   plans-ui.js, css/plans.css)
+   plans-ui.js, album.js, css/plans.css, album.css)
    Run: NODE_PATH=/opt/node22/lib/node_modules node test/build-code.js [lane]
 
    What it is for: a program that gathers is written once and works for ever,
@@ -15,12 +15,14 @@
        waits for it and goes on;
      · a mistake costs nothing, is said once and says which block; nothing that
        is only tried out is saved, by day or by night;
-     · what was built is one block of the next program, stays, can be moved and
-       taken down, and there is room on the grass for the next one;
+     · what was built is one block of the next program and a page of the album;
+     · THE GRASS NEVER FILLS UP: ten orders stand at a time and the oldest makes
+       room, so every order there will ever be finds a place. What the player puts
+       up is not counted and stays, and anything can come back out of the album;
      · by taps alone, in both languages, from the bar in the world to the first
-       building and on to the second;
+       building and on to the second, into the album and back;
      · on every phone three rows of the program are seen, and all of the drawing.
-   Six lanes, each with a page of its own, at the same time.
+   Seven lanes, each with a page of its own, three at the same time.
    ===================================================================== */
 const { chromium } = require('playwright');
 const path = require('path');
@@ -240,13 +242,20 @@ async function rules(b) {
     const out = {}, P = planState(); coins = 0; stash = { wood: 0, stone: 0, iron: 0, crystal: 0, water: 0 }; const s = planOwnSpot(); planOwn(s.x, s.y, null); planCode('own'); renderPalette();
     out.pieces = planPieces().length; WRITE([B('repeat', { n: 3, body: [B('build', { opt: 'lamp' }), B('move')] })]); out.seen = planView('own').cells.length; RUN(); fsSync(); const k = document.querySelector('#fsGoal .pl-keep');
     out.poor = [planLine().k, k && k.disabled, planOwnBill().ok, planOwnKeep('Lights'), TRIED()]; coins = 500; fsSig = ''; fsSync(); const n = P.built.length, L = planOwnKeep('Lights'); out.kept = [L && planLabel(L), P.built.length - n, coins < 500, TRIED(), !P.own]; DONE(); $('editor').classList.remove('open');
-    /* twice in the next one, as a block, then moved and taken down */
-    const b2 = P.built[P.built.length - 1], c0 = Object.assign({}, stash), D = planCells(planLib(b2.l)).cells; const to = planFind(D, [[0, 0]], null, 'own'); planCarry(b2, to.x, to.y); out.moved = D.every(c => (objects.get(key(to.x + c[0], to.y + c[1])) || {}).deco === c[2]) && !objects.has(key(s.x, s.y));
-    planDown(b2); out.down = [P.built.length === n, D.every(c => !objects.has(key(to.x + c[0], to.y + c[1])) || objects.get(key(to.x + c[0], to.y + c[1])).type !== 'decor'), Object.keys(planBill(D)).every(k => stash[k] === (c0[k] || 0) + planBill(D)[k]), !!planLib(b2.l)]; return out;
+    /* moved, put into the album, put up again, and pulled out by hand */
+    const b2 = P.built[P.built.length - 1], page = planPage(b2.l), D = planCells(page).cells, to = planFind(D, [[0, 0]], null, 'own'), purse = () => JSON.stringify([coins, stash]), c0 = purse();
+    const there = () => D.filter(c => { const q = objects.get(key(to.x + c[0], to.y + c[1])); return q && q.type === 'decor' && q.deco === c[2] && !q.p; }).length;
+    planCarry(b2, to.x, to.y); out.moved = there() === 3 && !objects.has(key(s.x, s.y));
+    planDown(b2); out.down = [P.built.length === n, there() === 0, purse() === c0, !!planLib(b2.l), P.album.includes(page)];
+    planUp(page, to.x, to.y); const b3 = P.built[P.built.length - 1]; out.up = [there() === 3, b3.l === page.id, b3.m === 1, purse() === c0, P.album.filter(A => A.id === page.id).length === 1];
+    for (const c of D) buildTap(to.x + c[0], to.y + c[1]); out.bare = [there() === 0, P.built.length === n, purse() === c0];
+    /* one that was paid for gives its materials back when it is pulled out, as any piece does */
+    const q = planFind(D, [[0, 0]], null, 'own'); planStay(D, q.x, q.y); planStands(page, q.x, q.y); buildTap(q.x + D[0][0], q.y + D[0][1]); out.paid = [purse() !== c0, P.built.length === n + 1]; planDown(P.built[P.built.length - 1]); CALM(); return out;
   });
   ck('every piece there is, and what the program lays is on the grass while it is written', I.pieces === 31 && I.seen === 3, I);
   ck('it stays when the player says so and has what it takes', I.poor[0] === 'keep' && I.poor[1] === true && !I.poor[2] && I.poor[3] === null && I.poor[4] === 3 && I.kept[0] === 'Lights' && I.kept[1] === 1 && I.kept[2] && I.kept[3] === 0 && I.kept[4], I);
-  ck('a building can be moved, and taken down: its materials come back, its block stays', I.moved && I.down.every(Boolean), I);
+  ck('a building can be moved, and put into the album: its block stays, and its page', I.moved && I.down.every(Boolean), I);
+  ck('…out of there it is whole again, for nothing, and pulled out by hand it gives nothing', I.up.every(Boolean) && I.bare.every(Boolean) && I.paid.every(Boolean), I);
 
   say('blocks from one place to another');
   const C = await pg.evaluate(() => {
@@ -276,37 +285,55 @@ async function rules(b) {
 /* ---------------- 3. the grass ---------------- */
 async function ground(b) {
   const { say, ck } = walk(); const { pg, errs } = await open(b, { n: 6 });
+  /* one order after another, each built where it lies; `f` looks at it first. As the game does it: the oldest of more than ten goes */
+  await pg.evaluate(() => { window.LAY = async (n, f) => { const P = planState(), out = { n: 0, bad: [], most: 0 }; if (!P.order) planNew();
+    for (let k = 0; k < n; k++) { const o = P.order, D = CC_PLANS.draw(o); if (o.x < 0) { out.bad.push([k, 'no room for ' + o.i, D.w, D.h]); break; } if (!CC_PLANS.locks(o).every(lockOpen)) out.bad.push([k, 'a lock']); if (f) f(o, D, out);
+      planStay(D.cells, o.x, o.y); planStands(planShelf({ k: o.k, w: o.w }, planProg(CC_PLANS.prog(o)), o.i >= 0 ? { i: o.i } : { s: o.s, p: o.p }), o.x, o.y); if (o.i >= 0) P.done.push(o.i); else P.more.push(CC_PLANS.idOf(o)); P.forms.push(CC_PLANS.formOf(o)); if (P.forms.length > PLAN_KEEP.forms) P.forms.shift();
+      P.n++; P.order = null; planTurn(); const t = performance.now(); planNew(); out.most = Math.max(out.most, Math.round(performance.now() - t)); out.n++; if (k % 5 === 0) await new Promise(r => setTimeout(r, 0)); }
+    return out; }; });
   say('ten new worlds, the first thirty orders in each');
   const G = await pg.evaluate(async () => {
     const out = []; OPENALL();
     for (let s = 1, n = 0; n < 10 && s < 60; s++) {
-      WORLD(s * 7919 + 13); if (!worldFits()) continue; n++; TOWN(n % 2 ? 6 : 3); const P = planState(), row = { seed, bad: [], n: 0, far: [] }; P.hi = 2; if (!P.order) planNew();
-      const reach = () => townWalk({ own: new Set() }, null).seen;
-      for (let k = 0; k < 30; k++) {
-        const o = P.order; if (o.x < 0) { row.bad.push('no room for ' + o.i); break; } const D = CC_PLANS.draw(o), lift = new Set();
-        for (const c of D.cells) { const at = key(o.x + c[0], o.y + c[1]), q = objects.get(at); lift.add(liftOf(o.x + c[0], o.y + c[1])); if (terrain[at] === T_WATER || (q && !PLAN_SOFT[q.type])) row.bad.push('on ' + (q ? q.type : 'water')); }
-        if (lift.size > 1) row.bad.push('over a step'); row.far.push(Math.round(Math.hypot(o.x + D.w / 2 - homePos.x || o.x - homePos.x, o.y - homePos.y)));
-        planStay(D.cells, o.x, o.y); const L = planShelf({ k: o.k, w: o.w }, planProg(CC_PLANS.prog(o))); planStands(L, o.x, o.y); if (o.i >= 0) P.done.push(o.i); P.n++; P.order = null; row.n++; planNew();
-      }
-      const seen = reach(); for (const q of townMains()) if (!seen[key(q.x, q.y + 1)]) row.bad.push('door of ' + q.o.id); if (!seen[key(homePos.x, homePos.y + 1)]) row.bad.push('home');
-      row.bad = row.bad.slice(0, 5); out.push(row); await new Promise(r => setTimeout(r, 0));
+      WORLD(s * 7919 + 13); if (!worldFits()) continue; n++; TOWN(n % 2 ? 6 : 3); const P = planState(), row = { seed, far: [], most: 0 }; P.hi = 2;
+      const r = await LAY(30, (o, D, out) => { const lift = new Set();
+        for (const c of D.cells) { const at = key(o.x + c[0], o.y + c[1]), q = objects.get(at); lift.add(liftOf(o.x + c[0], o.y + c[1])); if (terrain[at] === T_WATER || (q && !PLAN_SOFT[q.type])) out.bad.push('on ' + (q ? q.type : 'water')); }
+        if (lift.size > 1) out.bad.push('over a step'); row.far.push(Math.round(Math.hypot(o.x + D.w / 2 - homePos.x || o.x - homePos.x, o.y - homePos.y))); });
+      const seen = townWalk({ own: new Set() }, null).seen; for (const q of townMains()) if (!seen[key(q.x, q.y + 1)]) r.bad.push('door of ' + q.o.id); if (!seen[key(homePos.x, homePos.y + 1)]) r.bad.push('home');
+      /* every piece on the map is one of the ten's */
+      const mine = P.built.reduce((a, b) => a + planCells(planPage(b.l)).cells.length, 0), all = [...objects.values()].filter(o => o.type === 'decor').length;
+      out.push(Object.assign(row, { n: r.n, bad: r.bad.slice(0, 5), up: P.built.length, last: P.built.map(b => planPage(b.l)).every((A, i) => A === P.album[P.album.length - 10 + i]), stray: all - mine, album: P.album.length, w: P.lib.length }));
     }
     return out;
   });
   ck('each finds a place: dry, level, on nothing that stands', G.length === 10 && G.every(r => r.n === 30 && !r.bad.length), G.filter(r => r.bad.length || r.n < 30));
   ck('…and the first ten of them by the house', G.every(r => { const l = r.far.slice(0, 10); return l.every(d => d <= 40) && l.reduce((a, d) => a + d, 0) <= 200; }), G.map(r => r.far.slice(0, 10)));
+  ck('the last ten stand and nothing else does; all thirty are in the album, and blocks', G.every(r => r.up === 10 && r.last && r.stray === 0 && r.album === 30 && r.w === 30), G.map(r => [r.up, r.last, r.stray, r.album, r.w]));
 
-  say('and when the grass is full');
+  say('and there always is a place for the next');
+  /* two worlds that ran out of small drawings: from order 262 and 281 on the biggest went round with no place for any of them */
   const F = await pg.evaluate(async () => {
-    WORLD(406650536); TOWN(6); const P = planState(); P.hi = 2; if (!P.order) planNew(); let n = 0, most = 0;
-    const lay = () => { const o = P.order, D = CC_PLANS.draw(o); planStay(D.cells, o.x, o.y); planStands(planShelf({ k: o.k, w: o.w }, planProg(CC_PLANS.prog(o))), o.x, o.y); if (o.i >= 0) P.done.push(o.i); P.n++; P.order = null; const t = performance.now(); planNew(); most = Math.max(most, performance.now() - t); };
-    while (P.order.x >= 0 && n < 110) { lay(); n++; if (n % 10 === 0) await new Promise(r => setTimeout(r, 0)); }
-    const h = planCardHTML('order'), old = planWay(P.order), name = old && planLabel(planLib(old.l)), had = P.built.length, lib = P.lib.length; villageCardOpen('plan:order'); const btn = document.querySelector('#vilCard [data-act=old]'), txt = btn && btn.textContent;
-    if (btn) btn.click(); const downs = []; for (let k = 0; k < 8; k++) { let e = 0; while (P.order.x < 0 && P.built.length && e < 20) { planDown(planWay(P.order)); planPut(); e++; } downs.push(e); lay(); }
-    villageCardClose(); return { n, most: Math.round(most), txt, name, gone: had - P.built.length, lib: P.lib.length >= lib, downs, room: P.order.x >= 0 || !!planWay(P.order) };
+    const out = [];
+    for (const s of [222, 3333]) { WORLD(s); TOWN(6); for (const k of ['vars', 'funcs', 'calc', 'andor', 'brk', 'lists']) unlocks[k] = false; const P = planState(); P.hi = 2; const size = i => planCellsOf(i), L = CC_PLANS.LIST.map((q, i) => i).filter(planMay).concat(CC_PLANS.LIST.map((q, i) => i).filter(i => (CC_PLANS.LIST[i].s.match(/\{\w+\}/) || []).length && CC_PLANS.locks(CC_PLANS.LIST[i]).every(lockOpen)));
+      const all = [...new Set(L)].sort((a, b) => size(b) - size(a)); P.done = all.slice(28); P.skip = all.slice(0, 28); P.order = null; planNew();
+      const r = await LAY(26); const w = P.order; planSkip(); out.push(Object.assign(r, { up: P.built.length, made: P.more.length, other: P.order.x >= 0 && CC_PLANS.idOf(P.order) !== CC_PLANS.idOf(w), fresh: P.order.i < 0 })); }
+    OPENALL(); return out;
+    function planCellsOf(i) { const n = planSizeOf(CC_PLANS.draw(CC_PLANS.LIST[i]).cells); return n[0] * n[1]; }
   });
-  ck('there is room for more than sixty of them in a row', F.n >= 60, F);
-  ck('…then the card names the one that would have to go, and one is mostly enough', !!F.txt && F.txt.includes(F.name) && F.lib && F.downs.every(q => q <= 4) && F.downs.reduce((a, q) => a + q, 0) <= 14, F);
+  ck('with only the biggest of the list left it makes up others, of blocks the player has', F.every(r => r.n === 26 && !r.bad.length && r.up === 10 && r.made > 0), F);
+  ck('…and "Another drawing" is one nobody has seen', F.every(r => r.other && r.fresh), F);
+
+  say('the player fills the grass by hand');
+  const M = await pg.evaluate(async () => {
+    WORLD(406650536); TOWN(6); OPENALL(); const P = planState(); P.hi = 2; await LAY(3); const mine = P.album[0], D = planCells(planPage(P.album[2].id)).cells; let n = 0;
+    for (let k = 0; k < 400; k++) { const p = planFind(D, [[0, 0]], null, 'page'); if (!p) break; planUp(P.album[2], p.x, p.y); n++; if (k % 10 === 0) await new Promise(r => setTimeout(r, 0)); }
+    /* the biggest there is has no place now */
+    const o = P.order, big = CC_PLANS.LIST.map((q, i) => [i, planSizeOf(CC_PLANS.draw(q).cells)]).sort((a, b) => b[1][0] * b[1][1] - a[1][0] * a[1][1])[0][0], q = CC_PLANS.LIST[big]; Object.assign(o, { i: big, s: q.s, p: q.p, k: q.k, prog: null }); planPut(); const full = o.x < 0, had = P.built.length, orders = planOrders().length;
+    villageCardOpen('plan:order'); const btn = document.querySelector('#vilCard [data-act=old]'), txt = btn && btn.textContent, old = planWay(o), name = planThe(planPage(old.l)); btn.click(); const said = [...document.querySelectorAll('.toast')].map(e => e.textContent).join('|'); villageCardClose(); CALM();
+    /* …and the next one the game picks is one there is room for, or it says so */
+    P.order = null; planNew(); return { n, full, had, gone: had - P.built.length, orders, txt, name, first: planOrders().length < orders || !!old.m, said, next: P.order.x >= 0 || !!planWay(P.order) };
+  });
+  ck('that fills up, and then the card names one that could go into the album', M.full && M.txt.includes(M.name) && M.gone === 1 && M.said.includes(M.name) && M.next, M);
 
   say('a town in view');
   const V = await pg.evaluate(async () => {
@@ -369,9 +396,26 @@ async function taps(b, he) {
   const xy = await at(() => { const b = planState().built[0]; const X = (b.x + 2.5) * TILE, Y = (b.y + .5) * TILE - liftOf(b.x + 2, b.y); return [(X - cam.x) * cam.scale + VW / 2, (Y - cam.y) * cam.scale + VH / 2]; });
   await pg.touchscreen.tap(xy[0], xy[1]); await wait(700);
   const own = await at(() => ({ on: villageCardIsOpen(), a: [...document.querySelectorAll('#vilCard [data-act]')].map(e => e.dataset.act) }));
-  ck('a tap on it opens its card: build another, move it, take it down', own.on && ['again', 'move', 'sure'].every(a => own.a.includes(a)), [own, xy]);
-  if (own.on) { await tap('#vilCard [data-act=sure]', 300); const two = await at(() => [...document.querySelectorAll('#vilCard [data-act]')].map(e => e.dataset.act)); await tap('#vilCard [data-act=leave]', 300);
-    ck('…and taking it down is asked twice', two.includes('down') && two.includes('leave') && await at(() => planState().built.length === 2), two); }
+  ck('a tap on it opens its card: build another, move it, to the album', own.on && own.a.filter(a => a !== 'x').join() === 'again,move,down', [own, xy]);
+  await tap('#vilCard [data-act=down]', 500);
+  const gone = await at(() => ({ n: planState().built.length, t: [...document.querySelectorAll('.toast')].map(e => e.textContent).join('|') }));
+  ck('…and there it goes, and it is said where to', gone.n === 1 && (he ? /באלבום/ : /Noa's flower bed is in your album now/).test(gone.t), gone);
+
+  say(L + ': the album');
+  await wait(900); await at(() => CALM()); await tap('#tabbar .tb[data-tab=me]', 700); const tile = await at(() => { const l = [...document.querySelectorAll('#hub .hub-tile')], i = l.findIndex(b => (he => he ? /אלבום/ : /Album/)(lang === 'he').test(b.innerText)); if (i >= 0) l[i].id = 'ALBUM'; return i; });
+  await tap('#ALBUM', 900);
+  const alb = await at(() => ({ page: $('projects').dataset.page, h: [...document.querySelectorAll('.alb-sec h4')].map(e => e.textContent), n: [...document.querySelectorAll('.alb-grid')].map(g => g.querySelectorAll('.alb-ph').length), t: [...document.querySelectorAll('.alb-f')].map(e => e.innerText.replace(/\s+/g, ' ').trim()), drawn: [...document.querySelectorAll('.alb-pic')].map(c => { if (!c.done || !c.width) return 0; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, s = new Set(); for (let i = 0; i < d.length; i += 400) s.add((d[i] >> 3) + ',' + (d[i + 1] >> 3) + ',' + (d[i + 2] >> 3)); return s.size; }) }));
+  ck('on the Me tab: a photo of each, what stands and what is only here', tile === 1 && alb.page === 'album' && alb.h.length === 2 && alb.n.join() === '1,1' && alb.drawn.every(n => n > 40) && (he ? /תום/ : /for Tom/).test(alb.t[0]) && (he ? /נועה/ : /for Noa/).test(alb.t[1]), [tile, alb]);
+  await tap('.alb-grid >> nth=1 >> .alb-f', 700);
+  const back = await at(() => { const d = document.querySelector('.alb-ph.on'), b = d && d.querySelector('.alb-b'), r = b && b.getBoundingClientRect(); return b && { t: b.innerText.replace(/\s+/g, ' ').trim(), hit: b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height - 30)), exp: d.querySelector('.alb-f').getAttribute('aria-expanded'), one: b.querySelectorAll('button').length }; });
+  ck('a tap turns it over: how many blocks, when, and one button', !!back && back.hit && back.exp === 'true' && back.one === 1 && (he ? /3 בלוקים/ : /3 blocks/).test(back.t), back);
+  await tap('.alb-ph.on .alb-b button', 900);
+  const put = await at(() => ({ on: townPlacing(), sheet: !!document.querySelector('.sheet.open'), no: $('townCard').classList.contains('no') })); await tap('#tcNo', 700);
+  ck('"Put it back" asks where, and Cancel is the album again', put.on && !put.sheet && !put.no && await at(() => $('projects').classList.contains('open') && $('projects').dataset.page === 'album' && planState().built.length === 1), put);
+  await tap('.alb-grid >> nth=1 >> .alb-f', 700); await tap('.alb-ph.on .alb-b button', 900); await tap('#tcGo', 700);
+  ck('…or it stands again, whole, and is the player\'s own to keep', await at(() => { const P = planState(), b = P.built[1]; return P.built.length === 2 && b.m === 1 && planBuiltAt(b.x, b.y).b === b && planOrders().length === 1 && coins >= 500; }));
+  await at(() => CALM()); await tap('#tabbar .tb[data-tab=me]', 700); await at(() => { const l = [...document.querySelectorAll('#hub .hub-tile')]; l[1].click(); }); await wait(700); await tap('.alb-grid .alb-ph:nth-child(2) .alb-f', 700); await tap('.alb-ph.on .alb-b button', 900);
+  ck('"Show me" goes to where it stands, with its card', await at(() => villageCardIsOpen() && planPage(planState().built[+vcI.slice(5)].l).w === 0 && !document.querySelector('.sheet.open')), await at(() => [vcI, villageCardIsOpen()]));
   await quiet(pg, errs, ck);
 }
 
@@ -403,14 +447,61 @@ async function pages(b) {
   await Promise.all([one(440, 956, true, false, 5), one(390, 664, false, false, 3)]); await Promise.all([one(360, 640, true, false, 3), one(390, 844, false, true, 3)]);
 }
 
+/* ---------------- 6. ten at a time ---------------- */
+async function album(b) {
+  const { say, ck } = walk(); const { pg, errs } = await open(b, { w: 440, h: 956, n: 6 });
+  const at = (f, a) => pg.evaluate(f, a);
+  await at(() => { planState().hi = 2; coins = 500; window.NEXT = () => { if (!planState().order) planNew(); planEnter('order'); ANSWER(siteBot); const g = RUN(); return !!(g && g.ok); }; });
+  const card = async () => { await pg.waitForSelector('#ccCele .cc-cta', { timeout: 15000 }); await wait(300); return at(() => { const r = document.querySelector('#ccCele .pl-room'), i = r && r.querySelector('img'); return { t: $('ccCele').innerText.replace(/\s+/g, ' '), room: !!r, pic: !!i && i.complete && i.naturalWidth > 40, block: !!document.querySelector('#ccCele .pl-bl'), built: planState().built.length, orders: planOrders().length }; }); };
+  say('the first ten');
+  const one = await at(() => { const ok = NEXT(), b = planState().built[0]; window.FIRST = { id: b.l, x: b.x, y: b.y, cells: planCells(planPage(b.l)).cells }; return ok; }); const w1 = await card(); await pg.click('#ccCele .cc-alt'); await wait(400);
+  ck('a building is a block, and no word of room', one && w1.block && !w1.room && /one block now/.test(w1.t), w1);
+  await at(() => { CALM(); while (planState().n < 9) { NEXT(); DONE(); } NEXT(); }); const w10 = await card(); await pg.click('#ccCele .cc-alt'); await wait(400);
+  ck('with the tenth it is said what comes: the oldest makes room, and its photo', w10.room && w10.pic && !w10.block && w10.built === 10 && /Ten stand in the town now/.test(w10.t), w10);
+  say('the eleventh');
+  await at(() => { CALM(); NEXT(); }); const up = () => at(() => FIRST.cells.filter(c => { const q = objects.get(key(FIRST.x + c[0], FIRST.y + c[1])); return q && q.type === 'decor' && q.deco === c[2]; }).length); const before = await up(); const w11 = await card();
+  ck('the oldest stands until the new one does, and then goes', before === 5 && w11.built === 10 && w11.orders === 10 && await up() === 0, [before, w11]);
+  ck('…the card says who made room, and that it is in the album', w11.room && w11.pic && /Noa's flower bed made room\. It is in your album now\./.test(w11.t), w11.t);
+  ck('…its page and its block are there, and it cost nothing to lose it', await at(() => !!planPage(FIRST.id) && planState().album.some(A => A.id === FIRST.id) && !!planLib(FIRST.id)));
+  const fly = await at(() => { document.querySelector('#ccCele .cc-alt').click(); return document.querySelectorAll('.alb-fly').length; }); await wait(1300);
+  ck('…and its photo goes to the tab it is behind', fly === 1 && await at(() => !document.querySelector('.alb-fly')), fly);
+
+  say('what the player puts up stays');
+  const P1 = await at(() => { CALM(); const P = planState(), A = P.album.find(A => A.id === FIRST.id), c = planCells(A).cells, p = planFind(c, [[0, 0]], null, 'page'); planUp(A, p.x, p.y);
+    const s = planOwnSpot(); planOwn(s.x, s.y, null, 'Mine'); planEnter('own'); siteBot.program = [B('build', { opt: 'lamp' })]; reUid(siteBot.program); planEdited(siteBot); planRun(siteBot); for (let i = 0; i < 9; i++) tickRobot(siteBot); planRan = false; planOver(siteBot, true); planOwnKeep('Mine'); DONE();
+    for (let i = 0; i < 12; i++) { NEXT(); planTurn(); DONE(); } return { built: P.built.length, orders: planOrders().length, back: P.built.some(b => b.l === FIRST.id && b.m), mine: P.built.some(b => planPage(b.l).nm === 'Mine'), album: P.album.length }; });
+  ck('twelve orders later ten of them stand, and with them what came back and an idea of their own', P1.built === 12 && P1.orders === 10 && P1.back && P1.mine && P1.album === 24, P1);
+
+  /* v290 to v296 measured against the world as it was when the card opened, and with ten robots at the trees every place was "in the way" a quarter of a minute later */
+  const W1 = await at(async () => { CALM(); navHome(); planPlace(planState().built.length - 1); const x = TP.x, y = TP.y, was = TP.why; let n = 0;
+    for (let j = homePos.y - 34; j < homePos.y && n < 12; j += 2) for (let i = homePos.x - 24; i < homePos.x + 24 && n < 12; i += 3) { const k = key(i, j); if (terrain[k] === T_GRASS && !objects.has(k)) { objects.set(k, { type: 'tree', stage: 2 }); n++; } }
+    await new Promise(r => setTimeout(r, 450)); townTo(townFx(x + 1), townFy(y)); townTo(townFx(x), townFy(y)); const now = TP.why; townPlaceEnd(true); return { n, was, now }; });
+  ck('trees that grow back while a place is chosen shut nobody in', W1.n === 12 && W1.was === '' && W1.now === '', W1);
+
+  say('a town from before there was an album');
+  const O = await at(() => { const v = JSON.parse(JSON.stringify(player.plans)), up = v.built.map(b => b.l); delete v.album; v.built.forEach(b => delete b.m); v.lib = v.lib.filter((L, i) => up.includes(L.id) || i % 3 === 0); const n = v.lib.length, P = plansClean(v), same = JSON.stringify(plansClean(JSON.parse(JSON.stringify(P)))) === JSON.stringify(P);
+    return { n, done: v.done.length, album: P.album.length, ids: new Set(P.album.map(A => A.id)).size, built: P.built.length === v.built.length, drawn: P.album.every(A => planCells(A).cells.length > 0), had: P.lib.every(L => P.album.some(A => A.id === L.id && planCells(A).cells.length === planDry(L.prog).cells.length)), who: P.album.filter(A => A.w < 0 && A.k).length, same }; });
+  ck('what stands and what is a block has its page, and so has every drawing that was built', O.album === O.done + 1 && O.ids === O.album && O.built && O.drawn && O.had && O.who === O.done + 1 - O.n && O.same, O);
+
+  say('a thick album');
+  const T = await at(async () => { const W = ms => new Promise(r => setTimeout(r, ms)), P = planState(); for (let i = 0; i < 320; i++) P.album.unshift({ id: 900000 + i, k: CC_PLANS.LIST[i].k, w: i % 24, n: 5, d: 20251103, i }); const t = performance.now(); hubPage('album'); const ms = Math.round(performance.now() - t); await W(900);
+    const lit = () => [...document.querySelectorAll('.alb-pic')].filter(c => c.done).length, out = { ms, first: document.querySelectorAll('.alb-ph').length, lit: lit() }; out.most = 0;
+    for (let i = 0; i < 90; i++) { const l = $('projList'), was = l.scrollTop; l.scrollTop += 900; await W(60); out.most = Math.max(out.most, lit()); if (l.scrollTop === was && i > 60) break; } out.all = document.querySelectorAll('.alb-ph').length; await W(400); out.end = lit(); out.year = albDay(20251103);
+    /* the same photo twice is the same photo */
+    const c = document.createElement('canvas'), A = P.album[7]; albPaint(c, A, 120, 90); const a = c.toDataURL(); albPaint(c, A, 120, 90); out.same = a === c.toDataURL(); P.album.splice(0, 320); navHome(); return out; });
+  ck('opens with what is on the screen painted, goes on as it is scrolled, and lets go of what is far away', T.first <= 40 && T.lit >= 6 && T.lit <= 14 && T.all === 344 && T.most <= 20 && T.end >= 2, T);
+  ck('…a photo is always the same photo, and an old one says its year', T.same && /2025/.test(T.year), T);
+  await quiet(pg, errs, ck);
+}
+
 const ONLY = process.argv[2];
 (async () => {
   const b = await chromium.launch(LAUNCH);
-  const lanes = { drawings, rules, ground, en: q => taps(q, false), he: q => taps(q, true), pages };
+  const lanes = { drawings, rules, ground, en: q => taps(q, false), he: q => taps(q, true), pages, album };
   const run = k => lanes[k](b).catch(e => { fail++; LINES.push(['  ❌ ' + k + ' stopped: ' + (e && e.stack || e)]); });
   const todo = Object.keys(lanes).filter(k => !ONLY || k === ONLY);
   /* the two that tap wait for real time: they have the machine with one that counts */
-  await Promise.all(['drawings', 'en', 'he'].filter(k => todo.includes(k)).map(run)); await Promise.all(['rules', 'ground', 'pages'].filter(k => todo.includes(k)).map(run));
+  await Promise.all(['drawings', 'en', 'he'].filter(k => todo.includes(k)).map(run)); await Promise.all(['rules', 'ground', 'pages', 'album'].filter(k => todo.includes(k)).map(run));
   await b.close();
   for (const l of LINES) for (const s of l) console.log(s);
   console.log(`\n${fail ? '❌' : '✅'} build-code: ${pass} passed, ${fail} failed`);

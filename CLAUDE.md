@@ -901,8 +901,12 @@ of the game's choosing (`villageSpot`, near `VIL_SPOT`), is dragged by the point
 that was taken, or sent by a tap, and "Move it" inside its room does the same
 later. `townWhy` is the one judge of a place and names the reason: water, a slope,
 another building, too close to home, or somebody shut in (every robot, door and
-workplace has to stay reachable). Trees under it are cleared and grow back when
-it moves away. `test/town.js` places six buildings in each of thirty worlds.
+workplace has to stay reachable). That last one is asked of the world as it is
+now, walked again as the building is carried (`townSay`): the robots go on working
+and trees go on growing back behind the card, and until v297 each of them counted
+as somebody shut in, so with ten robots no place was good after a quarter of a
+minute. Trees under it are cleared and grow back when it moves away.
+`test/town.js` places six buildings in each of thirty worlds.
 
 **The workshop is a page with one value missing** (`WORKS`): five or six parts,
 a few lines of real HTML or CSS each, three answers to tap. A wrong one is DRAWN
@@ -994,18 +998,18 @@ found). Nothing in the world could reach them before.
 ## 🧩 Build with code
 
 Since v296 (`js/game/plans.js` the rules, `plans-map.js` ground and camera,
-`plans-ui.js` card, strip and pickers, `plan-maker.js` the drawings,
-`css/plans.css`, `test/build-code.js`), asked for by the owner ("once I have
-written the code for a place it works for ever, I have ten robots that supply
-everything and nothing left to do") and picked from three ways ("I don't want to
-end up looking after a hundred robots"). Both are one thing. A program that
-GATHERS goes round for ever, so one is enough. A program that BUILDS is over when
-the building stands: there is always a next one, and nothing to look after when
-it is done. So the people of the town order drawings, the player writes a
-program, one robot builds by it, and what stands is one block of the next
-program: a house is twelve blocks, and one of the seven that make a street of
-them. **It never adds a robot, and nothing that was built ever asks for
-anything**: no repairs, no clock, no streak.
+`plans-ui.js` card, strip and pickers, `plan-maker.js` the drawings, `album.js`
+the album, `css/plans.css`, `album.css`, `test/build-code.js`), asked for by the
+owner ("once I have written the code for a place it works for ever, I have ten
+robots that supply everything and nothing left to do") and picked from three
+ways ("I don't want to end up looking after a hundred robots"). Both are one
+thing. A program that GATHERS goes round for ever, so one is enough. A program
+that BUILDS is over when the building stands: there is always a next one, and
+nothing to look after when it is done. So the people of the town order drawings,
+the player writes a program, one robot builds by it, and what stands is one
+block of the next program: a house is twelve blocks, and one of the seven that
+make a street of them. **It never adds a robot, and nothing that was built ever
+asks for anything**: no repairs, no clock, no streak.
 
 **The robot the player is with goes to the site** (`planEnter`, `siteBot`) while
 the site's editor is open, and then back to its own work, at the step it was at
@@ -1040,10 +1044,33 @@ shop) by theirs. The first 29 ask for loops only; one that needs a box, a
 question or a sum waits for that lock (`planMay`). After the last, `make` goes on
 inventing.
 
-**There is room for about 75 of them** (measured on three worlds). `planPick`
-gives the next drawing the grass has room for, and once there is none the card
-offers to take a building down (`planWay`), never by itself. Until the village
-is whole the middle of the green is left for its buildings (`PLAN_CORE`).
+**Ten orders stand at a time** (v297, `PLAN_TOWN`, `planTurn`). The owner, the
+evening v296 came out: "if they ask for more and more buildings the map will fill
+up, with no room left", and of three ways he picked "only the last ten". The oldest
+goes into the album once the new one STANDS, never before, and the win card shows
+which (`planRoomHTML`). What the player put up is not counted and never goes by
+itself: an idea of their own, and what came back out of the album (`m` in `built`).
+The next order is always one there is room for (`planNext`: the next in the row,
+what was passed over, then one that is made up), so nobody hears from their own
+town that it is full: 450 orders in a row on each of twelve worlds, not one without
+a place. Only a player who filled the grass by hand can have none, and then the
+card names one that could go (`planWay`), an order before anything of theirs. Until
+the village is whole the middle of the green is left for its buildings
+(`PLAN_CORE`).
+
+**🖼️ The album** (`js/game/album.js`, Me ▸ Album) has a page for everything that
+was built, from the day it was, with what it looks like: its place in `LIST`, the
+program of one that was made up, or its tiles (`planSpell`). So nothing is lost
+when a building makes room, and that is why it gives nothing back when it goes: a
+tap turns its photo over, and "Put it back" stands it where the player says, for
+nothing, as often as they like, one of it at a time. A piece pulled out by hand
+from one that came back pays nothing either (`buildTap`), or the album would be a
+coin machine. "To the album" on a building's card is not asked twice, since it can
+be undone from there. A photo is painted when it comes into view and let go when it
+is far out of it (there may be two thousand, and Safari has room for few canvases),
+and everything in it comes from the page's own number, so it is the same photo
+every time. A world from v296, or one that was played on there, gets the pages it
+lacks as it loads (`planPages`).
 
 **The page is shared by the drawing and the program** (`planRoomy`): one height
 of the sheet to write in, three rows at the least on every phone, and a lower one
@@ -1070,8 +1097,8 @@ voyage are named there once, until their card was open (`isleAsks`). A suite tha
 starts with a whole village sets `player.plans={hi:2}`, or the card that says so
 comes up over its first tap. `test/build-code.js` plays every drawing on the
 world's own interpreter, then starts at the bar in both languages and taps its way
-to the second building: whatever changes a picker, the strip or the card has to
-keep that walking.
+to the second building, into the album and out of it: whatever changes a picker,
+the strip or a card has to keep that walking.
 
 ## 🌙 The night shift, the 🏝️ Island Path, and the village that opens the game
 

@@ -112,7 +112,13 @@ function renderBuildBar(){
 function buildTap(tx,ty){
   const k=key(tx,ty), o=objects.get(k);
   if(o&&o.p==="plan"){ toast("🚫 That tile is taken — pick an empty spot.");return; }        // a program is laying it (plans.js)
-  if(o&&o.type==="decor"){ decorRefund(o);objects.delete(k);burst(tx,ty,"sparkle");toast(DECOR_BY[o.deco]&&DECOR_BY[o.deco].gift?"🎁 Back on the shelf. Put it up again any time.":"↩️ Removed — resources refunded to the bank");sfx("gone");saveSoon();updateHud();renderBuildBar();return; }
+  if(o&&o.type==="decor"){
+    const B=planBuiltAt(tx,ty), free=!!B&&!!B.b.m;               // out of the album (plans.js): it cost nothing
+    if(!free)decorRefund(o);
+    objects.delete(k);if(B)planBare(B.b);burst(tx,ty,"sparkle");
+    toast(DECOR_BY[o.deco]&&DECOR_BY[o.deco].gift?"🎁 Back on the shelf. Put it up again any time.":free?"↩️ Removed. It came from your album, for free.":"↩️ Removed — resources refunded to the bank");
+    sfx("gone");saveSoon();updateHud();renderBuildBar();return;
+  }
   if(o){ toast("🚫 That tile is taken — pick an empty spot.");return; }
   if(terrain[k]===T_WATER){ toast("🌊 Can't build on water.");return; }
   if(robots.some(r=>Math.round(r.rx)===tx&&Math.round(r.ry)===ty)){ toast("🤖 A robot is standing there.");return; }

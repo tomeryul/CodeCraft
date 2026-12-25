@@ -257,7 +257,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     const o={}, sleep=ms=>new Promise(f=>setTimeout(f,ms));
     at(20,20,1);
     objects.set(key(21,20),{type:'tree',stage:2,hp:2});
-    pops.length=0; parts.length=0;
+    pops.length=0; parts.length=0; fxDue.length=0;       // what the parts before this one still had in the air
     doAction(r,{t:'chop'});
     const due=contactIn(r);
     o.due=Math.round(due);

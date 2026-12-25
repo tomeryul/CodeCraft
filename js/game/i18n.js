@@ -1430,7 +1430,7 @@ const HE={
 "Blocks only":"בלוקים בלבד",
 /* ---- 🏘️ the Robot Village (village.js). The six buildings' names are
    short words a challenge could be called, so they are in SCOPED. ---- */
-"Robot Village":"כפר הרובוטים",
+"Album":"אלבום","Everything you built with code.":"כל מה שבנית עם קוד.","what you built":"מה שבנית","Robot Village":"כפר הרובוטים",
 "Six buildings. Your robots build them.":"שישה מבנים. הרובוטים שלך בונים אותם.",
 "the big goal":"המטרה הגדולה",
 "Me ▸ Robot Village":"אני ▸ כפר הרובוטים",
@@ -2545,6 +2545,7 @@ const HE_RAW={
   "✋ אסוף לוקח כל מה שנמצא ממש לפני הרובוט שלך: עצים בוגרים 🌳 ← עץ, סלעים 🪨 ← אבן, ⛓️ ברזל, 💎 גביש.\n\nקודם תפנה אל הדבר (בלוקי פנייה), ותוודא שהתיק לא מלא — תבדוק 🎒 למעלה!",
 "❓ If blocks let robots make decisions!\n\nExample: If tree ahead → Collect. Otherwise the robot skips it.\n\nCombine with Forever for smart bots:\n♾️ Forever\n  ❓ If tree ahead → ✋ Collect\n  ⬆️ Move\n\nThat robot harvests every tree it walks past!":
   "❓ בלוקי אם נותנים לרובוטים להחליט!\n\nדוגמה: אם עץ לפנים ← אסוף. אחרת הרובוט מדלג עליו.\n\nתשלב עם לתמיד לרובוטים חכמים:\n♾️ לתמיד\n  ❓ אם עץ לפנים ← ✋ אסוף\n  ⬆️ קדימה\n\nהרובוט הזה קוצר כל עץ שהוא עובר לידו!",
+"🖼️ The people of your town order drawings, and you write the program that builds them. Ten of them stand in the town at a time. When one more is up, the oldest moves into your album: Me ▸ Album.\n\nTap a photo there to turn it over. Any of them can go back to the town, for free, and stays as long as you like.":"🖼️ תושבי העיר מזמינים ציורים, ואתה כותב את התוכנית שבונה אותם. עשרה מהם עומדים בעיר בכל פעם. כשעומד עוד אחד, הוותיק ביותר עובר לאלבום שלך: אני ▸ אלבום.\n\nתלחץ שם על תמונה כדי להפוך אותה. כל אחד מהם יכול לחזור לעיר, בחינם, ולהישאר כמה שתרצה.",
 "🏘️ The town works! Each place needs a different program:\n• 🥕 The Field — walk bed by bed, and 🚿 Water it only ❓ If it is dry\n• 🟫 The Sorting Yard — take a plank off the 🚃 belt, and ❓ If its colour is red, blue or yellow, go to that crate\n• 📮 The Post — 📖 Read the number on the letter, and 🚶 Walk To the house with that number\n\nTap a place to see how much it does in a minute.":"🏘️ העיר עובדת! כל מקום צריך תוכנית אחרת:\n• 🥕 השדה: ללכת מערוגה לערוגה, ו-🚿 להשקות רק ❓ אם יבש\n• 🟫 חצר המיון: לקחת קרש מה-🚃 מסוע, ו-❓ אם הצבע שלו אדום, כחול או צהוב, ללכת לארגז הזה\n• 📮 הדואר: 📖 לקרוא את המספר שעל המכתב, ו-🚶 ללכת לבית עם המספר הזה\n\nתלחץ על מקום כדי לראות כמה הוא עושה בדקה.",
 "⭐ Ways to grow:\n• 🏝️ Today — three stops a day on the Island Path; 5 days in a week open the weekly chest\n• ⭐ Level up — every action gives XP; levels give coins and 🎩 hats for your robots (🛒 → Style)\n• 🏅 Skills — the more you chop/mine/build/sell, the better you get at it!\n• 🎁 Daily gift — a present every day you play\n• 🎁 Ten treasures are hidden FAR from home… 🚶 Walk To 🎁 sends a robot to the nearest one!":
   "⭐ דרכים להתקדם:\n• 🏝️ היום — שלוש תחנות ביום בשביל האי; 5 ימים בשבוע פותחים את התיבה השבועית\n• ⭐ עלייה ברמה — כל פעולה נותנת נקודות ניסיון; רמות נותנות מטבעות ו-🎩 כובעים לרובוטים שלך (🛒 ← סטייל)\n• 🏅 מיומנויות — ככל שתכרות/תכרה/תבנה/תמכור יותר, ככה תשתפר!\n• 🎁 מתנה יומית — מתנה בכל יום שאתה משחק\n• 🎁 עשרה אוצרות מוסתרים רחוק מהבית… 🚶 ללכת אל 🎁 שולח רובוט לאוצר הכי קרוב!",
@@ -2787,6 +2788,7 @@ const HE_RAW={
 "☁️ Sign in to save your world to your account":"☁️ התחבר כדי לשמור את העולם שלך לחשבון",
 "☁️ Signed in as":"☁️ מחובר בתור",
 "↩️ Removed — resources refunded to the bank":"↩️ הוסר — החומרים הוחזרו לבנק",
+"↩️ Removed. It came from your album, for free.":"↩️ הוסר. הוא הגיע מהאלבום, בחינם.",
 "🌊 Can't build on water.":"🌊 אי אפשר לבנות על מים.",
 "🔨 Build mode — tap a tile to place, tap a piece to remove it.":
   "🔨 מצב בנייה — לחץ על משבצת כדי להניח, לחץ על חלק כדי להסיר אותו.",

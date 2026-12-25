@@ -342,7 +342,7 @@ function planEye(t){
    stands in the world that is left over the card, no nearer than the player had
    it (vcAim, village.js). `r` is the card's box. */
 function planAim(k,r){
-  const B=k==="order"||k==="own"?null:planState().built[+k], L=B&&planLib(B.l);
+  const B=k==="order"||k==="own"?null:planState().built[+k], L=B&&planPage(B.l);
   const V=L?{x:B.x,y:B.y,box:planBox(planCells(L).cells)}:B?null:planView(k); if(!V)return;
   const s=planStrip(performance.now()), top=s.top, bot=Math.max(top+80,r.top-10), b=k==="order"?planFrame(V,k,true):V.box;
   if(!planCam||planCam.off)planCam={z:cam.scale,w:cam.scale};
@@ -366,10 +366,12 @@ function planBack(){
    the same hand as the buildings of the village (town.js, TP): `K` is what is
    different about it. */
 const planInHand=id=>typeof TP!=="undefined"&&!!TP&&!!TP.K&&TP.K.id===id;
-/* `then` once it is put down, `stop` when it was not */
+/* `id`: a site, the number of a building that stands, or a page of the album to put
+   up again (album.js). `then` once it is put down, `stop` when it was not. */
 function planPlace(id,then,stop){
-  const B=typeof id==="number"?planState().built[id]:null, S=B||planSite(id); if(!S)return false;
-  const L=B&&planLib(B.l), D=B?L&&planCells(L):id==="order"?CC_PLANS.draw(S):null; if(!D&&id!=="own")return false;
+  const A=isTable(id)?id:null, B=typeof id==="number"?planState().built[id]:null; if(A)id="page";
+  const S=A?planFind(planCells(A).cells,[[0,0]],null,id)||{x:-1,y:-1}:B||planSite(id); if(!S)return false;
+  const D=A||B?planCells(A||planPage(B.l)):id==="order"?CC_PLANS.draw(S):null; if(!D&&id!=="own")return false;
   if(siteBot)planLeave();
   const V=D||planOwnDry(S), cells=V.cells.length?V.cells:[[0,0,"flower"]], walk=id==="order"?V.walk:[[0,0]], b=planBox(cells);
   const own=B?new Set(cells.map(c=>key(B.x+c[0],B.y+c[1]))):null, C=Object.assign(townCtx(own||new Set()),{off:planOther(id)});
@@ -383,7 +385,7 @@ function planPlace(id,then,stop){
     why:(x,y)=>{const p=K.at(x,y);return id==="own"?planOwnWhy(p[0],p[1]):planWhy(cells,walk,p[0],p[1],C,own);},
     hit:(wx,wy)=>wx>TP.px+(b[0]-Math.floor(mid)-.9)*TILE&&wx<TP.px+(b[2]-Math.floor(mid)+.9)*TILE&&wy<TP.py+TILE*.7&&wy>TP.py-(b[3]-b[1]+1.9)*TILE,
     done:(x,y)=>{const p=K.at(x,y);
-      if(B)planCarry(B,p[0],p[1]);else{S.x=p[0];S.y=p[1];planStamp++;saveSoon();}
+      if(A){planUp(A,p[0],p[1]);follow=false;}else if(B)planCarry(B,p[0],p[1]);else{S.x=p[0];S.y=p[1];planStamp++;saveSoon();}
       burst(x,y,"sparkle");if(typeof sfx==="function")sfx("brick");
       if(then)then();},
     draw:(t,bad)=>{

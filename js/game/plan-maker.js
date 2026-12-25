@@ -395,7 +395,9 @@ function figure(R){
   const two=()=>{ const f=R(2)?ring():burst(), g=2+R(5); return pick([`R2(${f}R${g+3}(m))`,`R4(${f}R${g+3}(m)r)`,`R3(${f}R${g}(m))`,`R4(${f}${turn()})`]); };
   return pick([ring,ring,burst,burst,scan,grow,grow,two])();
 }
-function make(seed,not,old){
+/* `not`: is it known already · `old`: was one of this form built a short while ago ·
+   `ok`: could it be asked for now (may be left out). null when none was. */
+function make(seed,not,old,ok){
   const R=dice(seed), pick=l=>l[R(l.length)];
   for(let i=0;i<6000;i++){
     const s=figure(R), ast=read(s), sz=size(ast);
@@ -408,9 +410,10 @@ function make(seed,not,old){
     const p=pick(fill>.88&&kinds>1?THEME.full:THEME.line), top={};
     for(const c of D.cells)top[c[2]]=(top[c[2]]||0)+1;
     const most=p[+Object.keys(top).sort((a,b)=>top[b]-top[a])[0]-1];
-    return {s,p,k:pick(NAME[most]||["park","square"])};
+    const o={s,p,k:pick(NAME[most]||["park","square"])};
+    if(!ok||ok(o))return o;
   }
-  return LIST[seed%LIST.length];                      // never seen; a drawing again is better than none
+  return ok?null:LIST[seed%LIST.length];              // never seen; a drawing again is better than none
 }
 /* the drawings of LIST as numbers, worked out when they are first asked for */
 let ids=null;
@@ -418,5 +421,5 @@ function idOf(o){ return hash(canon(draw(o).cells).id); }
 function listed(h){ if(!ids)ids=new Set(LIST.map(idOf)); return ids.has(h); }
 
 return {PC,LIST,KNOWN,read,run,draw,prog,size:o=>draw(o).size,locks,norm,canon,shape:o=>shape(read(o.s)),formOf:o=>hash(shape(read(o.s))),idOf,listed,
-  make:(seed,has,old)=>make(seed,h=>listed(h)||has(h),old)};
+  make:(seed,has,old,ok)=>make(seed,h=>listed(h)||has(h),old,ok)};
 })();

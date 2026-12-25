@@ -271,6 +271,25 @@ const SCENES={
     spr(g,"vsawmill",38,57,33);spr(g,"vhall",86,57,46);spr(g,"vforge",130,58,32);
     spr(g,"vcamp",62,64,20);spr(g,"treeP",110,63,16);
   },
+  /* the newest photos of the player's own album (album.js), on a string between two
+     trees. With no album there are the first things that are ever ordered */
+  album(g){
+    sky(g,["#4fb4f2","#aee4ff","#fff1cb"],[30,6,60,"rgba(255,250,214,.95)"]);
+    cloud(g,112,9,.8,"rgba(255,255,255,.8)");
+    hill(g,47,4,.8,"#8fd873","#5bae4e");field(g,GROUND-4);
+    const L=typeof albumLast==="function"?albumLast(3):[], n=L.length, at=i=>(n>2?93:88)+(i-(n-1)/2)*39, sag=x=>15+7*(1-Math.pow((x-86)/76,2));
+    spr(g,"treeB",7,GROUND+3,38);spr(g,"treeA",165,GROUND+3,38);
+    g.strokeStyle="#f7ecd2";g.lineWidth=1.3;g.beginPath();g.moveTo(10,15);g.quadraticCurveTo(86,29,162,15);g.stroke();
+    L.forEach((A,i)=>{
+      const x=at(i), y=sag(x), c=document.createElement("canvas"); albPaint(c,A,90,68,true);
+      g.save();g.translate(x,y);g.rotate([-.07,.045,-.03][i]);
+      box(g,-16.2,1.6,34,33,1.6,"rgba(20,24,60,.22)");box(g,-17,0,34,33,1.6,"#fffaf0");
+      g.drawImage(c,-15,2,30,22.6);c.width=c.height=0;
+      box(g,-9,27.4,18,2,1,"rgba(80,60,40,.35)");box(g,-1.6,-3.4,3.2,7,1.2,"#ff6d87");
+      g.restore();
+    });
+    bot(g,22,GROUND+9,.4,{clip:"wave",at:.42,yaw:.55});
+  },
   shop(g){
     sky(g,["#48b9d8","#9be6e0","#fff1c9"],[30,8,60,"rgba(255,255,226,.8)"]);
     hill(g,50,3,1,"#7fcf74","#4b9a50");field(g,GROUND-3);

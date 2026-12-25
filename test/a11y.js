@@ -116,7 +116,12 @@ const CONTROLS = ['button', 'link', 'textbox', 'combobox', 'slider', 'tab', 'che
     await pg.evaluate(() => { wedPickClose(); $('editor').classList.remove('open'); planLeave(); const p = planOwnSpot(); planOwn(p.x, p.y, null); planCode('own'); R().program = [newBlock('build')]; reUid(R().program); programChanged(); }); await wait(500);
     await pg.evaluate(() => { $('runBtn').click(); }); await wait(1500); await scan('an idea that was built');
     await pg.evaluate(() => { const k = document.querySelector('.pl-keep'); if (k) { k.disabled = false; k.click(); } }); await scan('its name');
-    await pg.evaluate(() => { wedPickClose(); $('editor').classList.remove('open'); planOwnStop(); navHome(); });
+    /* the album (album.js): what stands, what is only there, a photo turned over, and a place for one of them */
+    await pg.evaluate(() => { wedPickClose(); $('editor').classList.remove('open'); planOwnStop(); navHome(); const P = planState(), q = CC_PLANS.LIST[8]; planPut(); planStands(P.lib[0], P.order.x, P.order.y); planShelf({ k: q.k, w: 4 }, planProg(CC_PLANS.prog(q)), { i: 8 }); hubPage('album'); });
+    await wait(500); await scan('the album');
+    await pg.evaluate(() => document.querySelectorAll('.alb-f')[1].click()); await wait(500); await scan('a photo turned');
+    await pg.evaluate(() => document.querySelector('.alb-ph.on .alb-b button').click()); await wait(500); await scan('its place on the map');
+    await pg.evaluate(() => { townPlaceEnd(true); navHome(); });
 
     /* the scan has to have looked at something for "none were bad" to mean anything */
     ck(`${lang}: the scan read the controls on ten screens`, seen > 200, seen);

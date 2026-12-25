@@ -132,6 +132,11 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     await there('the card of a drawing', "unlocks.loops=unlocks.logic=1;planState().hi=2;planState().order=null;planNew();villageCardOpen('plan:order')", "villageCardIsOpen()&&$('vilCard').querySelector('[data-act=code]')", 1200);
     await there('the editor on its site', "planCode('order')", "siteBot&&$('editor').classList.contains('site')&&$('fsGoal').innerText", 1400);
     await there('…built by its program, and there is a card that says so', "const p=CC_PLANS.prog(planState().order);siteBot.program=JSON.parse(JSON.stringify(p));reUid(siteBot.program);programChanged();$('runBtn').click()", "planState().built.length===1&&document.querySelector('#ccCele')", 9000);
+    /* …and its photo, turned over, and up again somewhere else (album.js) */
+    await there('the album', "planLeave();navHome();hubPage('album')", "$('projects').dataset.page==='album'&&document.querySelector('.alb-pic').done", 1400);
+    await there('a photo turned over', "document.querySelector('.alb-f').click()", "document.querySelector('.alb-ph.on .alb-b button')", 900);
+    await there('one goes into it', "navHome();planGone(planState().built[0])", "!planState().built.length&&planState().album.length===1", 1400);
+    await there('…and out of it again', "planPlace(planState().album[0]);townDone()", "planState().built.length===1&&planState().built[0].m===1", 900);
     const none = await ev("const bad=[],T=TILE;for(const id of PLAN_PIECES.filter(p=>p!=='tree')){const c=document.createElement('canvas');c.width=c.height=T*3;const g=c.getContext('2d');g.translate(-(homePos.x-1)*T,-(homePos.y+5)*T);CC_DECOR.put(g,id,homePos.x,homePos.y+6,0,1);const d=g.getImageData(0,0,T*3,T*3).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>40)n++;if(n<60)bad.push([id,n]);}return bad");
     ck('every piece has a picture', !none.length && calm(await look()), none);
   } catch (e) { ck('the walk was finished', false, e.message); }

@@ -54,6 +54,10 @@ const PLAN = (n, then) => `(()=>{${WORKS_ON};player.plans=null;for(const k of ['
   `const q=CC_PLANS.LIST[${n}];P.order={i:${n},s:q.s,p:q.p,k:q.k,w:${n}%24,x:-1,y:-1,prog:null,hi:1,hint:0};planPut();` +
   `const code=(id,l)=>{planCode(id);R().program=l;reUid(R().program);programChanged();};const ran=()=>{for(let i=0;i<4000&&siteBot.running;i++){siteBot.nextAct=0;tickRobot(siteBot);}planRan=false;planOver(siteBot,true);};` +
   `const own=l=>{const p=planOwnSpot();planOwn(p.x,p.y,null);code('own',l);};${then}})()`;
+/* …and n orders of it built one after another, as the game does it: ten of them
+   stand and the rest are in the album (album.js) */
+const ALBUM = (n, then) => PLAN(0, `const more=()=>{const o=P.order,D=CC_PLANS.draw(o);planStay(D.cells,o.x,o.y);planStands(planShelf({k:o.k,w:o.w},planProg(CC_PLANS.prog(o)),{i:o.i}),o.x,o.y);P.done.push(o.i);P.n++;};` +
+  `for(let i=0;i<${n};i++){more();planTurn();planNew();}const win=()=>{code('order',CC_PLANS.prog(P.order));$('runBtn').click();ran();};${then}`);
 const SITE = n => `player.village={open:1,n:${n},got:Object.assign({},VILLAGE[${n}].need),ready:Date.now()};villageSync();while(robots.length<4)robots.push(makeRobot(homePos.x+2,homePos.y+1))`;
 
 const PAGES = [
@@ -180,7 +184,12 @@ const PAGES = [
   ['an idea of your own, its name', PLAN(0, `coins=99;own([{t:'build',opt:'roof'}]);$('runBtn').click();ran();document.querySelector('.pl-keep').click()`)],
   ['an idea of your own, its card', PLAN(0, `own([{t:'build',opt:'roof'}]);planLeave();navHome();villageCardOpen('plan:own')`)],
   ['a building that stands', PLAN(0, `const p=planFind(planCells(P.lib[0]).cells,[[0,0]]);planStay(planCells(P.lib[0]).cells,p.x,p.y);planStands(P.lib[0],p.x,p.y);navHome();villageCardOpen('plan:0')`)],
-  ['a building to take down', PLAN(0, `const p=planFind(planCells(P.lib[0]).cells,[[0,0]]);planStay(planCells(P.lib[0]).cells,p.x,p.y);planStands(P.lib[0],p.x,p.y);navHome();villageCardOpen('plan:0');planCardAct('0','sure')`)],
+  ['a building on its way to the album', PLAN(0, `const p=planFind(planCells(P.lib[0]).cells,[[0,0]]);planStay(planCells(P.lib[0]).cells,p.x,p.y);planStands(P.lib[0],p.x,p.y);navHome();villageCardOpen('plan:0');planCardAct('0','down')`)],
+  ['the album', ALBUM(12, `navHome();hubPage('album')`)], ['the album on the Me tab', ALBUM(3, `navHome();hubOpen('me')`)],
+  ['a photo turned, of one that stands', ALBUM(12, `navHome();hubPage('album');document.querySelector('.alb-f').click()`)],
+  ['a photo turned, of one that is only there', ALBUM(12, `navHome();hubPage('album');document.querySelectorAll('.alb-grid')[1].querySelector('.alb-f').click()`)],
+  ['a photo turned, of an idea of your own', PLAN(0, `planShelf({k:'',w:-1,nm:'הגן'},planProg([{t:'build',opt:'lamp'}]));navHome();hubPage('album');document.querySelector('.alb-f').click()`)],
+  ['a place for one out of the album', ALBUM(12, `navHome();planPlace(P.album[2])`)],
   ['another place for a drawing', PLAN(3, `navHome();planPlace('order')`)],
   /* the cards. Nobody had walked them in Hebrew: "Day 2 of your adventure!" met
      every Hebrew player on every morning, in English */
@@ -201,6 +210,7 @@ const PAGES = [
     ['a mode still shut', "player.village={open:1,n:0,got:{}};hubOpen();powerLocked('cyber')"],
     ['the third stop', 'todayDone()'], ['the harbour', 'player.village={open:1,n:6,got:{}};villageSync();isleOpened()'],
     ['an order that was built', PLAN(3, `code('order',CC_PLANS.prog(P.order));$('runBtn').click();ran()`)],
+    ['ten that stand', ALBUM(9, 'win()')], ['one that made room', ALBUM(10, 'win()')], ['two that made room', ALBUM(10, 'more();P.order=null;planNew();win()')],
     ['an idea of your own that was kept', PLAN(0, `coins=99;own([{t:'build',opt:'roof'}]);$('runBtn').click();ran();planOwnKeep('הגן')`)],
     ['drawings, for who had the town already', `player.village={open:1,n:6,got:{}};player.jobs={hi:1};player.plans=null;villageSync();JOBS.forEach(J=>jobsState()[J.id].hi=1);HELD.length=0;planWatch();planWatch()`],
     ['a town that works, for who had it already', 'player.village={open:1,n:6,got:{}};player.jobs=null;villageSync();updateHud()'],
@@ -325,7 +335,7 @@ const PAGES = [
     await pg.evaluate(() => { document.querySelectorAll('#ccCele').forEach(e => e.remove()); $('shopWrap').classList.remove('open');
       if (window.shareCloseCard) shareCloseCard();
       powerDialogClose(); villageCardClose(); townPlaceEnd(true); roomClose(); HELD.length = 0;
-      if (mgState) mgExit(false); navHome(); if ($('editor').classList.contains('max')) $('edMax').click(); });
+      if (mgState) mgExit(false); planLeave(); navHome(); if ($('editor').classList.contains('max')) $('edMax').click(); });
     await wait(300);
     await pg.evaluate(js); await wait(900);
     if (/^card: /.test(name)) await pg.waitForSelector('#ccCele, #pwDlg, #vilCard.open', { timeout: 13000 }).catch(() => none.push(name));

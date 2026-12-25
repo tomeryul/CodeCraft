@@ -758,7 +758,6 @@ function villageCardOpen(i,sx,sy){
     sx=jr&&jr.width?jr.left+jr.width/2:null; sy=jr&&jr.width?jr.top+jr.height/2:null;
   }
   const el=vcEl(), was=el.classList.contains("open");
-  if(i!==vcI)planSure=false;
   if(i>=VILLAGE.length)islesState().v=isleLeg();
   vcI=i; vcRender(true);
   const r=vcRest(el);

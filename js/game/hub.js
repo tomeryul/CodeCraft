@@ -45,7 +45,9 @@ const PAGES={
   account  :{em:"👤",title:"Account & save",sub:"Your world on any device.",bands:["account"],auth:true},
   /* the long goal after the journey (village.js): like Account, it owns
      no band of the catalogue and draws its own rows */
-  village  :{em:"🏘️",title:"Robot Village",sub:"Six buildings. Your robots build them.",bands:["village"]}
+  village  :{em:"🏘️",title:"Robot Village",sub:"Six buildings. Your robots build them.",bands:["village"]},
+  /* photos of all that was built with code (album.js) */
+  album    :{em:"🖼️",title:"Album",sub:"Everything you built with code.",bands:["album"]}
 };
 
 /* ---------------- the menu ----------------
@@ -102,6 +104,8 @@ const GROUPS=[
   {name:"Your world",tab:"me",tiles:[
     {em:"🏘️",art:"village",name:"Robot Village",tag:"the big goal",page:"village",
      meta:()=>num(()=>villageMeta())},
+    {em:"🖼️",art:"album",name:"Album",tag:"what you built",page:"album",
+     show:()=>has("albumMany")&&albumMany()>0,meta:()=>num(()=>hudNum(albumMany()))},
     {em:"🛒",art:"shop",name:"Shop",tag:"robots & upgrades",go:()=>{hubClose();openShop();}},
     {em:"🎩",art:"style",name:"Style",tag:"dress your robots",go:()=>{hubClose();styleOpen();}},
     {em:"⚙️",art:"settings",name:"Settings",tag:"sound & world",go:()=>{hubClose();openSettings();}},
@@ -126,7 +130,7 @@ const TABS={
 const TAB_ORDER=["world","play","create","me"];
 /* which tab a page belongs to, so Back from it lands on that tab */
 const PAGE_TAB={academy:"play",python:"play",puzzles:"play",builds:"play",tower:"play",cyber:"play",
-  community:"play",mine:"create",account:"me",village:"me"};
+  community:"play",mine:"create",account:"me",village:"me",album:"me"};
 let hubTab="play";
 
 /* the tab's own glyph, from its button, in the header's face */
@@ -378,6 +382,7 @@ function bands(){
     /* the bolted-on sections each build one .t3sec of their own, so which
        one it is comes from the class beside it rather than from its text */
     if(n.classList&&n.classList.contains("vil-sec")){out.push({key:"village",nodes:[n]});cur=null;continue;}
+    if(n.classList&&n.classList.contains("alb-sec")){out.push({key:"album",nodes:[n]});cur=null;continue;}
     if(n.classList&&n.classList.contains("isl-sec")){out.push({key:"puzzles",nodes:[n]});cur=null;continue;}
     if(n.classList&&n.classList.contains("t3sec")){
       out.push({key:n.classList.contains("cy-sec")?"cyber":"tower",nodes:[n]});cur=null;continue;}
@@ -494,6 +499,7 @@ if(typeof renderProjects==="function"){
     const key=$("projects").dataset.page;
     if(key==="account")accountRows();
     if(key==="village"&&has("villageRows"))villageRows();
+    if(key==="album"&&has("albumRows"))albumRows();
     if(key&&PAGES[key]&&$("projects").classList.contains("open"))hubFilter(key);
     return r;
   };

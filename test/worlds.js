@@ -153,16 +153,19 @@ const ups = p => p.net.log.filter(l => l.m === 'POST' && l.p === '/rest/v1/saves
   const fuzz = () => part('a save broken in every place, seven ways each', async (ck, say) => {
   let p;
   p = await open(); await play(p); await rich(p, 4321);
-  /* and a town with drawings in it (plans.js): one ordered, an idea half written, two that stand, one made of the other */
+  /* and a town with drawings in it (plans.js): one ordered, an idea half written, two that stand, one made of the other,
+     and an album with a page of each kind (album.js): a listed one, one that was made up, an idea of the player's */
   await p.evaluate(() => {
     const B = (t, o) => Object.assign(newBlock(t), o), row = (n, id) => B('repeat', { n, body: [B('build', { opt: id }), B('move')] });
     player.village.n = 3; player.plans = null;
-    planState().order = null; planNew(); Object.assign(player.plans, { n: 2, who: 3, id: 3, hi: 2, done: [3, 0], skip: [1], more: [12345], forms: [7, 8] });
+    planState().order = null; planNew(); Object.assign(player.plans, { n: 3, who: 4, id: 4, hi: 2, done: [3, 0], skip: [1], more: [12345], forms: [7, 8] });
     player.plans.order.prog = planProg({ main: [row(5, 'flower'), B('call', { fn: 'A' })], routines: { A: { params: [], body: [B('turnR')], name: 'corner' } } });
     player.plans.lib = [{ id: 1, k: 'house', w: 2, prog: planProg([row(3, 'wall'), B('build', { opt: 'door' })]) }];
     const r = { routines: {}, program: [] }, s = planSlot(r, player.plans.lib[0]);
     player.plans.lib.push({ id: 2, k: '', w: -1, nm: 'My street', prog: planProg({ main: [B('repeat', { n: 2, body: [B('call', { fn: s }), B('move')] })], routines: r.routines }) });
-    player.plans.built = [{ x: homePos.x + 9, y: homePos.y + 9, l: 1 }, { x: homePos.x - 9, y: homePos.y + 9, l: 2 }];
+    const look = planSpell(planDry(player.plans.lib[1].prog).cells);
+    player.plans.album = [{ id: 3, k: 'square', w: 5, n: 6, d: 20261220, s: 'R4(R5(am)r)', p: 'h' }, { id: 1, k: 'house', w: 2, n: 9, d: 20261221, i: 3 }, { id: 2, k: '', w: -1, nm: 'My street', n: 5, d: 20261222, c: look }];
+    player.plans.built = [{ x: homePos.x + 9, y: homePos.y + 9, l: 1, m: 1 }, { x: homePos.x - 9, y: homePos.y + 9, l: 2 }];
     planOwn(homePos.x + 2, homePos.y + 11, planProg([row(4, 'fence')]), 'Pen');
   });
   const whole = await p.evaluate(() => { saveOff = true; return JSON.stringify(buildSave()); });
@@ -214,6 +217,9 @@ const ups = p => p.net.log.filter(l => l.m === 'POST' && l.p === '/rest/v1/saves
             for (const k of ['order', 'own']) if (planSite(k) && planCode(k)) { startRobot(siteBot); for (let i = 0; i < 6; i++) worldStep(200); draw(performance.now()); planLeave(); }
             for (const L of P.lib) { planUse(L); planIcon(L); planLabel(L); }
             $('editor').classList.remove('open');
+            $('projects').dataset.page = 'album'; albumRows(); albumLast(3); planTurn();
+            for (const A of P.album) { albPaint(document.createElement('canvas'), A, 80, 60); albBack(A); }
+            if (at[2] === 'album' && P.album.length && planPlace(P.album[Math.min(+at[3] || 0, P.album.length - 1)])) townPlaceEnd(true);
           }
         } catch (e) { out.threw.push(id + ' → ' + String(e.message).slice(0, 90)); continue; }
         /* everything else is there */

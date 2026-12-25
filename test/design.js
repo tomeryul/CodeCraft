@@ -123,6 +123,8 @@ const WEIGHTS = ['400', '600', '700'];
     ['its pieces', PLAN + "planCode('order');R().program=[newBlock('build')];reUid(R().program);programChanged();wedChoose(R().program[0],'piece')"],
     ['its hint', PLAN + "planState().order.hint=3;planCode('order');planHint()"],
     ['an idea of your own, built', PLAN + "const p=planOwnSpot();planOwn(p.x,p.y,null);planCode('own');R().program=[newBlock('build')];reUid(R().program);programChanged();$('runBtn').click()"],
+    ['the album', PLAN + "planStands(P.lib[0],P.order.x,P.order.y);planShelf({k:s.k,w:6},planProg(CC_PLANS.prog(s)),{i:6});navHome();hubPage('album')"],
+    ['a photo turned', PLAN + "planShelf({k:s.k,w:6},planProg(CC_PLANS.prog(s)),{i:6});navHome();hubPage('album');document.querySelector('.alb-f').click()"],
     ['the designer', "window.confirm=()=>true;mgEnterCreator();setTab('board')"],
   ];
   for (const [name, js] of pages) {

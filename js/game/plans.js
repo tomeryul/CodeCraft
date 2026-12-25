@@ -29,6 +29,10 @@
      them off again. They are paid for, and stay, once the drawing is all there.
    - A MISTAKE COSTS NOTHING and is said once: the first thing that went wrong,
      the tile it is on and the block that did it.
+   - THE MAP NEVER FILLS UP. Ten orders stand at a time (PLAN_TOWN): once one more
+     is ready, the one that has stood the longest goes into the album (album.js),
+     and can be put up again from there. What the player puts up is not counted
+     and never goes by itself.
    - A site is never gathered on. The robot there walks over everything, its
      battery does not run down, and a piece goes on the tile UNDER it, as on a
      board (plan-maker.js says why nothing it can ask gives the drawing away).
@@ -76,8 +80,15 @@ const PLAN_PIECES=DECOR.filter(d=>!d.gift).map(d=>d.id), isPiece=id=>PLAN_PIECES
    done   places in CC_PLANS.LIST that were built · skip: that were passed over
    more   the made-up ones, as numbers · forms: the last programs, as numbers
    lib    what was built, each a block: {id,k,w,nm,prog}
-   built  where it stands: {x,y,l (its id in lib)}, the oldest first */
-const PLAN_KEEP={lib:120,built:120,more:400,forms:40};
+   album  all that was ever built, to look at and to put up again, the oldest first:
+          {id (as in lib),k,w,nm, n (blocks of its program), d (the day, 20261225), and
+          what it looks like: i (its place in CC_PLANS.LIST), s,p (one that was made
+          up), or c (an idea of the player's: its tiles, planSpell)}
+   built  where it stands: {x,y,l (its id in both), m (the player put it up again)},
+          the oldest first */
+const PLAN_KEEP={lib:120,built:400,more:400,forms:40,album:2000};
+/* how many orders stand at a time */
+const PLAN_TOWN=10;
 /* where the blocks that are buildings live on the site's robot: apart from the
    functions of its own (ROUTINE_IDS), so that one never takes the other's place */
 const PLAN_SLOTS="GHIJKLMNOPQRSTUVWXYZ".split("");
@@ -129,9 +140,64 @@ function plansClean(v){
     const id=num(q.id,1,9e8,0), prog=planProg(q.prog);
     return id&&prog&&(prog.main||prog).length?Object.assign({id},planTag(q),{prog}):null;
   })).filter((L,i,a)=>L&&a.findIndex(M=>M&&M.id===L.id)===i);
-  o.built=(Array.isArray(t.built)?t.built:[]).map(q=>part(q,q=>{const p=at(q);return p.x<0||!o.lib.some(L=>L.id===q.l)?null:Object.assign(p,{l:q.l});})).filter(Boolean).slice(-PLAN_KEEP.built);
-  for(const L of o.lib)o.id=Math.max(o.id,L.id+1);
+  o.album=(Array.isArray(t.album)?t.album:[]).map(q=>part(q,planPageClean)).filter((A,i,a)=>A&&a.findIndex(B=>B&&B.id===A.id)===i).slice(-PLAN_KEEP.album);
+  for(const L of o.lib.concat(o.album))o.id=Math.max(o.id,L.id+1);
+  part({},()=>planPages(o));
+  /* what stands is one of those, and its look can be read */
+  o.built=(Array.isArray(t.built)?t.built:[]).map(q=>part(q,q=>{
+    const p=at(q), A=p.x<0?null:o.album.find(A=>A.id===q.l)||o.lib.find(L=>L.id===q.l);
+    return A&&planCells(A).cells.length?Object.assign(p,{l:q.l},q.m?{m:1}:null):null;
+  })).filter(Boolean).slice(-PLAN_KEEP.built);
   return o;
+}
+/* ---- a page of the album ---- */
+function planPageClean(q){
+  const num=(a,hi)=>{const n=Math.floor(+a);return n>=0&&n<=hi?n:0;}, id=num(q.id,9e8), o=Object.assign({id},planTag(q),{n:num(q.n,999),d:num(q.d,99991231)});
+  if(!id)return null;
+  if(Number.isInteger(q.i)&&CC_PLANS.LIST[q.i]){o.i=q.i;o.k=CC_PLANS.LIST[q.i].k;delete o.nm;return o;}
+  if(o.k&&typeof q.s==="string"&&typeof q.p==="string"&&/^[-+*%=<>!|&(){}\w]{1,400}$/.test(q.s)&&/^\w{1,6}$/.test(q.p)){
+    CC_PLANS.read(q.s);                    // one that cannot be read has no page (part)
+    return Object.assign(o,{s:q.s,p:q.p});
+  }
+  return typeof q.c==="string"&&PLAN_SPELL.test(q.c)?Object.assign(o,{c:q.c}):null;
+}
+/* tiles as a line of letters, one a piece (PC, plan-maker.js), row by row from the
+   start's own row and column: "-2,0:3w2.d/5x". For an idea of the player's, which
+   has no drawing to be made from again */
+const PLAN_SPELL=/^-?\d{1,3},-?\d{1,3}:[\w./]{1,16000}$/;
+const planPC=(()=>{const m={};for(const c in CC_PLANS.PC)m[CC_PLANS.PC[c]]=c;return m;})();
+function planSpell(cells){
+  const b=planBox(cells), at=new Map(cells.map(c=>[c[0]+","+c[1],planPC[c[2]]||"F"])), rows=[];
+  for(let y=b[1];y<=b[3];y++){
+    let r="", was="", n=0; const out=()=>{if(n)r+=(n>1?n:"")+was;};
+    for(let x=b[0];x<=b[2];x++){const c=at.get(x+","+y)||".";if(c===was)n++;else{out();was=c;n=1;}}
+    if(was!==".")out();
+    rows.push(r);
+  }
+  return b[0]+","+b[1]+":"+rows.join("/");
+}
+function planUnspell(s){
+  const cut=s.indexOf(":"), [x0,y0]=s.slice(0,cut).split(",").map(Number), out=[];
+  s.slice(cut+1).split("/").forEach((r,j)=>{
+    let x=x0; for(const [,n,c] of r.matchAll(/(\d*)(\D)/g))for(let i=Math.min(+n||1,200);i--;x++)if(CC_PLANS.PC[c]&&out.length<PLAN_STEPS)out.push([x,y0+j,CC_PLANS.PC[c]]);
+  });
+  return out;
+}
+/* What was built before there was an album (v296), or was played on in a version
+   that knows of none, has its page as well: from the blocks that are still in the
+   list, and the listed drawings that are not, from their numbers */
+function planPages(P){
+  const seen=new Set(P.album.map(A=>A.id)), had=new Set(P.album.map(A=>A.i)), bare=!P.album.length;
+  if(!bare&&P.lib.every(L=>seen.has(L.id)))return;
+  const left=P.done.filter(i=>!had.has(i)), same=c=>c.map(q=>q.join()).sort().join("|"), add=[];
+  for(const L of P.lib){
+    if(seen.has(L.id))continue;
+    const A=Object.assign({id:L.id},planTag(L),{n:planCountOf(L),d:0}), cells=planDry(L.prog).cells, at=same(cells);
+    const j=L.k?left.findIndex(i=>CC_PLANS.LIST[i].k===L.k&&same(CC_PLANS.draw(CC_PLANS.LIST[i]).cells)===at):-1;
+    if(j>=0)A.i=left.splice(j,1)[0]; else if(cells.length)A.c=planSpell(cells); else continue;
+    add.push(A);
+  }
+  P.album=(bare?left:[]).map(i=>({id:P.id++,k:CC_PLANS.LIST[i].k,w:-1,n:0,d:0,i})).concat(P.album,add);
 }
 /* the record with everything on the map moved d tiles each way (save.js) */
 function plansShift(v,d){
@@ -153,6 +219,8 @@ const PLAN_VILL="charger";
 const planOpen=()=>villageIsOpen()&&villageHas(PLAN_VILL);
 const planSite=id=>id==="order"?planState().order:id==="own"?planState().own:null;
 const planLib=id=>planState().lib.find(L=>L.id===id)||null;
+/* a building by its number: its page in the album, which says what it looks like */
+const planPage=id=>planState().album.find(A=>A.id===id)||planLib(id);
 
 /* ---------------- names ---------------- */
 const planWho=w=>PLAN_FOLK[w]?twL(PLAN_FOLK[w]):"";
@@ -165,11 +233,13 @@ const planA=k=>twL([PLAN_KIND[k][0],PLAN_KIND[k][2]]);
 function planLabel(f){
   if(!f.k)return f.nm||twL(["My building","הבניין שלי"]);
   const K=PLAN_KIND[f.k], id=f.id||+String(f.gift||"").slice(2);
-  const more=f.w>=0&&planState().lib.some(L=>L.k===f.k&&L.id!==id);
+  const more=f.w>=0&&planState().album.some(L=>L.k===f.k&&L.id!==id);
   if(!more)return twL([K[1],K[2]]);
-  const n=planState().lib.filter(L=>L.k===f.k&&L.w===f.w&&L.id<id).length;
-  return twL([PLAN_FOLK[f.w][0]+"'s "+K[1].toLowerCase(),K[3]+" של "+PLAN_FOLK[f.w][1]])+(n?" "+(n+1):"");
+  const n=planState().album.filter(L=>L.k===f.k&&L.w===f.w&&L.id<id).length;
+  return planHis(f)+(n?" "+(n+1):"");
 }
+/* "Noa's garden" */
+const planHis=f=>{const K=PLAN_KIND[f.k];return PLAN_FOLK[f.w]?twL([PLAN_FOLK[f.w][0]+"'s "+K[1].toLowerCase(),K[3]+" של "+PLAN_FOLK[f.w][1]]):twL([K[1],K[2]]);};
 /* and in Python, where a name is one word of ten letters at the most, and robot
    and market are taken: garden, and garden_12 once there are more */
 const PLAN_PY={bed:"flowerbed",houseg:"flowerhome",fire:"campfire",market:"stalls",walk:"promenade",feast:"longtable",villsq:"plaza",row:"houses",robot:"face"};
@@ -276,14 +346,19 @@ function planClear2Walk(cells,x,y,C){
   }
   return true;
 }
+/* the land as a drawing sees it, worked out once for as many as are asked about */
+function planLand(own,id){
+  const G=planGround(own,id), S={}; let C=null;
+  return {sums:l=>S[l]||(S[l]=planSums(G,l)),ctx:()=>C||(C=townCtx(own))};
+}
 /* the tile its robot starts on, for a drawing of these cells that walks `walk`:
    as near to the front of the house as there is room. null when there is none. */
-function planFind(cells,walk,own,id){
-  const G=planGround(own,id), b=planBox(cells), w=planBox(walk), out=[];
+function planFind(cells,walk,own,id,land){
+  const N=land||planLand(own,id), b=planBox(cells), w=planBox(walk), out=[];
   const hx=homePos.x, hy=homePos.y+5;
   for(const air of [1,0]){
     for(const lift of [liftOf(homePos.x,homePos.y),...new Set(CC_LAND.TIERS)].filter((l,i,a)=>a.indexOf(l)===i)){
-      const S=planSums(G,lift), area=(b[2]-b[0]+1+2*air)*(b[3]-b[1]+1+2*air);
+      const S=N.sums(lift), area=(b[2]-b[0]+1+2*air)*(b[3]-b[1]+1+2*air);
       for(let y=2-w[1];y<H-2-w[3];y++)for(let x=2-w[0];x<W-2-w[2];x++){
         const x0=x+b[0]-air, y0=y+b[1]-air, x1=x+b[2]+air, y1=y+b[3]+air;
         if(x0<0||y0<0||x1>=W||y1>=H||S.free(x0,y0,x1,y1)!==area)continue;
@@ -293,7 +368,7 @@ function planFind(cells,walk,own,id){
     }
     if(!out.length)continue;
     out.sort((p,q)=>p.c-q.c);
-    const C=townCtx(own);
+    const C=N.ctx();
     for(const p of out.slice(0,160))if(planClear2Walk(cells,p.x,p.y,C))return {x:p.x,y:p.y};
     out.length=0;
   }
@@ -328,44 +403,44 @@ function planMay(i){
   const o=CC_PLANS.LIST[i], done=planState().done;
   return CC_PLANS.locks(o).every(lockOpen)&&(o.s.match(/\{\w+\}/g)||[]).every(n=>done.includes(CC_PLANS.KNOWN[n.slice(1,-1)]));
 }
-const PLAN_TRIES=12, planFits=(q,own)=>{const D=CC_PLANS.draw(q);return !!planFind(D.cells,D.walk,own||null,"order");};
+const PLAN_TRIES=24, planFits=(q,own,land)=>{const D=CC_PLANS.draw(q);return !!planFind(D.cells,D.walk,own||null,"order",land);};
 const planSizeOf=cells=>{const b=planBox(cells);return [b[2]-b[0]+1,b[3]-b[1]+1];}, planIn=(a,b)=>a[0]<=b[0]&&a[1]<=b[1];
-function planPick(){
-  const P=planState(), L=CC_PLANS.LIST, row=[], no=[];
-  /* the next in the row, or the first after it that the grass has room for: a town
-     of thirty buildings has none for a wide one and plenty for a house. (Where
-     one had no room, a bigger one is not asked about.) */
-  for(let i=0;i<L.length;i++){
-    if(P.done.includes(i)||P.skip.includes(i)||!planMay(i))continue;
-    const s=planSizeOf(CC_PLANS.draw(L[i]).cells); row.push([i,s]);
-    if(no.length>=PLAN_TRIES||no.some(n=>planIn(n,s)))continue;
-    if(planFits(L[i]))return i;
-    no.push(s);
-  }
-  /* the grass is full: one that could stand where one of the others does, or else
-     the smallest there is */
-  if(row.length){
-    const at=P.built.filter(b=>planLib(b.l)).map(b=>[b,planSizeOf(planCells(planLib(b.l)).cells)]); let n=0;
-    for(const [i,s] of row)for(const [b] of at.filter(([,a])=>planIn(s,a)).slice(0,2))
-      if(n++<PLAN_TRIES*2&&planFits(L[i],planTiles(b)))return i;
-    return row.reduce((a,q)=>q[1][0]*q[1][1]<a[1][0]*a[1][1]?q:a)[0];
-  }
-  /* what was passed over comes round again, the longest ago first */
-  const j=P.skip.findIndex(i=>!P.done.includes(i)&&planMay(i));
-  return j<0?-1:P.skip.splice(j,1)[0];
+/* The next drawing is one the grass has room for: the next in the row or the first
+   after it (a wide one waits until there is a place for it, and a house goes
+   before), what was passed over, the longest ago first, and then one that is made
+   up. With ten of them standing there always is one, so nobody hears from their own
+   town that it is full. `other`: they asked for another one than this, so what
+   nobody has seen yet comes before what they passed over. */
+function planNext(other){
+  const P=planState(), L=CC_PLANS.LIST, land=planLand(null,"order"), no=[], may=i=>!P.done.includes(i)&&planMay(i);
+  const room=q=>{
+    const s=planSizeOf(CC_PLANS.draw(q).cells);
+    if(no.length>=PLAN_TRIES||no.some(n=>planIn(n,s)))return false;     // a smaller one had none
+    if(planFits(q,null,land))return true;
+    no.push(s); return false;
+  };
+  const at=i=>Object.assign({i},L[i]);
+  const row=()=>{for(let i=0;i<L.length;i++)if(!P.skip.includes(i)&&may(i)&&room(L[i]))return at(i);return null;};
+  const past=()=>{const i=P.skip.find(i=>may(i)&&room(L[i]));if(i===undefined)return null;P.skip.splice(P.skip.indexOf(i),1);return at(i);};
+  const made=()=>{
+    const q=CC_PLANS.make((seed^Math.imul(P.who,0x9e3779b1))>>>0,h=>P.more.includes(h),h=>P.forms.includes(h),q=>CC_PLANS.locks(q).every(lockOpen)&&room(q));
+    return q&&Object.assign({i:-1},q);
+  };
+  return row()||(other?made()||past():past()||made())||planTight(may);
 }
-/* a made-up one, tried a few times over for one there is room for */
-function planMade(){
-  const P=planState(); let q=null;
-  for(let n=0;n<4;n++){
-    q=CC_PLANS.make((seed^Math.imul(P.who+n*7919,0x9e3779b1))>>>0,h=>P.more.includes(h),h=>P.forms.includes(h));
-    if(planFits(q))break;
-  }
-  return q;
+/* the map is full, and not of orders: one that could stand where one of the others
+   does, or else the smallest there is */
+function planTight(may){
+  const P=planState(), L=CC_PLANS.LIST, row=L.map((q,i)=>[i,planSizeOf(CC_PLANS.draw(q).cells)]).filter(([i])=>may(i));
+  const at=P.built.map(b=>[b,planSizeOf(planCells(planPage(b.l)).cells)]); let n=0;
+  for(const [i,s] of row)for(const [b] of at.filter(([,a])=>planIn(s,a)).slice(0,2))
+    if(n++<PLAN_TRIES&&planFits(L[i],planTiles(b)))return Object.assign({i},L[i]);
+  const small=(row.length?row:L.map((q,i)=>[i,planSizeOf(CC_PLANS.draw(q).cells)])).reduce((a,q)=>q[1][0]*q[1][1]<a[1][0]*a[1][1]?q:a)[0];
+  return Object.assign({i:small},L[small]);
 }
-function planNew(){
-  const P=planState(), i=planPick(), w=P.who++%PLAN_FOLK.length, q=i>=0?CC_PLANS.LIST[i]:planMade();
-  P.order={i,s:q.s,p:q.p,k:q.k,w,x:-1,y:-1,prog:null,hi:0,hint:0};
+function planNew(other){
+  const P=planState(), q=planNext(other), w=P.who++%PLAN_FOLK.length;
+  P.order={i:q.i,s:q.s,p:q.p,k:q.k,w,x:-1,y:-1,prog:null,hi:0,hint:0};
   planPut();
   return P.order;
 }
@@ -380,7 +455,7 @@ function planSkip(){
   const P=planState(), o=P.order; if(!o)return;
   if(siteBot&&siteBot.site==="order")planLeave();
   if(o.i>=0)P.skip.push(o.i); else P.more.push(CC_PLANS.idOf(o));
-  P.order=null; planNew(); P.order.hi=1; saveSoon();
+  P.order=null; planNew(true); P.order.hi=1; saveSoon();
 }
 /* does it still have its place? A building was moved onto it, or something was
    put down there by hand: it goes and finds another */
@@ -406,9 +481,16 @@ function planDry(prog){
   while(r.running&&!r.far&&n<PLAN_STEPS){tickRobot(r);n++;}
   return {cells:[...r.laid.values()],walk:r.walk,n,why:r.far?"far":r.deep||r.running?"endless":""};
 }
-/* what a building of the list looks like, worked out once */
+/* what a building looks like, worked out once: what its program leaves, or what its
+   page of the album says */
 const planSeen=new Map();
 function planCells(L){
+  if(!L.prog){
+    if(L.look)return L.look;
+    let c=[]; try{c=L.c?planUnspell(L.c):CC_PLANS.draw(L.i>=0?CC_PLANS.LIST[L.i]:L).cells;}catch(e){CC_ERR.note(e);}
+    Object.defineProperty(L,"look",{value:{cells:c.length?c:[[0,0,"flower"]]},enumerable:false});
+    return L.look;
+  }
   const c=planSeen.get(L.id);
   if(c&&c.of===L.prog)return c;
   const D=planDry(L.prog); D.of=L.prog;
@@ -654,22 +736,52 @@ function planAside(cells,x,y){
     if(best){r.x=best.x;r.y=best.y;r.path=null;}
   }
 }
-/* the program becomes one block: its entry in the list, the newest last. What is
-   built nowhere and is nobody's own idea makes room, the oldest first. */
-function planShelf(e,prog){
+/* The program becomes one block: its entry in the list, the newest last. What stands
+   nowhere, is nobody's own idea and is no part of other drawings makes room, the
+   oldest first. And it has its page in the album; `look` is what it looks like there,
+   when that is a drawing and not just what the program leaves. */
+function planShelf(e,prog,look){
   const P=planState(), L=Object.assign({id:P.id++},planTag(e),{prog});
   P.lib.push(L);
+  P.album.push(Object.assign({id:L.id},planTag(e),{n:planCountOf(L),d:dayToday()},look||{c:planSpell(planDry(prog).cells)}));
+  while(P.album.length>PLAN_KEEP.album)P.album.splice(Math.max(0,P.album.findIndex(A=>!P.built.some(b=>b.l===A.id))),1);
+  const part=P.lib.length>PLAN_KEEP.lib?Object.keys(CC_PLANS.KNOWN).map(planPart):[];
   while(P.lib.length>PLAN_KEEP.lib){
-    const i=P.lib.findIndex(M=>M!==L&&M.k&&!P.built.some(b=>b.l===M.id)), j=i<0?P.lib.findIndex(M=>M!==L&&!P.built.some(b=>b.l===M.id)):i;
+    const i=P.lib.findIndex(M=>M!==L&&M.k&&!part.includes(M)&&!P.built.some(b=>b.l===M.id)), j=i<0?P.lib.findIndex(M=>M!==L&&!P.built.some(b=>b.l===M.id)):i;
     if(j<0)break;
     P.lib.splice(j,1);
   }
   return L;
 }
-function planStands(L,x,y){
+function planStands(L,x,y,mine){
   const P=planState();
-  P.built.push({x,y,l:L.id});
+  P.built.push(Object.assign({x,y,l:L.id},mine?{m:1}:null));
   if(P.built.length>PLAN_KEEP.built)P.built.shift();     // its pieces stay, as any that were put there by hand
+}
+/* ---------------- ten at a time ----------------
+   The owner (2026-12-25), the evening the orders came: "if they ask for more and
+   more buildings the map will fill up, with no room left". Of three ways he picked
+   "only the last ten": a new one takes the place of the oldest, and the old ones are
+   kept as pictures in an album. So:
+
+   - ORDERS are counted. An idea of the player's own, and what they took back out of
+     the album, were put there by them: those stay until they say otherwise.
+   - The oldest goes when the new one STANDS and never before, and the card that says
+     so shows it (planCele, plans-ui.js).
+   - Nothing is lost by it: its page has been in the album since the day it was built,
+     its block stays, and it can be put up again as often as they like, for nothing.
+     That is also why it gives nothing back when it goes. */
+const planOrders=()=>planState().built.filter(b=>!b.m&&!!planPage(b.l).k);
+function planTurn(){
+  const out=[];
+  for(let L=planOrders();L.length>PLAN_TOWN;L=planOrders()){out.push(planPage(L[0].l));planDown(L[0]);}
+  return out;
+}
+/* how many blocks a program had that is kept */
+function planCountOf(L){
+  const p=L.prog, own=Array.isArray(p)?p:p.main; let n=countBlocks(own);
+  if(!Array.isArray(p))for(const id in p.routines)if(!p.routines[id].gift)n+=countBlocks(p.routines[id].body);
+  return n;
 }
 /* how long the player's program is: a building that is one block counts as one */
 const planSize=r=>progSize(r);
@@ -679,7 +791,7 @@ function planWin(r,S){
   const P=planState(), D=CC_PLANS.draw(S), size=planSize(r), pay=planReward(S,size), bill=planBill(D.cells), had=Object.assign({},stash);
   const spent=planPay(bill), was=jobFolk();
   planStay(D.cells,S.x,S.y);
-  const L=planShelf({k:S.k,w:S.w},planPack(r)); planStands(L,S.x,S.y);
+  const L=planShelf({k:S.k,w:S.w},planPack(r),S.i>=0?{i:S.i}:{s:S.s,p:S.p}); planStands(L,S.x,S.y);
   if(S.i>=0)P.done.push(S.i); else P.more.push(CC_PLANS.idOf(S));
   P.forms.push(CC_PLANS.formOf(S)); P.n++; P.order=null;
   if(P.forms.length>PLAN_KEEP.forms)P.forms.shift();
@@ -723,7 +835,7 @@ function planOwnKeep(nm){
   const cells=planOwnCells(S), B=planOwnBill(); if(!cells.length||!B.ok)return null;
   coins-=planPay(B.bill);
   planStay(cells,S.x,S.y);
-  const L=planShelf({k:"",w:-1,nm:nm||S.nm},planPack(r)); planStands(L,S.x,S.y);
+  const L=planShelf({k:"",w:-1,nm:nm||S.nm},planPack(r),{c:planSpell(cells)}); planStands(L,S.x,S.y);
   addXP(6+planSize(r)); qProg("build","own");
   planState().own=null; planGot=null;
   planWon={own:1,L,size:planSize(r),got:-B.coins,bank:B.bill};
@@ -738,46 +850,54 @@ function planOwnKeep(nm){
 function planBuiltAt(x,y){
   const B=planState().built;
   for(let i=B.length-1;i>=0;i--){
-    const L=planLib(B[i].l); if(!L)continue;
-    const cells=planCells(L).cells, c=cells.find(c=>B[i].x+c[0]===x&&B[i].y+c[1]===y); if(!c)continue;
+    const L=planPage(B[i].l), cells=planCells(L).cells, c=cells.find(c=>B[i].x+c[0]===x&&B[i].y+c[1]===y); if(!c)continue;
     const o=objects.get(key(x,y)); if(o&&o.type==="decor"&&!o.p&&o.deco===c[2])return {b:B[i],L,cells};
   }
   return null;
 }
 /* the tiles a building stands on */
-const planTiles=b=>new Set(planCells(planLib(b.l)).cells.map(c=>key(b.x+c[0],b.y+c[1])));
-/* down again: every piece of it that is still there gives its materials back to
-   the bank, and what grew there grows there again */
+const planTiles=b=>new Set(planCells(planPage(b.l)).cells.map(c=>key(b.x+c[0],b.y+c[1])));
+/* off the map, into the album: every piece of it that is still there goes, and what
+   grew there grows there again */
 function planDown(b){
-  const P=planState(), L=planLib(b.l), i=P.built.indexOf(b); if(i<0)return false;
+  const P=planState(), i=P.built.indexOf(b); if(i<0)return false;
   P.built.splice(i,1);
-  if(L)for(const [x,y,id] of planCells(L).cells){
+  for(const [x,y,id] of planCells(planPage(b.l)).cells){
     const k=key(b.x+x,b.y+y), o=objects.get(k);
-    if(!o||o.type!=="decor"||o.p||o.deco!==id)continue;
-    decorRefund(o); objects.delete(k);
+    if(o&&o.type==="decor"&&!o.p&&o.deco===id)objects.delete(k);
   }
   townStamp++; planStamp++; worldTidy(); saveSoon(); updateHud();
   return true;
 }
+/* pulled out by hand, piece by piece (build.js): with the last of them it stands
+   nowhere any more */
+function planBare(b){
+  if(planCells(planPage(b.l)).cells.some(c=>{const o=objects.get(key(b.x+c[0],b.y+c[1]));return o&&o.type==="decor"&&!o.p&&o.deco===c[2];}))return;
+  const L=planState().built, i=L.indexOf(b); if(i>=0)L.splice(i,1);
+}
+/* …and out of the album again, whole, where the player puts it */
+function planUp(A,x,y){
+  planStay(planCells(A).cells,x,y); planStands(A,x,y,1); worldTidy(); saveSoon(); updateHud();
+}
 /* a building that stands goes somewhere else, as it is */
 function planCarry(b,x,y){
-  const L=planLib(b.l); if(!L)return false;
   const left=[];
-  for(const [i,j,id] of planCells(L).cells){
+  for(const [i,j,id] of planCells(planPage(b.l)).cells){
     const k=key(b.x+i,b.y+j), o=objects.get(k);
     if(o&&o.type==="decor"&&!o.p&&o.deco===id){left.push([i,j,id]);objects.delete(k);}
   }
   b.x=x;b.y=y; planStay(left,x,y); worldTidy(); saveSoon();
   return true;
 }
-/* the grass is full: which building would have to go for this drawing, the one that
-   has stood the longest first */
+/* The player filled the grass by hand: which building would have to go for this
+   drawing, the one that has stood the longest first, and what they put up themselves
+   last */
 let planWayAt="", planWayB=null;
 function planWay(o){
   const B=planState().built, D=CC_PLANS.draw(o), s=planSizeOf(D.cells), sig=o.s+o.p+"|"+townStamp+"|"+planStamp+"|"+B.length;
   if(planWayAt===sig&&(!planWayB||B.includes(planWayB)))return planWayB;
   planWayAt=sig; let n=0;
-  const L=B.filter(b=>planLib(b.l)), big=L.filter(b=>planIn(s,planSizeOf(planCells(planLib(b.l)).cells)));
+  const own=planOrders(), L=own.concat(B.filter(b=>!own.includes(b))), big=L.filter(b=>planIn(s,planSizeOf(planCells(planPage(b.l)).cells)));
   return planWayB=big.concat(L.filter(b=>!big.includes(b))).find(b=>n++<PLAN_TRIES*2&&planFits(o,planTiles(b)))||L[0]||null;
 }
 

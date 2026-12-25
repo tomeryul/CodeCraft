@@ -251,7 +251,7 @@ b,strong{font-weight:var(--fw-bold);}
 /* primary */
 .cc-cta,#askrow button,#askSend,.del-actions #delCancel,#mkSaveBtn,#agegate.ask #ageGo:enabled,
 #pwDlg .pw-go,#shareCard .sh-go,#oops .oo-go,#questList .nt-go,#wedGrid .wfield .wuse,#vilCard .fb-go,
-#vilCard .vc-btn.main,#townCard #tcGo,#works #wkGo,#room .rm-go{
+#vilCard .vc-btn.main,.alb-b .vc-btn.main,#townCard #tcGo,#works #wkGo,#room .rm-go{
   background:var(--btn-primary) !important;color:var(--btn-primary-ink) !important;
   border:none !important;box-shadow:none !important;font-weight:var(--fw-bold) !important;
 }

@@ -23,6 +23,8 @@ const ICONS={/* ---- v3: the last of the UI emoji ---- */
 "🏦":W('<path d="M12 3.2 L21.4 8 H2.6 Z" fill="#cfd4e0"/><rect x="4.2" y="9.4" width="2.6" height="8" fill="#aab2c4"/><rect x="10.7" y="9.4" width="2.6" height="8" fill="#aab2c4"/><rect x="17.2" y="9.4" width="2.6" height="8" fill="#aab2c4"/><rect x="2.8" y="18" width="18.4" height="2.6" rx="1.3" fill="#cfd4e0"/>'),
 "🚩":W('<path d="M6.4 3.4 V20.6" stroke="#9aa1b0" stroke-width="2.4" stroke-linecap="round"/><path d="M7.8 4.4 h10.4 l-2.6 3.8 2.6 3.8 H7.8 Z" fill="#ff5d73"/>'),
 "✊":W('<rect x="5" y="7.6" width="14" height="11.6" rx="4.2" fill="#ffd6a8"/><path d="M8.4 11.6 h7.2 M8.4 15 h7.2" stroke="#e0a86f" stroke-width="1.7" stroke-linecap="round"/>'),
+/* the album (album.js) */
+"🖼️":W('<rect x="2.6" y="4" width="18.8" height="16" rx="2.8" fill="#ffc94f"/><rect x="5.4" y="6.8" width="13.2" height="10.4" rx="1.3" fill="#8fd8ff"/><circle cx="9.2" cy="9.9" r="1.6" fill="#fff6cf"/><path d="M5.4 15.9 V15 L8.9 12.1 L11.8 14.4 L15 10.8 L18.6 14.3 V15.9 A1.3 1.3 0 0 1 17.3 17.2 H6.7 A1.3 1.3 0 0 1 5.4 15.9 Z" fill="#4fae47"/>'),
 "💬":W('<path d="M4 6.6 a2.6 2.6 0 0 1 2.6-2.6 h10.8 A2.6 2.6 0 0 1 20 6.6 v6.8 a2.6 2.6 0 0 1 -2.6 2.6 H10 l-4.4 3.6 v-3.6 A2.6 2.6 0 0 1 4 13.4 Z" fill="#cfd9ea"/>'),
 "📖":W('<path d="M12 6.4 C9.8 4.8 6.6 4.4 3.6 4.9 V18.6 c3-.5 6.2-.1 8.4 1.5 Z" fill="#f4e7d0"/><path d="M12 6.4 c2.2-1.6 5.4-2 8.4-1.5 V18.6 c-3-.5-6.2-.1-8.4 1.5 Z" fill="#ddcaa8"/>'),
 "🔄":W('<path d="M5.2 11.4 a6.8 6.8 0 0 1 11.4-4.2 M18.8 12.6 a6.8 6.8 0 0 1 -11.4 4.2" '+ST+' stroke-width="2.3"/><path d="M16.2 3.6 V7.6 H12.2 M7.8 20.4 V16.4 H11.8" '+ST+' stroke-width="2.3"/>'),

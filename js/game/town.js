@@ -435,7 +435,7 @@ function townPlaceOpen(T,title,go,no){
   if(typeof villageCardClose==="function")villageCardClose();
   if(typeof closeObjMenu==="function")closeObjMenu();
   if(typeof buildMode!=="undefined"&&buildMode&&typeof toggleBuild==="function")toggleBuild();
-  const {m,S,K}=TP=Object.assign(T,{px:townFx(T.x),py:townFy(T.y),up:0,why:"",follow,drag:null});
+  const {m,S,K}=TP=Object.assign(T,{px:townFx(T.x),py:townFy(T.y),up:0,why:"",follow,drag:null,free:performance.now()});
   const el=townCard();
   $("tcT").textContent=twL(title);
   $("tcGo").textContent=twL(go);
@@ -455,6 +455,10 @@ function townPlaceOpen(T,title,go,no){
 }
 function townSay(){
   if(!TP)return;
+  /* The robots work and trees grow back while the place is being chosen, so what is
+     asked is whether it would shut anybody in NOW. Measured against the way round as it
+     was when the card opened, ten robots made every place "in the way" in 15 seconds */
+  const t=performance.now(); if(t-TP.free>400){TP.free=t;TP.C.free=townWalk(TP.C,null);}
   const why=TP.K?TP.K.why(TP.x,TP.y):townWhy(TP.x,TP.y,TP.C,0,TP.S), p=$("tcP"), go=$("tcGo"), txt=twL(why?TOWN_WHY[why]:TOWN_TXT.drag);
   TP.why=why;
   if(p.textContent!==txt)p.textContent=txt;
@@ -468,7 +472,7 @@ function townPlaceEnd(quiet){
   $("townCard").classList.remove("open");
   camAim=null; follow=T.follow&&!T.moved;
   townBack=T.zoom0;                     // as near as the player had it
-  if(T.K&&T.K.stop&&!T.ok)T.K.stop();
+  if(T.K&&T.K.stop&&!T.ok)T.K.stop(quiet);
   if(!quiet){ if(typeof sfx==="function")sfx("back"); if(typeof heldSoon==="function"&&HELD.length)heldSoon(); }
 }
 function townDone(){
