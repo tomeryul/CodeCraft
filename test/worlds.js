@@ -153,9 +153,21 @@ const ups = p => p.net.log.filter(l => l.m === 'POST' && l.p === '/rest/v1/saves
   const fuzz = () => part('a save broken in every place, seven ways each', async (ck, say) => {
   let p;
   p = await open(); await play(p); await rich(p, 4321);
+  /* and a town with drawings in it (plans.js): one ordered, an idea half written, two that stand, one made of the other */
+  await p.evaluate(() => {
+    const B = (t, o) => Object.assign(newBlock(t), o), row = (n, id) => B('repeat', { n, body: [B('build', { opt: id }), B('move')] });
+    player.village.n = 3; player.plans = null;
+    planState().order = null; planNew(); Object.assign(player.plans, { n: 2, who: 3, id: 3, hi: 2, done: [3, 0], skip: [1], more: [12345], forms: [7, 8] });
+    player.plans.order.prog = planProg({ main: [row(5, 'flower'), B('call', { fn: 'A' })], routines: { A: { params: [], body: [B('turnR')], name: 'corner' } } });
+    player.plans.lib = [{ id: 1, k: 'house', w: 2, prog: planProg([row(3, 'wall'), B('build', { opt: 'door' })]) }];
+    const r = { routines: {}, program: [] }, s = planSlot(r, player.plans.lib[0]);
+    player.plans.lib.push({ id: 2, k: '', w: -1, nm: 'My street', prog: planProg({ main: [B('repeat', { n: 2, body: [B('call', { fn: s }), B('move')] })], routines: r.routines }) });
+    player.plans.built = [{ x: homePos.x + 9, y: homePos.y + 9, l: 1 }, { x: homePos.x - 9, y: homePos.y + 9, l: 2 }];
+    planOwn(homePos.x + 2, homePos.y + 11, planProg([row(4, 'fence')]), 'Pen');
+  });
   const whole = await p.evaluate(() => { saveOff = true; return JSON.stringify(buildSave()); });
   await p.context().close();
-  /* the places are shared out between two pages: it is a few thousand worlds */
+  /* the places are shared out between six pages: it is a few thousand worlds */
   const fuzz = async (raw, n, of) => {
     const p = await open(); await play(p); let last = '', at = Date.now(), over = false;
     p.on('console', m => { if (m.text().startsWith('@@')) { last = m.text().slice(2); at = Date.now(); } });
@@ -196,6 +208,13 @@ const ups = p => p.net.log.filter(l => l.m === 'POST' && l.p === '/rest/v1/saves
           for (let i = 0; i < 12; i++) worldStep(400);
           draw(performance.now());
           if (at[0] === 'player' || at[0] === 'skills' || at[0] === 'market') { renderShop(); renderQuests(); renderProjects(); renderMarket(); villageState(); todayState(); }
+          if (at[1] === 'plans' || at[1] === 'village') {
+            updateHud(); const P = planState();
+            for (const k of ['order', 'own', ...P.built.keys()]) if (planCardOk(k)) { planCardHTML(k); planCardShape(k); }
+            for (const k of ['order', 'own']) if (planSite(k) && planCode(k)) { startRobot(siteBot); for (let i = 0; i < 6; i++) worldStep(200); draw(performance.now()); planLeave(); }
+            for (const L of P.lib) { planUse(L); planIcon(L); planLabel(L); }
+            $('editor').classList.remove('open');
+          }
         } catch (e) { out.threw.push(id + ' → ' + String(e.message).slice(0, 90)); continue; }
         /* everything else is there */
         const top = at[0], deep = at.length > 1;
@@ -213,7 +232,10 @@ const ups = p => p.net.log.filter(l => l.m === 'POST' && l.p === '/rest/v1/saves
     over = true; await p.context().close();
     return out;
   };
-  const parts = await Promise.all([0, 1].map(n => fuzz(whole, n, 2)));
+  /* two pages at a time, and a new one after every sixth of them: what the pages
+     of the game are painted on is not let go of while this goes on */
+  const parts = [], lane = async L => { for (const n of L) parts.push(await fuzz(whole, n, 6)); };
+  await Promise.all([lane([0, 2, 4]), lane([1, 3, 5])]);
   const F = parts.reduce((a, o) => { for (const k of ['threw', 'shut', 'less', 'quiet', 'again']) a[k] = a[k].concat(o[k]);
     a.hung = a.hung.concat(o.hung || []); a.n += o.n; a.ms = Math.max(a.ms, o.ms); a.paths = o.paths || a.paths; return a; },
     { n: 0, ms: 0, hung: [], threw: [], shut: [], less: [], quiet: [], again: [] });

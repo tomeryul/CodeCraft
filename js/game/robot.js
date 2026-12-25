@@ -43,6 +43,7 @@ const bagCount=r=>r.inv.wood+r.inv.stone+r.inv.iron+r.inv.crystal+(r.inv.water||
    it is what that action came to. A `keep` moment (a cheer, a wave at the
    player) is not cut short by the next action; the work carries on under it. */
 function robotMoment(r,type,o){
+  if(r.sim)return;                          // tried out in the head only (planDry, plans.js)
   const t=typeof performance!=="undefined"?performance.now():Date.now();
   if(r.anim&&r.anim.keep&&t<r.anim.until)return;
   r.anim=Object.assign({type,t0:t},o||{});
@@ -169,4 +170,8 @@ function scoopWater(r,a,k){
   addXP(1);qProg("collect","water");skillXP("agility",1);checkUnlocks();
 }
 let mgRobot=null, mgState=null; // active build-project challenge; editor targets mgRobot while set
-const R=()=>mgRobot||robots[selRobot];
+/* one of the crew while it builds by a program of its own (plans.js): the same
+   robot to look at, at the site, with the site's program. `of` is its place in
+   `robots`, where its everyday self waits. */
+let siteBot=null;
+const R=()=>mgRobot||(siteBot&&siteBot.of===selRobot?siteBot:robots[selRobot]);

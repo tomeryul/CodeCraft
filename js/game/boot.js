@@ -1,6 +1,7 @@
 "use strict";
 /* ---------------- boot ---------------- */
 function newGame(){
+  planDrop();                                 // a robot that was building in the world before (plans.js)
   // a land its robot can work on (worldFits, world.js)
   for(let i=0;i<60;i++){ seed=(Math.random()*1e9)|0; buildTerrain();genObjects(); if(worldFits())break; }
   genAnimals();

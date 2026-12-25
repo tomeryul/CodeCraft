@@ -660,7 +660,7 @@ function sfx(name,o){CC_SOUND.play(name,o);}
    nothing. `all` is for what is news whoever did it — a sale — and is
    softer from the others. */
 function sfxIf(r,name,o){
-  const mine=robots[selRobot]===r;
+  const mine=planCrew()[selRobot]===r;              // the robot at a site is the player's as well (plans.js)
   if(!mine&&!(o&&o.all))return;
   const w=CC_SOUND.where(r);if(!w)return;
   sfx(name,Object.assign(w,o||{},{gain:w.gain*(mine?1:.4)}));

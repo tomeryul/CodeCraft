@@ -71,6 +71,7 @@ function memTap(b,p,el){
   const i=+(el&&el.dataset&&el.dataset.i)||0;
   if(p==="val"){ wedValAt={f:el.dataset.f,i}; wedPickOpen("val",b,false); return true; }
   if(p==="calcop"){ wedPickOpen("op",b,false); return true; }
+  if(p==="piece"){ wedPickOpen("piece",b,false); return true; }
   if(p==="rsrc"){ wedPickOpen("src",b,false); return true; }
   if(p==="pres"){ wedPickOpen("res",b,false); return true; }
   if(p==="rtgt"){ wedPickOpen("tgt",b,false); return true; }
@@ -103,6 +104,7 @@ function memTap(b,p,el){
 /* what the question that was just added asks to begin with: one of a box when
    there is a box, or something else than the ones beside it */
 function condNew(b){
+  if(edSite())return planAsk0();
   const had=new Set(); condEach(b.cond,c=>had.add(isCmp(c)?"cmp":condBase(c)));
   const L=typeof mgState!=="undefined"&&mgState?mgCondList():CONDS;
   const v=wedNames("box")[0];

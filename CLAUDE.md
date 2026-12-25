@@ -991,6 +991,88 @@ to keep that walking.
 **The ten treasures** can be walked to (🎁 in the place picker, until the last is
 found). Nothing in the world could reach them before.
 
+## 🧩 Build with code
+
+Since v296 (`js/game/plans.js` the rules, `plans-map.js` ground and camera,
+`plans-ui.js` card, strip and pickers, `plan-maker.js` the drawings,
+`css/plans.css`, `test/build-code.js`), asked for by the owner ("once I have
+written the code for a place it works for ever, I have ten robots that supply
+everything and nothing left to do") and picked from three ways ("I don't want to
+end up looking after a hundred robots"). Both are one thing. A program that
+GATHERS goes round for ever, so one is enough. A program that BUILDS is over when
+the building stands: there is always a next one, and nothing to look after when
+it is done. So the people of the town order drawings, the player writes a
+program, one robot builds by it, and what stands is one block of the next
+program: a house is twelve blocks, and one of the seven that make a street of
+them. **It never adds a robot, and nothing that was built ever asks for
+anything**: no repairs, no clock, no streak.
+
+**The robot the player is with goes to the site** (`planEnter`, `siteBot`) while
+the site's editor is open, and then back to its own work, at the step it was at
+(`planLeave`). `siteBot` has a program, a place and a pose of its own; the rest
+is read off the real robot, which stands still meanwhile and is not drawn. `R()`
+answers with it, so the whole editor works on a site as it does anywhere:
+`edSite()` is how to ask. What puts this world away (a save that loads, a new
+game) calls `planDrop`; a level and a night call `planLeave`.
+
+**Nothing there can be asked about the ground or the drawing.** With one such
+question ("does a wall go here?") one program would build everything, and it
+would be the Post over again. The robot at a site moves, turns, builds, goes
+round and counts (`siteAct`, `PLAN_CATS`); its ❓ If compares numbers. What
+gathers is not in its picker and is left out of what is pasted there (`planGive`).
+
+**Nothing is spent before it is right.** The pieces of a run are ordinary ones
+with `p:"plan"` on them: never saved, what stood there waits in `was`, and the
+next ▶ or the next change takes them off (`planClear`). `planLook` names the FIRST
+thing that went wrong, one sentence, its tile ringed and its block lit; ■ is no
+mistake. An order's materials come from the bank and the rest is bought out of
+what it pays, so none is ever stuck for wood. An idea of the player's own (🔨
+Build ▸ Build with code, or "Build another") costs what it costs, and stays when
+they say "Keep it".
+
+**No drawing is built by the program of an earlier one**, whatever its numbers,
+turned round or in other pieces. That is the whole reason for this, and it does
+not hold by itself: one in ten of the first list was an earlier one with other
+numbers. So a drawing joins `LIST` at its END, after `node scripts/plan-check.js`
+has tried every number there is, and the suite's `PIN` changes with it. Never
+move one: a save remembers a drawing by its place, and `KNOWN` (the house, the
+shop) by theirs. The first 29 ask for loops only; one that needs a box, a
+question or a sum waits for that lock (`planMay`). After the last, `make` goes on
+inventing.
+
+**There is room for about 75 of them** (measured on three worlds). `planPick`
+gives the next drawing the grass has room for, and once there is none the card
+offers to take a building down (`planWay`), never by itself. Until the village
+is whole the middle of the green is left for its buildings (`PLAN_CORE`).
+
+**The page is shared by the drawing and the program** (`planRoomy`): one height
+of the sheet to write in, three rows at the least on every phone, and a lower one
+to watch in, where the drawing grows. The camera keeps the drawing, and whoever
+ordered it, in the strip of world above (`planEye`, `planFrame`). On a low page
+the world's own top row steps aside (`body.at-site`). Look at a change after a
+MISS, at 390x664 and 360x640.
+
+**A town of pieces is drawn from kept pictures** (`CC_DECOR.put`,
+decor-tiles.js): a wall joined to its neighbours is painted once for each way it
+can be joined. Painted afresh, thirty buildings cost a frame almost twice as much.
+
+**What was built is a ready-made function** (gifts.js) with `gift:"b:<number>"`,
+in a slot of its own (`PLAN_SLOTS`, G to Z, never the player's A to F), and what
+it is made of comes with it (`planSlot`). Copied to another robot it goes by its
+number (`planTake`). In Python it is `from town import house` and `house()`, and a
+piece is `robot.build("roof")`. Its words are in `plans.js` and `plans-ui.js` in
+both languages (`PLAN_KIND`, `PLAN_FOLK`, `PLAN_UI`), as the workshop's are.
+
+It opens with the Charging Station (`PLAN_VILL`). On the bar an order comes after
+the journey's own steps, a mode to try and a place of work that stands still, and
+once the village is whole it is what the bar asks for; the harbour and each new
+voyage are named there once, until their card was open (`isleAsks`). A suite that
+starts with a whole village sets `player.plans={hi:2}`, or the card that says so
+comes up over its first tap. `test/build-code.js` plays every drawing on the
+world's own interpreter, then starts at the bar in both languages and taps its way
+to the second building: whatever changes a picker, the strip or the card has to
+keep that walking.
+
 ## 🌙 The night shift, the 🏝️ Island Path, and the village that opens the game
 
 v253 gave the player energy ⚡ and a ticket per new level; the owner said

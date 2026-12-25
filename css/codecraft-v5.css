@@ -314,7 +314,7 @@ html.he{text-align:left;}
    back to left to right: the win card said "turn and walk next" to whoever
    reads Hebrew. These say which way they read. The other cards' small line is
    signs, not words (bars, 🧩 8, 🪙 +150), and keeps its order like any row. */
-html.he :is(.acad-card .pmeta,.acad-lesson .pmeta,.kw-row .pmeta,.kw-n,.cc-next){direction:rtl;unicode-bidi:isolate;}
+html.he :is(.acad-card .pmeta,.acad-lesson .pmeta,.kw-row .pmeta,.kw-n,.cc-next,.pl-cost){direction:rtl;unicode-bidi:isolate;}
 /* And a row (flex) whose pieces are one phrase is a line of words too: "Level" +
    "8" on the Me tab, "Opens" + "Tower Mode", "The same as" + "Robo-2" stood in
    English order, so whoever reads Hebrew read "8 level" (v287). The words go

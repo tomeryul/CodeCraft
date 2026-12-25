@@ -37,6 +37,8 @@
 #fsGoal .fs-b.c-basic{background:var(--c-basic);border-bottom-color:var(--c-basic-d);}
 #fsGoal .fs-b.c-loops{background:var(--c-loops);border-bottom-color:var(--c-loops-d);}
 #fsGoal .fs-b.c-logic{background:var(--c-logic);border-bottom-color:var(--c-logic-d);}
+#fsGoal .fs-b.c-funcs{background:var(--c-funcs);border-bottom-color:var(--c-funcs-d);}
+#fsGoal .fs-b:is(.c-vars,.c-memory){background:var(--c-vars);border-bottom-color:var(--c-vars-d);}
 /* what goes inside another block is not a block: a dashed place for one */
 #fsGoal .fs-b.fs-in{background:var(--glass-hi);border:1.5px dashed rgba(255,255,255,.3);color:var(--ink);}
 #fsGoal .fs-b.fs-run{background:var(--green);border-bottom-color:rgba(0,0,0,.28);color:#0c2a12;}

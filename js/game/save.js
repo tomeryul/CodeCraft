@@ -18,8 +18,9 @@ const isMark=l=>isTable(l)&&!!l.map;
 function savePlaces(){
   const objs=[], rim=[], back=[], rimBack=[];
   /* the other five tiles of a big building are worked out from its own (town.js) */
-  for(const [k2,o] of objects){
-    if(o.p)continue;
+  for(const [k2,o1] of objects){
+    /* a piece the robot at the site is only trying out: what stood there (plans.js) */
+    const o=o1.p==="plan"?o1.was:o1; if(!o||o.p)continue;
     const c={...o}, x=k2%W, y=(k2/W)|0;
     if(c.growAt!==undefined){c.growIn=Math.max(0,c.growAt-now);delete c.growAt;} // timers as ms-remaining
     if(c.type==="item"&&c.until!==undefined){c.goneIn=Math.max(0,c.until-now);delete c.until;}
@@ -32,6 +33,7 @@ function savePlaces(){
 function savePlayerOut(){
   const p=Object.assign({},player,{friendLevels:(player.friendLevels||[]).concat([SAVE_MARK])});
   if(player.jobs)p.jobs=jobsShift(player.jobs,-RIM,0);
+  if(player.plans)p.plans=plansShift(player.plans,-RIM);
   return p;
 }
 let saveAt=0;                      // when the world on screen was last written down (or read from)
@@ -307,6 +309,7 @@ function applySave(d){
   if(typeof journeyPrimeReset==="function")journeyPrimeReset();
   saveLost=[];
   if(!saveReads(d))return false;
+  planDrop();
   try{seed=d.seed;buildTerrain();}catch(e){CC_ERR.note(e);return false;}
   saveOwner=typeof d.owner==="string"&&d.owner?d.owner:null; // remember whose data this is (null for old/guest saves)
   saveAt=saveNum(d.savedAt,0);
@@ -356,6 +359,7 @@ function applySave(d){
   player=savePlayer(d.player);
   savePart("stars",()=>{if(typeof starsClean==="function")player.stars=starsClean(player.stars);},()=>{player.stars={};});   // ⭐ stars.js
   savePart("daily",()=>{if(typeof dayClean==="function")player.daily=dayClean(player.daily);},()=>{player.daily={};});       // 🧩 daily.js
+  savePart("plans",()=>{plansFor=player.plans=player.plans?plansClean(plansShift(player.plans,RIM)):null;},()=>{plansFor=player.plans=null;});   // 🧩 what is built by a program (plans.js)
   savePart("jobs",()=>{player.jobs=jobsClean(jobsShift(player.jobs,RIM,d.map>=SAVE_MAP?-RIM:0));},()=>{player.jobs=null;});       // 🥕 the town's places of work (jobs.js)
   savePart("isles",()=>{if(typeof islesClean==="function")player.isles=islesClean(player.isles);},()=>{player.isles=null;});  // ⛵ isles.js
   /* pieces the player painted. A save can come from a file somebody else

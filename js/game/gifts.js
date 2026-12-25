@@ -84,10 +84,11 @@ const GIFTS=(()=>{
 })();
 
 /* ---------------- the level's, on its robot ---------------- */
-const giftOf=f=>(f&&f.gift&&GIFTS[f.gift])||null;
+/* (and at a building site, a building of the player's that is one block: plans.js) */
+const giftOf=f=>(f&&f.gift&&(GIFTS[f.gift]||planGift(f)))||null;
 function giftOn(){ return typeof mgState!=="undefined"&&!!mgState&&!!(mgState.proj.gifts||[]).length; }
 /* the slots that hold one, in order */
-function giftIds(r){ return ROUTINE_IDS.filter(id=>isGift(r,id)); }
+function giftIds(r){ return ROUTINE_IDS.concat(r.site?PLAN_SLOTS:[]).filter(id=>r.routines&&r.routines[id]&&isGift(r,id)); }
 function giftsPut(r,proj){
   (proj.gifts||[]).forEach((k,i)=>{
     const G=GIFTS[k], id=ROUTINE_IDS[i]; if(!G||!id)return;
@@ -106,7 +107,7 @@ function giftCall(id){
 /* ---------------- on screen ---------------- */
 /* its picture and its name, each its own element: Hebrew matches whole text
    nodes, and a name like "Wall" is looked up only in here (SCOPED, i18n.js) */
-function giftName(G){ return '<span class="gf-e">'+G.em+'</span><span class="gf-n">'+G.lbl+'</span>'; }
+function giftName(G){ return '<span class="gf-e">'+G.em+'</span><span class="gf-n'+(G.plan?' jb" translate="no':"")+'">'+G.lbl+'</span>'; }
 function giftPalette(r){
   return giftIds(r).map(id=>'<button class="pblk c-funcs gf" data-t="call" data-fn="'+id+'">'+giftName(giftOf(routineOf(r,id)))+'</button>').join("");
 }

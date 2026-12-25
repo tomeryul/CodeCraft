@@ -196,7 +196,8 @@ function rlActInner(b){
        b.t==="listPop"?rlCode(b.name+" = "+b.list+(b.end==="first"?"[0]":"[-1]")):rlCode(b.list+" = []"));
   }
   if(b.t==="say"||b.t==="tryCode")return rlEm(d.ic)+rlVal(b.val);
-  if(b.t==="call")return rlEm(d.ic)+rlCode(fnName(R(),b.fn||"A"));
+  if(b.t==="call"){ const G=giftOf(routineOf(R(),b.fn||"A")); return G?giftName(G):rlEm(d.ic)+rlCode(fnName(R(),b.fn||"A")); }
+  if(b.t==="build"&&isPiece(b.opt))return rlEm(d.ic)+planPieceHTML(b.opt);
   if(b.t==="build")return rlEm(d.ic)+rlT(d.lbl)+rlEm((BUILD_LBL[b.opt]||"").split(" ")[0]||"");
   if(b.t==="broadcast"||b.t==="goTo")return rlEm(d.ic)+rlT(d.lbl)+rlEm(RADIO_EM[b.opt]||"📻");
   return rlEm(d.ic)+rlT(d.lbl);
@@ -551,7 +552,7 @@ function rulesDefaultTab(){
   const on=document.querySelector("#tabs button.on"), cur=on&&on.dataset.tab;
   if(cur!=="blocks"&&cur!=="rules")return;
   const early=typeof fsEarly==="function"&&fsEarly();
-  const want=(R().program&&R().program.length)?(rulesPref||(early?"blocks":"rules")):"blocks";
+  const want=(R().program&&R().program.length)&&!edSite()?(rulesPref||(early?"blocks":"rules")):"blocks";
   if(want!==cur)setTab(want);
 }
 /* the rule holding the block that is running now */

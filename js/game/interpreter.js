@@ -54,6 +54,7 @@ function evalCond(r,c){
   }
   /* "!blocked" is "blocked", answered the other way round */
   if(condNeg(c))return !evalCond(r,condBase(c));
+  if(r.site)return false;                     // at a building site there is nothing to see: it counts (plans.js)
   const a=ahead(r), o=inB(a.x,a.y)?objects.get(key(a.x,a.y)):null;
   switch(c){
     case "taken":return inB(a.x,a.y)&&claimedByOther(r,key(a.x,a.y));
@@ -74,6 +75,7 @@ function evalCond(r,c){
 /* ---------------- interpreter ---------------- */
 function startRobot(r){
   if(mgState){mgRun();return;}
+  if(r.site){planRun(r);return;}
   if(!r.program.length){toast("🧩 "+r.name+" has no program yet! Open the Code editor.");return;}
   r.frames=[{blocks:r.program,i:0,reps:1}];r.running=true;r.wait=0;r.path=null;r.blocked=false;r.again=false;r.fell=null;
   sfx("run");updateChips();updateFab();
@@ -81,7 +83,7 @@ function startRobot(r){
   if(hasLoop(r.program))qProg("loop");
   if(robots.filter(x=>x.running).length>=2)qProg("duo");
 }
-function stopRobot(r){r.running=false;r.frames=null;r.curUid=null;r.path=null;updateChips();updateFab();}
+function stopRobot(r){r.running=false;r.frames=null;r.curUid=null;r.path=null;if(r.sim)return;updateChips();updateFab();}
 function tickRobot(r){
   if(!r.running)return;
   if(r.wait>0){r.wait--;return;}
@@ -151,6 +153,7 @@ function tickRobot(r){
       const f=routineOf(r,b.fn);
       if(!f.body.length){fr.i++;continue;}
       if(r.frames.length>DEEP_MAX){ // recursion with no base case
+        if(r.sim){r.deep=true;stopRobot(r);return;}
         stopRobot(r);robotMoment(r,"oops");toast("🔁 "+r.name+": function "+fnName(r,b.fn)+" called itself too many times!");return;}
       const saved=fnEnter(r,f,b);
       r.curUid=b.uid;
@@ -237,6 +240,7 @@ function aimOf(r,b){
    already under way, asked again. */
 function aimWalk(r,aim,at){ return aim==="next bed"?jobBedWalk(r,at):walkNearest(r,aim); }
 function doAction(r,b){
+  if(r.site){siteAct(r,b);return;}            // it lays pieces under itself, over everything (plans.js)
   const a=ahead(r), k=inB(a.x,a.y)?key(a.x,a.y):-1, o=k>=0?objects.get(k):null;
   r.blocked=false;
   // animation hook: render.js reads r.anim to play a short per-action "tell"
@@ -318,7 +322,7 @@ function doAction(r,b){
       else r.blocked=true;
       break;}
     case "build":{
-      if(!inB(a.x,a.y)||o){r.blocked=true;break;}
+      if(!inB(a.x,a.y)||o||isPiece(b.opt)){r.blocked=true;break;}      // walls and flowers are for a building site (plans.js)
       const bcost=Math.max(1,Math.round(4*(1-skills.agility.lvl*0.03)));
       if((r.energy||0)<bcost){r.blocked=true;r.tired=true;mentorFlag("tired");robotMoment(r,"slump");break;}
       // materials come from the robot's bag first, then the 🏦 Bank

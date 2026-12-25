@@ -2,6 +2,7 @@
 /* ---------------- simulation loop ---------------- */
 // one tick of this robot, in ms: its speed upgrade, the agility perk, a full bag and its kind's pace
 function robotStepMs(r){
+  if(r.step)return r.step;                    // at a building site: as quick as its program is long (plans.js)
   const heavy=r.cap>0&&typeof bagCount==="function"&&bagCount(r)>=r.cap;
   return ROBOT_STEP_MS*(heavy?HEAVY_SLOW:1)/(r.speed||1)/(1+(typeof skills!=="undefined"?skills.agility.lvl*.015:0))/(kindOf(r).pace||1);
 }
@@ -13,6 +14,7 @@ let last=0, slowAcc=0, started=false, simTime=0;
 function worldStep(dt,quiet){
   simTime+=dt;now=simTime;lastDtSec=dt/1000;
   for(const r of robots){
+    if(siteBot&&robots[siteBot.of]===r)continue;   // it is building: its own work waits at the step it was at
     if(!r.nextAct)r.nextAct=simTime;
     const step=robotStepMs(r);
     while(simTime>=r.nextAct){
@@ -22,6 +24,7 @@ function worldStep(dt,quiet){
       if(r.anim!==a0&&r.anim&&WORK_ACTS[r.anim.type])r.nextAct+=step*(workTicks(r,r.anim.type)-1);
     }
   }
+  if(siteBot&&!quiet)planTick();
   // slow world tick (1s): growth, respawns, animals hud
   slowAcc+=dt;
   if(slowAcc>=1000){
@@ -111,7 +114,9 @@ function updateExecHighlight(){
   if(!ed.contains("open"))return;
   const r=R();
   /* r.peek: the time machine is standing on an earlier step of a board run */
-  const on=(r.running||r.peek)&&r.curUid?document.querySelector('#programEl .blk[data-uid="'+r.curUid+'"]'):null;
+  const row=u=>document.querySelector('#programEl .blk[data-uid="'+u+'"]');
+  let on=(r.running||r.peek)&&r.curUid?row(r.curUid):null;
+  if(!on&&r.site&&r.running)on=row(siteUid(r,u=>!!row(u)));
   $("programEl").querySelectorAll(".blk.exec").forEach(el=>{if(el!==on)el.classList.remove("exec");});
   if(on&&!on.classList.contains("exec")){
     on.classList.add("exec");

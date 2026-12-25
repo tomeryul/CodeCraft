@@ -424,17 +424,22 @@ function townPlace(kind,id){
   const P=jobPlot(id), S=P&&P.S;
   const m=P?{x:P.x,y:P.y,k:-1}:kind==="move"?townFind(id):townMains().find(q=>q.o.type==="site");
   if(!m||!TOWN_SAY[id])return false;
+  return townPlaceOpen({kind,id,m,x:m.x,y:m.y,C:P?jobCtx(P):townCtx(townOwn(m)),S,hw:S?S.hw:1,d:S?S.d:TOWN_D},
+    TOWN_SAY[id][kind==="move"?"move":"where"],kind==="move"?TOWN_TXT.put:TOWN_TXT.build,kind==="move"?TOWN_TXT.stop:TOWN_TXT.later);
+}
+/* …and the hand itself. `T.K` is a thing of another shape, with its own way to
+   be judged, drawn and put down (a drawing: planPlace, plans-map.js). */
+function townPlaceOpen(T,title,go,no){
   if(TP)townPlaceEnd(true);
   if(typeof navHome==="function"&&document.querySelector(".sheet.open,#shopWrap.open"))navHome();
   if(typeof villageCardClose==="function")villageCardClose();
   if(typeof closeObjMenu==="function")closeObjMenu();
   if(typeof buildMode!=="undefined"&&buildMode&&typeof toggleBuild==="function")toggleBuild();
-  TP={kind,id,m,x:m.x,y:m.y,px:townFx(m.x),py:townFy(m.y),up:0,C:P?jobCtx(P):townCtx(townOwn(m)),why:"",follow,drag:null,S,
-    hw:S?S.hw:1,d:S?S.d:TOWN_D};
+  const {m,S,K}=TP=Object.assign(T,{px:townFx(T.x),py:townFy(T.y),up:0,why:"",follow,drag:null});
   const el=townCard();
-  $("tcT").textContent=twL(TOWN_SAY[id][kind==="move"?"move":"where"]);
-  $("tcGo").textContent=twL(kind==="move"?TOWN_TXT.put:TOWN_TXT.build);
-  $("tcNo").textContent=twL(kind==="move"?TOWN_TXT.stop:TOWN_TXT.later);
+  $("tcT").textContent=twL(title);
+  $("tcGo").textContent=twL(go);
+  $("tcNo").textContent=twL(no||TOWN_TXT.stop);
   document.body.classList.add("placing");
   el.classList.add("open");
   townSay();
@@ -444,13 +449,13 @@ function townPlace(kind,id){
   const z=Math.min(cam.scale,Math.max(.5,Math.min(1,VW/((7.4+TP.hw*2)*TILE))));
   TP.zoom=z; TP.zoom0=townBack||cam.scale; townBack=0;
   const top=($("topbar")||el).getBoundingClientRect().bottom, bot=innerHeight-el.offsetHeight-24;
-  camAim={x:TP.px,y:TP.py-liftOf(m.x,m.y)-(S?(S.d-1)*TILE/2:40)-((top+bot)/2-VH/2)/z};
+  camAim={x:TP.px,y:TP.py-liftOf(m.x,m.y)-(S||K?(TP.d-1)*TILE/2:40)-((top+bot)/2-VH/2)/z};
   if(typeof sfx==="function")sfx("open");
   return true;
 }
 function townSay(){
   if(!TP)return;
-  const why=townWhy(TP.x,TP.y,TP.C,0,TP.S), p=$("tcP"), go=$("tcGo"), txt=twL(why?TOWN_WHY[why]:TOWN_TXT.drag);
+  const why=TP.K?TP.K.why(TP.x,TP.y):townWhy(TP.x,TP.y,TP.C,0,TP.S), p=$("tcP"), go=$("tcGo"), txt=twL(why?TOWN_WHY[why]:TOWN_TXT.drag);
   TP.why=why;
   if(p.textContent!==txt)p.textContent=txt;
   $("townCard").classList.toggle("no",!!why);
@@ -463,13 +468,15 @@ function townPlaceEnd(quiet){
   $("townCard").classList.remove("open");
   camAim=null; follow=T.follow&&!T.moved;
   townBack=T.zoom0;                     // as near as the player had it
+  if(T.K&&T.K.stop&&!T.ok)T.K.stop();
   if(!quiet){ if(typeof sfx==="function")sfx("back"); if(typeof heldSoon==="function"&&HELD.length)heldSoon(); }
 }
 function townDone(){
   if(!TP||TP.why)return;
-  const {kind,id,x,y}=TP;
-  townPlaceEnd(true);
+  const {kind,id,x,y,K}=TP;
+  TP.ok=true; townPlaceEnd(true);
   if(typeof ccFeel==="function")ccFeel("commit");
+  if(K){K.done(x,y);return;}
   if(kind==="move"){
     if(!(JOB_BY[id]?jobMove(id,x,y):townMove(id,x,y)))return;
     townDust(x,y); if(typeof sfx==="function")sfx("build");
@@ -482,10 +489,12 @@ function townDust(x,y){
 function townHit(sx,sy){
   if(!TP)return false;
   const wx=(sx-VW/2)/cam.scale+cam.x, wy=(sy-VH/2)/cam.scale+cam.y+liftOf(TP.x,TP.y);
+  if(TP.K)return TP.K.hit(wx,wy);
   return Math.abs(wx-TP.px)<TILE*(TP.hw+.75)&&wy<TP.py+TILE*.3&&wy>TP.py-TILE*(TP.S?TP.d:3.1);
 }
 function townTo(px,py){
-  const x=clamp(Math.round(px/TILE-.5),TP.hw+1,W-2-TP.hw), y=clamp(Math.round(py/TILE-TOWN_FOOT),TP.d,H-3);
+  const [x0,y0,x1,y1]=TP.K?TP.K.lim:[TP.hw+1,TP.d,W-2-TP.hw,H-3];
+  const x=clamp(Math.round(px/TILE-.5),x0,x1), y=clamp(Math.round(py/TILE-TOWN_FOOT),y0,y1);
   if(x===TP.x&&y===TP.y)return;
   TP.x=x;TP.y=y;TP.moved=true; townSay();
 }
@@ -560,6 +569,7 @@ function townAimDraw(t){
   ctx.strokeStyle="rgba(255,255,255,.28)";ctx.lineWidth=1.5;
   const w=TP.hw*2+1, h=TP.d, X=(x-TP.hw)*TILE, Y=(y-h+1)*TILE;
   for(let j=-1-h;j<=2;j++)for(let i=-2-TP.hw;i<=2+TP.hw;i++)if(inB(x+i,y+j))ctx.strokeRect((x+i)*TILE+1,(y+j)*TILE+1,TILE-2,TILE-2);
+  if(TP.K){TP.K.draw(t,bad);ctx.restore();return;}
   ctx.fillStyle=bad?"rgba(255,86,100,.5)":"rgba(70,240,120,.6)";rr(ctx,X,Y,w*TILE,h*TILE,10);ctx.fill();
   ctx.strokeStyle=bad?"#ffe3e6":"#eafff0";ctx.lineWidth=3.5;ctx.setLineDash(bad?[4,7]:[10,7]);
   rr(ctx,X+2,Y+2,w*TILE-4,h*TILE-4,9);ctx.stroke();ctx.setLineDash([]);
@@ -570,5 +580,5 @@ function townAimDraw(t){
   ctx.restore();
 }
 /* what is being placed is in the hand, not on the map */
-function townInHand(k){ return !!TP&&!TP.S&&TP.m.k===k; }
+function townInHand(k){ return !!TP&&!TP.S&&!TP.K&&TP.m.k===k; }
 const jobInHand=id=>!!TP&&!!TP.S&&TP.id===id;

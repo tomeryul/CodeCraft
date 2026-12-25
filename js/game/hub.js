@@ -235,7 +235,7 @@ function hubRender(){
     if(s){
       const w=document.createElement("div");w.className="hub-next";
       w.innerHTML='<div class="hub-nlab">Next up</div>'+
-        '<button class="j-btn" type="button"><span class="j-em">'+s.em+'</span>'+
+        '<button class="j-btn" type="button">'+journeyPic(s)+
         '<span class="j-tx"><b>'+esc(s.title)+'</b><small>'+esc(s.hint)+'</small></span>'+
         journeyBadge(s)+'</button>';
       w.querySelector(".j-btn").addEventListener("click",()=>{

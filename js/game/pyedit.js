@@ -89,7 +89,7 @@ function paint(){
   mark(mBad,bad);
   runMark();
   /* nothing but notes: say what goes here, on the line after the last of them */
-  const empty=!/^[ \t]*[^#\s]/m.test(text.replace(/^from toolbox import .*$/m,""));   // the line the listing opens with (python.js)
+  const empty=!/^[ \t]*[^#\s]/m.test(text.replace(/^from (toolbox|town) import .*$/m,""));   // the line the listing opens with (python.js)
   tab.classList.toggle("empty",empty);
   if(empty)$("pyHint").style.top=(PAD+text.replace(/\s+$/,"").split("\n").length*(text.trim()?LH:0))+"px";
   tab.classList.toggle("ro",S.ro);
@@ -227,11 +227,13 @@ function commit(r,p){
   const typed=!!S.typing;
   pushUndo();
   r.program=p.program;
+  const was=r.routines;
   r.routines={};
   for(const id of ROUTINE_IDS){
     const f=p.routines[id];
     r.routines[id]=f.gift?f:Object.assign({params:f.params.slice(),body:f.body},f.name?{name:f.name}:null);
   }
+  if(r.site)planTyped(r,was);                      // the buildings it calls by name (plans.js)
   r.py.base=pyCanon(r); r.py.gen=false;
   selBlock=null; elseSel=null;
   programChanged();
@@ -410,6 +412,7 @@ function chipWord(t){
 }
 /* the line a chip writes: the block's own Python, as a new block would have it */
 function chipLine(t,fn){
+  if(fn&&edSite())return fn+"()";                 // a building of the town, by its name (plans.js)
   if(fn)return toPy([giftCall(fn)],"");          // a ready-made function, by its name (gifts.js)
   const X=pyCtx(), b=newBlock(t);
   if(typeof b.cond==="string"&&!X.conds.has(condBase(b.cond))&&X.conds.size)b.cond=[...X.conds][0];
@@ -426,6 +429,7 @@ function defsIn(text){
   return d;
 }
 function snipTypes(){
+  if(edSite())return planTypes();
   if(pyOnBoard()){
     /* a board's own blocks, in the order its palette groups them */
     const allow=(mgState.proj.allowed||CHALLENGE_BLOCKS).filter(t=>DEFS[t]), by={}, order=[];
@@ -437,7 +441,9 @@ function snipTypes(){
   return out;
 }
 function snips(){
-  const ready=giftIds(R()), names=ready.map(id=>fnPy(R(),id));
+  /* at a building site what was built has its chips after the steps, and a function
+     of the player's own keeps its place among the rest */
+  const site=edSite(), ready=site?planShown().map(L=>planPyName(L)):giftIds(R()), names=site?ready:ready.map(id=>fnPy(R(),id));
   const types=snipTypes(), sig=types.join(",")+"|"+names.join(",")+"|"+(he()?1:0);
   if(sig===S.snipSig)return;
   S.snipSig=sig;
@@ -445,7 +451,9 @@ function snips(){
         '<button type="button" class="pysk" data-s="in" aria-label="Push the line in">'+IC.inn+'</button>';
   for(const t of types){
     const d=DEFS[t];
-    if(t==="call"&&ready.length){
+    if(site&&t==="repeat")planShown().forEach((L,i)=>{
+      h+='<button type="button" class="pblk c-funcs jb" translate="no" data-s="call" data-fn="'+names[i]+'" aria-label="'+ESC(planLabel(L))+'">'+planIcon(L)+'<code>'+ESC(names[i])+'()</code></button>';});
+    if(t==="call"&&ready.length&&!site){
       ready.forEach((id,i)=>{const G=giftOf(routineOf(R(),id));
         h+='<button type="button" class="pblk c-funcs" data-s="call" data-fn="'+id+'" aria-label="'+ESC(G.lbl)+'">'+
           G.em+'<code>'+ESC(names[i])+'()</code></button>';});
@@ -519,7 +527,7 @@ setInterval(()=>{
     /* worked out once for a text, and `false` when the text and the
        blocks do not match — there is no line to point at then */
     if(S.map===null)S.map=(S.parse&&S.parse.ok&&r.py&&r.py.base===pyCanon(r))?pyLineMap(S.parse,r):false;
-    ln=(S.map&&S.map.get(r.curUid))||0;
+    ln=(S.map&&(S.map.get(r.curUid)||(r.site&&S.map.get(siteUid(r,u=>S.map.has(u))))))||0;
   }
   if(ln===S.run)return;
   S.run=ln; runMark();
@@ -833,9 +841,9 @@ ta.addEventListener("keyup",()=>sgSoon());
    word is typed. */
 const lineOf=b=>toPy([b],"").split("\n")[0];
 function sgCands(){
-  const types=snipTypes(), X=pyCtx(), d=defsIn(ta.value), ready=X.ready;
+  const types=snipTypes(), X=pyCtx(), d=defsIn(ta.value), ready=X.ready, site=X.site;
   const sig=types.join(",")+"|"+[...X.conds].join(",")+"|"+[...X.go].join(",")+"|"+[...X.face].join(",")+"|"+
-    Object.keys(d).concat(ready.map(g=>g.id)).map(id=>id+fnPy(R(),id)).join(",");
+    Object.keys(d).map(id=>id+fnPy(R(),id)).concat(ready.map(g=>g.id+pyReadyName(g)),site?planPieces():[]).join(",");
   if(sig===SG.cSig)return SG;
   const base=[], full=[], seen=new Set();
   const one=(t,code,to,G)=>{
@@ -846,7 +854,9 @@ function sgCands(){
   };
   for(const t of types){
     if(!DEFS[t])continue;
-    if(t==="call"&&ready.length){for(const g of ready)one(t,chipLine(t,g.id),base,giftOf(g.f));continue;}
+    if(site&&t==="build"){one(t,chipLine(t),base);for(const p of planPieces())one(t,'robot.build("'+pyPiece(p)+'")',site&&planPieces()!==PLAN_PIECES?base:full);continue;}
+    if(site&&t==="repeat")for(const g of ready)one("call",pyReadyName(g)+"()",base,giftOf(g.f));
+    if(t==="call"&&ready.length&&!site){for(const g of ready)one(t,chipLine(t,g.id),base,giftOf(g.f));continue;}
     one(t,chipLine(t),base);
     if(t==="if"||t==="whileLoop")for(const c of X.conds){const b=newBlock(t);b.cond=c;one(t,lineOf(b),full);}
     else if(t==="goNear"||t==="faceNearest")for(const g of (t==="goNear"?X.go:X.face)){const b=newBlock(t);b.opt=g;b.src=null;one(t,lineOf(b),full);}

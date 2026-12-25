@@ -575,7 +575,7 @@ const HE={
 /* ---- the world's block editor (world-editor.js) ---- */
 "Tap ＋ Add a block to start.":"לחץ על ＋ כדי להוסיף את הבלוק הראשון.",
 "Add a block":"הוספת בלוק","Add inside":"להוסיף בפנים","Add a block here":"להוסיף בלוק כאן",
-"Where to?":"לאן ללכת?","Which question?":"על מה לשאול?","Compare numbers":"השוואת מספרים",
+"Where to?":"לאן ללכת?","Which piece?":"איזה חלק?","A hint":"רמז","What is it called?":"איך קוראים לזה?","Which question?":"על מה לשאול?","Compare numbers":"השוואת מספרים",
 "Get another robot":"עוד רובוט",
 "Add a block to Else":"להוסיף בלוק ל״אחרת״","Run the blocks when":"מתי הבלוקים רצים",
 "Run every robot":"להפעיל את כל הרובוטים","Stop every robot":"לעצור את כל הרובוטים",
@@ -918,7 +918,7 @@ const HE={
 "take away":"פחות","share out":"חלקי","what is left over":"מה נשאר","or a box":"או קופסה",
 "Its name":"השם שלה","What it takes in":"מה היא מקבלת",
 "Tap a box to catch what it gives back, in order.":"תבחר קופסה לכל תשובה שהיא מחזירה, לפי הסדר.",
-"One less":"אחד פחות","One more":"אחד יותר","Ask one more question":"לשאול עוד שאלה","New function":"פונקציה חדשה",
+"One less":"אחד פחות","One more":"אחד יותר","From a variable":"לפי משתנה","A plain number":"מספר קבוע","Plain words":"מילים","A place on the map":"מקום על המפה","Ask one more question":"לשאול עוד שאלה","New function":"פונקציה חדשה",
 "Its name and what it takes in":"השם שלה ומה היא מקבלת","Take this question out":"להוציא את השאלה הזאת",
 "Left over":"שארית","Open square bracket":"סוגר מרובע פותח","Close square bracket":"סוגר מרובע סוגר",
 "steps to":"כמה צעדים עד","steps to the nearest":"כמה צעדים עד הקרוב","how many in":"כמה יש ב","in my bag":"כמה יש בתיק","in the bank":"כמה יש בבנק","how many in the list":"כמה יש ברשימה",
@@ -2202,7 +2202,7 @@ const SCOPED=[
                       /* the suggestions over the keys (v274): a line's own block names it;
                          these are the ones that are a word, not a block */
                       "Suggestions":"הצעות","Robot":"רובוט","Team":"צוות","Market":"שוק","Else":"אחרת"}],
-  ["#buildBar",      {"Nature":"טבע","Decor":"קישוט",
+  ["#buildBar,.pl-nm",{"Build":"בנייה","Nature":"טבע","Decor":"קישוט",
                       "Wall":"קיר","Roof":"גג","Blue Roof":"גג כחול","Green Roof":"גג ירוק","Purple Roof":"גג סגול",
                       "Door":"דלת","Window":"חלון","Storefront":"חזית חנות","Awning":"סוכך","Sign":"שלט",
                       "Well":"באר","Market Stall":"דוכן שוק","Floor":"רצפה","Path":"שביל","Rug":"שטיח",
@@ -3280,6 +3280,13 @@ function trTemplate(core){
 const body=s=>s.replace(/\s+/g," ").replace(EDGE,"").trim();
 const IDX={}, IDX_N={}, IDX_RAW={};
 for(const k in HE) IDX[norm(k)]=body(HE[k]);
+/* a word as it is said under `sel` ("" for anywhere), for who writes a sentence
+   of their own round it (plans-ui.js) */
+window.heIn=(sel,s)=>{
+  const c=norm(s);
+  if(sel)for(const [q,map] of SCOPED)if(q.split(",").includes(sel)&&map[c])return map[c];
+  return IDX[c]||s;
+};
 for(const k in HE_RAW) IDX_RAW[norm(k)]=HE_RAW[k];
 for(const k in HE_N) IDX_N[norm(k).replace(NUM,"{n}")]=HE_N[k];
 /* Every pattern is filed twice: once as written, emoji and all, and once

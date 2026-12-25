@@ -3,7 +3,7 @@
 /* Bumped with sw.js on every deploy, and shown at the bottom of Settings.
    A player reporting "this change is not there" and a build number in the
    same screenshot answers, in one look, whether they are even running it. */
-const CC_BUILD="v295";
+const CC_BUILD="v296";
 /* The map. It was 80 by 80 until v295, and every world made before that is
    still in the middle of this one, tile for tile, with RIM tiles of new land
    and sea all round it (world.js). What is written down counts its tiles as

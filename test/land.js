@@ -160,6 +160,7 @@ async function open(b, he, save) {
       /* something of the player's on the new land, and a robot, and a place of work */
       let far = null; for (let x = W - 4; x > 0 && !far; x--) if (terrain[key(x, 3)] !== T_WATER && !objects.has(key(x, 3))) far = [x, 3];
       objects.set(key(...far), { type: 'chest' }); robots[1].x = robots[1].rx = 0; robots[1].y = robots[1].ry = H - 1;
+      respawnQ.forEach(e => { e.at += 6e4; });            // what is due in this very second would be on the map after the load and not before it
       respawnQ.push({ at: now + 9e6, x: 2, y: 2, type: 'tree' });
       const was = list(), d = JSON.parse(JSON.stringify(buildSave()));
       out.map = d.map; out.inner = d.objects.every(([k]) => k >= 0 && k < 6400); out.rim = d.rim.length; out.home = d.objects.find(([, o]) => o.type === 'home')[0];

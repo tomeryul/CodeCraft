@@ -82,7 +82,7 @@ function renderBuildBar(){
   if(!buildMode){bar.innerHTML="";return;}
   const p=resPool();
   let html='<div class="bb-res">'+Object.keys(RES_EM).map(k=>'<span>'+RES_EM[k]+" "+(p[k]||0)+'</span>').join("")+'</div>';
-  html+='<div class="bb-cats">'+DECOR_CATS.filter(c=>!c.show||c.show()).map(c=>
+  html+=planBarHTML()+'<div class="bb-cats">'+DECOR_CATS.filter(c=>!c.show||c.show()).map(c=>
     '<button class="bb-cat'+(c.id===buildCat?" sel":"")+'" data-c="'+c.id+'">'+c.name+'</button>').join("")+'</div>';
   html+='<div class="bb-items">';
   for(const d of DECOR){
@@ -106,10 +106,12 @@ function renderBuildBar(){
     renderBuildBar();sfx("tap");
   }));
   bar.querySelectorAll(".bb-item").forEach(b=>b.addEventListener("click",()=>{buildSel=b.dataset.d;renderBuildBar();sfx("tap");}));
+  const pc=$("bbCode"); if(pc)pc.addEventListener("click",planBarGo);
 }
 // place / remove a decor piece at a tapped tile (called from handleTap in build mode)
 function buildTap(tx,ty){
   const k=key(tx,ty), o=objects.get(k);
+  if(o&&o.p==="plan"){ toast("🚫 That tile is taken — pick an empty spot.");return; }        // a program is laying it (plans.js)
   if(o&&o.type==="decor"){ decorRefund(o);objects.delete(k);burst(tx,ty,"sparkle");toast(DECOR_BY[o.deco]&&DECOR_BY[o.deco].gift?"🎁 Back on the shelf. Put it up again any time.":"↩️ Removed — resources refunded to the bank");sfx("gone");saveSoon();updateHud();renderBuildBar();return; }
   if(o){ toast("🚫 That tile is taken — pick an empty spot.");return; }
   if(terrain[k]===T_WATER){ toast("🌊 Can't build on water.");return; }

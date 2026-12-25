@@ -203,9 +203,9 @@ async function sea(b) {
   let m2 = 0, taps = 0;
   for (; m2 < 14; m2++) { await world(pg, 1); if (await pg.evaluate(() => villageReady())) break;
     if (await pg.evaluate(() => fbAll().length)) { taps++; await pg.evaluate(() => { villageCardOpen(); document.querySelector('#vilCard .fb-go').click(); }); } }
-  const F = await pg.evaluate(() => ({ ready: villageReady(), isles: islesState().list.length, bar: journeyNext().title, hint: journeyNext().hint, room: isleRoom() }));
+  const F = await pg.evaluate(() => ({ ready: villageReady(), isles: islesState().list.length, says: villageStep().title, hint: villageStep().hint, bar: journeyNext().id, room: isleRoom() }));
   ck(`the same programs fill it (${m2 + 1} minutes of world, ${taps} taps on Sell the rest), and it does not sail in the middle of the day`, F.ready && F.isles === 0, F);
-  ck('the bar says when it sails', /sails at 4 a\.m\./.test(F.bar) && /morning/.test(F.hint), F);
+  ck('it says when it sails, and the bar has a drawing to build meanwhile (plans-ui.js)', /sails at 4 a\.m\./.test(F.says) && /morning/.test(F.hint) && F.bar === 'plan', F);
   const over = await pg.evaluate(() => { const r = robots[0]; r.inv.wood = 5; const n = villageDrop(r, 0, 0); return { n, wood: r.inv.wood }; });
   ck('a full boat takes nothing more, and the robot keeps it', over.n === 0 && over.wood === 5, over);
 
@@ -400,8 +400,8 @@ async function night(b) {
 
   say('two islands still to walk, and the boat waits');
   const W1 = await pg.evaluate(() => { robots.forEach(q => { q.running = false; }); const s = islesState(); s.list.push({ t: 'keys', r: 1 }); const v = villageState(); v.got = Object.assign({}, isleStage().need); v.ready = 0; updateHud(); __later(24); updateHud(); updateHud();
-    const nx = journeyNext(); return { n: s.list.length, ready: villageReady(), room: isleRoom(), bar: nx.title, hint: nx.hint }; });
-  ck('a day later it is still there, full, and the bar is about the next stop', W1.n === 2 && W1.ready && !W1.room && /The next stop on Crystal Island/.test(W1.hint), W1);
+    const nx = villageStep(); return { n: s.list.length, ready: villageReady(), room: isleRoom(), says: nx.title, hint: nx.hint, bar: journeyNext().id }; });
+  ck('a day later it is still there, full, and it is about the next stop', W1.n === 2 && W1.ready && !W1.room && /The next stop on Crystal Island/.test(W1.hint) && W1.bar === 'plan', W1);
   await pg.evaluate(() => villageCardOpen()); await wait(500);
   const v1 = await words(pg, '#vilCard.open');
   ck('its card says why, and hurries nobody', /The boat is full/.test(v1) && /as soon as one of your islands is finished/.test(v1) && !/Where to/.test(v1), v1);

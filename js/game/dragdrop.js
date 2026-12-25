@@ -236,7 +236,7 @@ let blkClip=null;
 function updatePasteBtn(){const b=$("pasteBlk");if(b)b.disabled=!blkClip;}
 $("copyBlk").addEventListener("click",()=>{
   if(!selBlock)return;
-  blkClip=JSON.parse(JSON.stringify(selBlock));   // deep copy incl. any nested blocks
+  blkClip=planTake(R(),[selBlock])[0];             // deep copy incl. any nested blocks
   updatePasteBtn();
   if(typeof lvSelPlace==="function")lvSelPlace();   // one button wider, still on the screen
   sfx("copy");
@@ -248,7 +248,8 @@ $("pasteBlk").addEventListener("click",()=>{
   if(!blkClip)return;
   const r=R();
   pushUndo();
-  const copy=JSON.parse(JSON.stringify(blkClip));
+  const copy=planGive(r,[JSON.parse(JSON.stringify(blkClip))])[0];
+  if(!copy){r.hist.pop();updateUndoBtns();toast(planT("noUse"));sfx("no");return;}
   reUid([copy]);
   // paste where a new block would go: inside the selected container, else after it
   if(elseSel){elseSel.els.push(copy);}
@@ -329,6 +330,8 @@ function renderPalette(){
     }));
     return;
   }
+  pal.dataset.site="";
+  if(edSite()){planPalette(pal);return;}                 // a drawing is built with other blocks (plans-ui.js)
   /* The world's palette shows what the first tasks need and keeps the rest
      one tap away. A new player met nine Basics and six locked categories,
      each a row of greyed blocks with a sentence under it — a wall to read

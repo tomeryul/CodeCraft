@@ -160,7 +160,7 @@ function wedPickOpen(mode,b,fresh){
   $("wedPickIc").textContent=WED_IC[mode];
   p.dataset.mode=mode;
   const grid=$("wedGrid");
-  if(mode==="blocks"){ grid.innerHTML=""; if($("palette").parentNode!==$("wedPickBody"))renderPalette(); }
+  if(mode==="blocks"){ grid.innerHTML=""; if($("palette").parentNode!==$("wedPickBody")||($("palette").dataset.site||"")!==planPalSig())renderPalette(); }
   else if(WED_FILL[mode]){ grid.innerHTML=""; WED_FILL[mode](b); }      // values.js
   else if(mode==="name"||mode==="text")wedFillName(mode,b);
   else wedFillGrid(mode,b);
@@ -249,7 +249,7 @@ function wedFillGrid(mode,b){
       opts.push({v:WED_VAR,em:"📦",t:"From a variable",on:!!b.src});
   }else if(mode==="cond"){
     const c=condAt(b,wedPart), base=condBase(c);
-    const L=lv&&typeof mgCondList==="function"?mgCondList():jobConds(CONDS);
+    const L=lv&&typeof mgCondList==="function"?mgCondList():edSite()?[]:jobConds(CONDS);      // nothing there to see (plans.js)
     opts=L.map(v=>{const s=wedSplitEm(COND_LBL[v]);return {v,em:s.em,t:s.t,on:base===v};});
     if(lv?wedLvVars(b):boxesOpen())
       opts.push({v:"cmp",em:"📦",t:"Compare numbers",on:isCmp(c)});
@@ -463,7 +463,9 @@ function wedAdded(b){
   if(b.t==="goNear"||b.t==="faceNearest")wedAimUid=b.uid;
   if(!wedPickIsOpen()||wedMode!=="blocks")return;
   if(b.t==="goNear"||b.t==="faceNearest"){ wedPickOpen("tgt",b,true); return; }
-  if(b.t==="if"||b.t==="whileLoop"){ wedPickOpen("cond",b,true); return; }
+  const site=edSite();
+  if(site&&b.t==="build"&&planPieces().length>1){ wedPickOpen("piece",b,true); return; }
+  if(!site&&(b.t==="if"||b.t==="whileLoop")){ wedPickOpen("cond",b,true); return; }     // at a site it asks about a number already
   wedPickClose();
 }
 /* The same in a level (v281): a tap on ❓ If in the palette asks its question
@@ -479,7 +481,7 @@ function wedAsk(t){
 }
 /* a tap anywhere else puts it away; a ＋ or a block's place, question or
    name opens it again for that one, so those are left to their own click */
-const WED_KEEP="#wedPick,.wplus,.wadd,.rtab[data-func],"+["tgt","cond","val","calcop","rsrc","pres","rtgt","fn","out","cadd"].concat(Object.keys(WED_NAME)).map(p=>'.pbtn[data-p="'+p+'"]').join(",");
+const WED_KEEP="#wedPick,.wplus,.wadd,.rtab[data-func],"+["tgt","cond","val","piece","calcop","rsrc","pres","rtgt","fn","out","cadd"].concat(Object.keys(WED_NAME)).map(p=>'.pbtn[data-p="'+p+'"]').join(",");
 document.addEventListener("pointerdown",e=>{
   if(!wedPickIsOpen())return;
   const t=e.target;
@@ -532,7 +534,8 @@ function wedFace(r){
   return cv;
 }
 function wedChips(wrap){
-  robots.forEach((r,i)=>{
+  const crew=planCrew();                         // the one that builds, with its program there (plans.js)
+  crew.forEach((r,i)=>{
     const c=document.createElement("button");
     c.type="button";
     c.className="rchip face"+(i===selRobot?" sel":"")+(r.running?" run":"");
@@ -547,7 +550,7 @@ function wedChips(wrap){
       selRobot=i;selBlock=null;elseSel=null;wedAimUid=null;
       if(wedPickIsOpen())wedPickClose();
       renderProgram();renderPy();updateChips();updateHud();updateFab();updateUndoBtns();follow=true;
-      if(typeof robotHello==="function")robotHello(robots[i]);
+      if(typeof robotHello==="function")robotHello(planCrew()[i]);
     });
     wrap.appendChild(c);
   });
@@ -570,7 +573,7 @@ function wedChips(wrap){
 }
 
 /* ---------------- ▶▶ every robot ---------------- */
-function wedReady(){ return robots.filter(r=>r.program&&r.program.length); }
+function wedReady(){ return planCrew().filter(r=>r.program&&r.program.length); }
 function wedRunAllSync(){
   const b=$("runAllBtn"); if(!b)return;
   const ready=wedReady(), all=ready.length>0&&ready.every(r=>r.running);
@@ -602,14 +605,16 @@ function wedRunAll(){
    on its ▶ (academy.js lvMini). A tap in the program is writing and brings it
    back; so do ■, the end of the run once it has been seen, and the next step
    pointing into the program (firststeps.js fsPoint). Where half is a half
-   already — a phone 780 tall or more — nothing moves. */
+   already — a phone 780 tall or more — nothing moves; at a building site it
+   is the drawing that says how much room it has a use for (plans-map.js
+   planRoomy). */
 const WATCH_AT=window.matchMedia?matchMedia("(max-width:919px) and (max-height:780px)"):{matches:false};
 const WATCH_REST=1500;      // what the run left behind is looked at before the sheet comes up
 let watchT=0, watchMv=[];
 function wedWatch(on){
   const ed=$("editor"), C=ed.classList;
   clearTimeout(watchT); watchT=0;
-  on=!!on&&wedOn()&&C.contains("open")&&!C.contains("max")&&!C.contains("focused")&&WATCH_AT.matches;
+  on=!!on&&wedOn()&&C.contains("open")&&!C.contains("max")&&!C.contains("focused")&&(siteBot?planGives>0&&innerWidth<920:WATCH_AT.matches);
   if(C.contains("watch")===on)return;
   /* where its top edge is on screen, mid-slide included */
   const y0=ed.getBoundingClientRect().top;
@@ -632,7 +637,7 @@ function wedWatch(on){
 }
 /* updateFab (hud.js) says whenever the robot sets off or stops */
 function wedWatchSync(live){
-  if(live){ clearTimeout(watchT); watchT=0; return; }
+  if(live||planDance){ clearTimeout(watchT); watchT=0; return; }        // it stands: the sheet goes away by itself (planDone)
   if(watchT||!$("editor").classList.contains("watch"))return;
   const up=()=>{ watchT=0;
     /* a step's own cheer is still being read (firststeps.js) */
@@ -643,7 +648,7 @@ function wedWatchSync(live){
 (function(){
   const ed=$("editor"); if(!ed)return;
   for(const id of ["blocksTab","rulesTab","pyTab","tabs"])
-    if($(id))$(id).addEventListener("click",()=>{ if(ed.classList.contains("watch"))wedWatch(false); },true);
+    if($(id))$(id).addEventListener("click",e=>{ if(ed.classList.contains("watch")&&!e.target.closest(".pl-see"))wedWatch(false); },true);
   /* it opens at the size a program is written at, whatever it left as, and
      full size is full size. Checked before it is changed: taking a class off
      that is not there is a mutation too (v5-ui.js, focus) */
@@ -651,6 +656,7 @@ function wedWatchSync(live){
   new MutationObserver(()=>{
     const C=ed.classList, open=C.contains("open");
     if(C.contains("watch")&&((open&&!was)||C.contains("max")||C.contains("mg")))C.remove("watch");
+    if(open&&!was&&!siteBot&&C.contains("site"))C.remove("site");       // the size a drawing left it (planRoomy)
     was=open;
   }).observe(ed,{attributes:true,attributeFilter:["class"]});
 })();

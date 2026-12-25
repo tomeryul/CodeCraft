@@ -237,14 +237,17 @@ function fsAwayRow(s){
 }
 function fsSync(){
   let g=$("fsGoal");
-  const at=jobHere();                                // a robot at a place of work in the town (jobs-ui.js)
-  const s=at?null:fsNow(), w=s||at?null:fsAway(), full=s||w?null:fbHere();   // 🎒 a bag the site has no use for (fullbag.js)
+  const site=edSite();                               // the robot that builds a drawing (plans-ui.js)
+  const at=site?null:jobHere();                      // a robot at a place of work in the town (jobs-ui.js)
+  const s=site||at?null:fsNow(), w=site||s||at?null:fsAway(), full=site||s||w?null:fbHere();   // 🎒 a bag the site has no use for (fullbag.js)
   const job=full?null:at;
   if(!g){
-    const row=document.querySelector("#editor .v5-edrow"); if(!row||!(s||w||full||job))return;
+    const row=document.querySelector("#editor .v5-edrow"); if(!row||!(site||s||w||full||job))return;
     g=fsEl("div"); g.id="fsGoal"; g.hidden=true;
     row.insertBefore(g,row.firstChild);
   }
+  if(site){planStripSync(g);return;}
+  planStripOff(g);
   if(fsCheerT)return;                       // the ✅ of the last step has its moment
   if(!job)g.classList.remove("job");
   if(w&&fsCount(w)){
