@@ -252,6 +252,14 @@ async function hand(b, lang) {
   await pg.tap('#tcGo'); await wait(300);
   const mvd = await pg.evaluate(() => ({ at: [townFind('sawmill').x, townFind('sawmill').y], c: coins, n: villageCount(), card: !!$('ccCele'), off: !townPlacing() }));
   ck('"Move it" in the room: the map, and it stands somewhere else, for nothing', mv.on && mv.kind === 'move' && !mv.room && mvd.at.join() === to.join() && mvd.c === mv.c && mvd.n === 2 && !mvd.card && mvd.off && (!he || !latin(mv.t).length), { mv, to, mvd });
+  /* trees grow back behind the card. Until v297 each of them was somebody shut in, and with five of them no place was good any more */
+  const wood = await pg.evaluate(async () => {
+    CALM(); townPlace('move', 'camp'); const C = TP.C, f = C.free.seen, up = [], say = () => [$('tcP').textContent, $('tcGo').disabled];
+    const at = TOWN_NEAR.map(([i, j]) => [TP.m.x + i, TP.m.y + j]).filter(p => !townWhy(p[0], p[1], C)).slice(-1)[0]; townTap(at[0], at[1]); const was = say();
+    for (let y = 4; y < H - 4 && up.length < 12; y += 3) for (let x = 4; x < W - 4 && up.length < 12; x += 3) { const k = key(x, y);
+      if (terrain[k] === T_GRASS && !objects.has(k) && f[k] && Math.abs(x - at[0]) > 4 && [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]].every(d => f[key(x + d[0], y + d[1])])) { objects.set(k, { type: 'tree', stage: 2 }); up.push(k); } }
+    await new Promise(r => setTimeout(r, 450)); townTap(TP.m.x, TP.m.y); townTap(at[0], at[1]); const now = say(); townPlaceEnd(true); up.forEach(k => objects.delete(k)); return { n: up.length, was, now }; });
+  ck('trees that grow back while a place is chosen shut nobody in', wood.n === 12 && !wood.was[1] && wood.now.join() === wood.was.join(), wood);
   const esc = await pg.evaluate(() => { const o = {}; townPlace('move', 'camp'); o.back = nativeBack() && !townPlacing(); townPlace('move', 'camp'); hubOpen('play'); return o; }); await wait(400);
   ck('Back leaves it where it was; a page over the map does too', esc.back && await pg.evaluate(() => { const r = !townPlacing(); navHome(); return r; }), esc);
   ck('no script error', !errs.length, errs); return L;

@@ -901,8 +901,12 @@ of the game's choosing (`villageSpot`, near `VIL_SPOT`), is dragged by the point
 that was taken, or sent by a tap, and "Move it" inside its room does the same
 later. `townWhy` is the one judge of a place and names the reason: water, a slope,
 another building, too close to home, or somebody shut in (every robot, door and
-workplace has to stay reachable). Trees under it are cleared and grow back when
-it moves away. `test/town.js` places six buildings in each of thirty worlds.
+workplace has to stay reachable). That last one is asked of the world as it is
+now, walked again as the building is carried (`townSay`): the robots go on working
+and trees go on growing back behind the card, and until v297 every tree that had
+grown back counted as somebody shut in, so ten seconds after the robots stopped no
+place on the map was good. Trees under it are cleared and grow back when it moves
+away. `test/town.js` places six buildings in each of thirty worlds.
 
 **The workshop is a page with one value missing** (`WORKS`): five or six parts,
 a few lines of real HTML or CSS each, three answers to tap. A wrong one is DRAWN
