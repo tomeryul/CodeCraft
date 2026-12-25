@@ -19,7 +19,7 @@ function newGame(){
   /* nobody's yet, and nothing of the world that was here before: called in the
      middle of a game (a second account signs in) it kept the old one's trees
      on their way back, its finished tutorial and its owner */
-  respawnQ=[]; tut.done=false; saveOwner=null; saveAt=0; cloudTag=cloudShut=null; saveLost=[]; nightFrom=0; pendingAway=null;
+  respawnQ=[]; tut.done=false; saveOwner=null; saveAt=0; cloudTag=cloudShut=null; saveLost=[]; nightFrom=0; pendingAway=null; landGrew=false;
 }
 // local baseline so a world exists behind the splash and the draw loop has state
 isNew=!load();
@@ -73,6 +73,7 @@ function startOn(){
   else if(tutWaits())setTimeout(()=>tutSet(1),800);
   /* world news like any other: it waits for a calm world and its turn in
      the queue, behind the daily gift, instead of landing on top of it */
+  if(landGrew){landGrew=false;if(!lesson)worldNews("🌍 The land grew! And by your house there is open ground now, with room to build.",true,Infinity);}
   if(pendingAway){const msg=pendingAway;pendingAway=null;worldNews(msg,true);}
   setTimeout(dailyGift,tut.done?900:9000);
   /* 🌙 what the robots did while the game was closed (night.js) */

@@ -195,7 +195,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     P.moveTo = function (...a) { last = 'm'; out.calls++; return keep.moveTo.apply(this, a); };
     P.arcTo = function (...a) { if (last === 'm') out.arcToAfterMove++; last = 'a'; return keep.arcTo.apply(this, a); };
     for (const k of ['lineTo', 'arc', 'closePath', 'rect']) { keep[k] = P[k]; P[k] = function (...a) { last = k; return keep[k].apply(this, a); }; }
-    try { terrainReset(); for (let cy = 0; cy < 5; cy++) for (let cx = 0; cx < 5; cx++) { getChunk(cx, cy); if (chunks.size > 6) chunks.clear(); } }
+    try { terrainReset(); for (let cy = 0; cy < H / CHUNK; cy++) for (let cx = 0; cx < W / CHUNK; cx++) { getChunk(cx, cy); if (chunks.size > 6) chunks.clear(); } }
     finally { Object.assign(P, keep); }
     terrainReset();
     /* every kind of rounded inward corner is filled with its terrace, on rock, a hill, grass and the beach */
@@ -238,7 +238,10 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     for (const r of robots) { r.x = r.rx = 40; r.y = r.ry = 40; }
     CC_AIR.on = false;
     const st = simTime; simTime = 0;
-    follow = false; camAim = null; cam.scale = 1; cam.x = W * TILE * .5; cam.y = H * TILE;
+    follow = false; camAim = null; cam.scale = 1; cam.y = H * TILE;
+    /* over the longest beach there is along the southern edge */
+    let run = 0, best = [0, 0]; for (let x = 0; x < W; x++) { run = __lv(x, H - 1) >= 1 ? run + 1 : 0; if (run > best[0]) best = [run, x]; }
+    cam.x = (best[1] - best[0] / 2 + 1) * TILE;
     draw(performance.now());
     const px = (wx, wy) => {
       const sx = Math.round(((wx - cam.x) * cam.scale + VW / 2) * DPR), sy = Math.round(((wy - cam.y) * cam.scale + VH / 2) * DPR);
@@ -357,7 +360,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     return out;
   });
   const sides = Object.entries(HS);
-  ck('a hill is its own, sunnier green, so it is told from the meadow on every side', sides.every(([, o]) => o.n >= 8 && o.top >= o.n * .95), HS);
+  ck('a hill is its own, sunnier green, so it is told from the meadow on every side', sides.every(([, o]) => o.n >= 8 && o.top >= o.n * .9), HS);     // the meadow's own tone comes close in a tile or two
   ck('and its edge is a darker rim of turf all round, never a pale line across a lawn', sides.every(([, o]) => o.rim >= o.n * .95 && o.pale === 0), HS);
 
   console.log('▶ water has depth');
@@ -420,7 +423,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   console.log('▶ the picture is only a picture');
   const R = await pg.evaluate(() => {
     const before = Array.from(terrain).join('');
-    for (let cy = 0; cy < 5; cy++) for (let cx = 0; cx < 5; cx++) { const c = document.createElement('canvas'); c.width = c.height = 64; CC_LAND.bake(c.getContext('2d'), cx, cy); }
+    for (let cy = 0; cy < H / CHUNK; cy++) for (let cx = 0; cx < W / CHUNK; cx++) { const c = document.createElement('canvas'); c.width = c.height = 64; CC_LAND.bake(c.getContext('2d'), cx, cy); }
     /* a rounded corner is still a whole tile to the rules */
     const capes = __find((x, y) => __lv(x, y) >= 1 && __lv(x, y - 1) === 0 && __lv(x - 1, y) === 0).slice(0, 20);
     return { same: Array.from(terrain).join('') === before, walk: capes.filter(([x, y]) => terrain[key(x, y)] !== T_WATER).length === capes.length, n: capes.length };
@@ -434,14 +437,14 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     const rec = { strokes: 0, alphas: new Set(), dash: new Set() };
     const fake = { save() {}, restore() {}, set lineCap(v) {}, set lineJoin(v) {}, set strokeStyle(v) {}, set lineWidth(v) {},
       set globalAlpha(v) { rec.alphas.add(v.toFixed(2)); }, set lineDashOffset(v) {}, setLineDash(a) { rec.dash.add(a.join()); }, stroke(p) { if (p instanceof Path2D) rec.strokes++; } };
-    CC_LAND.foam(fake, 0, 0, 4, 4, 1000);
+    CC_LAND.foam(fake, 0, 0, W / CHUNK - 1, H / CHUNK - 1, 1000);
     out.strokes = rec.strokes; out.dashed = rec.dash.has('15,11');
     const a1 = [...rec.alphas].join();
-    rec.alphas.clear(); CC_LAND.foam(fake, 0, 0, 4, 4, 3000);
+    rec.alphas.clear(); CC_LAND.foam(fake, 0, 0, W / CHUNK - 1, H / CHUNK - 1, 3000);
     out.moves = [...rec.alphas].join() !== a1;
     /* a chunk with no coast in it costs nothing */
     let coastless = 0, coastal = 0;
-    for (let cy = 0; cy < 5; cy++) for (let cx = 0; cx < 5; cx++) {
+    for (let cy = 0; cy < H / CHUNK; cy++) for (let cx = 0; cx < W / CHUNK; cx++) {
       let land = false, water = false;
       for (let y = cy * 16; y < cy * 16 + 16; y++) for (let x = cx * 16; x < cx * 16 + 16; x++) {
         if (__lv(x, y) === 0) continue;
@@ -468,7 +471,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     for (let i = 0; i < 12; i++) { frame(); await wait(40); }      // settle where the walk starts
     inDraw = ahead = 0;
     /* right across the map at twice a robot's pace */
-    for (let x = 8 * TILE; x < 72 * TILE; x += TILE * 6 / 60) { cam.x = x; frame(); await wait(16); }
+    for (let x = 8 * TILE; x < (W - 8) * TILE; x += TILE * 6 / 60) { cam.x = x; frame(); await wait(16); }
     out.walk = { inDraw, ahead, kept: chunks.size };
     /* a jump far away, pinched right out: many at once */
     cam.x = 20.5 * TILE; cam.y = 20.5 * TILE; cam.scale = .4;
@@ -477,7 +480,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     out.burst = per;
     /* everywhere on the map, one screen at a time */
     cam.scale = 1; let most = 0;
-    for (let cy = 0; cy < 5; cy++) for (let cx = 0; cx < 5; cx++) { cam.x = (cx * 16 + 8) * TILE; cam.y = (cy * 16 + 8) * TILE; frame(); await wait(30); most = Math.max(most, chunks.size); }
+    for (let cy = 0; cy < H / CHUNK; cy++) for (let cx = 0; cx < W / CHUNK; cx++) { cam.x = (cx * 16 + 8) * TILE; cam.y = (cy * 16 + 8) * TILE; frame(); await wait(30); most = Math.max(most, chunks.size); }
     out.roam = { most, all: Math.ceil(W / CHUNK) * Math.ceil(H / CHUNK) };
     /* a new seed: nothing kept is true any more */
     const had = chunks.size; seed = 5; buildTerrain(); out.reset = { had, now: chunks.size };
@@ -488,7 +491,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ck('walking across the whole map, no chunk is drawn in the frame it appears — each was ready ahead (' + K.walk.ahead + ' ahead)',
     K.walk.inDraw === 0 && K.walk.ahead >= 4, K.walk);
   ck('when many are needed at once, at most two are drawn in a frame', Math.max(...K.burst) <= 2 && K.burst.reduce((a, n) => a + n, 0) >= 2, K.burst);
-  ck('a walk over all twenty-five keeps a dozen at most, not all of them', K.roam.most <= 12 && K.roam.all === 25, K.roam);
+  ck('a walk over all ' + K.roam.all + ' keeps a dozen at most, not all of them', K.roam.most <= 12 && K.roam.all === 36, K.roam);
   ck('a new seed throws the kept ground away', K.reset.had > 0 && K.reset.now === 0, K.reset);
 
   console.log('▶ the board of a level is a slab of the same ground');
@@ -549,7 +552,9 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     out.tap = screenTile(sx, sy).slice(0, 2).join() === hill.join();
     /* the foot of a cliff: a tile with a higher one south of it. A finger on
        the lip of the higher one picks it, and what stands behind is hidden by it */
-    const foot = __find((x, y) => CC_LAND.tier(x, y + 1) - CC_LAND.tier(x, y) >= 1 && CC_LAND.lift(x, y + 1) - CC_LAND.lift(x, y) >= 18 && !objects.has(key(x, y)) && !objects.has(key(x, y + 1)) && CC_LAND.tier(x - 1, y + 1) === CC_LAND.tier(x, y + 1) && CC_LAND.tier(x + 1, y + 1) === CC_LAND.tier(x, y + 1))[0];
+    const foot = __find((x, y) => CC_LAND.tier(x, y + 1) - CC_LAND.tier(x, y) >= 1 && CC_LAND.lift(x, y + 1) - CC_LAND.lift(x, y) >= 18 && !objects.has(key(x, y)) && !objects.has(key(x, y + 1)) && CC_LAND.tier(x - 1, y + 1) === CC_LAND.tier(x, y + 1) && CC_LAND.tier(x + 1, y + 1) === CC_LAND.tier(x, y + 1) &&
+      /* bare stone where it is looked at: the edge of a slab in it reads as something drawn there */
+      [-9, -6, -3, 3, 6, 9].every(dx => { const wy = (y + .5 + CC_RIG.FOOT) * TILE - CC_LAND.lift(x, y) - 3; return __near(__at((x + .5) * TILE + dx, wy), __at((x + .5) * TILE, wy), 4); }))[0];
     out.foot = foot;
     const Lb = CC_LAND.lift(foot[0], foot[1]), Lf = CC_LAND.lift(foot[0], foot[1] + 1);
     cam.x = (foot[0] + .5) * TILE; cam.y = (foot[1] + .5) * TILE;

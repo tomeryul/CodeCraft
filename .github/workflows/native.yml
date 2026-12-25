@@ -41,6 +41,8 @@ jobs:
           # the blocks do on a board what they do in the world, and none reaches
           # a player before the level that teaches it
           node test/algorithms.js
+          # a world from before the map grew opens with everything where it stood
+          node test/land.js
 
   # The game in Safari's engine, which an iPhone runs and Chromium is not.
   # Ubuntu 24.04 by name: later ones do not have the package under this name.

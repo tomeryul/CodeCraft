@@ -1532,6 +1532,45 @@ at cost seven times as much, a dozen that asked for the function tabs made
 every step of a run cost three and a half (v286). Put a class on, where the
 thing is shown (`.over-cases`, `.has-fns`). `test/perf.js`.
 
+## 🌍 The bigger map, and the green in the middle of it
+
+Since v295 (`world.js`, `save.js`, `test/land.js`). The owner asked for a little
+more world, and for a place in the middle of it with nothing in it, so that he
+could move the town's buildings about. Measured on v294: of the places for a
+building in the 25x21 tiles round the house, a quarter would take one. The rest
+were trees and rocks, water, a step in the ground.
+
+**The map is 96 by 96, and the first one, 80 by 80, is in the middle of it**
+(`MAP0`, `RIM`, constants.js), tile for tile: `landNoise` draws the first map's
+numbers in the first map's order and those of the land round it from somewhere
+else, and `seedTiles` does the same for what grows. So a world a player knows is
+where it was and goes on further. A bigger map again is a bigger `RIM`, in the
+same way; never touch the order the numbers are drawn in.
+
+**The green** (`onGreen`) is level grass round the house where nothing of the
+world grows: 14 tiles to each side, 3 behind the house, 16 before it, rounded.
+No water, no rock, no hill, no tree, no treasure, no rich seam, and
+`test/land.js` tries every place on it. Whatever new the world puts on the map
+by itself asks `onGreen` first. Right behind the house is the **wood**
+(`inWood`), thicker than elsewhere: the first robots live off the trees by the
+house, and without it the green doubled their way.
+
+**A save counts tiles as the first map did.** `saveKey(x,y)` is a tile's number
+in `objects`, never `key(x,y)`; what stands on the new land is in `rim` (and
+`rimBack`, on its way back) by column and row, from −RIM up. Robots, places of
+work and respawns are written the same way, and 📖 Read "my column" tells a
+program the number it always told. So an older version reads the middle of the
+world right, and does not send its half up over the whole: `SAVE_MARK`, a
+friend's level that is none, makes it say "part" (`cloudShut`). A test that
+writes a save by hand asks `saveKey`; one that names a tile of the world counts
+from `homePos`, never from 40.
+
+**An older world is grown once** (`worldGrow`, when the save has no `map:2`):
+the green is cleared of what the seed had put there, a treasure on it is hidden
+further out, a bridge left on dry land gives its stone back, the new land is
+planted, and one line says so. What the player built or planted stays where it
+was. `test/fixtures/world-v294.json` is such a world, written by v294 itself.
+
 ## The ground
 
 `js/game/terrain.js` draws the world's ground, and `test/terrain.js` holds
@@ -1552,7 +1591,7 @@ saved world keeps its seed. `test/world-tidy.js`.
 
 **One step at a time.** No two tiles that touch, corners included, are more
 than one level apart, and the sea outside the map counts as water —
-`terrainSteps()` in `world.js`, after the noise and the home meadow. Grass
+`terrainSteps()` in `world.js`, after the noise and the green. Grass
 that met water becomes a beach; anything next to rock is raised (rock never
 moves inside the map: its nodes are the mines, and `worldTidy` would delete
 a node left off rock); only the two outer rings are lowered, to sand and
@@ -1573,7 +1612,7 @@ runs into the sea), grass 10, a hill 22, rock 34 (`TIER_HILLS`;
 `CC_LAND.hills=false` is option A, no hills), so no face is taller than
 24px. Hills are the highest grass, read off the seed's own height
 (`terrainN`, kept by `buildTerrain`), only where all eight tiles round are
-grass or rock, never within five of home, notches filled and only what a
+grass or rock, never on the green or within five of home, notches filled and only what a
 5x5 square fits in kept — three or four broad hills a world, each a few
 long steps. No peaks. A picture, never a rule. Do not add steps back
 without asking: the count of them is what the owner felt. Under
@@ -1607,7 +1646,7 @@ too. Every object casts its shade through `castShade` (`CAST` is how strong).
 The ground is kept in 16x16-tile chunks (`drawGround` in `render.js`),
 each 9MB. The next one is drawn ahead in idle time, at most two are drawn
 in one frame (the rest show as flat squares for a frame), and the ones
-not seen for longest are let go — it used to keep all twenty-five. Two
+not seen for longest are let go — it used to keep every one. Two
 costs already paid for: stroke an OUTLINE (`edge`), never an area of
 tile-rectangles, and send only a terrace's edge tiles through a clip.
 

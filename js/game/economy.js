@@ -325,8 +325,8 @@ function startLode(){
   const type=kinds[Math.floor(Math.random()*kinds.length)]||"rock";
   const spots=[];
   for(let tries=0;tries<300&&spots.length<5;tries++){
-    const x=homePos.x+Math.round((Math.random()-.5)*22), y=homePos.y+Math.round((Math.random()-.5)*22);
-    if(!inB(x,y))continue;
+    const x=homePos.x+Math.round((Math.random()-.5)*36), y=homePos.y+Math.round((Math.random()-.5)*36);
+    if(!inB(x,y)||onGreen(x,y))continue;             // the green is the player's to build on
     const k=key(x,y);
     if(terrain[k]===T_WATER||objects.has(k))continue;
     if(robots.some(r=>r.x===x&&r.y===y))continue;

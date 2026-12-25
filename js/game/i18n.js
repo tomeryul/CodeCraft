@@ -1567,6 +1567,7 @@ const HE={
 "Everything is here. You can make it from 4 a.m.":"הכול כאן. אפשר להכין מ-4 לפנות בוקר.",
 "Everything is here. One building a day.":"הכול כאן. מבנה אחד ביום.",
 "Everything is here. One building a day: you can make this one from 4 a.m.":"הכול כאן. מבנה אחד ביום: את זה אפשר להכין מ-4 לפנות בוקר.",
+"🌍 The land grew! And by your house there is open ground now, with room to build.":"🌍 העולם גדל! וליד הבית יש עכשיו שטח פתוח, עם מקום לבנות.",
 "🌙 Everything is here! From 4 a.m. you can make it: one building a day.":"🌙 הכול כאן! מ-4 לפנות בוקר אפשר להכין את המבנה: מבנה אחד ביום.",
 "Make the Builders' Camp":"להכין את מחנה הבונים","Make the Sawmill":"להכין את המנסרה",
 "Make the Charging Station":"להכין את תחנת הטעינה","Make the Forge":"להכין את הנפחייה",

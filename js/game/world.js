@@ -10,21 +10,61 @@ function noiseFn(rnd,cell){
     return a+(b-a)*sx+(c-a)*sy+(a-b-c+d)*sx*sy;
   };
 }
+/* The height the land is cut from. The points of its net that the first map
+   had are drawn in the first map's own order, and those round them from
+   somewhere else, so the land a player knows is where it was and simply goes
+   on. x and y count from the first map's corner. */
+function landNoise(rnd,out,cell){
+  const g=Math.floor(MAP0/cell)+3, a=Math.ceil(RIM/cell), n=g+2*a, v=new Float32Array(n*n);
+  const first=(x,y)=>x>=a&&y>=a&&x<a+g&&y<a+g;
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(first(x,y))v[y*n+x]=rnd();
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(!first(x,y))v[y*n+x]=out();
+  return (x,y)=>{
+    const fx=x/cell, fy=y/cell, x0=Math.floor(fx), y0=Math.floor(fy), i=(y0+a)*n+x0+a;
+    const tx=fx-x0, ty=fy-y0, sx=tx*tx*(3-2*tx), sy=ty*ty*(3-2*ty);
+    const p=v[i], q=v[i+1], r=v[i+n], s=v[i+n+1];
+    return p+(q-p)*sx+(r-p)*sy+(p-q-r+s)*sx*sy;
+  };
+}
+const inMap0=(x,y)=>x>=RIM&&y>=RIM&&x<RIM+MAP0&&y<RIM+MAP0;
+/* The green: open, level grass in the middle of the map, where nothing of the
+   world grows, so that the town stands where the player wants it. Before it
+   (v295) three places in four round the house would not take a building:
+   water, a rock, a step in the ground. 14 tiles to each side of the house, 3
+   behind it, 16 before it, its corners rounded.
+   The house is at its northern side, and right behind the house is the wood
+   (WOOD: as far to each side, as deep), where more trees grow than elsewhere.
+   They stand for those that stood where the green is: the first robots live
+   off the trees by the house, and a green all round it doubled their way. */
+const GREEN={side:14,up:3,down:16}, WOOD={side:8,deep:7};
+function onGreen(x,y){
+  const dx=(x-homePos.x)/(GREEN.side+.5), dy=(y-homePos.y-(GREEN.down-GREEN.up)/2)/((GREEN.down+GREEN.up+1)/2);
+  return dx*dx*dx*dx+dy*dy*dy*dy<=1;
+}
+function inWood(x,y){
+  const up=homePos.y-GREEN.up-y;
+  return up>0&&up<=WOOD.deep&&Math.abs(x-homePos.x)<=WOOD.side;
+}
 function buildTerrain(){
-  const rnd=mulberry32(seed);
-  const n1=noiseFn(rnd,11), n2=noiseFn(rnd,5);
+  const rnd=mulberry32(seed), out=mulberry32(seed^0x3c9d);
+  const n1=landNoise(rnd,out,11), n2=landNoise(rnd,out,5);
   terrain=new Uint8Array(W*H);
   /* the height itself, kept: the picture lifts the highest grass into hills
      and the highest rock into peaks (terrain.js). The rules never read it. */
   terrainN=new Float32Array(W*H);
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
-    const n=.62*n1(x,y)+.38*n2(x,y);
+    const n=.62*n1(x-RIM,y-RIM)+.38*n2(x-RIM,y-RIM);
     terrainN[key(x,y)]=n;
     terrain[key(x,y)] = n<.34?T_WATER : n<.40?T_SAND : n<.70?T_GRASS : T_ROCKY;
   }
   homePos={x:W>>1,y:H>>1}; marketPos={x:(W>>1)+2,y:H>>1};
-  for(let y=homePos.y-4;y<=homePos.y+4;y++)for(let x=homePos.x-4;x<=homePos.x+4;x++)
-    if(x>=0&&y>=0&&x<W&&y<H) terrain[key(x,y)]=T_GRASS;
+  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){
+    if(!onGreen(x,y))continue;
+    terrain[key(x,y)]=T_GRASS;
+    /* a lake beside it has its beach outside it */
+    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)
+      if(terrain[key(x+dx,y+dy)]===T_WATER)terrain[key(x+dx,y+dy)]=T_SAND;
+  }
   terrainSteps();
   /* the ground is drawn once and kept; a new seed makes every kept piece wrong */
   if(typeof terrainReset==="function")terrainReset();
@@ -77,22 +117,54 @@ function terrainSteps(){
 /* What the seed itself puts in the world: trees, flowers and the rock, iron
    and crystal nodes. A node is mined and comes back on the same tile, so this
    is also the full list of tiles where a node may ever stand — see worldTidy. */
+/* each tile with the number the seed gave it: the first map in its own order,
+   then the land round it (landNoise). Nothing grows round the house itself. */
+function seedTiles(fn){
+  const r1=mulberry32(seed^0x9e37), r2=mulberry32(seed^0x6b1d);
+  const each=(first,rnd)=>{
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++)
+      if(inMap0(x,y)===first&&!(Math.abs(x-homePos.x)<=3&&Math.abs(y-homePos.y)<=3))fn(x,y,rnd());
+  };
+  each(true,r1); each(false,r2);
+}
 function baseObjects(){
-  const rnd=mulberry32(seed^0x9e37);
   const objects=new Map();
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
-    if(Math.abs(x-homePos.x)<=3&&Math.abs(y-homePos.y)<=3)continue;
-    const t=terrain[key(x,y)], r=rnd();
+  seedTiles((x,y,r)=>{
+    if(onGreen(x,y))return;
+    const t=terrain[key(x,y)];
     if(t===T_GRASS){
-      if(r<.13)objects.set(key(x,y),{type:"tree",stage:2});
-      else if(r<.17)objects.set(key(x,y),{type:"flower"});
+      if(r<(inWood(x,y)?WOOD_R:TREE_R))objects.set(key(x,y),{type:"tree",stage:2});
+      else if(r<FLOWER_R)objects.set(key(x,y),{type:"flower"});
     }else if(t===T_ROCKY){
       if(r<.16)objects.set(key(x,y),{type:"rock"});
       else if(r<.24)objects.set(key(x,y),{type:"iron"});
       else if(r<.255)objects.set(key(x,y),{type:"crystal"});
     }
-  }
+  });
   return objects;
+}
+const TREE_R=.13, FLOWER_R=.17, WOOD_R=.24;
+/* A world from before v295, opened for the first time on the bigger map: its
+   green is cleared of what the seed had put there (what a player planted or
+   built there stays, and worldTidy takes the rocks), a treasure on it is hidden
+   again further out, a bridge that stands on dry land now gives its stone back,
+   and the new land all round is planted. */
+function worldGrow(){
+  const wild=new Set();
+  seedTiles((x,y,r)=>{if(r<FLOWER_R&&onGreen(x,y))wild.add(key(x,y));});
+  for(const k of wild){const o=objects.get(k);if(o&&(o.type==="tree"||o.type==="flower"))objects.delete(k);}
+  respawnQ=respawnQ.filter(e=>!(e.type==="tree"&&wild.has(key(e.x,e.y))));
+  for(const [k,o] of [...objects])if(o.type==="bridge"&&terrain[k]!==T_WATER){objects.delete(k);stash.stone+=2;}
+  for(const [k,o] of baseObjects())if(!inMap0(k%W,(k/W)|0)&&!objects.has(k))objects.set(k,o);
+  const rnd=mulberry32(seed^0xabcd);
+  for(const [k,o] of [...objects]){
+    if(o.type!=="gift"||!onGreen(k%W,(k/W)|0))continue;
+    for(let i=0;i<800;i++){
+      const x=2+Math.floor(rnd()*(W-4)), y=2+Math.floor(rnd()*(H-4)), to=key(x,y);
+      if(inMap0(x,y)||terrain[to]===T_WATER||objects.has(to))continue;
+      objects.delete(k);objects.set(to,o);break;
+    }
+  }
 }
 function genObjects(){
   objects=baseObjects();
@@ -104,7 +176,7 @@ function genObjects(){
   let placed=0,tries=0;
   while(placed<10&&tries++<800){
     const x=2+Math.floor(rnd2()*(W-4)), y=2+Math.floor(rnd2()*(H-4));
-    if(Math.abs(x-homePos.x)+Math.abs(y-homePos.y)>18&&terrain[key(x,y)]!==T_WATER&&!objects.has(key(x,y))){
+    if(Math.abs(x-homePos.x)+Math.abs(y-homePos.y)>18&&!onGreen(x,y)&&terrain[key(x,y)]!==T_WATER&&!objects.has(key(x,y))){
       objects.set(key(x,y),{type:"gift"});placed++;
     }
   }

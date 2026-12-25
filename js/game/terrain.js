@@ -119,8 +119,8 @@ const atLeast=[null,(x,y)=>lv(x,y)>=1,(x,y)=>lv(x,y)>=2,(x,y)=>lv(x,y)>=3];
 /* A tile's tier, and how high its top is drawn. A tier is its level, but
    the picture lifts the highest grass into hills: the seed's own height
    (terrainN, world.js), cut finer. Only where every tile round it is grass
-   or rock, so the land still comes down one step at a time, and never in
-   the meadow round home. The rules never read a tier. */
+   or rock, so the land still comes down one step at a time, and never on
+   the green round home (onGreen, world.js). The rules never read a tier. */
 let tiers=null;
 /* A hill is grass whose own height is over HILL_N, then made broad: its
    notches filled in, then only what a 5x5 square of it fits in is kept, so
@@ -136,10 +136,10 @@ function makeTiers(){
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const l=lv(x,y);tiers[key(x,y)]=l===3?4:l;}
   if(!CC_LAND.hills||typeof terrainN==="undefined"||!terrainN)return;
   const ring=(x,y)=>{for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(lv(x+dx,y+dy)<2)return false;return true;};
-  /* where a hill may stand: grass with no sand or water round it, and not the meadow round home */
+  /* where a hill may stand: grass with no sand or water round it, and not the green round home */
   const ok=new Uint8Array(W*H);
   for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++)
-    if(lv(x,y)===2&&ring(x,y)&&!(Math.abs(x-homePos.x)<=5&&Math.abs(y-homePos.y)<=5))ok[key(x,y)]=1;
+    if(lv(x,y)===2&&ring(x,y)&&!onGreen(x,y)&&!(Math.abs(x-homePos.x)<=5&&Math.abs(y-homePos.y)<=5))ok[key(x,y)]=1;
   let m=new Uint8Array(W*H);
   for(let i=0;i<W*H;i++)if(ok[i]&&terrainN[i]>=HILL_N)m[i]=1;
   /* grow or shrink by one tile, corners counted, never outside `ok` */
