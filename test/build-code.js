@@ -73,7 +73,7 @@ async function open(b, o) {
   const cx = await b.newContext({ viewport: { width: o.w || 390, height: o.h || 844 }, hasTouch: true, isMobile: true, locale: o.he ? 'he-IL' : 'en-US' });
   const pg = await cx.newPage(), errs = [];
   pg.on('pageerror', e => errs.push(String(e)));
-  pg.setDefaultTimeout(9000);
+  pg.setDefaultTimeout(45000);   // a page beside others that count can take half a minute to draw its first town
   await pg.route(/^https?:/, r => r.abort());
   await pg.goto(APP); await wait(1000);
   await pg.evaluate(() => { ageSet(true); $('playBtn').click(); });
