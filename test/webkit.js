@@ -171,6 +171,8 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     /* what is lit, in hundredths; and a player with the screen's own keys, at the pace of the screen */
     const lit = () => ev("const c=document.querySelector('#chase canvas'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let on=0,n=0;for(let i=0;i<d.length;i+=4*97){n++;if(d[i]+d[i+1]+d[i+2]>120)on++;}return Math.round(on/n*100)");
     const plays = who => `clearInterval(window.__go);__me=CHASE_PLAYER(CHASE_WHO.${who},5);__go=setInterval(()=>{if(CC_CHASE.r)__me.tick(60)},60);`;
+    /* what the day has to say after all of the above is said first: it is a card, and it would lie over the tower's */
+    for (let i = 0; i < 8; i++) { await ev("HELD.length=0;powerDialogClose();document.querySelectorAll('#ccCele,.cele').forEach(e=>e.remove())"); await wait(200); }
     await there('the tower has two ways down', "villageCardOpen('deep:deep')", "document.querySelectorAll('#vilCard.open .dp-way').length===2", 900);
     await tap('#vilCard .dp-way[data-act="run"]'); await there('Run, Rocky!', '', "chaseIs()&&document.querySelector('#chase.full .ch-stn')", 1200);
     await tap('#chase .ch-closet'); await there('…his wardrobe', '', "document.querySelectorAll('#chase .dp-sheet.open canvas,#chase .dp-sheet.open img').length>=8", 900);
