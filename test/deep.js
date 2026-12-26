@@ -49,7 +49,7 @@ const SETUP = () => {
     Object.assign(robots[0], { x: homePos.x, y: homePos.y + 1, rx: homePos.x, ry: homePos.y + 1, path: null, hold: null, bed: null, running: false }); selRobot = 0; };
   window.CALM = () => { HELD.length = 0; document.querySelectorAll('#ccCele,#toasts .toast,#bigToast').forEach(e => e.remove()); };
   window.TOWN = (n, deep) => { for (const [k, o] of [...objects]) if (['vill', 'site', 'job', 'boat'].includes(o.type)) objects.delete(k);
-    player.deep = deep === undefined ? { g: 1, o: 1, i: 1 } : deep; player.village = { open: 1, n, got: {}, up: 0 }; player.jobs = null; jobsState().hi = 1; for (const J of JOBS) jobsState()[J.id].hi = 1;
+    player.deep = deep === undefined ? { g: 1, o: 1, i: 1 } : deep; player.chase = { v: 1, i: 1 }; player.village = { open: 1, n, got: {}, up: 0 }; player.jobs = null; jobsState().hi = 1; for (const J of JOBS) jobsState()[J.id].hi = 1;
     villageSync(); checkUnlocks(); updateHud(); CALM(); };
 
   window.BASE = [['rock', 'mine'], ['wall', 'search'], ['water', 'bridge'], ['crystal', 'take']];
@@ -238,17 +238,18 @@ async function town(b) {
     const out = {}, later = ms => new Promise(r => setTimeout(r, ms)), cards = () => { const e = document.querySelector('#ccCele'); return e ? e.innerText.replace(/\s+/g, ' ').trim() : ''; }; deepAsked = null;
     TOWN(0, null); for (let i = 0; i < 4; i++) updateHud(); out.none = [deepIsOpen(), !!townFind('deep'), HELD.length, (journeyNext() || {}).id];
     /* the first building stands: the Field says what it is first */
-    TOWN(1); for (const [k, o] of [...objects]) if (o.id === 'deep') objects.delete(k); player.deep = null; deepAsked = null; jobsState().field.hi = 0; jobsState().field.n = 0; updateHud(); out.first = [deepDue(), !!townFind('deep')];
+    TOWN(1); for (const [k, o] of [...objects]) if (o.id === 'deep') objects.delete(k); player.deep = player.chase = null; deepAsked = null; jobsState().field.hi = 0; jobsState().field.n = 0; updateHud(); out.first = [deepDue(), !!townFind('deep')];
     /* a night has its say before it */
     jobsState().field.hi = 1; nightFrom = 1; updateHud(); await later(600); out.night = [deepDue(), !!townFind('deep'), cards()]; nightFrom = 0;
     updateHud(); for (let i = 0; i < 80 && !cards(); i++) { await later(100); updateHud(); } out.card = cards(); out.up = [!!townFind('deep'), deepState().o, deepState().i]; out.bar = [journeyNext().id, journeyNext().title];
-    document.querySelector('#ccCele .cc-cta').click(); for (let i = 0; i < 30 && !deepIs(); i++) await later(100); out.in = [deepIs(), CC_DEEPUI.s && CC_DEEPUI.s.state]; document.querySelector('#deep .dp-start').click(); deepHide(true); CALM(); updateHud(); out.after = [journeyNext().id, deepAsked === player]; for (let i = 0; i < 10; i++) updateHud(); out.once = !cards() && !HELD.length;
+    document.querySelector('#ccCele .cc-cta').click(); const ways = () => document.querySelectorAll('#vilCard.open .dp-way'); for (let i = 0; i < 30 && !ways().length; i++) await later(100); out.ways = [...ways()].map(e => e.dataset.act).join(); updateHud(); out.seen = (journeyNext() || {}).id; document.querySelector('#vilCard .dp-way[data-act=quiet]').click(); for (let i = 0; i < 30 && !deepIs(); i++) await later(100); out.in = [deepIs(), CC_DEEPUI.s && CC_DEEPUI.s.state]; document.querySelector('#deep .dp-start').click(); deepHide(true); CALM(); updateHud(); out.after = [journeyNext().id, deepAsked === player]; for (let i = 0; i < 10; i++) updateHud(); out.once = !cards() && !HELD.length;
     return out;
   });
   ck('nothing of it before there is a town', !A.none[0] && !A.none[1] && A.none[3] !== 'deep', A.none);
   ck('with the first building, once its Field was seen: the tower goes up, and one card says so', !A.first[0] && !A.first[1] && A.up[0] && /The Deep/.test(A.card) && /cave under it/.test(A.card), A);
   ck('…after the report of a night, when there is one', A.night[0] && !A.night[1] && !A.night[2], A.night);
-  ck('the card goes in; the bar names it until then, and never again before the village is whole', A.bar[0] === 'deep' && /cave under your town/.test(A.bar[1]) && A.in[0] && A.in[1] === 'home' && A.after[0] === 'village' && A.once, A);
+  ck('the card opens the tower\'s two ways down, and the quiet one goes in', A.ways === 'quiet,run' && A.in[0] && A.in[1] === 'home', A);
+  ck('…the bar names it until they were seen, and never again before the village is whole', A.bar[0] === 'deep' && /cave under your town/.test(A.bar[1]) && A.seen === 'village' && A.after[0] === 'village' && A.once, A);
 
   say('what is found below is in the town');
   const F = await pg.evaluate(async () => {
@@ -298,10 +299,11 @@ async function taps(b, he) {
   const stood = async was => { await pg.waitForFunction(w => CC_DEEPUI.s.state === 'stop' && deepState().n > w && !CC_DEEPUI.s.say.hidden, was, { timeout: 60000 }); await wait(150); };
   const runs = () => at(() => deepState().n);
   say(L + ': from the town to the first law and past it');
-  await at(() => { player.deep = { g: 1, o: 1 }; totals.collected = 900; villageSync(); updateHud(); CALM(); const m = townFind('deep'); follow = false; camAim = null; cam.scale = 1; cam.x = townFx(m.x); cam.y = townFy(m.y) - 60; }); await wait(500);
-  const xy = await at(() => { const m = townFind('deep'); return deepAtScreen(m); });
+  await at(() => { player.deep = { g: 1, o: 1 }; player.chase = null; totals.collected = 900; villageSync(); updateHud(); CALM(); const m = townFind('deep'); follow = false; camAim = null; cam.scale = 1; cam.x = townFx(m.x); cam.y = townFy(m.y) - 60; }); await wait(500);
+  const xy = await at(() => deepAt());
   await pg.touchscreen.tap(xy[0], xy[1]); await wait(900);
-  ck('a tap on the tower goes in', await at(() => deepIs() && CC_DEEPUI.s.state === 'home'), xy);
+  ck('a tap on the tower: its two ways down', await at(() => document.querySelectorAll('#vilCard.open .dp-way').length === 2), xy);
+  await tap('#vilCard .dp-way[data-act=quiet]', 900); ck('…the quiet one goes in', await at(() => deepIs() && CC_DEEPUI.s.state === 'home'));
   await tap('.dp-start', 600); let s = await st(); ck('the robot says hello', s.s === 'stop' && (he ? /רוקי/ : /Rocky/).test(s.say), s);
   let n = await runs(); await tap('.dp-panel .dp-go', 100); await stood(n); s = await st(); ck('▶, and it stands at a rock', s.best === 3 && s.why === 'rock' && (he ? /סלע/ : /rock/).test(s.say), s);
   for (const [w, d, next] of [['rock', 'mine', 'wall'], ['wall', 'search', 'water'], ['water', 'bridge', 'battery']]) {

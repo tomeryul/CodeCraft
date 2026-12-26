@@ -171,6 +171,29 @@ const SCENES={
     cap(33,62,1.15);cap(41,64.4,.75);
     bot(g,78,GROUND+7,.55,{kind:"rocky",color:"#ff6b6b",yaw:.55,clip:"walk",at:.3});
   },
+  /* the other way down it (chase-scene.js): Rolly right behind him, and code on the wall for what comes next */
+  chase(g){
+    g.fillStyle=lin(g,0,0,0,H0,"#2a1b40","#160e29","#080512");g.fillRect(0,0,W0,H0);
+    for(let i=0;i<18;i++)oval(g,(i*47+13)%W0,(i*29+6)%84,8+(i%4)*4,4+(i%3)*2,i&1?"rgba(255,225,200,.045)":"rgba(0,0,0,.2)",i);
+    const way=d=>{g.beginPath();g.moveTo(-4,15-d);g.bezierCurveTo(34,8-d,62,14-d,92,10-d);g.bezierCurveTo(120,7-d,150,14-d,W0+4,10-d);g.lineTo(W0+4,76);g.lineTo(-4,76);g.closePath();};
+    way(2.2);g.fillStyle="#c08a5c";g.fill();way(0);g.fillStyle=lin(g,0,10,0,58,"#6d4431","#40272a");g.fill();
+    g.save();way(0);g.clip();
+    hill(g,53,1.2,.7,"#b07e52","#45292a");
+    for(const [x,y,r] of [[20,63,2.4],[70,60,1.7],[118,64,2.3],[146,60,1.8]])oval(g,x,y,r*1.5,r,"rgba(60,34,30,.45)");
+    g.fillStyle=rad(g,104,34,74,"rgba(255,222,150,.62)","rgba(255,214,140,.16)","rgba(255,222,150,0)");g.fillRect(0,0,W0,H0);
+    g.fillStyle=lin(g,108,0,W0,0,"rgba(255,240,190,.5)","rgba(255,240,190,0)");g.beginPath();g.moveTo(106,33);g.lineTo(W0,20);g.lineTo(W0,66);g.lineTo(106,40);g.closePath();g.fill();
+    g.fillStyle=lin(g,0,0,52,0,"rgba(10,6,24,.9)","rgba(10,6,24,0)");g.fillRect(0,0,52,H0);
+    g.restore();
+    /* two squares of code in a loop */
+    box(g,117.5,17.5,42,15,5,"rgba(10,5,24,.45)");box(g,116,15.5,42,15,5,"#ffd66b");box(g,117.2,16.7,39.6,12.6,4,"#c07c22");
+    g.strokeStyle="#fff";g.lineWidth=1.5;g.lineCap="round";g.beginPath();g.arc(124,23,3,.5,5.2);g.moveTo(127.4,18.9);g.lineTo(126.8,21.4);g.lineTo(124.2,21);g.stroke();
+    for(const [x,c,d] of [[131,"#a8b4e0","#6b76a8"],[143.6,"#2f9fe6","#1c669c"]]){box(g,x,18.2,10.4,9.8,3,d);box(g,x,18.2,10.4,8.6,3,c);}
+    oval(g,41,63,20,3.6,"rgba(10,4,14,.45)");
+    g.strokeStyle="rgba(255,226,170,.5)";g.lineWidth=1.8;for(const [x,y,n] of [[4,27,11],[1,38,15],[5,49,10]]){g.beginPath();g.moveTo(x,y);g.lineTo(x+n,y);g.stroke();}
+    if(window.CC_THINGS)CC_THINGS.rolly(g,41,41,20.5,.16);
+    for(const [x,y,r] of [[78,61,2.8],[73,59,2],[83,62.6,1.6]])dot(g,x,y,r,"rgba(255,232,196,.5)");
+    bot(g,103,GROUND+7,.55,{kind:"rocky",color:"#ff6b6b",yaw:.9,clip:"walk",at:.32});
+  },
   builds(g){
     sky(g,["#ff9a62","#ffc987","#fff0c8"],[136,14,64,"rgba(255,255,226,.9)"]);
     cloud(g,30,14,.9,"rgba(255,255,255,.7)");

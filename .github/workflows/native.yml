@@ -49,6 +49,10 @@ jobs:
           # the cave is the one players have been down, every law in it can be
           # found and taught, and a player who only taps gets past the first
           node test/deep.js
+          # every gate of the run can be got through, every question on a door has
+          # one right answer, nobody is caught while they are not looking, and a
+          # player who only taps meets the first friend
+          node test/chase.js
 
   # The game in Safari's engine, which an iPhone runs and Chromium is not.
   # Ubuntu 24.04 by name: later ones do not have the package under this name.

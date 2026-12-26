@@ -72,9 +72,10 @@ function weekClaimable(){ return todayOn()&&!weekState().chest&&weekDays()>=WEEK
 
 /* ---------------- a stop ----------------
    Called with the level's key when one is solved for the first time
-   (challenges.js mgSuccess) or wins a new star (stars.js), and with a layer of
-   the Deep the first time a robot is in it (deep.js). One level is one stop a
-   day, however often it is won. */
+   (challenges.js mgSuccess) or wins a new star (stars.js), with a layer of the
+   Deep the first time a robot is in it (deep.js), and with the first station of
+   the day on the way that is run (chase.js). One level is one stop a day, however
+   often it is won. */
 function todayStop(key){
   if(!todayOn()||!key)return false;
   const s=todayState();
@@ -189,7 +190,7 @@ function todayRender(el){
   t1.appendChild(Object.assign(document.createElement("span"),{textContent:"stops"}));
   tx.appendChild(t1);
   tx.appendChild(Object.assign(document.createElement("small"),{textContent:n>=TODAY_GOAL?
-    "Done for today. More stops still count.":typeof deepIsOpen==="function"&&deepIsOpen()?"A new level, a new star, or a new layer of the Deep.":"A new level, or a new star on an old one."}));
+    "Done for today. More stops still count.":typeof deepIsOpen==="function"&&deepIsOpen()?"A new level, a new star, or 50 m down the Deep.":"A new level, or a new star on an old one."}));
   row.appendChild(tx);
   const go=document.createElement("button");go.type="button";go.className="td-path";
   go.appendChild(Object.assign(document.createElement("span"),{textContent:"🏝️"}));

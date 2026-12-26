@@ -26,7 +26,6 @@
    ===================================================================== */
 (function(){
 const {W,SEG,LAYER,B}=CC_DEEP, A=CC_DEEPART, M=A.M;
-const SHELL=DEEP_RED;                                        // Rocky's own (deep.js)
 
 /* ---------------- words ---------------- */
 const T={
@@ -471,7 +470,8 @@ function robot(dt){
     if(run)P.bulb="run";
   }
   P.energy=r?r.F[r.i].bat/B:1;
-  bot.update(dt,P);bot.draw(g,bot.blend(P,key,dt),x+dx,y+dy,s,{t:clock,glow:false,kind:"rocky",wear:{}});
+  const worn=chaseLook();bot.color=worn.c;                   // he wears it on either way down (chase.js)
+  bot.update(dt,P);bot.draw(g,bot.blend(P,key,dt),x+dx,y+dy,s,{t:clock,glow:false,kind:"rocky",wear:{},look:worn.rig});
   /* the tool meets the stone */
   if(me.clip==="mine"||me.clip==="build"){
     const u=(clock-me.ct0)/me.cd;
@@ -558,7 +558,7 @@ function ride(){
   g.globalCompositeOperation="screen";g.globalAlpha=.75;g.drawImage(glow("255,206,130"),mid-T*3.4,cy-T*3.8,T*6.8,T*6.8);g.globalCompositeOperation="source-over";g.globalAlpha=1;
   g.fillStyle="#3c2417";A.rr(g,mid-w2,top,w2*2,T*3,T*.22);g.fill();
   const b=g.createLinearGradient(0,top,0,cy+T*.8);b.addColorStop(0,"#ffe6ae");b.addColorStop(1,"#c98440");g.fillStyle=b;A.rr(g,mid-w2+T*.16,top+T*.3,w2*2-T*.32,T*2.4,T*.12);g.fill();
-  const P=CC_RIG.pose("idle",0,S.calm?0:S.clock,{fs:0,dir:2});P.bulb="run";CC_RIG.drawStill(g,mid,cy+T*.72,T*CC_RIG.UNIT*1.7,CC_RIG.DIRYAW[2],SHELL,P,{t:S.clock,glow:false,kind:"rocky",wear:{}});
+  const P=CC_RIG.pose("idle",0,S.calm?0:S.clock,{fs:0,dir:2});P.bulb="run";const worn=chaseLook();CC_RIG.drawStill(g,mid,cy+T*.72,T*CC_RIG.UNIT*1.7,CC_RIG.DIRYAW[2],worn.c,P,{t:S.clock,glow:false,kind:"rocky",wear:{},look:worn.rig});
   g.fillStyle="#8c5a33";A.rr(g,mid-w2-T*.08,top-T*.1,w2*2+T*.16,T*.4,T*.12);g.fill();g.fillStyle="#d7a06a";A.rr(g,mid-w2-T*.08,top-T*.1,w2*2+T*.16,T*.12,T*.06);g.fill();
   g.fillStyle="#8c5a33";A.rr(g,mid-w2-T*.05,cy+T*.7,w2*2+T*.1,T*.34,T*.1);g.fill();
   g.strokeStyle="#6d4527";g.lineWidth=T*.09;for(const s of [-1,1]){g.beginPath();g.moveTo(mid+s*(w2-T*.12),top+T*.2);g.lineTo(mid+s*(w2-T*.12),cy+T*.8);g.stroke();}
@@ -853,9 +853,9 @@ const PAGE=()=>'<div class="dp-app"><canvas class="dp-cv" aria-hidden="true"></c
   '<div class="dp-home"><div class="dp-card"><h1>'+w("name")+'</h1><p>'+w("home")+'</p><button type="button" class="dp-go dp-start">'+pic("▶",22)+w("homeGo")+'</button></div></div>'+
   '<div class="dp-live" role="status"></div></div>';
 
-/* (sx,sy) is where on the screen the tower was tapped; the menu's tile has none */
+/* (sx,sy) is where on the screen it was tapped for */
 function show(sx,sy){
-  if(!window.CC_RIG||(S&&!S.shut)||!deepIsOpen())return false;
+  if(!window.CC_RIG||(S&&!S.shut)||!deepIsOpen()||chaseIs())return false;
   if(typeof mgState!=="undefined"&&mgState)return false;
   if(typeof townPlacing==="function"&&townPlacing())return false;
   if(S){if(S.anim){S.anim.onfinish=null;S.anim.cancel();}gone();}                  // one still on its way out
@@ -868,7 +868,7 @@ function show(sx,sy){
   const q=c=>e.querySelector(c);
   S={el:e,app:q(".dp-app"),cv:q(".dp-cv"),g:q(".dp-cv").getContext("2d"),dark:document.createElement("canvas"),C:deepCave(),built:deepBuilt(),
     chunks:new Map(),pics:new Map(),lit:new Map(),top:null,run:null,state:"home",fast:false,ride:null,dim:0,cam:0,clock:0,last:0,next:0,parts:[],hudWas:"",panelH:0,sayH:0,hudH:0,sheet:null,book:0,told:null,
-    calm:folkStill(),bot:new CC_RIG.Bot(SHELL,2),me:{x:4,y:0,gp:0,wb:0,clip:null,ct0:0,cd:0,pu:0},motes:Array.from({length:16},(_,i)=>({a:i*2.4,r:.6+A.h2(i,1,1)*2.4,p:A.h2(i,2,1)*7})),
+    calm:folkStill(),bot:new CC_RIG.Bot(DEEP_RED,2),me:{x:4,y:0,gp:0,wb:0,clip:null,ct0:0,cd:0,pu:0},motes:Array.from({length:16},(_,i)=>({a:i*2.4,r:.6+A.h2(i,1,1)*2.4,p:A.h2(i,2,1)*7})),
     hud:{box:q(".dp-hud"),gauge:q(".dp-gauge"),bat:q(".dp-bat"),best:q(".dp-best b"),mid:q(".dp-mid"),depth:q(".dp-depth"),where:q(".dp-where")},
     title:q(".dp-layer"),panel:q(".dp-panel"),bar:q(".dp-run"),list:q(".dp-list"),now:q(".dp-now"),say:q(".dp-say"),shade:q(".dp-shade"),live:q(".dp-live"),addBtn:q(".dp-add"),bookBtn:q(".dp-book"),bookN:q(".dp-book u"),bookGo:q(".dp-bgo"),bookAdd:q(".dp-badd"),
     sheets:{teach:q('[data-id="teach"]'),book:q('[data-id="book"]'),map:q('[data-id="map"]')},from:document.activeElement};
@@ -893,11 +893,10 @@ function show(sx,sy){
   snd("open");feel("snap");if(typeof musicMode==="function")musicMode("focus");
   S.raf=requestAnimationFrame(frame);
   if(sx==null){sx=innerWidth/2;sy=innerHeight/2;}
-  const far=Math.hypot(Math.max(sx,innerWidth-sx),Math.max(sy,innerHeight-sy))+4, at=" at "+sx+"px "+sy+"px)";
+  S.at=[sx,sy];
   if(typeof e.animate==="function"){
-    S.anim=e.animate(S.calm?[{opacity:0},{opacity:1}]:[{clipPath:"circle(12px"+at},{clipPath:"circle("+far+"px"+at}],{duration:S.calm?160:420,easing:ease(),fill:"both"});
+    S.anim=e.animate(S.calm?[{opacity:0},{opacity:1}]:deepCircle(sx,sy),{duration:S.calm?160:420,easing:ease(),fill:"both"});
     S.anim.onfinish=()=>{if(!S)return;if(S.shut)gone();else{S.anim.cancel();S.anim=null;e.classList.add("full");}};
-    S.grow=S.calm?null:[far,at];
   }else e.classList.add("full");
   return true;
 }
@@ -938,7 +937,7 @@ function gone(){
   if(q.from&&q.from.isConnected&&q.from.focus)try{q.from.focus({preventScroll:true});}catch(_){}
   if(typeof heldSoon==="function"&&typeof HELD!=="undefined"&&HELD.length)heldSoon();
 }
-/* back into the tower; `on`: on the way to somewhere else, it only fades */
+/* back into the tower, or what was tapped where the tower is not to be seen; `on`: on the way to somewhere else, it only fades */
 function hide(on){
   if(!S||S.shut)return false;
   if(S.state==="run")halt();
@@ -948,8 +947,7 @@ function hide(on){
   if(typeof S.el.animate!=="function"){gone();return true;}
   if(S.anim&&!on){S.anim.reverse();return true;}
   if(S.anim)S.anim.cancel();
-  S.anim=on||!S.grow?S.el.animate([{opacity:1},{opacity:0}],{duration:160,easing:ease(),fill:"both"})
-    :S.el.animate([{clipPath:"circle("+S.grow[0]+"px"+S.grow[1]},{clipPath:"circle(12px"+S.grow[1]}],{duration:320,easing:ease(),fill:"both"});
+  S.anim=S.el.animate(on||S.calm?[{opacity:1},{opacity:0}]:deepCircle(...deepAt(S.at)).reverse(),{duration:on||S.calm?160:320,easing:ease(),fill:"both"});
   S.anim.onfinish=gone;
   return true;
 }

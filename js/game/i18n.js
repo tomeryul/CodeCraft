@@ -1551,6 +1551,7 @@ const HE={
 "No robot is running. Press ▶ before you go.":"אף רובוט לא רץ. תלחץ ▶ לפני שאתה הולך.",
 "Island Path":"שביל האי",
 "The Deep":"המעמקים","one robot, one program":"רובוט אחד, תוכנית אחת",
+"Run, Rocky!":"רוץ, רוקי!","quick code, on the run":"קוד מהיר, תוך כדי ריצה",
 /* a site that has everything: the player makes the building (village.js).
    One a day, and the next from the first 4 a.m. after the last one went up:
    these words name the hour, so they change with VIL_DAWN. */
@@ -1575,7 +1576,7 @@ const HE={
 "Make the Robot Factory":"להכין את מפעל הרובוטים","Make the Town Hall":"להכין את בניין העירייה",
 /* ---- today's three stops and the week (today.js) ---- */
 "A new level, or a new star on an old one.":"שלב חדש, או כוכב חדש בשלב ישן.",
-"A new level, a new star, or a new layer of the Deep.":"שלב חדש, כוכב חדש או שכבה חדשה במעמקים.",
+"A new level, a new star, or 50 m down the Deep.":"שלב חדש, כוכב חדש או 50 מטר במעמקים.",
 "Done for today. More stops still count.":"סיימת להיום. עוד תחנות עדיין נחשבות.",
 "The path":"השביל","This week":"השבוע",
 "The weekly chest":"התיבה השבועית","Chest opened":"התיבה נפתחה","Claim":"לקבל",

@@ -178,7 +178,18 @@ button.dp-rule:active,.dp-lawrow:active{transform:scale(.985);}
 .dp-tick{flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;} .dp-tick.no{background:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.16);} .dp-tick.no::before{display:none;}
 #deep [data-id=map] .dp-alt{flex:1;}
 
-/* on the card that says it is there, and on a building's card (village.js) */
+/* ---- the tower's card in the world: the two ways down, a picture and its words each (deep.js deepCardHTML) ---- */
+.dp-ways{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+#vilCard .vc-head .vc-btn{flex:0 0 auto;font-family:inherit;}
+.dp-way{display:flex;flex-direction:column;align-items:stretch;min-width:0;padding:0 0 2px;border-radius:var(--r-card);color:var(--ink);background:none;font-family:inherit;text-align:start;transition:transform var(--dur-quick) var(--ease-settle);}
+.dp-way:active{transform:scale(.97);}
+.dp-way canvas{display:block;width:100%;aspect-ratio:17/8;border-radius:var(--r-card);background:var(--panel3);}
+.dp-way b{display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;margin:8px 3px 0;font-size:var(--fs-lg);font-weight:var(--fw-bold);line-height:1.2;}
+.dp-way em{padding:2px 8px;border-radius:999px;background:var(--accent2);color:var(--accent-text);font-size:var(--fs-xs);font-style:normal;line-height:1.3;}
+.dp-way>span{margin:2px 3px 0;font-size:var(--fs-sm);line-height:1.35;color:var(--ink2);text-wrap:balance;}
+.dp-way small{--s:17px;display:flex;align-items:center;gap:5px;margin:auto 3px 0;padding-top:5px;font-size:var(--fs-md);font-weight:var(--fw-bold);line-height:1.2;font-variant-numeric:tabular-nums;}
+
+/* on the card that says it is there */
 #ccCele .dp-more{display:block;margin-top:10px;font-size:var(--fs-md);opacity:.85;}
 
 /* ---- a place nobody has seen ---- */

@@ -287,7 +287,8 @@ class Bot{
       if(this.swapT>120){this.swapT=-1;this.swapK=1;}else this.swapK=1-.85*Math.sin(PI*this.swapT/120);}
   }
   restOf(P){const a=P.ant+P.headTilt+P.roll;return{x:Math.sin(a)*ANT,y:-Math.cos(a)*ANT+(P.ant?Math.abs(Math.sin(P.ant))*2:0)};}
-  /* o: {t, wear:{hat,outfit,shoes}, small, glow, noShadow}. X,Y is the ground
+  /* o: {t, wear:{hat,outfit,shoes}, small, glow, noShadow, look:{h,top}: Rocky's
+     helmet in the Deep}. X,Y is the ground
      point and s the size of one rig unit, both in the caller's space. */
   draw(g,P,X,Y,s,o){
     o=o||{};
@@ -300,7 +301,7 @@ class Bot{
     const AP=(x,y)=>{const m=g.getTransform();const px=m.a*x+m.c*y+m.e, py=m.b*x+m.d*y+m.f;return{x:inv.a*px+inv.c*py+inv.e,y:inv.b*px+inv.d*py+inv.f};};
     /* which of the family this is, and only what that one can wear */
     const Kd=kindOf(o.kind), w0=o.wear||{}, KW=Kd.wear;
-    this.ctx={pal,small,t,AP,glow:false,s,dev,kind:Kd,
+    this.ctx={pal,small,t,AP,glow:false,s,dev,kind:Kd,look:o.look||null,
       wear:{hat:KW.hat?w0.hat:null,outfit:KW.outfit?w0.outfit:null,shoes:KW.shoes?w0.shoes:null}};
     g.save();g.translate(X,Y);g.scale(s,s);
     const lf=Math.max(0,P.lift)+(Kd.hover?C(Kd.hover):0), sh=1-clamp(lf/100,0,.6);
@@ -697,11 +698,15 @@ class Bot{
     }else if(K===KIND.rocky){
       const dome=(dx,dy)=>{g.beginPath();g.moveTo(X(-54)+dx,Y(-86)+dy);g.quadraticCurveTo(X(-54)+dx,Y(-134)+dy,dx,Y(-134)+dy);
         g.quadraticCurveTo(X(54)+dx,Y(-134)+dy,X(54)+dx,Y(-86)+dy);g.closePath();};
-      dome(0,0);g.fillStyle='#E77A12';g.fill();
-      g.save();dome(0,0);g.clip();dome(C(-8),C(-4));g.fillStyle='#FF9B33';g.fill();
-      rr(g,fx*.5-C(8),Y(-138),C(14),C(40),C(7));g.fillStyle='#FFBD68';g.fill();g.restore();
-      rr(g,X(-68),Y(-93),X(136),C(14),C(7));g.fillStyle='#E77A12';g.fill();
-      rr(g,X(-68),Y(-94),X(136),C(10),C(5));g.fillStyle='#FF9B33';g.fill();
+      /* what he wears in the Deep (chase-things.js): the helmet's three tones, and
+         something that stands behind its dome, or on it */
+      const lk=this.ctx.look, H=lk?lk.h:['#E77A12','#FF9B33','#FFBD68'], top=on=>{if(lk&&lk.top)lk.top(g,on,X,Y,fx,ah);};
+      top(0);dome(0,0);g.fillStyle=H[0];g.fill();
+      g.save();dome(0,0);g.clip();dome(C(-8),C(-4));g.fillStyle=H[1];g.fill();
+      rr(g,fx*.5-C(8),Y(-138),C(14),C(40),C(7));g.fillStyle=H[2];g.fill();g.restore();
+      top(1);
+      rr(g,X(-68),Y(-93),X(136),C(14),C(7));g.fillStyle=H[0];g.fill();
+      rr(g,X(-68),Y(-94),X(136),C(10),C(5));g.fillStyle=H[1];g.fill();
     }
   }
   /* and the light, wherever this one keeps it: the bobble on Timber's

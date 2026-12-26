@@ -38,7 +38,7 @@ async function open(b, lang, vp, opt) {
     player.fresh = false; tut.done = true; player.level = 9; player.orders = 3; coins = 4000;
     Object.assign(totals, { collected: 300, earned: 9000, laps: 9, bags: 4 });
     JOURNEY.forEach(s => journeyState().claimed[s.id] = 1); powerState(); for (const m in PW_GATE) powerState().tried[m] = 1;
-    market.orderNext = now + 9e6; market.event = null; player.deep = { g: 1, o: 1, i: 1 };     // the Deep was seen: its card is not over the first tap
+    market.orderNext = now + 9e6; market.event = null; player.deep = { g: 1, o: 1, i: 1 }; player.chase = { v: 1, i: 1 };     // the Deep was seen: its card is not over the first tap
     window.CALM = () => { HELD.length = 0; document.querySelectorAll('#ccCele,#toasts .toast,#bigToast').forEach(e => e.remove()); };
     window.OURS = M => (M || townMains()).filter(m => m.o.type === 'vill' && VILLAGE.some(b => b.id === m.o.id));     // the village's own: the tower of the Deep stands among them
     /* n buildings stand; the next site is empty, or has everything */

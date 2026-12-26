@@ -420,6 +420,7 @@ function find(l,s){
 }
 const OLD="#9fb0a0";                                  // the old robot's shell
 
-return {M,F,TOP,LOOK,look,layerName,metres,dot,src,images,IMG,paint,surface,signList,signSpots,liftAt,game,h2,rr,wheel,creature,find,FOLK,FLIES,kindOf,OLD,
+return {M,F,W,TOP,LOOK,look,layerName,metres,dot,src,images,IMG,paint,surface,signList,signSpots,liftAt,game,h2,rr,wheel,creature,find,FOLK,FLIES,kindOf,OLD,
+  shape,moved,faces,mixc,STUCK,                       // the rock itself, for the other way down it (chase-scene.js)
   fresh(){pics.clear();}};
 })();

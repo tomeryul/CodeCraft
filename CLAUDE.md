@@ -45,7 +45,10 @@ is the only backend and the only external domain.
   deferred script BEFORE the stylesheets are in: nothing measured while a script
   first runs is true there. From v287 to v289 `early.js` asked then whether the
   "turn your phone" card was up, was told yes, and most first visits had an
-  empty sea for a world. (The suite serves the stylesheets last.)
+  empty sea for a world. (The suite serves the stylesheets last.) And its screen
+  has three dots to one of the page's, where a page of a suite has one: a canvas
+  whose size no stylesheet says comes out three times too large there, and v299
+  very nearly went out with one. Look at a new canvas at `deviceScaleFactor:3`.
 - Run the suites before shipping:
   `NODE_PATH=/opt/node22/lib/node_modules node test/<name>.js`
 
@@ -923,8 +926,8 @@ the dictionary out of it.
 the building gave is in it, its doors with an arrow on their sign (the Forge's
 is the Tower). It is painted once; what lives in it is a second canvas. It is
 not a `.sheet`: `nativeBack`, `calmNow`, `worldHidden`, the tab bar and the
-sound each ask for `#room` by name (and for `#deep`, the only other one), and a
-screen built that way again needs the same.
+sound each ask for `#room` by name (and for `#deep` and `#chase`, the only others),
+and a screen built that way again needs the same.
 
 **One building a day**, counted from when the last one went up (`v.up`, then the
 first 4 a.m., `villageCanMake`); until then the full site says "You can make it
@@ -1010,6 +1013,11 @@ So here is a program that is never finished: **one robot goes down a cave with n
 end by one set of rules, and stops at the first thing nobody has told it.** How
 deep it gets is how good the program is.
 
+Since v299 the tower has a card with two ways down (`deepCardHTML`): this one, the
+quiet way, and the one that is run (the next section). He chose to have both, and
+was promised that nothing of this one goes: a change made for the run may not
+touch it.
+
 **Nobody asks for anything.** No request, no clock, no streak, no price, nothing
 that breaks, and never a second robot. A station, every 25 metres, stands by
 itself once the robots have brought enough (`deepNeed`: all they ever brought
@@ -1051,10 +1059,71 @@ rows of the program, and the robot over them.
 
 It opens with the Builders' Camp, once its Field was seen: the tower goes up, one
 card, after the report of a night if there is one, then the bar until the player
-has been inside (`deepNews`, `deepStep`). **A suite that starts with a village sets
-`player.deep={g:1,o:1,i:1}`**, or that card lies over its first tap, and whatever
-counts the buildings on the map counts `VILLAGE`'s: the tower, the spring and the
-tree are `vill` records as well.
+has seen the two ways (`deepNews`, `deepStep`). **A suite that starts with a village
+sets `player.deep={g:1,o:1,i:1}` and `player.chase={v:1,i:1}`**, or that card lies
+over its first tap and the bar names the Deep, and whatever counts the buildings on
+the map counts `VILLAGE`'s: the tower, the spring and the tree are `vill` records as
+well.
+
+## 🏃 Run, Rocky!
+
+Since v299 (`js/game/chase*.js`, ten files, the first lines of `chase.js` say which is
+which; `css/chase.css`, `test/chase.js`). The owner played v298 and named what was
+missing: a reason to go deeper, and that "once I changed the code of the right and the
+left, nobody touches it again". He asked for simple code written live, something to
+deal with every few seconds, in several levels. He played a demo of it
+(`/mnt/project-files/the-deep/live/`), asked for it darker and with "programming
+questions, with numbers, so that it is really a mission", and had it put beside the
+quiet way.
+
+**So here there is a clock, and it is only ever inside a run.** Rolly, a big round
+armadillo who wants to play tag, rolls after Rocky. He sleeps until two gates are
+passed, waits outside a station, waits while the page is hidden or the game asks
+something, and is not there at all on the first level. Caught is a hug: the gems and
+the metres were in the save as they came. No streak, no energy, no mission of the
+day, never sold. Nothing of it runs in the world, and nothing there waits for it.
+
+**The code is written on the way**, one or two gates ahead of him, about six seconds
+to a gate. So a key answers when it goes down, a thing has its key all the way down,
+and what cannot be seen over the keys is not asked for yet (`far`, chase-scene.js:
+on a small phone one gate ahead, not two). In a station nothing of the way on is
+written: its keys stood there for a second and then turned into the dance's, under
+the finger. The little programs are `chase-gates.js`'s own, seven verbs, loops and
+one question. It is not the world's interpreter, and nothing of a gate is saved.
+
+**One thing in a layer is not live**: at a station one rule out of three, and until
+the next one Rocky does that by himself. More of those and there is nothing left to
+write, which is where he came in.
+
+**A door asks what a code comes to** (`chase-ask.js`, 37 kinds), or for the number
+that is missing in it. Every question has one right answer: the suite reads each kind
+a second time as plain JavaScript, so a new kind needs its reading there, and its
+`why` in `chase-words.js`, what was missed by whoever got it wrong.
+
+**What there is to go down for** stands every fifty metres: somebody new, with a
+power, who comes along and lives in the town from then on (`chaseFolk`; no more than
+six walk about, never two of a kind). Three of them were sold a strength that gave
+nothing: every strength in `CHASE_POWER` is more than the one before it, and its own
+line (`friends[].p`) says how much. Change them together. Gems buy that and Rocky's
+looks, and nothing outside the cave.
+
+**How hard it is was measured with a player made of code**
+(`test/fixtures/chase-player.js`: how long a child of eight thinks, a coder, how often
+each is wrong). They are guesses about people, and the lane `people` holds the levels
+to them: a child reaches the first friend, whoever knows gets much further and is
+caught in the end as well, and who writes everything right and at once is not caught in
+the first two hundred metres. Anything that changes a pace, a gate or a key goes
+through it.
+
+**It is dark, and what has to be read stands in the light**: Rocky's lamp, two
+lanterns at the gate it is time to write, what glows by itself. The dark is one small
+canvas with holes in it over the whole picture (`lights`), so it costs the same
+however much is lit. A new thing on the wall needs its light, or nobody sees it.
+
+**The screen is `#chase`, no `.sheet`**, and whoever asks for `#deep` by name asks for
+`#chase` too. Look at a change in a run and not at home, at 390x664 and 360x640, in
+both languages: the Hebrew one runs the other way. A later version's record is left
+alone (`chaseKnown`), and then only the quiet way is offered.
 
 ## 🧩 Build with code
 

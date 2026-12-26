@@ -46,7 +46,7 @@ const SETUP = () => {
     Object.assign(robots[0], { x: homePos.x, y: homePos.y + 1, rx: homePos.x, ry: homePos.y + 1, path: null, hold: null, bed: null, running: false }); selRobot = 0; };
   window.CALM = () => { HELD.length = 0; document.querySelectorAll('#ccCele,#toasts .toast,#bigToast').forEach(e => e.remove()); };
   window.TOWN = n => { for (const [k, o] of [...objects]) if (['vill', 'site', 'job', 'boat'].includes(o.type)) objects.delete(k);
-    player.deep = { g: 1, o: 1, i: 1 }; player.village = { open: 1, n, got: {}, up: 0 }; player.jobs = null; jobsState().hi = 1; for (const J of JOBS) jobsState()[J.id].hi = 1; for (const k in jobLog) jobLog[k].length = 0;
+    player.deep = { g: 1, o: 1, i: 1 }; player.chase = { v: 1, i: 1 }; player.village = { open: 1, n, got: {}, up: 0 }; player.jobs = null; jobsState().hi = 1; for (const J of JOBS) jobsState()[J.id].hi = 1; for (const k in jobLog) jobLog[k].length = 0;
     villageSync(); checkUnlocks(); updateHud(); CALM(); };
   window.OPENALL = () => { for (const k of ['vars', 'funcs', 'calc', 'andor', 'brk', 'lists']) unlocks[k] = true; };
 

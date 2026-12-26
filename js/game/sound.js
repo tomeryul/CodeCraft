@@ -510,6 +510,13 @@ function stepNote(r,uid,type,ms){
   said("note:"+m);
   try{fire(ear(),n.buf,actx.currentTime+.002,g,ear().wet,{rate:n.rate});}catch(_){}
 }
+/* one note by itself, as loud as a tap: the verbs of the run down the cave have
+   one each (chase-keys.js) */
+function strike(m){
+  if(muted||!actx||actx.state!=="running")return;
+  const n=note("mar",m);said("note:"+m);
+  try{fire(ear(),n.buf,actx.currentTime+.002,dB(LOUD.tap-NOTE_LOUD),ear().wet,{rate:n.rate});}catch(_){}
+}
 /* a block landing: its click, and under it the note it will have */
 function blockSound(b){
   play("snap");
@@ -523,7 +530,7 @@ function blockSound(b){
    from the middle or under a page. In a level the world's robot is silent —
    it went on chopping behind the board, over the program being solved. */
 function where(r){
-  if((typeof mgState!=="undefined"&&mgState)||document.querySelector("#deep"))return null;
+  if((typeof mgState!=="undefined"&&mgState)||document.querySelector("#deep,#chase"))return null;
   let g=1,pan=0;
   if(typeof cam!=="undefined"&&r.rx!=null){
     const dx=((r.rx+.5)*TILE-cam.x)*cam.scale/(VW/2||1), dy=((r.ry+.5)*TILE-cam.y)*cam.scale/(VH/2||1);
@@ -605,7 +612,7 @@ function airTick(){
   const on=!muted&&!musicOff&&!document.hidden&&actx&&actx.state==="running"&&
     typeof started!=="undefined"&&started&&!(typeof nightBusy!=="undefined"&&nightBusy);
   let sea=0,crk=0;
-  if(on&&!mgState&&window.CC_AIR&&!document.querySelector("#deep")){
+  if(on&&!mgState&&window.CC_AIR&&!document.querySelector("#deep,#chase")){
     const k=document.querySelector(".sheet.open,#shopWrap.open,#ccCele,#room")?.4:1, night=CC_AIR.hour(performance.now()).night;
     sea=Math.min(1,Math.max(0,seaShare()-.06)*2.2)*k;
     crk=night>.5?.5*k:0;
@@ -649,7 +656,7 @@ function render(secs,fn){
   return a.startRendering();
 }
 return {S,INST,LOUD,BIRDS,AIR,TUNE,FILL,SR,raw,rawNote,rawAir,rawBird,level,note,take,fire,put,room,ear,audio,wake,sleep,back,
-  play,stepNote,runStart,noteOf,noteOrder,blockSound,where,render,airTick,log,
+  play,stepNote,strike,runStart,noteOf,noteOrder,blockSound,where,render,airTick,log,
   state:()=>({ctx:actx?actx.state:null,voices:voices(),made:kept.size,ms:+spent.toFixed(1),air:airNow,loops:Object.keys(loops),steps})};
 })();
 

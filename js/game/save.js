@@ -310,6 +310,7 @@ function applySave(d){
   saveLost=[];
   if(!saveReads(d))return false;
   planDrop();
+  if(chaseIs())chaseHide(true);                       // a run holds the record of the world before in its hand (chase-run.js)
   try{seed=d.seed;buildTerrain();}catch(e){CC_ERR.note(e);return false;}
   saveOwner=typeof d.owner==="string"&&d.owner?d.owner:null; // remember whose data this is (null for old/guest saves)
   saveAt=saveNum(d.savedAt,0);
@@ -362,6 +363,7 @@ function applySave(d){
   savePart("plans",()=>{plansFor=player.plans=player.plans?plansClean(plansShift(player.plans,RIM)):null;},()=>{plansFor=player.plans=null;});   // 🧩 what is built by a program (plans.js)
   savePart("jobs",()=>{player.jobs=jobsClean(jobsShift(player.jobs,RIM,d.map>=SAVE_MAP?-RIM:0));},()=>{player.jobs=null;});       // 🥕 the town's places of work (jobs.js)
   savePart("deep",()=>{deepFor=null;player.deep=!isTable(player.deep)?null:deepKnown()?deepClean(player.deep):player.deep;},()=>{deepFor=player.deep=null;});   // ⛏️ the cave under the town (deep.js)
+  savePart("chase",()=>{chaseFor=null;player.chase=!isTable(player.chase)?null:chaseKnown()?chaseClean(player.chase):player.chase;},()=>{chaseFor=player.chase=null;});   // 🏃 the run down there (chase.js)
   savePart("isles",()=>{if(typeof islesClean==="function")player.isles=islesClean(player.isles);},()=>{player.isles=null;});  // ⛵ isles.js
   /* pieces the player painted. A save can come from a file somebody else
      wrote, and these are both drawn and named on screen, so they are
