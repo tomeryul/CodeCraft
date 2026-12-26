@@ -38,8 +38,9 @@ async function open(b, lang, vp, opt) {
     player.fresh = false; tut.done = true; player.level = 9; player.orders = 3; coins = 4000;
     Object.assign(totals, { collected: 300, earned: 9000, laps: 9, bags: 4 });
     JOURNEY.forEach(s => journeyState().claimed[s.id] = 1); powerState(); for (const m in PW_GATE) powerState().tried[m] = 1;
-    market.orderNext = now + 9e6; market.event = null;
+    market.orderNext = now + 9e6; market.event = null; player.deep = { g: 1, o: 1, i: 1 };     // the Deep was seen: its card is not over the first tap
     window.CALM = () => { HELD.length = 0; document.querySelectorAll('#ccCele,#toasts .toast,#bigToast').forEach(e => e.remove()); };
+    window.OURS = M => (M || townMains()).filter(m => m.o.type === 'vill' && VILLAGE.some(b => b.id === m.o.id));     // the village's own: the tower of the Deep stands among them
     /* n buildings stand; the next site is empty, or has everything */
     window.TOWN = (n, full) => { player.village = { open: 1, n, got: {}, up: 0 }; for (const [k, o] of [...objects]) if (o.type === 'vill' || o.type === 'site') objects.delete(k); villageSync();
       if (full) { Object.assign(villageState().got, VILLAGE[n].need); villageState().ready = Date.now(); while (robots.length < 4) robots.push(makeRobot(homePos.x + 2, homePos.y + 1)); } updateHud(); CALM(); };
@@ -66,7 +67,7 @@ async function land(b) {
       robots.length = 1; robots[0].x = homePos.x; robots[0].y = homePos.y + 1; o.worlds++;
       const t = performance.now(); player.village = { open: 1, n: 5, got: {} }; villageSync(); o.ms = Math.max(o.ms, performance.now() - t);
       const M = townMains(), used = new Set(), bad = w => o.bad.push(seed + ' ' + w);
-      if (M.filter(m => m.o.type === 'vill').length !== 5 || M.filter(m => m.o.type === 'site').length !== 1) { bad('count ' + M.length); continue; }
+      if (OURS(M).length !== 5 || M.filter(m => m.o.type === 'site').length !== 1) { bad('count ' + M.length); continue; }
       const C = townCtx(new Set());
       for (const m of M) {
         const T = townTiles(m.x, m.y);
@@ -96,7 +97,7 @@ async function land(b) {
     d.objects.push([free(homePos.x + 3, homePos.y - 3), { type: 'site' }]);
     d.player.village = { open: 1, n: 3, got: { wood: 12, iron: 4 } };
     applySave(d); updateHud();
-    const M = townMains(); o.n = villageCount(); o.got = JSON.stringify(villageState().got); o.ids = M.filter(m => m.o.type === 'vill').map(m => m.o.id).sort().join(); o.site = M.filter(m => m.o.type === 'site').length;
+    const M = townMains(); o.n = villageCount(); o.got = JSON.stringify(villageState().got); o.ids = OURS(M).map(m => m.o.id).sort().join(); o.site = M.filter(m => m.o.type === 'site').length;
     o.near = Math.max(...M.map(m => Math.hypot(m.x - homePos.x, m.y - homePos.y)));
     /* saved: a record a building, never the fillers; read again: the same places */
     const s = JSON.parse(JSON.stringify(buildSave())), recs = s.objects.filter(([, q]) => q.type === 'vill' || q.type === 'site');
@@ -106,11 +107,11 @@ async function land(b) {
     const l = JSON.parse(JSON.stringify(s)); let sea = 0; while (terrain[key(sea % MAP0 + RIM, (sea / MAP0 | 0) + RIM)] !== T_WATER) sea++;
     l.objects = l.objects.filter(([, q]) => q.type !== 'vill'); l.objects.push([sea, { type: 'vill', id: 'camp', w: 3 }], [saveKey(homePos.x + 1, homePos.y), { type: 'vill', id: 'sawmill', w: 3 }], [saveKey(9, 9), { type: 'vill', id: 'charger', p: 1 }], [saveKey(homePos.x + 9, homePos.y + 5), { type: 'vill', id: 'camp', w: 3 }]);
     applySave(l); updateHud(); const Q = townMains();
-    o.lie = Q.filter(m => m.o.type === 'vill').map(m => m.o.id).sort().join() + ' ' + Q.every(m => townTiles(m.x, m.y).every(([x, y]) => terrain[key(x, y)] !== T_WATER)) + ' ' + (objects.get(key(homePos.x, homePos.y)) || {}).type;
+    o.lie = OURS(Q).map(m => m.o.id).sort().join() + ' ' + Q.every(m => townTiles(m.x, m.y).every(([x, y]) => terrain[key(x, y)] !== T_WATER)) + ' ' + (objects.get(key(homePos.x, homePos.y)) || {}).type;
     return o;
   });
   ck('it grows round where it stood, with everything it had', V.n === 3 && V.got === '{"wood":12,"iron":4}' && V.ids === 'camp,charger,sawmill' && V.site === 1 && V.near < 12, V);
-  ck('a save holds one record a building, and opens to the same places', V.recs === 4 && V.fill === 0 && V.same, V);
+  ck('a save holds one record a building (three, their site and the tower of the Deep), and opens to the same places', V.recs === 5 && V.fill === 0 && V.same, V);
   ck('a file with buildings in the sea and on the house is put right', V.lie === 'camp,charger,sawmill true home', V);
 
   say('robots and what grows');
@@ -124,7 +125,7 @@ async function land(b) {
     o.old = townTiles(m.x, m.y).filter(([x, y]) => { const w = objects.get(key(x, y)); return w && w.type === 'vill'; }).length;
     for (let i = 0; i < 4000 && townTiles(m.x, m.y).filter(([x, y]) => objects.has(key(x, y))).length < under; i++) worldStep(100, true);
     o.grew = townTiles(m.x, m.y).filter(([x, y]) => objects.has(key(x, y))).length >= under; o.under = under;
-    o.count = townMains().filter(m2 => m2.o.type === 'vill').length;
+    o.count = OURS().length;
     /* Walk To finds the site, and stops beside it, whichever side it comes from */
     r.program = [{ t: 'goNear', opt: 'site', uid: 'a' }]; startRobot(r); for (let i = 0; i < 90 && r.running; i++) tickRobot(r);
     const s = townMains().find(m2 => m2.o.type === 'site'); o.beside = Math.min(...townTiles(s.x, s.y).map(([x, y]) => Math.abs(x - r.x) + Math.abs(y - r.y)));

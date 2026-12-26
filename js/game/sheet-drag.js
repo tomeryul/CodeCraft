@@ -131,13 +131,15 @@ function grabbable(t){
    stands in a wrapper of its own (#shopWrap) that carries .open and its
    own dim. Not being a .sheet was the whole reason it was the one page a
    finger could not pull down, so everything here asks these instead of
-   the class — what can be grabbed, which are open, and where "open" is. */
-const PANELS=".sheet, #shop";
-const OPEN=".sheet.open, #shopWrap.open > #shop";
+   the class — what can be grabbed, which are open, and where "open" is.
+   The three that rise over the cave (deep-ui.js) are its own as well: they
+   stand in its column, and it dims itself behind them. */
+const PANELS=".sheet, #shop, .dp-sheet";
+const OPEN=".sheet.open, #shopWrap.open > #shop, .dp-sheet.open";
 function hostOf(el){ return el.id==="shop"&&el.parentElement||el; }
 function isOpen(el){ return hostOf(el).classList.contains("open"); }
 
-const st=new Map();            // sheet -> {anim, y}
+const st=new WeakMap();        // sheet -> {anim, y}
 function stateOf(el){ let s=st.get(el); if(!s){s={anim:null,y:0};st.set(el,s);} return s; }
 
 function setY(el,y){
@@ -151,6 +153,8 @@ function setY(el,y){
   /* the shop dims the world itself, under it (--dim, codecraft-v5.css) */
   const host=hostOf(el);
   if(host!==el){ host.style.setProperty("--dim",String(k)); return; }
+  const own=shadeOf(el);
+  if(own){ own.style.transition="none"; own.style.opacity=String(k); return; }
   const sc=$("scrim");
   if(sc)sc.style.opacity=openSheets()>1?"1":String(k);
 }
@@ -159,8 +163,11 @@ function clearY(el){
   el.style.transform="";
   const host=hostOf(el);
   if(host!==el){ host.style.removeProperty("--dim"); return; }
+  const own=shadeOf(el); if(own){ own.style.transition=own.style.opacity=""; return; }
   const sc=$("scrim"); if(sc)sc.style.opacity="";
 }
+/* the dark behind a sheet of the cave's */
+function shadeOf(el){ return el.classList.contains("dp-sheet")?el.parentElement.querySelector(".dp-shade"):null; }
 function openSheets(){ return document.querySelectorAll(".sheet.open").length; }
 
 /* ---------------- the size ladder ----------------
@@ -174,12 +181,12 @@ function openSheets(){ return document.querySelectorAll(".sheet.open").length; }
    drift apart. */
 function sizeCtl(el){
   if(el.id==="maker")return el.querySelector(".m-head .iconbtn.size");
-  if(el.id==="works")return null;            // one screen, one size (workshop.js)
+  if(el.id==="works"||shadeOf(el))return null;   // one screen, one size (workshop.js), or as tall as what is in it (deep-ui.js)
   return $("edMax");
 }
 function isFull(el){
   if(el.id==="maker")return el.classList.contains("wide");
-  if(el.id==="works")return true;
+  if(el.id==="works"||shadeOf(el))return true;
   const ed=$("editor");
   return !!ed&&ed.classList.contains("max");
 }
@@ -393,8 +400,9 @@ function settle(sheet,to,vel,done){
   },{damping:thrown?0.85:1,response:thrown?0.3:0.36});
 }
 
-/* Sheets are static markup, so one pass at load is enough; the guard
-   makes a second call harmless if one is ever added dynamically. */
+/* Sheets are static markup, so one pass at load is enough, but for the cave's,
+   which are made each time it opens (ccSheetDrag); the guard makes a second
+   call harmless. */
 function wire(){
   document.querySelectorAll(PANELS).forEach(sheet=>{
     const head=headOf(sheet);
@@ -439,11 +447,12 @@ function edgeOn(){
   return !!document.querySelector(OPEN);
 }
 /* The sheet a step back would act on: the highest in the stack, then the
-   latest in the page. The shop's height in the stack is its wrapper's. */
+   latest in the page. The shop's height in the stack is its wrapper's, and a
+   sheet of the cave's the cave's. */
 function topSheet(){
   const open=[...document.querySelectorAll(OPEN)];
   let best=null,bz=-Infinity;
-  open.forEach(el=>{ const z=+getComputedStyle(hostOf(el)).zIndex||0; if(z>=bz){bz=z;best=el;} });
+  open.forEach(el=>{ const z=+getComputedStyle(el.closest("#deep")||hostOf(el)).zIndex||0; if(z>=bz){bz=z;best=el;} });
   return best;
 }
 function setX(el,x){ el.style.transform=x?("translateX("+x+"px)"):""; }

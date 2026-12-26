@@ -236,6 +236,63 @@ ALT.hall={
   center:()=>bush(75,152)+bush(93,152), end:()=>bush(138,152)+bush(156,152)
 };
 
+/* ---------------- what the Deep has of it (deep.js) ----------------
+   The tower over the cave, and what came up from two of its layers. Nobody
+   makes them in the workshop, so they have no plan and no wrong looks. */
+/* the tower: its wheel turns, the depth is written on its board and the robot
+   that goes down stands beside it, all drawn live (deepDraw); what is here is
+   the place each of them has */
+const beam=(a,b,c,d,w,k)=>L("M"+a+" "+b+"L"+c+" "+d,k?"#5c3616":"#8a5628",w)+L("M"+(a-w*.18)+" "+b+"L"+(c-w*.18)+" "+d,k?"#8a5628":"#dba566",w*.36,k?.7:.95);
+A.deep=[
+  ["shade",sh(84,150,80,8)],
+  /* the engine that turns it, in a shed of its own */
+  ["shed",R(118,104,40,45,3,"wood")+L("M128 106V148M138 106V148M148 106V148","#80491c",1.4,.4)+win(131,112,15,13,"lamp")+R(144,80,8,22,2,"stoned")+R(142.5,78,11,4,1.5,"stone")+
+    P("M113 104Q111 101 113 99L121 88Q123 86 126 86H151Q154 86 156 88L163 99Q165 101 163 104Q162 106 159 106H117Q114 106 113 104Z","roof")+L("M118 99L125 90H142","#ffd9cc",2.2,.8)+L("M115 105H161","#a93444",2.4,.55)],
+  /* a ring of stone round the way down, and what little light comes up */
+  ["ring",'<ellipse cx="84" cy="141" rx="45" ry="11.6" '+fil("stoned")+'/><ellipse cx="84" cy="137.4" rx="45" ry="11.4" '+fil("stone")+'/><ellipse cx="84" cy="137" rx="34" ry="7.8" fill="#170d14"/>'+
+    '<ellipse cx="84" cy="139.6" rx="26" ry="4.6" fill="#ffb24d" opacity=".34"/>'+L("M46 140l2.4 6.4M56 145l1.6 5.6M70 148l.8 4.6M84 149v4.4M98 148l-.8 4.6M112 145l-1.6 5.6M122 140l-2.4 6.4","#565b70",1.4,.55)+L("M44 133Q58 127 74 126.6","#fff",2.2,.6)],
+  ["back",beam(64,133,79,40,5,1)+beam(104,133,89,40,5,1)],
+  ["rope",L("M84 34V96","#33231a",1.8)+L("M100 22L137 88","#33231a",1.4,.85)],
+  /* the lift, with its lamp on */
+  ["lift",R(70,96,28,40,4,"#4a2d1a")+R(73,101,22,31,2.5,"lamp")+L("M78.6 101V132M84 101V132M89.4 101V132","#7a4d28",1.6)+R(67.6,92.6,32.8,6.4,2.6,"wood")+R(68.6,130.6,30.8,6,2.4,"woodd")+R(73,101,22,8,2,"rgba(255,255,255,.35)")],
+  ["legs",beam(50,147,75,38,8)+beam(118,147,93,38,8)+beam(57,116,111,116,5.4)+beam(66,78,102,78,5)+beam(58,114,101,80,3.6)+beam(110,114,67,80,3.6)+R(42,143,16,8,2.5,"stoned")+R(110,143,16,8,2.5,"stoned")+R(43,142,14,3,1.5,"stone")+R(111,142,14,3,1.5,"stone")],
+  ["head",R(64,34,40,7.6,2.6,"wood")+R(64,39.6,40,3,1.4,"#6b4120")+R(66,20,6.4,16,2.4,"woodd")+R(95.6,20,6.4,16,2.4,"woodd")],
+  /* how deep it has been, and a cart of what it saw */
+  ["board",L("M10 106V150M44 106V150","#7a4a26",4.4)+L("M9.2 106V150M43.2 106V150","#c08a54",1.4,.8)+R(1,80,52,28,5,"woodd")+R(3.4,82,47.2,23,3.6,"wall")+R(3.4,82,47.2,5,3,"rgba(169,131,82,.28)")+C(7.4,86,1.3,"#8a6a45")+C(46.6,86,1.3,"#8a6a45")],
+  ["cart",sh(26,151,20,3.4,.26)+P("M13 131L10 120L15 114L20 122L21 131Z","iced")+P("M33 131L33 118L38.6 111L43 121L40 131Z","ice")+P("M20 131L18.6 116L26 106L33 116L31.4 131Z","ice")+P("M26 106L33 116L31.4 131H26Z","#1f6fc4",'opacity=".28"')+
+    P("M4 128H48Q50.4 128 49.6 130.4L45 144Q44.4 146 42 146H10Q7.6 146 7 144L2.4 130.4Q1.6 128 4 128Z","slate")+L("M5 130.6H47","#fff",2.2,.7)+L("M13 134l2 9M26 134v9M39 134l-2 9","#7c8198",1.6,.7)+C(14.5,147,4.6,"#3d4056")+C(14.5,147,1.7,"#c9cede")+C(37.5,147,4.6,"#3d4056")+C(37.5,147,1.7,"#c9cede")]
+];
+/* the hot spring: a pool with stones round it, filled from a rock behind it */
+const RIM=(()=>{const a=[];for(let i=0;i<19;i++){const q=i/19*Math.PI*2+.16, s=.84+.3*Math.abs(Math.sin(i*2.7));a.push([84+Math.cos(q)*68,122+Math.sin(q)*23.6,10.6*s,7.4*s]);}return a.sort((p,q)=>p[1]-q[1]);})();
+const pebble=([x,y,a,b])=>'<ellipse cx="'+x.toFixed(1)+'" cy="'+(y+2).toFixed(1)+'" rx="'+a.toFixed(1)+'" ry="'+b.toFixed(1)+'" '+fil("stoned")+'/><ellipse cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" rx="'+a.toFixed(1)+'" ry="'+b.toFixed(1)+'" '+fil("stone")+"/>";
+A.pool=[
+  ["shade",sh(84,143,82,9,.22)],
+  ["rock",P("M46 108Q40 88 52 76Q54 62 70 60Q80 48 94 56Q110 54 114 70Q128 78 124 94Q126 104 120 110Z","ore")+P("M52 76Q54 62 70 60Q80 48 94 56Q96 66 84 72Q66 74 58 90Q48 86 52 76Z","stone")+
+    P("M94 56Q110 54 114 70Q104 76 96 70Q90 64 94 56Z","stoned")+bush(50,109)+bush(121,111)+C(108,64,3,"#6cc35a")+C(102,60,3.6,"#7fd165")],
+  ["back",RIM.filter(p=>p[1]<118).map(pebble).join("")],
+  ["water",'<ellipse cx="84" cy="122" rx="62" ry="20.6" fill="#2f86ad"/><ellipse cx="84" cy="123.4" rx="60" ry="19" '+fil("ice")+'/><ellipse cx="78" cy="121" rx="40" ry="10" fill="#fff" opacity=".22"/>'+
+    /* it falls in from the rock */
+    P("M76 74Q84 71 91 74L93 112Q84 118 74 112Z","ice")+L("M80 76V110M86.4 76V112","#fff",1.8,.8)+'<ellipse cx="84" cy="114" rx="15" ry="4.4" fill="#fff" opacity=".75"/>'+
+    '<g fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".75">'+[[50,124,10],[112,130,12],[74,136,11],[118,117,7]].map(q=>'<path d="M'+(q[0]-q[2])+" "+q[1]+"q"+q[2]+" 4 "+q[2]*2+' 0"/>').join("")+"</g>"+
+    guest("duck",112,130,21)],
+  ["rim",RIM.filter(p=>p[1]>=118).map(pebble).join("")],
+  ["lamps",L("M12 108V142","#7a4a26",3.6)+lamp(12,104)+L("M156 108V142","#7a4a26",3.6)+lamp(156,104)]
+];
+/* the tree that grew from a seed under the ice: pale bark, leaves with a light of their own */
+const rings=a=>a.map(([x,y,r])=>"M"+(x-r)+" "+y+"a"+r+" "+r+" 0 1 0 "+2*r+" 0a"+r+" "+r+" 0 1 0 "+-2*r+" 0Z").join("");
+const LANT=[[40,92],[62,104],[104,103],[127,90],[84,97]];
+A.dtree=[
+  ["shade",sh(84,150,58,8)],
+  ["under",P(rings([[50,70,24],[118,70,24],[84,84,24],[66,86,16],[104,86,16]]),"glowd")],
+  ["trunk",P("M62 151Q74 138 75 116Q75 102 68 90L76 86Q80 94 84 98Q90 92 94 82L101 86Q94 102 94 116Q95 138 108 151Q98 152 92 146Q86 154 78 147Q72 153 62 151Z","bark")+L("M80 142Q84 126 81 108M89 140Q87 126 89.4 112","#fff",1.8,.5)],
+  ["crown",P(rings([[84,42,33],[52,60,24],[116,60,24],[70,72,20],[100,72,20]]),"glow")+
+    [[70,26,16],[42,50,11],[98,24,9],[108,50,9],[76,60,9]].map(q=>'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="'+q[2]+'" '+fil("litw")+"/>").join("")+
+    [[58,40],[92,44],[118,66],[84,70],[104,34],[48,68]].map(q=>star(q[0],q[1],3.4,"#ffffff")).join("")],
+  /* lights hang from it, like fruit */
+  ["fruit",LANT.map(([x,y])=>L("M"+x+" "+(y-13)+"V"+(y-4),"#8d95d2",1.3,.9)+C(x,y,5.4,"gold")+C(x-1.6,y-1.8,1.7,"#fff")).join("")],
+  ["foot",[[52,151,.8],[118,152,1]].map(([x,y,s])=>'<g transform="translate('+x+" "+y+") scale("+s+')">'+P("M-9 0L-12 -9L-7 -14L-3 -8L-3.6 0Z","iced")+P("M-4 0L-5 -15L1 -23L7 -14L5 0Z","ice")+P("M1 -23L7 -14L5 0H1Z","#1f6fc4",'opacity=".26"')+P("M5 0L6 -8L11 -11L13 -6L11 0Z","iced")+"</g>").join("")]
+];
+
 /* ---------------- on a canvas ---------------- */
 const wrap=(body,defs)=>'<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'">'+(defs?"<defs>"+defs+"</defs>":"")+body+"</svg>";
 function defsFor(body){
@@ -267,7 +324,7 @@ const RES=3;
 function pic(id){
   if(!pics[id]){
     const c=document.createElement("canvas"); c.width=W*RES; c.height=H*RES;
-    pics[id]=onto(c,id,i=>c.getContext("2d").drawImage(i,0,0,W*RES,H*RES));
+    pics[id]=onto(c,id,i=>{c.getContext("2d").drawImage(i,0,0,W*RES,H*RES);c.on=1;});
   }
   return pics[id];
 }
@@ -297,9 +354,14 @@ const LIT={
   charger:[[0,92,1.2,.9,"120,230,255"],[-48,32,.6,.7,"120,230,255"],[50,32,.6,.7,"120,230,255"]],
   forge:[[0,26,1.4,1,"255,150,70"],[-54,37,.6,.75],[54,37,.6,.75]],
   factory:[[-32,45,1.1,.8],[13,54,.6,.8],[45,70,.6,.7,"125,255,216"]],
-  hall:[[-42,36,.6,.8],[41,36,.6,.8],[0,106,.65,.75]]
+  hall:[[-42,36,.6,.8],[41,36,.6,.8],[0,106,.65,.75]],
+  deep:[[0,34,1.05,.95],[54,32,.5,.7]],
+  pool:[[-72,44,.7,.85],[72,44,.7,.85],[0,28,1.5,.5,"150,235,255"]],
+  dtree:[[0,96,2.3,.95,"140,255,226"],[-44,58,.5,.7],[43,60,.5,.7]]
 };
 const SMOKE={forge:[45,142],factory:[54,144]};
+/* the tower's live parts, from the middle and up from its feet: the wheel and its radius, the middle of the board, the robot */
+const WHEEL=[0,124,18], BOARD=[-57,57], STAND=[52,0];
 
 window.CC_TOWN={
   W,H,FOOT,MID,
@@ -309,6 +371,8 @@ window.CC_TOWN={
   part:(id,p)=>{const q=A[id].find(e=>e[0]===p);return q?q[1]:"";},
   alt:(id,n)=>ALT[id]&&ALT[id][n]?ALT[id][n]():"",
   plan:(id,p)=>PLAN[id]&&PLAN[id][p]||"",
-  pic,shade,lit:LIT,smoke:SMOKE
+  /* one of them has not been painted yet: a picture made of them now would lack it */
+  late:ids=>ids.some(id=>A[id]&&!pic(id).on),
+  pic,shade,lit:LIT,smoke:SMOKE,wheel:WHEEL,board:BOARD,stand:STAND
 };
 })();

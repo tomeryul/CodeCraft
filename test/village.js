@@ -37,6 +37,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   const shut = await pg.evaluate(async () => {
     const w = ms => new Promise(r => setTimeout(r, ms));
     const out = {};
+    player.deep = { g: 1, o: 1, i: 1 };                    // …and the cave has a suite of its own (test/deep.js)
     player.village = {}; updateHud();
     out.open = villageIsOpen();
     out.site = [...objects.values()].some(o => o.type === 'site' || o.type === 'vill');
@@ -417,7 +418,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     out.n = villageCount();
     out.step = villageStep();
     out.meta = villageMeta();
-    out.objs = [...objects.values()].filter(o => o.type === 'vill' && !o.p).map(o => o.id).sort().join(',');
+    out.objs = [...objects.values()].filter(o => o.type === 'vill' && !o.p && VILLAGE.some(b => b.id === o.id)).map(o => o.id).sort().join(',');
     out.sites = [...objects.values()].filter(o => o.type === 'site' && !o.p).length;
     renderJourney();
     out.bar = $('journey').style.display;
@@ -438,11 +439,11 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     const d = JSON.parse(JSON.stringify(buildSave()));
     applySave(d); updateHud();
     out.n = villageCount();
-    out.objs = [...objects.values()].filter(o => o.type === 'vill' && !o.p).length;
+    out.objs = [...objects.values()].filter(o => o.type === 'vill' && !o.p && VILLAGE.some(b => b.id === o.id)).length;
     /* a building lost from the map comes back */
     const k = [...objects.entries()].find(([, o]) => o.type === 'vill' && o.id === 'forge' && !o.p)[0];
     objects.delete(k); villageSync();
-    out.back = [...objects.values()].filter(o => o.type === 'vill' && !o.p).length;
+    out.back = [...objects.values()].filter(o => o.type === 'vill' && !o.p && VILLAGE.some(b => b.id === o.id)).length;
     /* a save that claims too much, or carries junk */
     const bad = JSON.parse(JSON.stringify(buildSave()));
     bad.player.village = { open: 1, n: 99, got: { wood: -5, gold: 3, stone: 'x' } };
@@ -456,7 +457,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     const half = JSON.parse(JSON.stringify(buildSave()));
     half.player.village = { open: 1, n: 3, got: { wood: 7 } };
     applySave(half); updateHud();
-    out.half = [...objects.values()].filter(o => o.type === 'vill' && !o.p).length + '+' +
+    out.half = [...objects.values()].filter(o => o.type === 'vill' && !o.p && VILLAGE.some(b => b.id === o.id)).length + '+' +
       [...objects.values()].filter(o => o.type === 'site' && !o.p).length + ' ' + villageCur().id + ' ' + villageState().got.wood;
     return out;
   });
@@ -482,10 +483,9 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   const he = await pg.evaluate(async () => {
     const w = ms => new Promise(r => setTimeout(r, ms));
     /* v253: a building that opens a mode says "try it" on the bar once
-       (power.js); seen already here, so the bar is the next building. (And so is
-       what somebody ordered, plans-ui.js.) */
+       (power.js); seen already here, so the bar is the next building */
     for (const m in PW_GATE) powerState().tried[m] = 1;
-    planState().hi = 2; updateHud(); if (planState().order) planState().order.hi = 1;
+    updateHud();
     langSet('he'); await w(200);
     hubPage('village'); await w(500);
     const t = $('projList').innerText;

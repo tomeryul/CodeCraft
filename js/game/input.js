@@ -130,12 +130,13 @@ function handleTap(sx,sy){
   })();
   if(ri>=0){selRobot=ri;selBlock=null;elseSel=null;follow=true;updateChips();updateHud();updateFab();renderProgram();renderPy();toast("🤖 Selected "+robots[ri].name);
     if(typeof robotHello==="function")robotHello(planCrew()[ri]);return;}
-  if(folkTap(wx,wy))return;                                        // somebody who lives in the town (jobs-map.js)
-  if(planTap(tx,ty,wx,wy,sx,sy))return;                            // a drawing, or what was built by a program (plans-map.js)
+  if(folkTap(wx,wy)||deepFolkTap(wx,wy))return;                    // somebody who lives in the town (jobs-map.js, deep.js)
+  if(planTap(tx,ty,sx,sy))return;                                  // an idea on the grass, or what was built by a program (plans-map.js)
   const o=objects.get(key(tx,ty));
   if(o&&o.type==="job"){villageCardOpen("job:"+o.id,sx,sy);return;}
   if(o&&PLAYER_BUILT[o.type]){openObjMenu(key(tx,ty),o,sx,sy);return;}
   if(o&&(o.type==="site"||o.type==="vill"||o.type==="boat")&&typeof villageTap==="function"){villageTap(o,sx,sy);return;}
+  if(!o||TOWN_SOFT[o.type]){const m=townRoof(wx,wy);if(m){villageTap(m.o,sx,sy);return;}}
   const names={tree:"🌳 Tree — chop it for wood!",rock:"🪨 Rock — mine it for stone!",iron:"⛓️ Iron ore — mine it, worth 6🪙!",crystal:"💎 Crystal — mine it, worth 15🪙!",home:"🏠 Home base",market:"🏪 Market — sell resources here!",flower:"🌼 Just a pretty flower",item:"📦 Dropped items — a robot can collect these!",gift:"🎁 Treasure! Send a robot to collect it!",decor:"🔨 Your creation — tap 🔨 Build to move or remove it."};
   if(o){
     if(o.type==="tree"&&o.stage<2)toast("🌱 A young tree… it's still growing!");

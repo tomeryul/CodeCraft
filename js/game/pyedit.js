@@ -843,7 +843,7 @@ const lineOf=b=>toPy([b],"").split("\n")[0];
 function sgCands(){
   const types=snipTypes(), X=pyCtx(), d=defsIn(ta.value), ready=X.ready, site=X.site;
   const sig=types.join(",")+"|"+[...X.conds].join(",")+"|"+[...X.go].join(",")+"|"+[...X.face].join(",")+"|"+
-    Object.keys(d).map(id=>id+fnPy(R(),id)).concat(ready.map(g=>g.id+pyReadyName(g)),site?planPieces():[]).join(",");
+    Object.keys(d).map(id=>id+fnPy(R(),id)).concat(ready.map(g=>g.id+pyReadyName(g)),site?PLAN_PIECES:[]).join(",");
   if(sig===SG.cSig)return SG;
   const base=[], full=[], seen=new Set();
   const one=(t,code,to,G)=>{
@@ -854,7 +854,7 @@ function sgCands(){
   };
   for(const t of types){
     if(!DEFS[t])continue;
-    if(site&&t==="build"){one(t,chipLine(t),base);for(const p of planPieces())one(t,'robot.build("'+pyPiece(p)+'")',site&&planPieces()!==PLAN_PIECES?base:full);continue;}
+    if(site&&t==="build"){one(t,chipLine(t),base);for(const p of PLAN_PIECES)one(t,'robot.build("'+pyPiece(p)+'")',full);continue;}
     if(site&&t==="repeat")for(const g of ready)one("call",pyReadyName(g)+"()",base,giftOf(g.f));
     if(t==="call"&&ready.length&&!site){for(const g of ready)one(t,chipLine(t,g.id),base,giftOf(g.f));continue;}
     one(t,chipLine(t),base);

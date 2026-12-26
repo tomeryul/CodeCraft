@@ -96,7 +96,7 @@ function loop(t){
    world drawn under an opaque page, in the frames of its own transition. */
 let worldCovered=false, coverChk=0;
 function worldHidden(){
-  if(document.getElementById("ccCele")||document.querySelector("#room.full"))return true;
+  if(document.getElementById("ccCele")||document.querySelector("#room.full,#deep.full"))return true;
   const hud=$("stats"), top=(hud?hud.getBoundingClientRect().bottom:0)+1, bot=innerHeight-1;
   for(const s of document.querySelectorAll(".sheet.open")){
     if(s.classList.contains("sheet-drag")||s.classList.contains("sheet-anim"))continue;

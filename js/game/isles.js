@@ -86,7 +86,7 @@ function islesState(){
   return player.isles;
 }
 /* the harbour, or this voyage: has its card been open? Until it has, the bar in
-   the world names it before a drawing (plans-ui.js) */
+   the world names it before the Deep (deep.js) */
 const isleLeg=()=>islesState().h?islesState().list.length+1:0;
 const isleAsks=()=>isleOn()&&!villageReady()&&islesState().v!==isleLeg();
 /* past the sixth building: the harbour, or the boat */

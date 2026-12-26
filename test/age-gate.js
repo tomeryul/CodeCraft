@@ -49,7 +49,7 @@ const thisYear = new Date().getFullYear();
   const grown = pg => pg.evaluate(()=>{
     if(mgState)mgExit(false); navHome(); tutSet(0);
     TUTS.slice(0,ACADEMY_CORE).forEach(t=>player.academy[t.id]=1);
-    totals.collected=50; totals.earned=900; player.village={open:1,n:6,got:{},free:1}; player.jobs={hi:1}; player.plans={hi:2}; villageSync();
+    totals.collected=50; totals.earned=900; player.village={open:1,n:6,got:{},free:1}; player.jobs={hi:1}; player.deep={g:1,o:1,i:1}; villageSync();
   });
   const toDesign = pg => pg.evaluate(()=>{
     navHome(); mgEnterCreator();

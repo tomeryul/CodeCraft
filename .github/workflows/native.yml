@@ -43,9 +43,12 @@ jobs:
           node test/algorithms.js
           # a world from before the map grew opens with everything where it stood
           node test/land.js
-          # what people order can be built, by a program of its own every time,
-          # and a player who only taps gets the first two of them standing
+          # what was built by a program stands in a world from before, and a
+          # player who only taps gets two buildings of their own standing
           node test/build-code.js
+          # the cave is the one players have been down, every law in it can be
+          # found and taught, and a player who only taps gets past the first
+          node test/deep.js
 
   # The game in Safari's engine, which an iPhone runs and Chromium is not.
   # Ubuntu 24.04 by name: later ones do not have the package under this name.

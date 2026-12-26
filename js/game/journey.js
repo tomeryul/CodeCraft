@@ -195,8 +195,6 @@ function journeyCheck(){
 /* ---------------- the bar ----------------
    Lives above the bottom bar, in the world, always. Not behind a menu:
    a "what now" you have to go looking for is not an answer. */
-/* its picture: an emoji, or a drawing somebody ordered (planStep, plans-ui.js) */
-const journeyPic=s=>s.pic?'<img class="j-pic" src="'+s.pic+'" alt="">':'<span class="j-em">'+s.em+'</span>';
 function renderJourney(){
   const el=$("journey"); if(!el)return;
   const hidden=$("editor").classList.contains("open")||
@@ -212,7 +210,7 @@ function renderJourney(){
      "23/70" did not say that the 23 were all wood and the stone was 0. */
   const chips=s.chips?s.chips():"";
   const html='<button class="j-btn" type="button">'+
-    journeyPic(s)+
+    '<span class="j-em">'+s.em+'</span>'+
     '<span class="j-tx"><b>'+esc(s.title)+'</b>'+
     (chips?'<span class="j-chips">'+chips+'</span>':'<small>'+esc(s.hint)+'</small>')+'</span>'+
     (chips?'<span class="j-go j-arrow" aria-hidden="true">›</span>':journeyBadge(s))+'</button>';

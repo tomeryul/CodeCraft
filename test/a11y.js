@@ -104,19 +104,27 @@ const CONTROLS = ['button', 'link', 'textbox', 'combobox', 'slider', 'tab', 'che
     await pg.evaluate(() => { wedPickClose(); navHome(); townPlace('move', 'field'); }); await scan("a place's place on the map");
     await pg.evaluate(() => { townPlaceEnd(); navHome(); });
 
-    /* a drawing that somebody ordered (plans.js): its card, the strip over its
-       program, the blocks, the pieces, the hint, and an idea of the player's own */
-    await pg.evaluate(() => { for (const k in unlocks) unlocks[k] = true; player.plans = null; const P = planState(); P.hi = 2; P.n = 5;
-      const q = CC_PLANS.LIST[3]; planShelf({ k: q.k, w: 3 }, planProg(CC_PLANS.prog(q)));
-      const s = CC_PLANS.LIST[6]; P.order = { i: 6, s: s.s, p: s.p, k: s.k, w: 6, x: -1, y: -1, prog: null, hi: 1, hint: 0 }; planPut(); HELD.length = 0; villageCardOpen('plan:order'); }); await wait(400); await scan('an order');
-    await pg.evaluate(() => { planCode('order'); R().program = [newBlock('build'), newBlock('repeat')]; reUid(R().program); programChanged(); }); await wait(600); await scan('its program');
+    /* what a program builds (plans.js): the strip over its program, the blocks,
+       the pieces, its name, and the card of what stands */
+    await pg.evaluate(() => { for (const k in unlocks) unlocks[k] = true; coins = 9000; player.plans = null; HELD.length = 0; const p = planOwnSpot(); planOwn(p.x, p.y, null); planCode(); R().program = [newBlock('build'), newBlock('repeat')]; reUid(R().program); programChanged(); }); await wait(600); await scan('a building\'s program');
     await pg.evaluate(() => wedPickAt(null, null, 0, null)); await scan('its blocks');
     await pg.evaluate(() => { wedPickClose(); wedChoose(R().program[0], 'piece'); }); await scan('its pieces');
-    await pg.evaluate(() => { wedPickClose(); planState().order.hint = 3; planHint(); }); await scan('its hint');
-    await pg.evaluate(() => { wedPickClose(); $('editor').classList.remove('open'); planLeave(); const p = planOwnSpot(); planOwn(p.x, p.y, null); planCode('own'); R().program = [newBlock('build')]; reUid(R().program); programChanged(); }); await wait(500);
-    await pg.evaluate(() => { $('runBtn').click(); }); await wait(1500); await scan('an idea that was built');
-    await pg.evaluate(() => { const k = document.querySelector('.pl-keep'); if (k) { k.disabled = false; k.click(); } }); await scan('its name');
-    await pg.evaluate(() => { wedPickClose(); $('editor').classList.remove('open'); planOwnStop(); navHome(); });
+    await pg.evaluate(() => { wedPickClose(); R().program.length = 1; programChanged(); $('runBtn').click(); }); await pg.waitForSelector('.pl-keep'); await scan('an idea that was built');
+    await pg.evaluate(() => { document.querySelector('.pl-keep').click(); }); await scan('its name');
+    await pg.evaluate(() => { wedPickClose(); planOwnKeep('הבית'); planWon = null; planDance = 0; planLeave(); $('editor').classList.remove('open'); HELD.length = 0; navHome(); villageCardOpen('plan:0'); }); await wait(300); await scan('its card');
+    await pg.evaluate(() => { villageCardClose(); navHome(); });
+
+    /* the Deep (deep-ui.js): the door, the robot's program, every kind of rule being
+       taught, the journal with a hint, and the way down */
+    await pg.evaluate(() => { totals.collected = 9000; player.deep = { g: 1, o: 1 }; villageSync(); HELD.length = 0; deepShow(); }); await wait(600); await scan('the Deep');
+    await pg.evaluate(() => { const d = deepState(), C = deepCave(); for (const q of [['rock', 'mine'], ['water', 'bridge'], ['wall', 'search'], ['crystal', 'take']]) d.r.push({ w: [q[0]], d: q[1] });
+      for (let l = 0; l < 4; l++) for (const r of CC_DEEP.rulesOf(C.lawOf(l))) d.r.push({ w: r.when, d: r.do, l }); document.querySelector('.dp-start').click(); CC_DEEPUI.go(); }); await wait(300); await scan('its robot on the way');
+    await pg.evaluate(() => { CC_DEEPUI.finish(); }); await wait(900); await scan('its robot, stopped');
+    await pg.evaluate(() => { CC_DEEPUI.teach([], null, null); }); await wait(300); await scan('a rule');
+    await pg.evaluate(() => { CC_DEEPUI.teach(['big:5'], null, 2); }); await wait(300); await scan('a rule with a number');
+    await pg.evaluate(() => { deepState().h[4] = 2; CC_DEEPUI.openBook(4); }); await wait(300); await scan('the journal');
+    await pg.evaluate(() => { CC_DEEPUI.openMap(); }); await wait(300); await scan('the way down');
+    await pg.evaluate(() => { deepHide(true); }); await wait(400);
 
     /* the scan has to have looked at something for "none were bad" to mean anything */
     ck(`${lang}: the scan read the controls on ten screens`, seen > 200, seen);

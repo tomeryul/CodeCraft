@@ -69,6 +69,10 @@ const D={
  dark:G('cg-dark',[[0,'#5b3a22'],[1,'#2a180d']]),
  tentl:G('cg-tentl',[[0,'#ffc07a'],[1,'#f7893d']],{l:[.4,0,.2,1]}),
  tentd:G('cg-tentd',[[0,'#e5833c'],[1,'#b9561f']],{l:[.4,0,.8,1]}),
+ /* what came up from the Deep: its tree's bark and leaves (town-art.js) and its lamps */
+ bark:G('cg-bark',[[0,'#e9ecff'],[.45,'#b3b9e6'],[1,'#6f76b2']],{l:[0,0,1,.12]}),
+ glow:G('cg-glow',[[0,'#eafff6'],[.4,'#8bf3df'],[1,'#2ba6ba']],{r:[.34,.26,.82]}),
+ glowd:G('cg-glowd',[[0,'#46b9c0'],[1,'#235f96']],{r:[.35,.25,.9]}),
  slate:G('cg-slate',[[0,'#d5d8e4'],[1,'#9da2b6']],{l:[0,0,.4,1]}),
 };
 const N='xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"';
@@ -133,6 +137,9 @@ S.pit=`<svg ${N}><ellipse cx="24" cy="30" rx="19" ry="12" fill="#a08c6e"/><ellip
 S.cornerwall=`<svg ${N}>${sh(24,43.4,17,3)}<path d="M6 27.6 Q6 25.4 8.2 25.4 H23.4 V42.6 H8.2 Q6 42.6 6 40.4 Z" ${f('oranged')}/><path d="M23.4 13 Q23.4 10.8 25.6 10.8 H39.6 Q41.8 10.8 41.8 13 V40.4 Q41.8 42.6 39.6 42.6 H23.4 Z" ${f('orange')}/><path d="M6 31 H23.4 M6 36.8 H23.4 M23.4 17 H41.8 M23.4 23.2 H41.8 M23.4 29.4 H41.8 M23.4 35.6 H41.8 M15 25.4 V31 M11 31 V36.8 M19 31 V36.8 M15 36.8 V42.6 M32.6 10.8 V17 M28 17 V23.2 M37 17 V23.2 M32.6 23.2 V29.4 M28 29.4 V35.6 M37 29.4 V35.6 M32.6 35.6 V42.6" stroke="#a5491d" stroke-width="1.4" opacity=".75"/><path d="M25.4 12.2 H40" stroke="#ffe3c4" stroke-width="1.4" stroke-linecap="round" opacity=".8"/></svg>`;
 S.numblocks=`<svg ${N}>${sh(24,42.6,18,3)}<rect x="3" y="26" width="14.6" height="15" rx="3.6" ${f('red')}/><rect x="16.8" y="26" width="14.6" height="15" rx="3.6" ${f('blue')}/><rect x="30.6" y="26" width="14.6" height="15" rx="3.6" ${f('green')}/><rect x="16.8" y="11" width="14.6" height="15" rx="3.6" ${f('gold')}/><g font-family="Fredoka,Arial,sans-serif" font-weight="900" font-size="11.5" text-anchor="middle" fill="#fff"><text x="10.3" y="37.6">1</text><text x="24.1" y="37.6">2</text><text x="37.9" y="37.6">3</text><text x="24.1" y="22.6" fill="#7a4a08">4</text></g></svg>`;
 S.spark=`<svg ${N}><path d="M24 6 Q26 19.6 42 24 Q26 28.4 24 42 Q22 28.4 6 24 Q22 19.6 24 6 Z" fill="#fff"/><path d="M24 14 Q25.4 22 34 24 Q25.4 26 24 34 Q22.6 26 14 24 Q22.6 22 24 14 Z" fill="#ffe08a"/></svg>`;
+
+/* a street lamp with a crystal from the Deep in it (deep.js) */
+S.dlamp=`<svg ${N64}>${sh(24,60,8.4,2.3)}<circle cx="24" cy="14.6" r="13.4" fill="#8fe9ff" opacity=".26"/><path d="M19.6 60 Q22 57.4 22.2 53 V26 H25.8 V53 Q26 57.4 28.4 60 Q24 61.6 19.6 60 Z" ${f('ore')}/><path d="M23 28 V52" stroke="#c9cede" stroke-width="1.1" stroke-linecap="round" opacity=".7"/><path d="M24 3 L30.8 10.8 L28.8 23.4 H19.2 L17.2 10.8 Z" ${f('ice')}/><path d="M24 3 L30.8 10.8 L28.8 23.4 H24 Z" fill="#1f6fc4" opacity=".24"/><path d="M20.2 11.4 L23 7.6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><path d="M16.4 22 H31.6 Q32.6 22 32.2 23 L29.4 28 H18.6 L15.8 23 Q15.4 22 16.4 22 Z" ${f('gold')}/></svg>`;
 
 /* ⛵ the harbour, the boat, and what an island gives (isles.js). A souvenir is
    48x64 where it is tall. What moves in the world (the windmill's sails, the

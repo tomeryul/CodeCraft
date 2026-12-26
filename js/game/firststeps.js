@@ -237,7 +237,7 @@ function fsAwayRow(s){
 }
 function fsSync(){
   let g=$("fsGoal");
-  const site=edSite();                               // the robot that builds a drawing (plans-ui.js)
+  const site=edSite();                               // the robot that builds by a program (plans-ui.js)
   const at=site?null:jobHere();                      // a robot at a place of work in the town (jobs-ui.js)
   const s=site||at?null:fsNow(), w=site||s||at?null:fsAway(), full=site||s||w?null:fbHere();   // 🎒 a bag the site has no use for (fullbag.js)
   const job=full?null:at;

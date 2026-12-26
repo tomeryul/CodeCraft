@@ -64,6 +64,11 @@ function townFind(id){ return townMains().find(m=>m.o.type==="vill"&&m.o.id===id
 function townAt(x,y){
   return townMains().find(m=>Math.abs(x-m.x)<=1&&y<=m.y&&y>m.y-TOWN_D)||null;
 }
+/* …and the one whose picture is under a point above them: it is three rows tall,
+   and a tap on a roof, or on the tower's wheel, is a tap on the building */
+function townRoof(wx,wy){
+  return townMains().find(m=>{const L=liftOf(m.x,m.y);return m.o.type==="vill"&&Math.abs(wx-townFx(m.x))<TILE*.9&&wy<(m.y-1)*TILE-L&&wy>townFy(m.y)-L-CC_TOWN.FOOT;})||null;
+}
 /* put it down: the record and its fillers, and whoever stood there steps aside */
 function townLay(o,x,y){
   o.w=TOWN_W; delete o.p;
@@ -195,7 +200,7 @@ function townMove(id,x,y){
   const m=townFind(id); if(!m)return false;
   if(townWhy(x,y,townCtx(townOwn(m))))return false;
   const o=m.o;
-  townLift(m); townLay(o,x,y);
+  townLift(m); townLay(o,x,y); deepStands();
   if(typeof worldTidy==="function")worldTidy();
   if(typeof saveSoon==="function")saveSoon();
   return true;
@@ -428,7 +433,7 @@ function townPlace(kind,id){
     TOWN_SAY[id][kind==="move"?"move":"where"],kind==="move"?TOWN_TXT.put:TOWN_TXT.build,kind==="move"?TOWN_TXT.stop:TOWN_TXT.later);
 }
 /* …and the hand itself. `T.K` is a thing of another shape, with its own way to
-   be judged, drawn and put down (a drawing: planPlace, plans-map.js). */
+   be judged, drawn and put down (what a program builds: planPlace, plans-map.js). */
 function townPlaceOpen(T,title,go,no){
   if(TP)townPlaceEnd(true);
   if(typeof navHome==="function"&&document.querySelector(".sheet.open,#shopWrap.open"))navHome();

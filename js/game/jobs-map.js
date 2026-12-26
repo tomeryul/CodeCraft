@@ -208,12 +208,17 @@ function folkTick(M,dt){
   if(!M.size){folk=[];return;}
   if(folk.length>n)folk.length=n;
   while(folk.length<n)folk.push(folkNew(folk.length,M));
+  folkWalk(folk,M,dt,()=>FOLK_MS);
+}
+/* one frame of their walk, and of everybody else's who walks these streets
+   (deep.js); `ms` is how long one of them takes for a tile */
+function folkWalk(L,M,dt,ms){
   const still=folkStill();
-  for(const f of folk){
-    if(!M.has(f.k)||(f.u&&!M.get(f.k).includes(f.dir))){Object.assign(f,folkNew(folk.indexOf(f),M),{born:0});}
+  for(const f of L){
+    if(!M.has(f.k)||(f.u&&!M.get(f.k).includes(f.dir))){Object.assign(f,folkNew(L.indexOf(f),M),{born:0});}
     if(still){f.u=0;continue;}
     if(f.wait>0){f.wait-=dt;if(f.wait>0)continue;}
-    f.u+=dt*1000/FOLK_MS;
+    f.u+=dt*1000/ms(f);
     if(f.u<1)continue;
     f.u=0; f.k=key(f.k%W+DX[f.dir],((f.k/W)|0)+DY[f.dir]);
     const to=M.get(f.k)||[], on=to.filter(d=>d!==(f.dir+2)%4);

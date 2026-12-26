@@ -4,7 +4,7 @@
    ---------------------------------------------------------------------
    The card is the village's (css/village.css, #vilCard), with the places of
    work's numbers (css/jobs.css). The strip is the first steps' own
-   (css/firststeps.css, #fsGoal): the drawing small, whose it is and one line.
+   (css/firststeps.css, #fsGoal): what the program lays, small, and one line.
    ===================================================================== */
 
 /* ---- the pieces, wherever they are named ---- */
@@ -17,12 +17,12 @@
 .pl-end .pl-pic{width:32px;height:32px;margin:-6px 0;}
 #wedGrid .wtile.pl-nm .be-img{width:44px;height:44px;object-fit:contain;}
 
-/* ---- the page is shared by what the drawing needs (planRoomy, plans-map.js) ---- */
+/* ---- the page is shared by what the building needs (planRoomy, plans-map.js) ---- */
 @media (max-width:919px){
-  /* the column of round buttons stands over the drawing's right end */
+  /* the column of round buttons stands over the building's right end */
   body.at-site:has(#editor.open) #tbBtns{visibility:hidden;}
   #editor.site:not(.mg):not(.max):not(.focused):not(.watch):not(.ckb):not(.kb){height:var(--site-h,var(--sheet-half));}
-  /* ▶: the drawing has the room (world-editor.css, "▶ gives the world the room") */
+  /* ▶: the building has the room (world-editor.css, "▶ gives the world the room") */
   #editor.site.watch:not(.mg):not(.max):not(.focused){height:var(--site-w,var(--sheet-half));}
   #editor.site.watch:not(.mg) #programWrap{-webkit-mask-image:none !important;mask-image:none !important;}
 }
@@ -36,53 +36,37 @@
 #fsGoal.plan .pl-th{width:44px;height:44px;flex:0 0 auto;border-radius:var(--r-ctl);background:#7cc653;object-fit:contain;}
 #fsGoal.plan .pl-tx{flex:1 1 auto;min-width:0;}
 #fsGoal.plan .fs-sub.bad{color:#ff9aa8;}
-#fsGoal.plan .fs-sub.good{color:#8ff0a0;}
-#fsGoal.plan .pl-tip{flex:0 0 auto;width:44px;height:44px;padding:0;border:0;border-radius:var(--r-ctl);background:var(--glass-hi);
-  display:inline-flex;align-items:center;justify-content:center;transition:transform var(--dur-quick) var(--ease-settle);}
 #fsGoal.plan .pl-see{position:relative;flex:0 0 auto;width:44px;height:44px;padding:0;border:0;border-radius:var(--r-ctl);background:none;box-shadow:none;
   transition:transform var(--dur-quick) var(--ease-settle);}
 #fsGoal.plan .pl-see .pl-th{display:block;}
 #fsGoal.plan .pl-see i{position:absolute;inset-inline-end:-4px;bottom:-4px;width:20px;height:20px;border-radius:50%;background:var(--panel);
   display:flex;align-items:center;justify-content:center;}
 #fsGoal.plan .pl-see i .ui-emoji{width:12px;height:12px;}
-#fsGoal.plan :is(.pl-tip,.pl-see):active{transform:scale(.94);}
-#fsGoal.plan .pl-tip .ui-emoji{width:22px;height:22px;}
-#fsGoal.plan .fs-b .pl-ch{width:20px;height:20px;}
+#fsGoal.plan .pl-see:active{transform:scale(.94);}
 #fsGoal.plan .pl-keep{height:44px;padding:0 16px;font-size:var(--fs-sm);}
 #fsGoal.plan .pl-keep:disabled{opacity:.45;}
 
-/* ---- the block that did what is wrong ---- */
+/* ---- the block that laid what has no room ---- */
 #programEl .blk.pl-bad{box-shadow:0 0 0 3px #ff5d73;}
 
 /* ---- materials: how many of each ---- */
-.pl-mat{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;}
 .pl-m{display:inline-flex;align-items:center;gap:5px;font-size:var(--fs-md);font-weight:var(--fw-bold);font-variant-numeric:tabular-nums;}
 .pl-m .ui-emoji{width:20px;height:20px;}
-.pl-mat small{flex:1 1 100%;font-size:var(--fs-sm);font-weight:var(--fw-medium);color:var(--ink2);line-height:1.35;}
 .fs-sub .pl-m{font-size:inherit;margin-inline-end:8px;}
 .fs-sub .pl-m .ui-emoji{width:16px;height:16px;}
 
 /* ---- the card ---- */
 .pl-ic{flex:0 0 auto;width:64px;height:64px;border-radius:var(--r-ctl);background:#7cc653;object-fit:contain;}
-#vilCard small.pl-bad{color:#ff9aa8;font-weight:var(--fw-bold);}
 /* down it comes: the red of whatever cannot be undone */
 #vilCard .vc-btn.no{flex:1 1 auto;background:rgba(226,59,87,.2);border-color:rgba(226,59,87,.55);color:#ffb0bd;}
 
-/* ---- the hint, and a look into a building ---- */
-.pl-hint{grid-column:1/-1;display:flex;flex-direction:column;align-items:stretch;gap:10px;}
-.pl-hint p{margin:0;font-size:var(--fs-md);line-height:1.4;}
-.pl-hint .vc-btn,.pl-note .vc-btn{min-height:44px;align-self:flex-start;font-family:inherit;}
-#wedGrid .pl-read{grid-column:1/-1;}
-
+/* ---- a look into a building ---- */
+.pl-note .vc-btn{min-height:44px;align-self:flex-start;font-family:inherit;}
 
 /* ---- it stands ---- */
 .pl-wc{display:flex;flex-direction:column;align-items:center;gap:10px;}
 .pl-win{display:block;max-width:min(260px,74vw);max-height:130px;border-radius:var(--r-card);background:#7cc653;}
-.pl-rw{font-size:var(--fs-lg);font-weight:var(--fw-bold);color:var(--accent);}
 .pl-bl .pblk{pointer-events:none;}
-
-/* ---- the bar in the world, and the menu's "Next up" ---- */
-.j-pic{flex:0 0 auto;width:44px;height:44px;border-radius:var(--r-ctl);background:#7cc653;object-fit:contain;}
 
 /* ---- the way in from Build ---- */
 .bb-code{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:0 0 6px;padding:0 14px;border:0;border-radius:var(--r-ctl);
