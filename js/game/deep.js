@@ -20,6 +20,10 @@
    deep.js      what the world keeps of it, and what the world has of it (here)
    deep-ui.js   the screen
 
+   There is a second way down the same cave, where the code is written while Rocky
+   runs (chase.js). The tower's card has a button for each, and what the town has
+   of the Deep, here, is of both.
+
    What the town gives the cave: the STATIONS, every 25 metres, where the
    battery is full again. Nobody orders them and nobody pays: everything the
    robots ever brought counts, and they stand by themselves (deepBuilt).
@@ -217,7 +221,9 @@ const DEEP_XP=15;
    What the world has of it
    ===================================================================== */
 const DEEP_SAY={
-  name:["The Deep","המעמקים"],
+  name:["The Deep","המעמקים"], ways:["Two ways down","שתי דרכים לרדת"],
+  quiet:["The quiet way","הירידה השקטה"], quietLine:["Teach Rocky rules, and take your time.","מלמדים את רוקי חוקים, בלי למהר."],
+  runLine:["Write the code while Rolly rolls after him.","כותבים את הקוד בזמן שרולי מתגלגל אחריו."], fresh:["New","חדש"],
   pool:["The Hot Spring","המעיין החם"], poolLine:["It comes from 50 m down, and it is always warm.","הוא מגיע מעומק של 50 מטר, ותמיד חם בו."],
   dtree:["The Glowing Tree","העץ הזוהר"], dtreeLine:["It grew from a seed that lay under the ice, 200 m down. It glows at night.","הוא צמח מזרע שהיה מתחת לקרח, בעומק 200 מטר. בלילה הוא זוהר."],
   move:["Move it","להזיז"], close:["Close","לסגור"],
@@ -226,6 +232,7 @@ const DEEP_SAY={
   have:["Your robots have already built {0} stations down there.","הרובוטים שלך כבר בנו שם {0} תחנות."],
   go:["Look inside","להציץ פנימה"],
   bar:["There is a cave under your town","יש מערה מתחת לעיר שלך"], barHint:["Tap to look inside.","לוחצים כדי להציץ פנימה."],
+  bar2:["Something new in the Deep","משהו חדש במעמקים"], bar2Hint:["Somebody big is asleep down there.","מישהו גדול ישן שם למטה."],
   at:["The Deep, {0} m","המעמקים, {0} מ׳"],
   goHint:["Rocky waits at the tower with your program.","רוקי מחכה במגדל עם התוכנית שלך."],
   upHint:["The next station is built. Rocky can go on.","התחנה הבאה נבנתה. רוקי יכול להמשיך."],
@@ -267,8 +274,9 @@ function deepStands(){
   const at=deepState().at;
   for(const id of deepMarks()){const m=townFind(id);if(m)at[id]=[m.x-homePos.x,m.y-homePos.y];}
 }
-/* What moves of them: the tower's wheel, slowly, with the depth on its board and
-   Rocky beside it, who waves now and then; and the steam over the spring. */
+/* What moves of them: the tower's wheel, slowly, with the deepest Rocky has been,
+   either way, on its board, and Rocky beside it, in what he wears, who waves now and
+   then; and the steam over the spring. */
 const DEEP_RED="#ff6b6b";                    // Rocky's own colour, here and in the cave
 function deepDraw(id,x,y,t){
   if(!deepMarkOf(id)||(townUp&&townUp.id===id))return;
@@ -279,28 +287,49 @@ function deepDraw(id,x,y,t){
     ctx.globalAlpha=1;
   }
   if(id!=="deep")return;
-  const W=CC_TOWN.wheel, S=CC_TOWN.stand, B=CC_TOWN.board, n=deepState().best;
+  const W=CC_TOWN.wheel, S=CC_TOWN.stand, B=CC_TOWN.board, l=chaseLook(), n=Math.max(deepState().best,chaseIsOpen()?chaseMost():0);
   CC_DEEPART.wheel(ctx,fx+W[0],fy-W[1],W[2],calm?0:t/2600);
   const k=(t/1000)%9, P=CC_RIG.pose(!calm&&k<1.5?"wave":"idle",k/1.5,calm?0:t,{fs:0,dir:2});P.bulb="run";
-  CC_RIG.drawStill(ctx,fx+S[0],fy-S[1],TILE*CC_RIG.UNIT*.96,CC_RIG.DIRYAW[2],DEEP_RED,P,{t:calm?0:t,glow:false,kind:"rocky",wear:{}});
+  CC_RIG.drawStill(ctx,fx+S[0],fy-S[1],TILE*CC_RIG.UNIT*.96,CC_RIG.DIRYAW[2],l.c,P,{t:calm?0:t,glow:false,kind:"rocky",wear:{},look:l.rig});
   if(!n)return;
   ctx.save();ctx.font='700 11px "Fredoka",sans-serif';ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#4d2a10";ctx.direction=lang==="he"?"rtl":"ltr";
   ctx.fillText(CC_DEEPART.metres(n>9999?Math.floor(n/1000)+"k":n),fx+B[0],fy-B[1]);ctx.restore();
 }
-/* a tap on one: into the cave, or a small card about it */
+/* a tap on one: the tower's two ways down, or what a thing is and where it came from */
 function deepTap(o,sx,sy){
   if(!o||!deepMarkOf(o.id)||!deepIsOpen())return false;
-  if(o.id==="deep")return deepShow(sx,sy);
-  return villageCardOpen("deep:"+o.id,sx,sy);
+  return o.id==="deep"?deepDoor(sx,sy):villageCardOpen("deep:"+o.id,sx,sy);
 }
-/* that card (village.js vcHTML): what it is, and where it came from */
+/* The tower's door is a card with the two ways, out of what was tapped (village.js).
+   Who has seen it knows of both, and the bar does not name them again. */
+function deepDoor(sx,sy){
+  if(!chaseIsOpen())return sx==="journey"?deepShow(...deepAt()):deepShow(sx,sy);          // a record of the run from a later version
+  const q=chaseState(); if(!q.i){q.i=1;if(typeof saveSoon==="function")saveSoon();}
+  return villageCardOpen("deep:deep",sx,sy);
+}
 const deepCardOk=id=>deepMarks().includes(id)&&!!townFind(id);
+const deepWays=()=>[{a:"quiet",art:"deep",name:deepT("quiet"),line:deepT("quietLine"),far:deepState().best},
+  {a:"run",art:"chase",name:chaseT("title"),line:deepT("runLine"),far:chaseMost(),fresh:chaseState().i<2}];
+const deepCardShape=id=>[id].concat(id==="deep"?deepWays().map(q=>q.far+(q.fresh?"n":"")):[]).join();
 function deepCardHTML(id){
-  return '<div class="vc-head jb" translate="no"><span class="dp-find" data-l="'+deepMarkOf(id).up+'"></span><div class="vil-hd"><b id="vcName">'+deepT(id)+'</b><small>'+deepT(id+"Line")+'</small></div>'+
-    '<button type="button" class="vc-x" data-act="x" aria-label="'+deepT("close")+'">✕</button></div>'+
-    '<div class="vil-btns jb" translate="no"><button type="button" class="vc-btn" data-act="move">'+deepT("move")+'</button></div>';
+  const tower=id==="deep", move='<button type="button" class="vc-btn" data-act="move">'+deepT("move")+'</button>',
+    head=(pic,t,sub,end)=>'<div class="vc-head jb" translate="no">'+pic+'<div class="vil-hd"><b id="vcName">'+t+'</b><small>'+sub+'</small></div>'+end+
+      '<button type="button" class="vc-x" data-act="x" aria-label="'+deepT("close")+'">✕</button></div>';
+  if(!tower)return head('<span class="dp-find" data-l="'+deepMarkOf(id).up+'"></span>',deepT(id),deepT(id+"Line"),"")+'<div class="vil-btns jb" translate="no">'+move+'</div>';
+  return head("",deepT("name"),deepT("ways"),move)+'<div class="dp-ways jb" translate="no">'+deepWays().map(q=>
+    '<button type="button" class="dp-way" data-act="'+q.a+'"><canvas data-art="'+q.art+'" aria-hidden="true"></canvas><b>'+q.name+(q.fresh?'<em>'+deepT("fresh")+'</em>':"")+'</b><span>'+q.line+'</span>'+
+    (q.far?'<small><i class="dp-em" aria-hidden="true">🚩</i>'+CC_DEEPART.metres(hudNum(q.far))+'</small>':"")+'</button>').join("")+'</div>';
 }
-function deepCardFill(el){ el.querySelectorAll(".dp-find[data-l]").forEach(e=>{if(!e.firstChild)e.appendChild(deepPic(+e.dataset.l,58));}); }
+function deepCardFill(el){
+  el.querySelectorAll(".dp-find[data-l]").forEach(e=>{if(!e.firstChild)e.appendChild(deepPic(+e.dataset.l,58));});
+  el.querySelectorAll("canvas[data-art]").forEach(e=>{if(!e.dataset.on&&e.clientWidth){e.dataset.on=1;CC_SCENE.paint(e,e.dataset.art,e.clientWidth,e.clientHeight);}});
+}
+/* a button of the card: down one of the two ways, out of its own picture, or a new place for it */
+function deepCardAct(id,b){
+  if(b.dataset.act==="move"){townPlace("move",id);return;}
+  const r=b.firstChild.getBoundingClientRect();
+  (b.dataset.act==="run"?chaseShow:deepShow)(r.left+r.width/2,r.top+r.height/2);
+}
 /* what a layer gave, as a picture of its own for a card or a list */
 function deepPic(l,s){
   const q=document.createElement("canvas"), put=n=>{
@@ -314,21 +343,20 @@ function deepPic(l,s){
    What was found below comes up when the player is back in the world to see it:
    the camera goes to it, it rises, and one line says what it is. More than one
    at a time comes up together. */
-const deepWaits=()=>deepIsOpen()&&deepLayerOf(deepState().best)>deepState().u;
+const deepWaits=()=>deepIsOpen()&&(deepLayerOf(deepState().best)>deepState().u||chaseWaits());
 function deepRise(){
   if(!deepWaits())return false;
-  const d=deepState(), was=deepMarks();
+  const d=deepState(), was=deepMarks(), friend=chaseWaits()?chaseCame():"";
   d.u=deepLayerOf(d.best);
   const fresh=deepMarks().filter(id=>!was.includes(id));
   if(fresh.length)villageSync();
-  deepFolkAt=-1;
   const id=fresh[0], m=id&&townFind(id);
   if(m){
     townRise(id); townDust(m.x,m.y);
     follow=false; camAim={x:townFx(m.x),y:townFy(m.y)-liftOf(m.x,m.y)-40};
     if(typeof sfx==="function")sfx("build");
   }else if(typeof sfx==="function")sfx("hello");
-  worldNews(deepT("rose"),false,60000);
+  worldNews(!m&&friend||deepT("rose"),false,60000);
   if(typeof saveSoon==="function")saveSoon();
   return true;
 }
@@ -365,21 +393,25 @@ function deepLampDraw(y,x0,x1){
 }
 
 /* ---- who came up to live there ----
-   The old robot of the fourth layer, and from the sixth on one from each. They
-   walk the streets of the town with the people who live there (jobs-map.js), a
-   few at a time, the ones that came last first. */
+   The friends from the way that is run (chase.js), the old robot of the fourth
+   layer, and from the sixth on one from each. They walk the streets of the town with
+   the people who live there (jobs-map.js), a few at a time, the ones that came last
+   first, and never two of a kind: a friend is one of the cave's ten creatures. */
 const DEEP_WALK=6, DEEP_OLD=3, DEEP_FOLK0=5;
 let deepFolk=[], deepFolkAt=-1;
 function deepFolkWho(){
-  const n=deepState().u, out=[];
-  for(let l=n;l>=DEEP_FOLK0&&out.length<DEEP_WALK-1;l--)out.push(l);
-  if(n>=DEEP_OLD)out.push(DEEP_OLD);
+  const n=deepState().u, old=n>=DEEP_OLD, most=DEEP_WALK-old, out=[], kinds=new Set();
+  const add=l=>{const k=CC_DEEPART.kindOf(l);if(out.length<most&&!kinds.has(k)){kinds.add(k);out.push(l);}};
+  chaseFolk().forEach(add);
+  for(let l=n;l>=DEEP_FOLK0&&out.length<most;l--)add(l);
+  if(old)out.push(DEEP_OLD);
   return out;
 }
+/* who lives there changes only when somebody comes up */
+const deepFolkKey=()=>deepState().u*100+(chaseIsOpen()?chaseState().c:0);
 function deepFolkDraw(t,x0,y0,x1,y1,over){
-  if(!deepIsOpen()||deepState().u<DEEP_OLD){deepFolk=[];return;}
-  const M=folkStreets(), n=deepState().u;
-  if(!M.size){deepFolk=[];return;}
+  const n=deepIsOpen()?deepFolkKey():0, M=n?folkStreets():null;
+  if(!M||!M.size){deepFolk=[];deepFolkAt=-1;return;}
   if(deepFolkAt!==n){
     deepFolkAt=n;
     deepFolk=deepFolkWho().map((l,i)=>deepFolk.find(f=>f.l===l)||Object.assign(folkNew(i,M),{l,born:0,wait:i*.7}));
@@ -425,16 +457,19 @@ function deepRiddle(){
 }
 
 /* ---------------- the bar in the world, and the news ----------------
-   It is named on the bar once, until the player has looked in. After that only
-   when the village is whole and nothing else is there to say: where Rocky
-   stopped, and what a tap would find. It never asks for anything. */
+   It is named on the bar until the player has seen the tower's two ways, and
+   that is once. After that only when the village is whole and nothing else is there
+   to say: a station that was built, who is next to meet for somebody who has run, or
+   where Rocky stopped. It never asks for anything. */
 function deepStep(){
   if(!deepIsOpen())return null;
-  const d=deepState(), go=()=>{const m=townFind("deep");deepShow(...(m?deepAtScreen(m):[]));};
-  if(!d.i)return {id:"deep",em:"⛏️",title:deepT("bar"),hint:deepT("barHint"),go};
+  const d=deepState(), run=chaseIsOpen()?chaseState():null, say=(title,hint,go)=>({id:"deep",em:"⛏️",title,hint,go}), door=()=>deepDoor("journey");
+  if(run?!run.i:!d.i)return d.i?say(deepT("bar2"),deepT("bar2Hint"),door):say(deepT("bar"),deepT("barHint"),door);
   if(villageCount()<VILLAGE.length||(typeof isleAsks==="function"&&isleAsks()))return null;
-  const up=d.q&&d.b&&deepBuilt()>d.b&&d.best===(d.b+1)*DEEP_SEG;
-  return {id:"deep",em:"⛏️",title:deepT("at",hudNum(d.best)),hint:deepT(!d.q?"goHint":up?"upHint":"stopHint"),go};
+  const up=d.q&&d.b&&deepBuilt()>d.b&&d.best===(d.b+1)*DEEP_SEG, who=!up&&run&&run.runs?chaseNextSay(run.top[run.lv]):"";
+  if(who)return say(chaseT("title"),who,()=>chaseShow(...deepAt()));
+  if(!d.i)return say(deepT("bar"),deepT("barHint"),door);
+  return say(deepT("at",hudNum(d.best)),deepT(!d.q?"goHint":up?"upHint":"stopHint"),()=>deepShow(...deepAt()));
 }
 const _deepNext=window.journeyNext;
 window.journeyNext=function(){
@@ -443,10 +478,17 @@ window.journeyNext=function(){
   if(villageReady()&&villageCanMake())return s;
   return deepStep()||s;
 };
-/* where on the screen the tower is, for the cave to open out of */
-function deepAtScreen(m){
+/* where on the screen the tower is, for either way down to open out of and to close into,
+   or `or` when it is not there to be seen */
+function deepAt(or=[]){
+  const m=townFind("deep"); if(!m)return or;
   const x=(townFx(m.x)-cam.x)*cam.scale+VW/2, y=(townFy(m.y)-liftOf(m.x,m.y)-50-cam.y)*cam.scale+VH/2;
-  return x>0&&x<VW&&y>0&&y<VH&&!document.querySelector(".sheet.open,#shopWrap.open")?[x,y]:[];
+  return x>0&&x<VW&&y>0&&y<VH&&!document.querySelector(".sheet.open,#shopWrap.open")?[x,y]:or;
+}
+/* either screen as it opens, from a dot at (x,y) to all of the page; it closes the other way round */
+function deepCircle(x,y){
+  const far=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))+4, at="px at "+x+"px "+y+"px)";
+  return [{clipPath:"circle(12"+at},{clipPath:"circle("+far+at}];
 }
 /* The tower goes up by itself, in front of the player: once the Builders' Camp
    stands and what it opened has been said (jobs-ui.js), or in a town that has
@@ -470,7 +512,7 @@ function deepCard(){
   const b=deepBuilt();
   if(typeof sfx==="function")sfx("level");
   CC_EXTRAS.celebrate("⛏️",deepT("kick"),deepT("name"),'<span class="jb" translate="no">'+deepT("line")+'</span>'+(b>2?'<span class="jb dp-more" translate="no">'+deepT("have",b)+'</span>':""),
-    deepT("go"),{onClose:why=>{ if(why==="cta"){const m=townFind("deep");deepShow(...(m?deepAtScreen(m):[]));} }});
+    deepT("go"),{onClose:why=>{ if(why==="cta")deepDoor(...deepAt()); }});
 }
 /* rides updateHud like the rest of the village */
 const _deepHud=window.updateHud;

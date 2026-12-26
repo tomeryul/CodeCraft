@@ -87,7 +87,7 @@ const GROWN = () => {
   player.village = { open: 1, n: 6, got: {} };
   /* the town's places of work were seen, and the boat's load is the old kind: test/jobs.js has theirs */
   player.jobs = { hi: 1, sail: 99, field: { hi: 1 }, yard: { hi: 1 }, post: { hi: 1 } };
-  player.deep = { g: 1, o: 1, i: 1 };                      // …and the cave under it has a suite of its own (test/deep.js)
+  player.deep = { g: 1, o: 1, i: 1 }; player.chase = { v: 1, i: 1 };                      // …and the cave under it has a suite of its own (test/deep.js)
   player.stars = player.stars || {};
   PUZZLE_PACKS.forEach(q => { player.projects['pack_' + q.id] = 1; q.stages.forEach((s, i) => player.stars['pack_' + q.id + '_' + i] = 3); });
   for (const x of PROJECTS) player.projects[x.id] = 1;

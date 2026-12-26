@@ -75,6 +75,10 @@ const GROUPS=[
     {em:"⛏️",art:"deep",name:"The Deep",tag:"one robot, one program",show:()=>typeof deepIsOpen==="function"&&deepIsOpen(),
      meta:()=>num(()=>CC_DEEPART.metres(hudNum(deepState().best))),
      go:b=>{const r=b.getBoundingClientRect();deepShow(r.left+r.width/2,r.top+r.height/2);}},
+    /* the other way down it, by code written on the way (chase-ui.js), and how deep that went */
+    {em:"🏃",art:"chase",name:"Run, Rocky!",tag:"quick code, on the run",show:()=>typeof chaseIsOpen==="function"&&chaseIsOpen(),
+     meta:()=>num(()=>CC_DEEPART.metres(hudNum(chaseMost()))),
+     go:b=>{const r=b.getBoundingClientRect();chaseShow(r.left+r.width/2,r.top+r.height/2);}},
     /* `mode`: a building of the village opens it (power.js PW_GATE). Until
        then the tile stays, quiet, and says which building — a tap explains
        instead of opening it. */

@@ -55,9 +55,16 @@ const PLAN = then => `(()=>{${WORKS_ON};player.plans=null;for(const k of ['loops
   `const made=(l,nm)=>{own(l);$('runBtn').click();ran();const L=planOwnKeep(nm);planWon=null;planDance=0;planLeave();navHome();return L;};${then}})()`;
 /* the Deep (deep.js) with the laws of the first `n` layers taught, Rocky where
    that program stops, and `then` */
-const DEEP = (n, then) => `(()=>{${WORKS_ON};totals.collected=90000;player.deep={g:1,o:1,i:1};villageSync();const d=deepState(),C=deepCave(),R0=[['rock','mine'],['water','bridge'],['wall','search'],['crystal','take']];` +
+const DEEP = (n, then) => `(()=>{${WORKS_ON};totals.collected=90000;player.deep={g:1,o:1,i:1};player.chase={v:1,i:1};villageSync();const d=deepState(),C=deepCave(),R0=[['rock','mine'],['water','bridge'],['wall','search'],['crystal','take']];` +
   `d.r=R0.map(q=>({w:[q[0]],d:q[1]}));for(let l=0;l<${n};l++)for(const r of CC_DEEP.rulesOf(C.lawOf(l)))d.r.push({w:r.when,d:r.do,l});const run=deepDescend();d.best=run.depth;d.u=Math.floor(d.best/50);deepStopped(run);villageSync();HELD.length=0;` +
   `const U=CC_DEEPUI,q=c=>document.querySelector('#deep '+c),down=r=>{if(r)d.r=r.map(q=>({w:q[0].split('+'),d:q[1]}));U.go();for(let i=0;i<9000&&U.s.state==='run';i++)U.tick(60);U.tell(true);};${then}})()`;
+/* Run, Rocky! (chase.js) for a player with three friends, and `then`. `down` is a way
+   down by the suites' own player, as far as `until` */
+const RUN = then => `(()=>{${WORKS_ON};player.deep={g:1,o:1,i:1};player.chase={v:1,i:2,c:3,lv:1,top:[0,187,120,60],gems:640,fr:{0:2,1:1,2:1},team:[0,1],runs:4,looks:[0,1]};villageSync();HELD.length=0;chaseShow();` +
+  `const U=CC_CHASEUI,q=c=>document.querySelector('#chase '+c),cur=()=>CC_CHASEKEYS.cur(),down=(lv,until,rec,who)=>CHASE_DOWN(lv,who||'perfect',7,{rec,until});${then}})()`;
+const ALL9 = '{0:1,1:1,2:1,3:1,4:1,5:1,6:1,7:1,8:1}';
+/* the bar in the world, when there is nothing of the journey or of the village left to say */
+const BAR = `powerState();for(const m in PW_GATE)powerState().tried[m]=1;JOURNEY.forEach(s=>journeyState().claimed[s.id]=1);navHome();renderJourney()`;
 const SITE = n => `player.village={open:1,n:${n},got:Object.assign({},VILLAGE[${n}].need),ready:Date.now()};villageSync();while(robots.length<4)robots.push(makeRobot(homePos.x+2,homePos.y+1))`;
 
 const PAGES = [
@@ -197,8 +204,27 @@ const PAGES = [
   ...[0, 2, 3, 5, 7, 8].map(l => ['a law taught, layer ' + (l + 1), DEEP(l, `deepShow();const a=U.asks(${l});U.teach([a[a.length-1]],null,${l})`)]),
   ['the way down', DEEP(9, `deepShow();U.openMap()`)],
   ['the Hot Spring', DEEP(5, `villageCardOpen('deep:pool')`)], ['the Glowing Tree', DEEP(5, `villageCardOpen('deep:dtree')`)], ['another place for the tower', DEEP(5, `townPlace('move','deep')`)],
+  /* 🏃 Run, Rocky! (chase-ui.js): the tower's two ways, who lives where, what each of
+     them does at every strength, and every kind of gate, door, station and end */
+  ['the tower, two ways down', DEEP(2, `player.chase={v:1,i:1};villageCardOpen('deep:deep')`)],
+  ['Run, Rocky!, the first time', RUN(`chaseHide(true);player.chase={v:1,i:1};chaseShow()`)],
+  ['Run, Rocky!', RUN('')], ['…the end of the road', RUN(`chaseState().lv=3;U.home();q('.ch-lad').scrollTop=1e6`)],
+  ...[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => ['a friend, ' + (i + 1), RUN(`chaseState().fr=${ALL9};chaseState().fr[${i}]=${i % 3 + 1};U.home();U.friend(${i})`)]),
+  ['a friend, too dear', RUN(`chaseState().gems=20;U.friend(2);q('.dp-sheet.open [data-c=grow]').click()`)],
+  ['his wardrobe', RUN(`U.looks()`)],
+  ['the first gate there is', RUN(`down(1,R=>R.t>2600&&cur(),{seen:{}},null)`)],
+  ...[['of all kinds', 1, `cur()&&cur().kind==='write'&&R.gates>2`], ['with a mistake in it', 1, `cur()&&cur().kind==='fix'`], ['of two ways', 2, `cur()&&cur().kind==='pick'`], ['that asks', 2, `cur()&&cur().kind==='ask'`],
+    ['about a number', 3, `cur()&&cur().C`], ['on a door, to pick', 1, `cur()&&cur().kind==='num'`], ['on a door, to type', 3, `cur()&&cur().kind==='num'`]]
+    .map(([k, lv, u]) => ['a gate ' + k, RUN(`down(${lv},R=>${u},{seen:{},from:3,fr:${ALL9}})`)]),
+  ['a wrong number', RUN(`down(1,R=>cur()&&cur().kind==='num',{from:1});const g=cur(),R=CC_CHASE.r,go=f=>{for(let i=0;i<2000&&!f();i++){CC_CHASESCENE.s.clock+=25;CC_CHASE.tick(25);CC_CHASEKEYS.flying(25);}};go(()=>R.cur===g&&R.beat&&R.beat.until);` +
+    `q('[data-o="'+g.Q.opts.find(v=>v!==g.Q.ans)+'"]').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true}));go(()=>g.res==='no'&&q('.ch-say.on'))`)],
+  ['somebody at a station', RUN(`down(1,R=>R.dance,{fr:{},team:[]})`)], ['…who comes along', RUN(`down(1,()=>q('.ch-card.on'),{fr:{},team:[]})`)],
+  ['a rule for the way', RUN(`down(1,()=>q('.ch-card.on .ch-opt'),{})`)], ['Rolly\'s secret', RUN(`down(0,R=>R.depth>=500&&q('.ch-card.on'),{from:9,fr:${ALL9}})`)],
+  ['Rocky waits', RUN(`down(1,R=>R.gates>1,{});U.pause(true)`)], ['how it went', RUN(`down(1,()=>q('.ch-card.on [data-c=again]'),{},'child8')`)],
+  ['the bar, a second way down', DEEP(2, `player.chase=null;${BAR}`)],
+  ['the bar, who is next to meet', DEEP(2, `player.chase={v:1,i:2,runs:3,lv:1,top:[0,30,0,0]};islesState().h=2;islesState().v=isleLeg();${BAR}`)],
   ['the bar, a cave under the town', DEEP(0, `d.i=0;JOURNEY.forEach(s=>journeyState().claimed[s.id]=1);navHome();renderJourney()`)],
-  ['the bar, where Rocky stopped', DEEP(2, `islesState().h=2;JOURNEY.forEach(s=>journeyState().claimed[s.id]=1);navHome();renderJourney()`)],
+  ['the bar, where Rocky stopped', DEEP(2, `islesState().h=2;islesState().v=isleLeg();${BAR}`)],
   /* the cards. Nobody had walked them in Hebrew: "Day 2 of your adventure!" met
      every Hebrew player on every morning, in English */
   ...[['a lesson won', 'academyEnter(0);academySolved(mgState.proj)'], ['the Academy done', 'academyEnter(5);academySolved(mgState.proj)'],
@@ -336,11 +362,12 @@ const PAGES = [
   console.log('▶ every page, level and designer');
   await pg.evaluate(() => { ageSet(true); navHome(); player.village = null; $('toasts').innerHTML = ''; });
   await pg.evaluate(() => { player.fresh = false; for (let i = 0; i < 6; i++) player.academy[TUTS[i].id] = 1; HELD.length = 0; });
+  await pg.evaluate(fs.readFileSync(path.join(__dirname, 'fixtures', 'chase-player.js'), 'utf8'));
   const left = [], order = [], none = [];
   for (const [name, js] of PAGES) {
     await pg.evaluate(() => { document.querySelectorAll('#ccCele').forEach(e => e.remove()); $('shopWrap').classList.remove('open');
       if (window.shareCloseCard) shareCloseCard();
-      powerDialogClose(); villageCardClose(); townPlaceEnd(true); roomClose(); deepHide(true); planLeave(); HELD.length = 0;
+      powerDialogClose(); villageCardClose(); townPlaceEnd(true); roomClose(); deepHide(true); if (chaseIs()) chaseHide(true); planLeave(); HELD.length = 0;
       if (mgState) mgExit(false); navHome(); if ($('editor').classList.contains('max')) $('edMax').click(); });
     await wait(300);
     await pg.evaluate(js); await wait(900);

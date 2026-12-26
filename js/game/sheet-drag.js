@@ -132,8 +132,8 @@ function grabbable(t){
    own dim. Not being a .sheet was the whole reason it was the one page a
    finger could not pull down, so everything here asks these instead of
    the class — what can be grabbed, which are open, and where "open" is.
-   The three that rise over the cave (deep-ui.js) are its own as well: they
-   stand in its column, and it dims itself behind them. */
+   The ones that rise over the cave (deep-ui.js, chase-ui.js) are its own as
+   well: they stand in its column, and it dims itself behind them. */
 const PANELS=".sheet, #shop, .dp-sheet";
 const OPEN=".sheet.open, #shopWrap.open > #shop, .dp-sheet.open";
 function hostOf(el){ return el.id==="shop"&&el.parentElement||el; }
@@ -447,12 +447,12 @@ function edgeOn(){
   return !!document.querySelector(OPEN);
 }
 /* The sheet a step back would act on: the highest in the stack, then the
-   latest in the page. The shop's height in the stack is its wrapper's, and a
-   sheet of the cave's the cave's. */
+   latest in the page. The shop's height in the stack is its wrapper's, and that
+   of a sheet of the cave's is its screen's. */
 function topSheet(){
   const open=[...document.querySelectorAll(OPEN)];
   let best=null,bz=-Infinity;
-  open.forEach(el=>{ const z=+getComputedStyle(el.closest("#deep")||hostOf(el)).zIndex||0; if(z>=bz){bz=z;best=el;} });
+  open.forEach(el=>{ const z=+getComputedStyle(el.closest("#deep,#chase")||hostOf(el)).zIndex||0; if(z>=bz){bz=z;best=el;} });
   return best;
 }
 function setX(el,x){ el.style.transform=x?("translateX("+x+"px)"):""; }

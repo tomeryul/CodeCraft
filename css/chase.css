@@ -1,0 +1,197 @@
+/* =====================================================================
+   Run, Rocky! (js/game/chase-ui.js, chase-keys.js)
+   ---------------------------------------------------------------------
+   One column, as wide as a phone. In a run the cave stands over three rows of keys,
+   and every one of those is a finger tall: there are about six seconds to a gate. At
+   home the same cave is a page to scroll down through, with the way down under it.
+
+   The buttons, the sheets and the pictures in a line are the quiet way's (css/deep.css,
+   `dp-`); what is only the run's is `ch-`. Colours, radii, type and curves are the
+   game's (apple.css). The page is `dir="rtl"` in Hebrew, so everything here is start
+   and end; what goes from left to right in every language (digits, "×3", a sum) says
+   so itself.
+   ===================================================================== */
+#chase{position:fixed;inset:0;z-index:85;overflow:hidden;background:#0a0714;color:var(--ink);touch-action:manipulation;
+  -webkit-user-select:none;user-select:none;font-size:var(--fs-md);
+  --ch-dark:rgba(24,17,48,.84);--ch-deep:#17102f;--ch-plate:#f4e8cd;--ch-plate-d:#ab8f58;--ch-plate-t:#3a2210;}
+:where(#chase) button{padding:0;background:none;font:inherit;}
+/* The page says which way it reads, once, on its own element. html.he asks every line
+   for its first letter instead (codecraft-v5.css), and a line made of a bold name or
+   of pictures has none: it lay on the wrong side */
+#chase[dir=rtl]{text-align:right;} #chase *{unicode-bidi:normal;}
+#chase [hidden]{display:none !important;}
+#chase b{font-weight:var(--fw-medium);}
+#chase em,#chase i{font-style:normal;}
+#chase u{text-decoration:none;}
+#chase p,#chase h1,#chase h2{margin:0;}
+#chase .iconbtn.x{width:44px;height:44px;margin:0;flex:0 0 auto;}
+/* contained, never `overflow:hidden`: what waits under its foot could then be
+   scrolled into it, and the whole screen with it */
+.ch-app{position:absolute;inset:0;max-width:480px;margin:0 auto;contain:strict;}
+.ch-cv{position:absolute;inset:0;display:block;width:100%;height:100%;}      /* it has more dots than the page: a phone's screen is sharper than its numbers */
+.ch-v{display:block;flex:0 0 auto;width:var(--s,20px);height:var(--s,20px);overflow:visible;}
+/* a verb in the middle of a sentence */
+.ch-tv{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:26px;height:26px;margin:-4px 3px;border-radius:8px;background:var(--c);vertical-align:middle;--s:19px;}
+/* what his own rule does by itself */
+.ch-ok{display:inline-block;width:20px;height:20px;margin:0 3px;border-radius:50%;vertical-align:-4px;box-shadow:0 0 0 2px #fff;
+  background:#23a94c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.6 10.4 9 13.6 14.6 6.8'/%3E%3C/svg%3E") center/100%;}
+.ch-ar{flex:0 0 auto;width:20px;height:20px;} #chase[dir=rtl] .ch-ar{transform:scaleX(-1);}
+
+/* ---- over the cave: the way out, how near who is, the gems ---- */
+.ch-hud{position:absolute;top:calc(8px + var(--sat));left:10px;right:10px;display:flex;align-items:flex-start;gap:12px;pointer-events:none;transition:opacity var(--dur-move) var(--ease-settle);}
+#chase:not([data-s=run]) :is(.ch-hud,.ch-play,.ch-say,.ch-rule){opacity:0;visibility:hidden;pointer-events:none;}
+#chase :is(.ch-hud,.ch-top) .iconbtn.x{pointer-events:auto;background-color:var(--ch-dark);}
+.ch-gem{display:flex;align-items:center;justify-content:center;gap:6px;height:44px;min-width:62px;padding:0 13px 0 11px;border-radius:22px;background:var(--ch-dark);box-shadow:inset 0 0 0 1px var(--hair);font-size:var(--fs-lg);direction:ltr;font-variant-numeric:tabular-nums;}
+.ch-gem.bump{animation:chBump .22s var(--ease-settle);} @keyframes chBump{40%{transform:scale(1.12);}}
+.ch-way{position:relative;flex:1;height:44px;margin-inline-start:15px;}      /* the two on it stand a little before where it begins */
+.ch-tr{position:absolute;top:17px;left:0;right:0;height:10px;border-radius:5px;background:var(--ch-dark);box-shadow:0 0 0 1px var(--hair);overflow:hidden;}
+.ch-tr i{position:absolute;inset:0;border-radius:5px;background:linear-gradient(180deg,var(--accent2),var(--accent));transform:scaleX(0);transform-origin:0 50%;} #chase[dir=rtl] .ch-tr i{transform-origin:100% 50%;}
+.ch-way>img{position:absolute;top:7px;inset-inline-start:0;width:30px;height:30px;margin-inline-start:-15px;}
+.ch-way>.ch-ro{top:6px;width:32px;height:32px;opacity:0;transition:opacity var(--dur-move) var(--ease-settle);} .ch-way>.ch-ro.on{opacity:1;}
+.ch-go{position:absolute;top:0;inset-inline-end:-2px;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at 50% 38%,#8f7bd8,#4a3a86 72%);box-shadow:0 0 0 3px var(--accent2),0 4px 10px rgba(0,0,0,.4);}
+.ch-go img{width:38px;height:38px;}
+#chase .ch-dep{position:absolute;top:40px;left:0;right:0;text-align:center;font-size:var(--fs-xxl);font-weight:var(--fw-bold);line-height:1;text-shadow:0 2px 0 rgba(10,4,20,.7),0 0 14px rgba(10,4,20,.9);font-variant-numeric:tabular-nums;transition:opacity var(--dur-move) var(--ease-settle);} #chase .ch-dep.off{opacity:0;}
+/* the rule he has: when … do …, by himself */
+.ch-rule{position:absolute;top:calc(60px + var(--sat));inset-inline-start:10px;display:flex;align-items:center;gap:3px;height:42px;padding:0 7px;border-radius:var(--r-card);background:var(--ch-dark);box-shadow:inset 0 0 0 1px var(--hair),0 0 0 2px #23a94c;color:#8df0a6;
+  opacity:0;transform:scale(.6);pointer-events:none;transition:opacity var(--dur-quick) var(--ease-settle),transform var(--dur-move) var(--ease-carry);}
+.ch-rule.on{opacity:1;transform:none;} .ch-rule.hit{animation:chBump .22s var(--ease-settle);}
+.ch-rule img{width:30px;height:30px;} .ch-rule .ch-ar{width:15px;height:15px;} .ch-rule .ch-tv{margin:0;color:var(--accent-text);font-size:var(--fs-sm);} #chase .ch-rule .ch-tv b{font-weight:var(--fw-bold);}
+/* Rocky says */
+.ch-say{position:absolute;left:0;top:0;max-width:260px;padding:8px 13px 9px;border-radius:var(--r-card);background:#fff;color:var(--panel);font-size:var(--fs-md);font-weight:var(--fw-medium);line-height:1.25;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.4);opacity:0;pointer-events:none;will-change:transform;}
+.ch-say.on{opacity:1;} .ch-say.big{font-size:var(--fs-xl);}
+.ch-say::after{content:"";position:absolute;bottom:-8px;left:calc(var(--tail,50%) - 8px);border:8px solid transparent;border-bottom:0;border-top-color:#fff;}
+
+/* ---- the line of code and its keys ---- */
+.ch-play{position:absolute;left:0;right:0;bottom:0;transition:transform var(--dur-move) var(--ease-settle);} .ch-play.off{transform:translateY(110%);visibility:hidden;transition:transform var(--dur-move) var(--ease-settle),visibility 0s var(--dur-move);}
+/* one thing at a time, over the keys */
+.ch-tell{position:absolute;left:10px;right:10px;bottom:calc(100% + 8px);display:flex;align-items:center;gap:9px;min-height:44px;padding:8px 14px;border-radius:var(--r-card);background:#fff;color:var(--panel);font-weight:var(--fw-medium);line-height:1.3;box-shadow:0 8px 24px rgba(0,0,0,.45);
+  opacity:0;transform:translateY(8px) scale(.98);pointer-events:none;transition:opacity var(--dur-quick) var(--ease-settle),transform var(--dur-move) var(--ease-settle);}
+.ch-tell.on{opacity:1;transform:none;} .ch-tell>img{flex:0 0 auto;width:38px;height:38px;margin:-4px 0;} #chase .ch-tell b{font-weight:var(--fw-bold);} .ch-tell .dp-em{margin:0 2px;vertical-align:-5px;}
+.ch-panel{display:flex;flex-direction:column;gap:8px;padding:10px 10px calc(10px + var(--sab));border-radius:var(--r-sheet) var(--r-sheet) 0 0;background:var(--panel);box-shadow:0 -10px 40px rgba(0,0,0,.45),inset 0 1px 0 var(--hair);touch-action:none;outline:none;}
+.ch-strip{display:flex;align-items:center;gap:8px;height:var(--row);--row:58px;}
+.ch-st{flex:1;min-width:0;height:var(--row);display:flex;align-items:center;gap:calc(var(--z)*.1);padding:0 7px;border-radius:var(--r-card);background:var(--ch-deep);box-shadow:inset 0 0 0 1px var(--hair);--z:44px;}
+.ch-st.wait,.ch-st.mid{justify-content:center;} .ch-st.wait{color:var(--ink2);font-weight:var(--fw-medium);} .ch-st.fix{box-shadow:inset 0 0 0 2px #ff8d5a;}
+.ch-st.no{animation:chNo .3s var(--ease-settle);} @keyframes chNo{25%{transform:translateX(-5px);}60%{transform:translateX(4px);}}
+.ch-del{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:48px;height:var(--row);border-radius:var(--r-card);background:var(--glass-hi);box-shadow:inset 0 0 0 1px var(--hair);transition:transform var(--dur-quick) var(--ease-settle);}
+.ch-del svg{width:26px;height:26px;} #chase[dir=rtl] :is(.ch-del,.ch-l) svg:not(.ch-v){transform:scaleX(-1);} .ch-del:active{transform:scale(.94);}
+/* a block. On the line it is `--z` big, so that the whole of the code is on it */
+.ch-c{position:relative;flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:var(--z);height:var(--z);padding:0;border-radius:calc(var(--z)*.28);background:var(--c);box-shadow:inset 0 -3px 0 var(--d);--s:calc(var(--z)*.68);}
+.ch-c.bat,.ch-l.bat,.ch-k.bat{--c:var(--c-logic);--d:var(--c-logic-d);color:#fff;} .ch-c img{width:calc(var(--z)*.92);height:calc(var(--z)*.92);}
+.ch-c.new,.ch-q.new{animation:chLand var(--dur-quick) var(--ease-settle);} @keyframes chLand{from{transform:scale(.5);opacity:.3;}}
+.ch-c.sel{z-index:1;box-shadow:inset 0 -3px 0 var(--d),0 0 0 3px #fff;}
+.ch-c.red{background:#ff4d63;box-shadow:inset 0 -3px 0 #b3263a,0 0 0 3px #ffd0d6;}
+.ch-c.lit{transform:translateY(-2px);box-shadow:inset 0 -3px 0 var(--d),0 0 0 3px #fff,0 0 16px #fff;}
+/* a loop holds what is in it; the end of one that is open is still square */
+.ch-loop{flex:0 0 auto;display:flex;align-items:center;gap:calc(var(--z)*.1);height:calc(var(--z) + 8px);padding-inline-end:4px;border-radius:calc(var(--z)*.32);background:var(--c-loops);box-shadow:inset 0 -3px 0 var(--c-loops-d);}
+.ch-loop .ch-loop{height:var(--z);background:#e09a35;} .ch-loop .ch-loop .ch-c{--z:calc(var(--zz,44px)*.86);} .ch-loop.open{border-start-end-radius:4px;border-end-end-radius:4px;} .ch-loop.lit{box-shadow:0 0 0 2px var(--accent2);}
+.ch-n{display:flex;align-items:center;justify-content:center;height:100%;min-width:calc(var(--z)*.86);padding:0 2px;border-radius:inherit;font-size:var(--n,var(--fs-xl));font-weight:var(--fw-bold);direction:ltr;} .ch-n.sel{box-shadow:0 0 0 3px #fff;}
+.ch-slot{flex:0 0 auto;width:var(--z);height:var(--z);border-radius:calc(var(--z)*.28);box-shadow:inset 0 0 0 2px rgba(255,255,255,.22);}
+.ch-slot.at{box-shadow:inset 0 0 0 2px var(--accent2);animation:chAt 1.1s var(--ease-settle) infinite alternate;} @keyframes chAt{to{background:rgba(255,214,107,.2);}}
+/* a question holds what to do for a yes, and for a no */
+.ch-q{flex:0 0 auto;display:flex;align-items:center;gap:3px;height:calc(var(--z) + 6px);padding:0 5px;border-radius:calc(var(--z)*.3);background:var(--c-logic);box-shadow:inset 0 -3px 0 var(--c-logic-d);}
+.ch-q.red{box-shadow:inset 0 -3px 0 #b3263a,0 0 0 3px #ff4d63;} .ch-q>img{width:calc(var(--z)*.58);height:calc(var(--z)*.58);} .ch-q :is(.ch-slot,.ch-c){--z:calc(var(--zz,44px)*.84);}
+.ch-cd{display:inline-flex;align-items:center;gap:5px;color:#fff;font-size:var(--q,var(--fs-lg));white-space:nowrap;direction:ltr;} .ch-cd.w{direction:inherit;} #chase .ch-cd b{font-weight:var(--fw-bold);}
+.ch-pl{display:inline-flex;align-items:center;justify-content:center;min-width:1.12em;height:1.12em;padding:0 .14em;border-radius:.3em;background:var(--ch-plate);color:var(--ch-plate-t);font-size:.84em;line-height:1;}
+.ch-yn{flex:0 0 auto;width:calc(var(--zz,44px)*.4);height:calc(var(--zz,44px)*.4);margin-inline-start:2px;border-radius:50%;box-shadow:0 0 0 1.5px #fff;
+  background:#e2435a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M6.4 6.4 13.6 13.6M13.6 6.4 6.4 13.6'/%3E%3C/svg%3E") center/100%;}
+.ch-yn.y{background:#23a94c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.6 10.4 9 13.6 14.6 6.8'/%3E%3C/svg%3E") center/100%;}
+/* a door: its code, and what comes out of it */
+.ch-st.qs{justify-content:center;gap:9px;padding:0 6px;} .ch-qp{display:block;flex:0 0 auto;}
+.ch-qa{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:4px;height:44px;padding:0 7px;border-radius:13px;background:#0d0720;box-shadow:inset 0 0 0 2px rgba(143,255,216,.75);direction:ltr;--s:26px;}
+.ch-qa.goal{box-shadow:inset 0 0 0 2px var(--accent2);} .ch-qa u{color:var(--ink2);font-size:var(--fs-lg);font-weight:var(--fw-bold);}
+#chase .ch-qa b{min-width:26px;text-align:center;font-size:var(--fs-xl);font-weight:var(--fw-bold);line-height:1;color:#ffe27a;} #chase .ch-qa.has b{color:#8fffd8;}
+.ch-gl{display:inline-flex;align-items:center;gap:5px;direction:ltr;vertical-align:middle;}
+
+/* ---- the keys: down is pressed ---- */
+.ch-loops{display:flex;gap:7px;height:48px;} .ch-loops:empty{display:none;} .ch-keys{display:flex;gap:8px;height:66px;}
+.ch-panel.typed :is(.ch-loops,.ch-keys){height:57px;}
+.ch-k,.ch-l{position:relative;flex:1 1 0;min-width:0;height:calc(100% - 4px);padding:0;display:flex;align-items:center;justify-content:center;background:var(--c);box-shadow:0 4px 0 var(--d);font-weight:var(--fw-bold);
+  transition:transform var(--dur-quick) var(--ease-settle),box-shadow var(--dur-quick) var(--ease-settle),opacity var(--dur-quick) var(--ease-settle);}
+.ch-k:active,.ch-k.dn,.ch-l:active,.ch-l.dn{transform:translateY(4px);box-shadow:0 0 0 var(--d);transition-duration:0s;}
+#chase :is(.ch-k,.ch-l) b{font-weight:var(--fw-bold);white-space:nowrap;}
+.ch-k{flex-direction:column;gap:1px;border-radius:var(--r-card);color:#1b1030;font-size:var(--fs-md);--s:34px;}
+.ch-l{min-width:40px;gap:6px;border-radius:14px;color:#fff;font-size:var(--fs-xl);direction:ltr;--c:var(--c-loops);--d:var(--c-loops-d);}
+.ch-l.wide{flex:4;font-size:var(--fs-md);direction:inherit;} .ch-l.ask{flex:2;font-size:var(--fs-md);direction:inherit;--c:var(--c-logic);--d:var(--c-logic-d);} .ch-l.ask img{width:26px;height:26px;margin:0 -3px;} .ch-l .ch-cd{font-size:inherit;gap:1px;} .ch-l.ask .ch-cd{font-size:var(--fs-lg);gap:5px;}
+.ch-l.bat img,.ch-k.bat img{width:36px;height:36px;} .ch-k.bat img{margin:-2px 0;}
+.ch-k.run{flex:1.15 1 0;color:var(--green-text);background:var(--btn-primary);--d:var(--green-deep);} .ch-k.run svg{width:32px;height:32px;} #chase[dir=rtl] .ch-k.run svg{transform:scaleX(-1);} .ch-k.run.dim{opacity:.45;}
+.ch-k.nk,.ch-l.nk{color:var(--ch-plate-t);--c:var(--ch-plate);--d:var(--ch-plate-d);} .ch-k.nk{font-size:var(--fs-xxl);} .ch-panel.typed .ch-k.nk,.ch-l.nk{font-size:var(--fs-xl);} :is(.ch-k,.ch-l).nk b{line-height:1;}
+.ch-l.off{--c:var(--panel2);--d:#120b26;} .ch-l.off svg{width:26px;height:26px;}
+.ch-k.two{gap:3px;color:var(--ink);--c:var(--panel2);--d:#120b26;} .ch-k.two.out{opacity:.4;} .ch-row{display:flex;gap:1px;padding:2px 4px;border-radius:9px;background:rgba(10,5,24,.4);--s:15px;} .ch-row>i{display:flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:6px;}
+.ch-k .ch-ok{position:absolute;top:-5px;inset-inline-end:-3px;margin:0;}
+.ch-panel.idle :is(.ch-k,.ch-l){opacity:.42;}
+.ch-k.fresh{animation:chFresh var(--dur-settle) var(--ease-carry);} @keyframes chFresh{from{transform:scale(.55);}}
+/* the next one to tap, at the very first gate only */
+.nudge:is(.ch-k,.ch-l)::after{content:"";position:absolute;inset:-4px -4px -8px;border:3px solid #fff;border-radius:20px;animation:chNudge 1s var(--ease-settle) infinite;} @keyframes chNudge{from{opacity:1;transform:scale(.97);}to{opacity:0;transform:scale(1.1);}}
+/* on the way from the keys to the wall */
+.ch-fly{position:absolute;inset:0;pointer-events:none;} .ch-fly>*{position:absolute;left:0;top:0;will-change:transform;} .ch-fly>:is(.ch-c,.ch-n,.ch-q){transform-origin:0 0;} .ch-up{--s:22px;}
+.ch-fnum{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:13px;background:var(--ch-plate);box-shadow:inset 0 -3px 0 var(--ch-plate-d);color:var(--ch-plate-t);font-size:var(--fs-xl);font-weight:var(--fw-bold);}
+
+/* ---- a card where the keys were ---- */
+.ch-card{position:absolute;left:0;right:0;bottom:0;max-height:calc(100% - var(--sat) - 60px);overflow-y:auto;overscroll-behavior:contain;padding:20px 18px calc(18px + var(--sab));border-radius:var(--r-sheet) var(--r-sheet) 0 0;background:var(--panel);box-shadow:0 -16px 50px rgba(0,0,0,.5),inset 0 1px 0 var(--hair);text-align:center;
+  transform:translateY(105%);visibility:hidden;transition:transform var(--dur-move) var(--ease-settle),visibility 0s var(--dur-move);}
+.ch-card.on{transform:none;visibility:visible;transition:transform var(--dur-move) var(--ease-settle);}
+.ch-card h2{font-size:var(--fs-xl);font-weight:var(--fw-bold);line-height:1.25;} .ch-sub{margin-top:3px;color:var(--ink2);line-height:1.35;}
+.ch-card .dp-go,.ch-dock .dp-go{width:100%;height:60px;font-size:var(--fs-xl);} .ch-card .dp-alt{width:100%;height:48px;margin-top:10px;} .ch-card .ch-sub+.dp-go{margin-top:16px;}
+.ch-who{display:flex;align-items:center;gap:14px;margin-bottom:14px;text-align:start;} .ch-who>img{flex:0 0 auto;width:84px;height:84px;} .ch-who p{line-height:1.35;color:var(--ink2);} .ch-who p b{color:var(--ink);}
+/* a rule to pick: when … do … */
+.ch-opts{display:flex;flex-direction:column;gap:8px;margin-top:14px;}
+.ch-opt{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:62px;padding:8px 14px;border-radius:var(--r-card);background:var(--panel2);box-shadow:inset 0 0 0 1px var(--hair);font-size:var(--fs-md);text-align:start;transition:transform var(--dur-quick) var(--ease-settle),background var(--dur-quick) var(--ease-settle);}
+.ch-opt:active{transform:scale(.98);background:var(--glass-on);} .ch-opt b{line-height:1.2;} .ch-wh,.ch-do{display:flex;align-items:center;gap:9px;min-width:0;} .ch-wh{flex:1.25;} .ch-do{flex:1;}
+.ch-wh img{flex:0 0 auto;width:40px;height:40px;} .ch-opt .ch-ar{margin-inline-end:4px;color:var(--accent2);} .ch-opt .ch-tv{width:36px;height:36px;margin:0;border-radius:11px;color:var(--accent-text);--s:25px;} #chase .ch-opt .ch-tv b{font-weight:var(--fw-bold);}
+/* how it went */
+.ch-num{display:flex;align-items:baseline;justify-content:center;gap:6px;margin:6px 0 2px;} #chase .ch-num b{font-size:var(--fs-brand);font-weight:var(--fw-bold);line-height:1;font-variant-numeric:tabular-nums;} .ch-num>span{font-size:var(--fs-xl);font-weight:var(--fw-medium);color:var(--ink2);}
+.ch-rec{display:inline-block;margin:3px 0 2px;padding:3px 14px 4px;border-radius:14px;background:var(--accent);color:var(--accent-text);font-weight:var(--fw-bold);animation:chLand var(--dur-move) var(--ease-carry);}
+.ch-sts{display:flex;gap:8px;margin:12px 0;} .ch-sts>div{flex:1;padding:9px 6px;border-radius:var(--r-card);background:var(--panel2);} #chase .ch-sts b{display:flex;align-items:center;justify-content:center;gap:5px;font-size:var(--fs-xl);font-weight:var(--fw-bold);line-height:1.15;direction:ltr;font-variant-numeric:tabular-nums;} .ch-sts>div>span{font-size:var(--fs-sm);color:var(--ink2);}
+.ch-nx{display:flex;align-items:center;gap:12px;margin-bottom:14px;padding:10px 12px;border-radius:var(--r-card);background:var(--panel2);text-align:start;} .ch-nx>img{flex:0 0 auto;width:52px;height:52px;} .ch-nx>div{flex:1;min-width:0;} .ch-nx p{font-weight:var(--fw-medium);line-height:1.3;}
+.ch-pr{height:9px;margin-top:7px;border-radius:5px;background:var(--ch-deep);overflow:hidden;} .ch-pr i{display:block;height:100%;border-radius:5px;background:var(--accent);transform-origin:0 50%;animation:chGrow .7s .25s var(--ease-settle) both;} #chase[dir=rtl] .ch-pr i{transform-origin:100% 50%;} @keyframes chGrow{from{transform:scaleX(0);}}
+
+/* ---- home: the cave as a page ---- */
+.ch-home{position:absolute;inset:0;background:#160d12;transition:opacity var(--dur-move) var(--ease-settle),visibility 0s;} #chase:not([data-s=home]) .ch-home{opacity:0;visibility:hidden;pointer-events:none;transition:opacity var(--dur-move) var(--ease-settle),visibility 0s var(--dur-move);}
+.ch-lad{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;} .ch-lad::-webkit-scrollbar{display:none;}
+.ch-land{position:relative;margin-top:var(--sat);} .ch-land canvas{position:absolute;left:0;display:block;}
+.ch-top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:calc(10px + var(--sat)) 14px 26px;background:linear-gradient(180deg,rgba(16,9,22,.96) calc(100% - 34px),rgba(16,9,22,0));pointer-events:none;}
+.ch-top h1{flex:1;min-width:0;font-size:var(--fs-xxl);font-weight:var(--fw-bold);line-height:1;white-space:nowrap;text-shadow:0 2px 0 rgba(0,0,0,.4);}
+.ch-rooms>*{position:absolute;}
+/* how deep, and what a gem is worth from here on */
+.ch-mt{padding:3px 9px;border-radius:9px;background:linear-gradient(180deg,#ffe08a,#e89d2e);box-shadow:0 2px 0 rgba(30,10,4,.5);color:#4d2a10;font-size:var(--fs-sm);font-weight:var(--fw-bold);line-height:1.15;white-space:nowrap;text-align:center;transform:translate(-50%,-50%);} .ch-mt small{display:flex;align-items:center;justify-content:center;gap:1px;margin:0 -2px;font-size:var(--fs-xs);direction:ltr;}
+.ch-flag{display:flex;transform:translate(-50%,-50%);}
+/* who lives there */
+.ch-stn{display:flex;align-items:center;gap:8px;padding:0;border-radius:var(--r-card);text-align:start;transition:transform var(--dur-quick) var(--ease-settle);} .ch-stn:active{transform:scale(.985);} .ch-stn>img{flex:0 0 auto;}
+.ch-lb{flex:1;min-width:0;padding:7px 11px 8px;border-radius:14px;background:rgba(22,12,34,.8);line-height:1.25;} #chase .ch-lb b{display:block;font-weight:var(--fw-bold);} .ch-lb>span{display:block;font-size:var(--fs-sm);color:#d9d0f5;}
+.ch-stn.on .ch-lb{box-shadow:0 0 0 2px var(--accent);} .ch-stn.no .ch-lb{background:rgba(22,12,34,.6);} .ch-stn.nxt .ch-lb{background:rgba(22,12,34,.86);box-shadow:0 0 0 2px rgba(255,214,107,.7);}
+.ch-lb em{display:inline-block;margin-inline-start:6px;padding:1px 8px;border-radius:9px;background:var(--accent);color:var(--accent-text);font-size:var(--fs-xs);vertical-align:1px;}
+/* what Rocky wears: the mirror corner of the first room */
+.ch-closet{z-index:1;padding:0;} .ch-closet b{position:absolute;left:50%;bottom:calc(100% - 9px);transform:translateX(-50%);padding:4px 11px 5px;border-radius:12px;background:var(--ch-dark);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);font-size:var(--fs-sm);white-space:nowrap;}
+.ch-dot{position:absolute;top:-4px;inset-inline-end:-4px;width:12px;height:12px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px var(--panel);}
+/* how hard, and the way down */
+.ch-dock{position:absolute;left:0;right:0;bottom:0;padding:14px 14px calc(16px + var(--sab));border-radius:var(--r-sheet) var(--r-sheet) 0 0;background:var(--panel);box-shadow:0 -12px 40px rgba(0,0,0,.5),inset 0 1px 0 var(--hair);}
+.ch-lvs{display:flex;gap:4px;padding:4px;border-radius:var(--r-card);background:var(--ch-deep);} .ch-lvs button{flex:1;height:44px;padding:0;border-radius:var(--r-ctl);background:none;color:var(--ink2);font-size:var(--fs-md);font-weight:var(--fw-medium);transition:background var(--dur-quick) var(--ease-settle),color var(--dur-quick) var(--ease-settle);}
+.ch-lvs button[aria-pressed=true]{background:rgba(255,184,48,.2);box-shadow:inset 0 0 0 2px var(--accent);color:#ffe3ab;}
+#chase .ch-lvd{margin:9px 4px 11px;color:var(--ink2);line-height:1.3;text-align:center;} .ch-mx{display:inline-flex;align-items:center;gap:3px;margin-inline-start:4px;padding:1px 9px 1px 7px;border-radius:9px;background:rgba(127,199,255,.18);color:#d6ecff;font-weight:var(--fw-bold);direction:ltr;vertical-align:-1px;}
+.ch-dock .dp-go{flex-direction:column;gap:0;line-height:1.1;} .ch-dock .dp-go small{font-size:var(--fs-sm);font-weight:var(--fw-medium);}
+
+/* ---- somebody who lives here, and the wardrobe (sheets of css/deep.css) ---- */
+#chase .dp-b>:is(.dp-go,.dp-alt){width:100%;} #chase .dp-b .dp-go{height:56px;}
+#chase .dp-alt.on{background:rgba(255,184,48,.16);box-shadow:inset 0 0 0 2px var(--accent);color:#ffe3ab;} #chase .dp-alt[disabled]{opacity:.45;}
+.ch-two{display:flex;gap:8px;margin-top:10px;} .ch-two .dp-alt{flex:1;min-width:0;padding:0 10px;} .ch-price{display:inline-flex;align-items:center;gap:3px;direction:ltr;}
+#chase :is(.ch-note,.ch-nxt){color:var(--ink2);line-height:1.35;} #chase .ch-nxt{margin-top:12px;font-size:var(--fs-sm);text-align:center;text-wrap:balance;}
+.ch-lk{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px;}
+.ch-lk button{display:flex;flex-direction:column;align-items:center;min-width:0;padding:8px 2px 9px;border-radius:var(--r-card);background:var(--panel2);box-shadow:inset 0 0 0 1px var(--hair);transition:transform var(--dur-quick) var(--ease-settle);} .ch-lk button:active{transform:scale(.96);}
+.ch-lk img{width:64px;height:64px;} #chase .ch-lk b{margin-top:3px;font-size:var(--fs-md);font-weight:var(--fw-bold);} .ch-lk button>span{display:flex;align-items:center;gap:3px;min-height:20px;margin-top:2px;font-size:var(--fs-md);font-weight:var(--fw-medium);color:var(--ink2);direction:ltr;}
+.ch-lk .can>span{padding:0 9px;border-radius:10px;background:var(--accent);color:var(--accent-text);} .ch-lk .on{background:rgba(255,184,48,.16);box-shadow:inset 0 0 0 2px var(--accent);} .ch-lk .on>span{color:#ffe3ab;} .ch-lk .far img{opacity:.6;}
+
+/* a low page: the air goes, never a key */
+@media (max-height:700px){
+  .ch-strip{--row:52px;} .ch-panel{gap:6px;padding-top:8px;} .ch-keys{height:62px;}
+  .ch-card{padding-top:16px;} .ch-sts{margin:9px 0;} .ch-sts>div{padding:7px 6px;} .ch-nx{margin-bottom:11px;padding:8px 12px;}
+  .ch-dock{padding-top:11px;} #chase .ch-lvd{margin:7px 4px 9px;}
+}
+@media (max-width:379px){.ch-top h1{font-size:var(--fs-xl);} .ch-hud{gap:10px;}}
+/* a wide window: what stands beside the column is the dark of the cave */
+@media (min-width:600px){.ch-app{box-shadow:0 0 0 1px rgba(255,255,255,.05);}}
+@media (prefers-reduced-transparency:reduce){
+  #chase{--ch-dark:#181130;} .ch-lb,.ch-stn.no .ch-lb,.ch-stn.nxt .ch-lb{background:#1b1130;} .ch-top{background:#100916;padding-bottom:10px;}
+}
+@media (prefers-contrast:more){
+  .ch-gem,.ch-tr,.ch-st,.ch-opt,.ch-sts>div,.ch-nx,.ch-lb,.ch-lk button:not(.on){box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5);}
+}

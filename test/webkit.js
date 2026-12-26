@@ -16,7 +16,7 @@
    Without it the suite says so and passes; the pull request checks have it.
 
    Run: node test/webkit.js            all of it, two minutes
-        node test/webkit.js deep       one part: sound, places, town or deep */
+        node test/webkit.js deep       one part: sound, places, town, deep or run */
 const http = require('http'), fs = require('fs'), path = require('path');
 const { spawn, execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
@@ -114,11 +114,14 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     await ev("document.querySelectorAll('#ccCele,.cele').forEach(e=>e.remove());if(mgState)mgExit(false);navHome();for(let i=0;i<6;i++)player.academy[TUTS[i].id]=1;player.fresh=false"); await wait(600);
 
     console.log('— the places');
-    /* `at`: what has to be open for this to have been a visit at all */
-    const there = async (name, js, at, ms) => { let e = ''; try { await ev(js); } catch (x) { e = x.message; } await wait(ms || 700); const s = await look();
-      ck(name, !e && calm(s) && await ev('return !!(' + at + ')'), [e, s]); await ev("__errs.length=0;document.querySelectorAll('#ccCele,.cele').forEach(e=>e.remove())"); };
+    /* `at`: what has to be open for this to have been a visit at all. It is waited
+       for, `most` at the most: a busy machine gets there later */
+    const is = at => ev('return !!(' + at + ')').catch(() => false);
+    const there = async (name, js, at, ms = 700, most = 12000) => { let e = ''; try { await ev(js); } catch (x) { e = x.message; } await wait(ms);
+      for (let t = ms; !e && t < most && !await is(at); t += 400) await wait(400); const s = await look();
+      ck(name, !e && calm(s) && await is(at), [e, s]); await ev("__errs.length=0;document.querySelectorAll('#ccCele,.cele').forEach(e=>e.remove())"); };
     /* every mode open, and all that is new there told: a card of it came down over the first tap */
-    await ev('for(const k in unlocks)unlocks[k]=true;player.village={open:1,n:6,got:{}};player.jobs={hi:1,field:{hi:1},yard:{hi:1},post:{hi:1}};player.isles={o:1};player.deep={g:1,o:1,i:1};villageSync();window.confirm=()=>true');
+    await ev('for(const k in unlocks)unlocks[k]=true;player.village={open:1,n:6,got:{}};player.jobs={hi:1,field:{hi:1},yard:{hi:1},post:{hi:1}};player.isles={o:1};player.deep={g:1,o:1,i:1};player.chase={v:1,i:1};villageSync();window.confirm=()=>true');
     for (let i = 0; i < 8; i++) { await ev("HELD.length=0;document.querySelectorAll('#ccCele,.cele').forEach(e=>e.remove())"); await wait(200); }
     if (part('places')) {
     for (const [t, at] of [['play', '#hub.open'], ['create', '#hub.open'], ['me', '#hub.open'], ['world', 'body:not(:has(.sheet.open))']]) {
@@ -146,7 +149,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     }
     if (part('deep')) {
     /* what a program builds: its site, its program, and it stands */
-    await there('the editor on a site', "unlocks.loops=unlocks.logic=1;coins=9000;player.deep={g:1,o:1,i:1};villageSync();const p=planOwnSpot();planOwn(p.x,p.y,null);planCode()", "siteBot&&$('editor').classList.contains('site')&&$('fsGoal').innerText", 1400);
+    await there('the editor on a site', "unlocks.loops=unlocks.logic=1;coins=9000;player.deep={g:1,o:1,i:1};player.chase={v:1,i:1};villageSync();const p=planOwnSpot();planOwn(p.x,p.y,null);planCode()", "siteBot&&$('editor').classList.contains('site')&&$('fsGoal').innerText", 1400);
     await there('…built by its program, and it can be kept', "siteBot.program=[{t:'repeat',n:4,body:[{t:'build',opt:'wall'},{t:'move'}]},{t:'build',opt:'lamp'}];reUid(siteBot.program);programChanged();$('runBtn').click()", "document.querySelector('.pl-keep')", 6000);
     await there('…and stands, and has a card', "planOwnKeep('Wall');planWon=null;planDance=0;planLeave();$('editor').classList.remove('open');navHome();villageCardOpen('plan:0')", "planState().built.length===1&&villageCardIsOpen()&&$('vilCard').querySelector('[data-act=again]')", 1200);
     /* the Deep: in through the tower, down with a rule after a rule, the journal, the lift, and out */
@@ -161,6 +164,29 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     await there('and out of it, to what came up', "CC_DEEPUI.shut();deepHide()", "!deepIs()&&!document.querySelector('#deep')&&deepState().u===7&&!!townFind('dtree')", 4000);
     const none = await ev("const bad=[],T=TILE;for(const id of PLAN_PIECES.filter(p=>p!=='tree')){const c=document.createElement('canvas');c.width=c.height=T*3;const g=c.getContext('2d');g.translate(-(homePos.x-1)*T,-(homePos.y+5)*T);CC_DECOR.put(g,id,homePos.x,homePos.y+6,0,1);const d=g.getImageData(0,0,T*3,T*3).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>40)n++;if(n<60)bad.push([id,n]);}return bad");
     ck('every piece has a picture', !none.length && calm(await look()), none);
+    }
+    if (part('run')) {
+    /* Run, Rocky!: in through the tower by a finger, gates written as they come, a door, a friend, the dark a long way down, and home */
+    await ev(fs.readFileSync(path.join(__dirname, 'fixtures', 'chase-player.js'), 'utf8'));
+    /* what is lit, in hundredths; and a player with the screen's own keys, at the pace of the screen */
+    const lit = () => ev("const c=document.querySelector('#chase canvas'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let on=0,n=0;for(let i=0;i<d.length;i+=4*97){n++;if(d[i]+d[i+1]+d[i+2]>120)on++;}return Math.round(on/n*100)");
+    const plays = who => `clearInterval(window.__go);__me=CHASE_PLAYER(CHASE_WHO.${who},5);__go=setInterval(()=>{if(CC_CHASE.r)__me.tick(60)},60);`;
+    /* what the day has to say after all of the above is said first: it is a card, and it would lie over the tower's */
+    for (let i = 0; i < 8; i++) { await ev("HELD.length=0;powerDialogClose();document.querySelectorAll('#ccCele,.cele').forEach(e=>e.remove())"); await wait(200); }
+    await there('the tower has two ways down', "villageCardOpen('deep:deep')", "document.querySelectorAll('#vilCard.open .dp-way').length===2", 900);
+    await tap('#vilCard .dp-way[data-act="run"]'); await there('Run, Rocky!', '', "chaseIs()&&document.querySelector('#chase.full .ch-stn')", 1200);
+    await tap('#chase .ch-closet'); await there('…his wardrobe', '', "document.querySelectorAll('#chase .dp-sheet.open canvas,#chase .dp-sheet.open img').length>=8", 900);
+    await ev('CC_CHASEUI.s.sheet&&nativeBack()'); await wait(500);
+    await tap('#chase .ch-dock .dp-go'); await there('…he runs, and what is in his way is written while he does', plays('perfect'), "CC_CHASE.r.gates>=2&&!CC_CHASE.r.over&&!__me.lost.length", 3000, 60000);
+    ck('…in the light of his lamp', await lit() > 8 && await lit() < 80, await lit());
+    await there('…a door asks what a code comes to', "clearInterval(__go);CHASE_DOWN(2,'perfect',11,{until:R=>R.cur&&R.cur.kind==='num'&&!R.cur.code});CC_CHASEUI.hold(false)", "document.querySelector('#chase .ch-qp').naturalWidth>40&&document.querySelectorAll('#chase [data-g]').length===10", 900);
+    await there('…somebody lives at the station, and dances', "CHASE_DOWN(1,'perfect',7,{until:R=>R.dance});CC_CHASEUI.hold(false)", "CC_CHASE.r.dance&&/Dance with me/.test(document.querySelector('#chase .ch-tell').textContent)", 1500);
+    await there('…and comes along', plays('perfect'), "chaseMet().length===1&&!CC_CHASE.r.dance", 3000, 60000);
+    await there('Rolly gets him: a hug, and everything is kept', "clearInterval(__go);CHASE_DOWN(3,'perfect',4,{until:R=>R.gates>=5});CC_CHASEUI.hold(false);CC_CHASE.r.ball.d=CC_CHASE.r.pos-.4", "CC_CHASE.r.over&&CC_CHASE.r.gems>0", 2500);
+    await there('five hundred metres down', "CHASE_DOWN(0,'perfect',3,{rec:{fr:{0:3,1:3,2:3,3:3,4:3,5:3,6:3,7:3,8:3},team:[0,5]},until:R=>R.depth>=460,max:12e5});CC_CHASEUI.hold(false)", "CC_CHASE.r.depth>=460&&!CC_CHASE.r.over", 2500);
+    ck('…it is dark there too, and he is in the light', await lit() > 6 && await lit() < 80, await lit());
+    await there('up again', "CC_CHASEUI.pause(true);nativeBack()", "document.querySelector('#chase .ch-card.on [data-c=home]')", 900);
+    await there('and out of it, to the town', "nativeBack();nativeBack()", "!chaseIs()&&!document.querySelector('#chase')&&CC_CHASE.r===null", 1500);
     }
   } catch (e) { ck('the walk was finished', false, e.message); }
   try { await rq('DELETE', S); } catch (_) {}

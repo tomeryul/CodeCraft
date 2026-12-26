@@ -13,6 +13,7 @@ const ROOT = path.join(__dirname, '..');
 const CHROME = process.env.CHROME_PATH || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
 const LAUNCH = fs.existsSync(CHROME) ? { executablePath: CHROME } : {};
 const APP = 'file://' + path.join(ROOT, 'index.html');
+const PLAYER = fs.readFileSync(path.join(__dirname, 'fixtures', 'chase-player.js'), 'utf8');
 
 let pass = 0, fail = 0;
 const ck = (n, ok, d) => { ok ? pass++ : fail++;
@@ -125,6 +126,20 @@ const CONTROLS = ['button', 'link', 'textbox', 'combobox', 'slider', 'tab', 'che
     await pg.evaluate(() => { deepState().h[4] = 2; CC_DEEPUI.openBook(4); }); await wait(300); await scan('the journal');
     await pg.evaluate(() => { CC_DEEPUI.openMap(); }); await wait(300); await scan('the way down');
     await pg.evaluate(() => { deepHide(true); }); await wait(400);
+
+    /* Run, Rocky! (chase-ui.js): the tower's card, who lives where, and the keys of
+       every kind of gate, of a door, a dance, a rule and the end */
+    await pg.evaluate(PLAYER);
+    await pg.evaluate(() => { player.chase = { v: 1, i: 1, lv: 1, top: [0, 187, 0, 0], gems: 640, fr: { 0: 2, 1: 1, 2: 1 }, team: [0, 1], runs: 9, c: 3 }; HELD.length = 0; navHome(); villageCardOpen('deep:deep'); }); await wait(300); await scan('the tower');
+    await pg.evaluate(() => { villageCardClose(); chaseShow(); }); await wait(600); await scan('Run, Rocky!');
+    await pg.evaluate(() => { CC_CHASEUI.friend(1); }); await wait(400); await scan('a friend');
+    await pg.evaluate(() => { CC_CHASEUI.looks(); }); await wait(400); await scan('his wardrobe');
+    for (const [name, lv, until, from] of [['a gate', 1, "g&&g.kind==='write'&&R.gates>1", 0], ['a gate with a mistake', 1, "g&&g.kind==='fix'", 0], ['two ways', 2, "g&&g.kind==='pick'", 3], ['a gate that asks', 2, "g&&g.kind==='ask'", 3], ['…about a number', 3, 'g&&g.C', 3],
+      ['a door to pick a number', 1, "g&&g.kind==='num'", 0], ['a door to type one', 3, "g&&g.kind==='num'", 0], ['a dance', 1, 'R.dance', 0], ['somebody new', 1, "c.querySelector('.ch-card.on')", 0], ['a rule for the way', 1, "c.querySelector('.ch-card.on .ch-opt')", 0]]) {
+      await pg.evaluate(([lv, until, from]) => { const f = new Function('R', 'g', 'c', 'return ' + until); CHASE_DOWN(lv, 'perfect', 7, { rec: { from, fr: from ? { 0: 1, 1: 1, 2: 1 } : {}, team: from ? [1, 2] : [] }, until: R => f(R, CC_CHASEKEYS.cur(), document.querySelector('#chase')) }); }, [lv, until, from]);
+      await wait(200); await scan(name); }
+    await pg.evaluate(() => { CHASE_DOWN(1, 'child8', 6, { until: () => document.querySelector('#chase .ch-card.on [data-c=again]') }); }); await wait(300); await scan('how it went');
+    await pg.evaluate(() => { chaseHide(true); }); await wait(300);
 
     /* the scan has to have looked at something for "none were bad" to mean anything */
     ck(`${lang}: the scan read the controls on ten screens`, seen > 200, seen);

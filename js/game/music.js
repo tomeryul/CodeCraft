@@ -165,7 +165,8 @@ function play1(R,i,t,how){
 
 let rendering=false,ahead=[];      // ahead: what is written down and not played yet
 const level=()=>typeof mgState!=="undefined"&&mgState;
-const how=()=>{const m=level();return {night:dark,run:m&&m.running&&!m.stepping&&mode==="focus"?1:0};};
+let away=false;                    // a robot that runs where there is no level: down the cave (chase-ui.js)
+const how=()=>{const m=level();return {night:dark,run:mode==="focus"&&(away||m&&m.running&&!m.stepping)?1:0};};
 function tick(){
   if(!playing||rendering)return;
   /* muted is the game-wide sound switch and musicOff is music only; both
@@ -301,7 +302,7 @@ function render(secs,which,o){
 }
 
 window.CC_MUSIC={
-  render,follow,
+  render,follow,running(on){away=!!on;},
   state:()=>({playing,mode,step,scheduled,dark,
               ctx:actx?actx.state:null,
               gain:bus?+bus.tune.gain.value.toFixed(3):null,

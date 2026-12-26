@@ -37,7 +37,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   const shut = await pg.evaluate(async () => {
     const w = ms => new Promise(r => setTimeout(r, ms));
     const out = {};
-    player.deep = { g: 1, o: 1, i: 1 };                    // …and the cave has a suite of its own (test/deep.js)
+    player.deep = { g: 1, o: 1, i: 1 }; player.chase = { v: 1, i: 1 };                    // …and the cave has a suite of its own (test/deep.js)
     player.village = {}; updateHud();
     out.open = villageIsOpen();
     out.site = [...objects.values()].some(o => o.type === 'site' || o.type === 'vill');

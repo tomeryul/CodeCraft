@@ -154,7 +154,8 @@ const ups = p => p.net.log.filter(l => l.m === 'POST' && l.p === '/rest/v1/saves
   let p;
   p = await open(); await play(p); await rich(p, 4321);
   /* and a town with things built with code in it (plans.js): an idea half written, two that
-     stand, one made of the other; and the Deep, with three of its laws taught (deep.js) */
+     stand, one made of the other; and the Deep, with three of its laws taught (deep.js), and
+     three friends from the way down that is run (chase.js) */
   await p.evaluate(() => {
     const B = (t, o) => Object.assign(newBlock(t), o), row = (n, id) => B('repeat', { n, body: [B('build', { opt: id }), B('move')] });
     player.village.n = 3; player.plans = null; planState().id = 3;
@@ -165,7 +166,8 @@ const ups = p => p.net.log.filter(l => l.m === 'POST' && l.p === '/rest/v1/saves
     planOwn(homePos.x + 2, homePos.y + 11, planProg({ main: [row(4, 'fence'), B('call', { fn: 'A' })], routines: { A: { params: [], body: [B('turnR')], name: 'corner' } } }), 'Pen');
     player.deep = { g: 1, o: 1, i: 1 }; const d = deepState(), C = deepCave(); for (const q of [['rock', 'mine'], ['water', 'bridge'], ['wall', 'search'], ['crystal', 'take']]) d.r.push({ w: [q[0]], d: q[1] });
     for (let l = 0; l < 3; l++) for (const q of CC_DEEP.rulesOf(C.lawOf(l))) d.r.push({ w: q.when, d: q.do, l });
-    totals.collected += 900; const run = deepDescend(); d.best = run.depth; d.u = Math.floor(d.best / 50); d.h = { 3: 2 }; deepStopped(run); villageSync();
+    totals.collected += 900; const run = deepDescend(); d.best = run.depth; d.u = Math.floor(d.best / 50); d.h = { 3: 2 }; deepStopped(run);
+    player.chase = { v: 1, i: 2, c: 3, lv: 2, top: [0, 187, 120, 60], gems: 640, fr: { 0: 2, 1: 1, 2: 1 }, team: [0, 2], from: 1, seen: { run: 1, fix: 1 }, runs: 4, secret: 1, look: 1, looks: [0, 1] }; villageSync();
   });
   const whole = await p.evaluate(() => { saveOff = true; return JSON.stringify(buildSave()); });
   await p.context().close();
@@ -223,6 +225,14 @@ const ups = p => p.net.log.filter(l => l.m === 'POST' && l.p === '/rest/v1/saves
               const U = CC_DEEPUI; if (U.s.state === 'home') document.querySelector('#deep:last-of-type .dp-start').click();
               deepRiddle(); for (const l of deepLayers()) U.openBook(l); U.openMap(); for (const r of deepState().r) U.teach(r.w.slice(), r);
               U.shut(true); U.go(); U.finish(); U.tick(16); U.tell(); deepHide(true);
+            }
+            draw(performance.now());
+          }
+          if (at[1] === 'chase' || at[1] === 'village') {
+            updateHud(); deepCardHTML('deep');
+            if (chaseShow()) {
+              const U = CC_CHASEUI; U.hold(); U.step(16); for (const i of chaseMet()) U.friend(i); U.looks(); U.start(3);
+              for (let i = 0; i < 80; i++) { CC_CHASESCENE.s.clock += 100; CC_CHASE.tick(100); } U.step(16); U.pause(true); CC_CHASE.leave(); U.home(); chaseHide(true);
             }
             draw(performance.now());
           }

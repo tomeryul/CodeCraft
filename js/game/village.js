@@ -657,8 +657,8 @@ function villageLive(force){
    number does, and jobs-ui.js says what is on it. */
 let vcI=-1, vcKeep=null;
 /* the card is a building's (its number), a place of work's ("job:field"),
-   the player's own ("plan:own", "plan:3", plans-ui.js) or of something that came up from the Deep
-   ("deep:pool", deep.js) */
+   the player's own ("plan:own", "plan:3", plans-ui.js), the tower's ("deep:deep") or of
+   something that came up from the Deep ("deep:pool", deep.js) */
 const vcOf=(i,p)=>typeof i==="string"&&i.startsWith(p)?i.slice(p.length):"";
 const vcJob=i=>vcOf(i,"job:"), vcPlan=i=>vcOf(i,"plan:"), vcDeep=i=>vcOf(i,"deep:");
 const vcIs=i=>vcJob(i)?!!jobPlot(vcJob(i)):vcPlan(i)?planCardOk(vcPlan(i)):vcDeep(i)?deepCardOk(vcDeep(i)):!!vilAt(i);
@@ -703,7 +703,7 @@ function vcHTML(i){
 function vcShape(i){
   if(vcJob(i))return jobCardShape(vcJob(i));
   if(vcPlan(i))return planCardShape(vcPlan(i));
-  if(vcDeep(i))return i;
+  if(vcDeep(i))return deepCardShape(vcDeep(i));
   const v=villageState(), st=vilAt(i);
   return [i,v.n,villageBankHas()?1:0,villageFleetOk(st)?1:0,villageStep()?villageStep().hint:"",v.ready?1:0,villageCanMake()?1+v.mk:0,i>=VILLAGE.length?isleShape():"",i===v.n?fbShape():""].join("|");
 }
@@ -722,7 +722,7 @@ function vcClick(e){
   if(a==="x"){villageCardClose();return;}
   if(vcJob(vcI)){jobCardAct(vcJob(vcI),a);return;}
   if(vcPlan(vcI)){planCardAct(vcPlan(vcI),a);return;}
-  if(vcDeep(vcI)){townPlace("move",vcDeep(vcI));return;}
+  if(vcDeep(vcI)){deepCardAct(vcDeep(vcI),b);return;}
   if(a==="bank"){villageFromBank();if(villageCardIsOpen())vcRender(true);return;}
   if(a.slice(0,3)==="to-"){isleChoose(a.slice(3));vcRender(true);return;}
   if(a==="make"){villageMake();return;}
