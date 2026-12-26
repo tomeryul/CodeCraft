@@ -108,7 +108,9 @@ async function open(b, he, save) {
     await c.close();
 
     console.log('▶ a world saved by v294');
-    OLD.savedAt = Date.now(); const raw = JSON.stringify(OLD);
+    /* saved a moment ago: no night to count, and the day's gift taken (with the
+       day it was written on in it, this passed on that day and on no other) */
+    OLD.savedAt = Date.now(); OLD.player.lastGift = new Date().toDateString(); const raw = JSON.stringify(OLD);
     ({ c, pg, errs } = await open(b, true, raw));
     const M = await pg.evaluate(old => {
       const out = { how: loadHow, lost: saveLost, gone: [], coins };

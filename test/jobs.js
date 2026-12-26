@@ -59,9 +59,13 @@ const SETUP = () => {
     gift: () => ever(go('gift'), U('collect'))
   };
   window.GIVE = (r, p) => { if (r.running) stopRobot(r); r.program = p; r.hold = null; r.bed = null; r.energy = 100; r.vars = {}; r.inv = { wood: 0, stone: 0, iron: 0, crystal: 0, water: 0 }; r.hist = []; startRobot(r); };
-  /* the world runs `min` minutes at once: what each place did in them */
-  window.RUN = async (min, until) => { const a = JOBS.map(J => jobsState()[J.id].n); let t = 0;
-    for (; t < min * 60000; t += 24) { worldStep(24, false); if (until && until()) break; if (t % 24000 === 0) await new Promise(r => setTimeout(r, 0)); }
+  /* the world runs `min` minutes at once: what each place did in them. The belt
+     moves on when the hands have the plank, by the clock on the wall, and here
+     minutes go by in a moment: so nothing waits for the hands, as in a night
+     (on a slow machine the belt stood still, one plank in its wrong crate for ever) */
+  window.RUN = async (min, until) => { const a = JOBS.map(J => jobsState()[J.id].n), hands = atContact; let t = 0;
+    atContact = (r, fn) => { fn(); return 0; };
+    try { for (; t < min * 60000; t += 24) { worldStep(24, false); if (until && until()) break; if (t % 24000 === 0) await new Promise(r => setTimeout(r, 0)); } } finally { atContact = hands; }
     const b = JOBS.map(J => jobsState()[J.id].n); return { field: b[0] - a[0], yard: b[1] - a[1], post: b[2] - a[2], min: t / 60000 }; };
   window.SHAPE = l => l.map(b => b.t + (b.src ? ':' + b.src : b.opt ? ':' + b.opt : '') + (b.cond ? '?' + b.cond : '') + (b.body ? '{' + SHAPE(b.body) + '}' : '') + (b.els && b.els.length ? 'else{' + SHAPE(b.els) + '}' : '')).join(' ');
   WORLD(406650536); CALM();
@@ -172,9 +176,9 @@ async function ground(b) {
   ck('it is moved where the player says, whole, and works there', M.on && M.ok && M.at && !M.left && M.works > 4 && M.n >= 7, M);
   const W = await pg.evaluate(async () => { WORLD(406650536); TOWN(2); const s = jobsState(); s.yard.n = 300; s.field.n = 300; coins = 100; const poor = jobGrow('yard'); coins = 5000;
     const f = jobFolk(), g = jobGrow('yard'), P = jobPlot('yard'), five = villageTargets().filter(t => /crate/.test(t)).length, left = coins;
-    GIVE(R(), PROG.yard()); const three = await RUN(3); return { f, poor, g, n: P.S.n, five, left, three: three.yard, ask: jobConds(CONDS).filter(c => /Plank/.test(c)).length }; });
+    delete jobSlips.yard; GIVE(R(), PROG.yard()); const three = await RUN(3); return { f, poor, g, n: P.S.n, five, left, three: three.yard, slip: jobSlips.yard && jobSlips.yard.k, ask: jobConds(CONDS).filter(c => /Plank/.test(c)).length }; });
   ck('growing takes coins and residents, and brings two more colours', W.poor === 'no' && W.g === '' && W.n === 5 && W.five === 5 && W.ask === 5 && W.left === 4400, W);
-  ck('…so the program that knew three is wrong again, and says so', W.three > 0, W);
+  ck('…so the program that knew three is wrong again, and says so', W.three > 0 && W.slip === 'wrong', W);
   ck('no errors', errs.length === 0, errs.slice(0, 3));
   await pg.context().close();
 }
