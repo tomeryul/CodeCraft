@@ -361,6 +361,7 @@ function applySave(d){
   savePart("daily",()=>{if(typeof dayClean==="function")player.daily=dayClean(player.daily);},()=>{player.daily={};});       // 🧩 daily.js
   savePart("plans",()=>{plansFor=player.plans=player.plans?plansClean(plansShift(player.plans,RIM)):null;},()=>{plansFor=player.plans=null;});   // 🧩 what is built by a program (plans.js)
   savePart("jobs",()=>{player.jobs=jobsClean(jobsShift(player.jobs,RIM,d.map>=SAVE_MAP?-RIM:0));},()=>{player.jobs=null;});       // 🥕 the town's places of work (jobs.js)
+  savePart("deep",()=>{deepFor=null;player.deep=!isTable(player.deep)?null:deepKnown()?deepClean(player.deep):player.deep;},()=>{deepFor=player.deep=null;});   // ⛏️ the cave under the town (deep.js)
   savePart("isles",()=>{if(typeof islesClean==="function")player.isles=islesClean(player.isles);},()=>{player.isles=null;});  // ⛵ isles.js
   /* pieces the player painted. A save can come from a file somebody else
      wrote, and these are both drawn and named on screen, so they are

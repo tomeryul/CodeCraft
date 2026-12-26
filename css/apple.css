@@ -251,11 +251,11 @@ b,strong{font-weight:var(--fw-bold);}
 /* primary */
 .cc-cta,#askrow button,#askSend,.del-actions #delCancel,#mkSaveBtn,#agegate.ask #ageGo:enabled,
 #pwDlg .pw-go,#shareCard .sh-go,#oops .oo-go,#questList .nt-go,#wedGrid .wfield .wuse,#vilCard .fb-go,
-#vilCard .vc-btn.main,#townCard #tcGo,#works #wkGo,#room .rm-go{
+#vilCard .vc-btn.main,#townCard #tcGo,#works #wkGo,#room .rm-go,#deep .dp-say-go{
   background:var(--btn-primary) !important;color:var(--btn-primary-ink) !important;
   border:none !important;box-shadow:none !important;font-weight:var(--fw-bold) !important;
 }
-.cc-cta,.del-actions #delCancel,#agegate.ask #ageGo,#pwDlg .pw-go,#shareCard .sh-go,#oops .oo-go,#questList .nt-go,#wedGrid .wfield .wuse,#townCard #tcGo,#works #wkGo{ border-radius:999px !important;min-height:48px; }
+.cc-cta,.del-actions #delCancel,#agegate.ask #ageGo,#pwDlg .pw-go,#shareCard .sh-go,#oops .oo-go,#questList .nt-go,#wedGrid .wfield .wuse,#townCard #tcGo,#works #wkGo,#deep .dp-say-go{ border-radius:999px !important;min-height:48px; }
 /* the sign-in pair are two equal choices on a screen whose one job is Play */
 #splashAuth .authbtn.go{ background:var(--glass-hi) !important;border:1px solid var(--hair) !important;color:var(--ink) !important; }
 /* play circle only for ▶ — every other badge is the quiet circle */
@@ -315,9 +315,11 @@ b,strong{font-weight:var(--fw-bold);}
    padding never reached it. */
 :root{ --grip-zone:20px; }
 /* #shop is the one page that is not a .sheet (it stands in #shopWrap), so
-   it is named beside the class in every rule of this section. */
+   it is named beside the class in every rule of this section, and so are the
+   cave's own (.dp-sheet, deep.css). */
 .sheet.grabbable > .m-head,
 #shop.grabbable > .m-head,
+.dp-sheet.grabbable > .m-head,
 .sheet.grabbable > .v5-head,
 .sheet.grabbable > .ed-head{ position:relative; touch-action:none; }
 .sheet.grabbable > .m-head,
@@ -358,6 +360,7 @@ b,strong{font-weight:var(--fw-bold);}
 .m-head h3 .ui-emoji,#editor .v5-head b .ui-emoji{ display:none; }
 .sheet.grabbable > .m-head::before,
 #shop.grabbable > .m-head::before,
+.dp-sheet.grabbable > .m-head::before,
 .sheet.grabbable > .v5-head::before,
 .sheet.grabbable > .ed-head::before{
   content:"";position:absolute;top:6px;left:50%;
@@ -369,6 +372,7 @@ b,strong{font-weight:var(--fw-bold);}
    only once the sheet has started to move. */
 .sheet.grabbable.sheet-drag > .m-head::before,
 #shop.grabbable.sheet-drag > .m-head::before,
+.dp-sheet.grabbable.sheet-drag > .m-head::before,
 .sheet.grabbable.sheet-drag > .v5-head::before,
 .sheet.grabbable.sheet-drag > .ed-head::before{ opacity:.62; }
 
@@ -377,7 +381,8 @@ b,strong{font-weight:var(--fw-bold);}
    fight the finger loses. Height has no curve anywhere: a size change is
    one frame of layout and a spring on the transform (ccSizeFlip). */
 .sheet.sheet-drag,.sheet.sheet-anim,
-#shop.sheet-drag,#shop.sheet-anim{ transition:none; will-change:transform; }
+#shop.sheet-drag,#shop.sheet-anim,
+.dp-sheet.sheet-drag,.dp-sheet.sheet-anim{ transition:none; will-change:transform; }
 /* #editor declares its own transition, and an id outranks the two classes
    above — without this the spring and a CSS curve fight over the same
    transform and the sheet lurches */
@@ -396,6 +401,7 @@ b,strong{font-weight:var(--fw-bold);}
    rest a sheet's bottom IS the screen's, and a skirt standing below it
    would count as content the sheet cannot show (test/layout.js). */
 .sheet.sheet-anim::after,.sheet.sheet-drag::after,
+.dp-sheet.sheet-anim::after,.dp-sheet.sheet-drag::after,
 #shop.sheet-anim::after,#shop.sheet-drag::after{ content:""; position:absolute; left:0; right:0;
   top:calc(100% - 1px); height:100vh; background:inherit; pointer-events:none; }
 /* the shop clips to its corners, which would clip that skirt too; its
@@ -408,6 +414,7 @@ b,strong{font-weight:var(--fw-bold);}
 @media (prefers-reduced-motion:reduce){
   .sheet.grabbable > .m-head::before,
   #shop.grabbable > .m-head::before,
+  .dp-sheet.grabbable > .m-head::before,
   .sheet.grabbable > .v5-head::before,
   .sheet.grabbable > .ed-head::before{ opacity:.22; }
 }

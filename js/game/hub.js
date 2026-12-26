@@ -70,6 +70,11 @@ const GROUPS=[
     /* the chapters as one road (island.js): the stops walked so far */
     {em:"🏝️",art:"puzzles",name:"Island Path",tag:"3 a day",page:"puzzles",
      meta:()=>num(()=>islMeta())},
+    /* the cave under the town (deep-ui.js), from the day its tower stands. It
+       opens out of the tile and closes back into it, so the menu stays where it is */
+    {em:"⛏️",art:"deep",name:"The Deep",tag:"one robot, one program",show:()=>typeof deepIsOpen==="function"&&deepIsOpen(),
+     meta:()=>num(()=>CC_DEEPART.metres(hudNum(deepState().best))),
+     go:b=>{const r=b.getBoundingClientRect();deepShow(r.left+r.width/2,r.top+r.height/2);}},
     /* `mode`: a building of the village opens it (power.js PW_GATE). Until
        then the tile stays, quiet, and says which building — a tap explains
        instead of opening it. */
@@ -235,7 +240,7 @@ function hubRender(){
     if(s){
       const w=document.createElement("div");w.className="hub-next";
       w.innerHTML='<div class="hub-nlab">Next up</div>'+
-        '<button class="j-btn" type="button">'+journeyPic(s)+
+        '<button class="j-btn" type="button"><span class="j-em">'+s.em+'</span>'+
         '<span class="j-tx"><b>'+esc(s.title)+'</b><small>'+esc(s.hint)+'</small></span>'+
         journeyBadge(s)+'</button>';
       w.querySelector(".j-btn").addEventListener("click",()=>{
@@ -287,7 +292,7 @@ function hubRender(){
       b.addEventListener("click",()=>{
         if(has("sfx"))sfx("tap");
         if(gate){powerLocked(shut);return;}
-        if(t.go)t.go(); else hubPage(t.page);
+        if(t.go)t.go(b); else hubPage(t.page);
       });
       grid.appendChild(b);
       if(art)arts.push([b.firstChild,t.art]);
@@ -561,6 +566,8 @@ if(typeof mgEnter==="function"){
 window.hubOpen=hubOpen; window.hubClose=hubClose; window.hubPage=hubPage;
 /* tabbar.js: which tab the sheet shows, and which one a page belongs to */
 window.hubTabNow=()=>hubTab;
+/* what it says may have changed behind something that stood over it */
+window.hubAgain=()=>{ if($("hub").classList.contains("open"))hubRender(); };
 window.hubTabSet=k=>{ if(TABS[k])hubTab=k; };
 window.hubPageTab=k=>PAGE_TAB[k]||null;
 })();

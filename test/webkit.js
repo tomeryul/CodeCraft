@@ -15,11 +15,13 @@
      apt-get update && apt-get install -y webkit2gtk-driver xvfb dbus
    Without it the suite says so and passes; the pull request checks have it.
 
-   Run: node test/webkit.js */
+   Run: node test/webkit.js            all of it, two minutes
+        node test/webkit.js deep       one part: sound, places, town or deep */
 const http = require('http'), fs = require('fs'), path = require('path');
 const { spawn, execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
 let pass = 0, fail = 0;
+const ONLY = process.argv[2], part = n => !ONLY || ONLY === n;
 const ck = (n, ok, d) => { ok ? pass++ : fail++;
   console.log((ok ? '  ✅ ' : '  ❌ ') + n + (ok ? '' : ' — ' + JSON.stringify(d))); };
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -45,6 +47,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 (async () => {
   const kids = [];
   const done = code => { for (const k of kids) try { process.kill(-k.pid); } catch (_) {} process.exit(code); };
+  for (const g of ['SIGTERM', 'SIGINT']) process.on(g, () => done(1));      // stopped half way, it leaves no browser running behind it
   const start = (cmd, args, env) => { const k = spawn(cmd, args, { detached: true, stdio: 'ignore', env: Object.assign({}, process.env, env) }); kids.push(k); };
   const srv = http.createServer((rq, rs) => {
     const u = decodeURIComponent(rq.url.split('?')[0]), f = path.join(ROOT, u === '/' ? 'index.html' : u);
@@ -70,7 +73,11 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     catch (e) { if (i > 12) { console.log('  ❌ WebKit did not start — ' + e.message); done(1); } }
   }
   const ev = js => rq('POST', S + '/execute/sync', { script: js, args: [] });
-  const tap = async sel => { const el = await rq('POST', S + '/element', { using: 'css selector', value: sel });
+  /* a tap waits, as a finger does, for what is on its way out from over the control */
+  const over = sel => ev(`const e=document.querySelector(${JSON.stringify(sel)});if(!e)return true;const b=e.getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2;
+    if(x<0||y<0||x>innerWidth||y>innerHeight)return false;const q=document.elementFromPoint(x,y);return !q||!e.contains(q)`);
+  const tap = async sel => { for (let i = 0; i < 40 && await over(sel); i++) await wait(100);
+    const el = await rq('POST', S + '/element', { using: 'css selector', value: sel });
     await rq('POST', S + '/element/' + Object.values(el)[0] + '/click', {}); };
   const look = () => ev('return {errs:[...new Set(__errs)],notes:CC_ERR.list.filter(e=>e.kind==="note").map(e=>e.msg),card:CC_ERR.isOpen(),ctx:actx&&actx.state,rate:actx&&actx.sampleRate,music:CC_MUSIC.state().playing,mode:CC_MUSIC.state().mode,peak:+__peak().toFixed(3)}');
   const calm = s => !s.errs.length && !s.notes.length && !s.card;
@@ -79,9 +86,10 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     await rq('POST', S + '/window/rect', { width: 420, height: 900 });
     await rq('POST', S + '/url', { url: `http://127.0.0.1:${srv.address().port}/` }); await wait(2500);
 
-    console.log('— the sound');
     await ev('ageSet(true)'); await tap('#playBtn'); await wait(3500);
     let s = await look();
+    if (part('sound')) {
+    console.log('— the sound');
     ck('▶ Play opens the first lesson and the tune is heard', calm(s) && s.rate === 48000 && s.music && s.mode === 'focus' && s.peak > .02, s);
     for (let i = 0; i < 4; i++) { await tap('#palette .pblk[data-t="move"]'); await wait(250); }
     await tap('#runBtn'); await wait(4500); s = await look();
@@ -102,14 +110,19 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     ck('every sound there is can be played', !bad.length && calm(s) && s.peak > .1, [bad, s]);
     await ev('actx.suspend()'); await wait(500); await tap('#game'); await wait(1200); s = await look();
     ck('asleep, a tap wakes it', calm(s) && s.ctx === 'running' && s.peak > .02, s);
+    }
+    await ev("document.querySelectorAll('#ccCele,.cele').forEach(e=>e.remove());if(mgState)mgExit(false);navHome();for(let i=0;i<6;i++)player.academy[TUTS[i].id]=1;player.fresh=false"); await wait(600);
 
     console.log('— the places');
     /* `at`: what has to be open for this to have been a visit at all */
     const there = async (name, js, at, ms) => { let e = ''; try { await ev(js); } catch (x) { e = x.message; } await wait(ms || 700); const s = await look();
       ck(name, !e && calm(s) && await ev('return !!(' + at + ')'), [e, s]); await ev("__errs.length=0;document.querySelectorAll('#ccCele,.cele').forEach(e=>e.remove())"); };
+    /* every mode open, and all that is new there told: a card of it came down over the first tap */
+    await ev('for(const k in unlocks)unlocks[k]=true;player.village={open:1,n:6,got:{}};player.jobs={hi:1,field:{hi:1},yard:{hi:1},post:{hi:1}};player.isles={o:1};player.deep={g:1,o:1,i:1};villageSync();window.confirm=()=>true');
+    for (let i = 0; i < 8; i++) { await ev("HELD.length=0;document.querySelectorAll('#ccCele,.cele').forEach(e=>e.remove())"); await wait(200); }
+    if (part('places')) {
     for (const [t, at] of [['play', '#hub.open'], ['create', '#hub.open'], ['me', '#hub.open'], ['world', 'body:not(:has(.sheet.open))']]) {
       await tap(`#tabbar .tb[data-tab="${t}"]`); await there('the tab ' + t, '', `document.querySelector('${at}')`); }
-    await ev('player.village={open:1,n:6,got:{}};villageSync();window.confirm=()=>true');            // every mode open
     for (const p of ['academy', 'python', 'puzzles', 'builds', 'tower', 'cyber', 'mine', 'account', 'village'])   // (community is the server's)
       await there('the page ' + p, `navHome();hubPage('${p}')`, `$('projects').classList.contains('open')&&$('projects').dataset.page==='${p}'`);
     for (const [k, js, id] of [['the shop', 'openShop()', 'shopWrap'], ['Style', 'styleOpen()', 'style'], ['Settings', 'openSettings()', 'settings'], ["the world's editor", '$("codeBtn").click()', 'editor']])
@@ -119,21 +132,36 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
       `navHome();packEnter(PUZZLE_PACKS[${i}],1);const s=mgState.proj.sol;applyProg(mgRobot,JSON.parse(JSON.stringify(s.main?s:{main:s,routines:{}})));mgRun()`, inLevel, 1800);
     for (const [k, js] of [['the Tower', 't3Enter(TOWER_LEVELS[1])'], ['the Cyber Lab', 'CC_CYBER.enter(CC_CYBER.levels[0])'], ['a Python lesson', "pyTrackEnter(0);CC_PY.type('robot.move()\\n')"],
       ["the day's puzzle", 'dayPlay()'], ['the designer', "mgEnterCreator();setTab('design')"]]) await there(k, js, inLevel, 1300);
+    }
+    if (part('town')) {
     /* the town: a building made, put down and gone into, then every room */
     await ev(`mgExit(false);navHome();while(robots.length<4)robots.push(makeRobot(homePos.x+2,homePos.y+1));
       player.village={open:1,n:3,got:Object.assign({},VILLAGE[3].need),ready:Date.now()};villageSync()`); await wait(500);
     await there('the workshop', "villageMake()", "$('works').classList.contains('open')&&$('wkAns').children.length");
     await there('every part of it made', "for(const p of WORKS.forge.parts){document.querySelectorAll('#wkAns button')[p.ok].click();$('wkGo').click();}$('wkGo').click()", 'townPlacing()', 1500);
-    await there('and it goes up', '__was=player.village.n;townDone()', "player.village.n===__was+1&&townMains().filter(m=>m.o.type==='vill').length===4", 3500);
+    await there('and it goes up', '__was=player.village.n;townDone()', "player.village.n===__was+1&&VILLAGE.slice(0,4).every(b=>townFind(b.id))", 3500);
     await ev('player.village={open:1,n:6,got:{}};villageSync()');
     for (const r of await ev('return CC_ROOMS.ids')) await there('the room of ' + r, `roomClose();roomOpen('${r}')`, `roomIs()==='${r}'`, 900);
     await there('and out of it', 'roomClose()', "!roomIs()&&!document.querySelector('#room')");
-    /* what somebody ordered: its card, its program, and it stands */
-    await there('the card of a drawing', "unlocks.loops=unlocks.logic=1;planState().hi=2;planState().order=null;planNew();villageCardOpen('plan:order')", "villageCardIsOpen()&&$('vilCard').querySelector('[data-act=code]')", 1200);
-    await there('the editor on its site', "planCode('order')", "siteBot&&$('editor').classList.contains('site')&&$('fsGoal').innerText", 1400);
-    await there('…built by its program, and there is a card that says so', "const p=CC_PLANS.prog(planState().order);siteBot.program=JSON.parse(JSON.stringify(p));reUid(siteBot.program);programChanged();$('runBtn').click()", "planState().built.length===1&&document.querySelector('#ccCele')", 9000);
+    }
+    if (part('deep')) {
+    /* what a program builds: its site, its program, and it stands */
+    await there('the editor on a site', "unlocks.loops=unlocks.logic=1;coins=9000;player.deep={g:1,o:1,i:1};villageSync();const p=planOwnSpot();planOwn(p.x,p.y,null);planCode()", "siteBot&&$('editor').classList.contains('site')&&$('fsGoal').innerText", 1400);
+    await there('…built by its program, and it can be kept', "siteBot.program=[{t:'repeat',n:4,body:[{t:'build',opt:'wall'},{t:'move'}]},{t:'build',opt:'lamp'}];reUid(siteBot.program);programChanged();$('runBtn').click()", "document.querySelector('.pl-keep')", 6000);
+    await there('…and stands, and has a card', "planOwnKeep('Wall');planWon=null;planDance=0;planLeave();$('editor').classList.remove('open');navHome();villageCardOpen('plan:0')", "planState().built.length===1&&villageCardIsOpen()&&$('vilCard').querySelector('[data-act=again]')", 1200);
+    /* the Deep: in through the tower, down with a rule after a rule, the journal, the lift, and out */
+    await there('the Deep', "villageCardClose();player.deep={g:1,o:1};villageSync();HELD.length=0;deepShow(200,300)", "deepIs()&&document.querySelector('#deep.full .dp-start')", 1500);
+    await there('…its robot walks to a rock', "document.querySelector('.dp-start').click();document.querySelector('.dp-panel .dp-go').click()", "CC_DEEPUI.s.state==='stop'&&deepState().best===3&&document.querySelector('.dp-say-go')", 3500);
+    await there('…is taught, a tap at a time', "document.querySelector('.dp-say-go').click();document.querySelector('[data-d=mine]').click()", "deepState().r.length===1&&deepState().best===6", 5000);
+    await there('…and 350 metres of the cave, with its lights', "const d=deepState(),C=deepCave();totals.collected=90000;d.r=[['rock','mine'],['water','bridge'],['wall','search'],['crystal','take']].map(q=>({w:[q[0]],d:q[1]}));for(let l=0;l<7;l++)for(const r of CC_DEEP.rulesOf(C.lawOf(l)))d.r.push({w:r.when,d:r.do,l});deepTouched(null);document.querySelector('.dp-panel .dp-go').click();CC_DEEPUI.finish()", "deepState().best>=350&&CC_DEEPUI.s.state==='stop'", 3000);
+    const lit = await ev("const S=CC_DEEPUI.s,c=S.cv,d=S.g.getImageData(0,0,c.width,c.height).data;let on=0,n=0;for(let i=0;i<d.length;i+=4*97){n++;if(d[i]+d[i+1]+d[i+2]>120)on++;}return [c.width,c.height,Math.round(on/n*100)]");
+    ck('…it is lit where the robot stands, and dark round it', lit[0] > 300 && lit[2] > 8 && lit[2] < 92, lit);
+    await there('its journal', 'CC_DEEPUI.openBook(6)', "document.querySelector('[data-id=book].open .dp-pair')");
+    await there('its way down', 'CC_DEEPUI.openMap()', "document.querySelector('[data-id=map].open .dp-lay canvas')");
+    await there('and out of it, to what came up', "CC_DEEPUI.shut();deepHide()", "!deepIs()&&!document.querySelector('#deep')&&deepState().u===7&&!!townFind('dtree')", 4000);
     const none = await ev("const bad=[],T=TILE;for(const id of PLAN_PIECES.filter(p=>p!=='tree')){const c=document.createElement('canvas');c.width=c.height=T*3;const g=c.getContext('2d');g.translate(-(homePos.x-1)*T,-(homePos.y+5)*T);CC_DECOR.put(g,id,homePos.x,homePos.y+6,0,1);const d=g.getImageData(0,0,T*3,T*3).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>40)n++;if(n<60)bad.push([id,n]);}return bad");
     ck('every piece has a picture', !none.length && calm(await look()), none);
+    }
   } catch (e) { ck('the walk was finished', false, e.message); }
   try { await rq('DELETE', S); } catch (_) {}
   console.log(`\n${pass} passed, ${fail} failed`);

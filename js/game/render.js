@@ -314,7 +314,7 @@ function draw(t){
     cam.x=lerp(cam.x,J?J.x:(r.rx+.5)*TILE,.12);cam.y=lerp(cam.y,ty,.12);
   }else if(camAim){
     cam.x=lerp(cam.x,camAim.x,.12);cam.y=lerp(cam.y,camAim.y,.12);
-    if(camAim.z&&planCam){cam.scale=lerp(cam.scale,camAim.z,.12);planCam.w=cam.scale;}      // a whole drawing in view (planAim)
+    if(camAim.z&&planCam){cam.scale=lerp(cam.scale,camAim.z,.12);planCam.w=cam.scale;}      // a whole building in view (planAim)
   }
   else if(!siteBot)planBack();
   cam.x=clamp(cam.x,0,W*TILE);
@@ -347,7 +347,7 @@ function draw(t){
   if(villageIsOpen()&&villageCount())townPathDraw();
   else homeFence(x0,y0,x1,y1);
   jobGroundDraw(t,x0,y0,x1,y1);            // the ground of the town's places of work (jobs-map.js)
-  planGroundDraw(t,x0,y0,x1,y1);           // a drawing that waits to be built (plans-map.js)
+  planGroundDraw(t,x0,y0,x1,y1);           // an idea that waits to be built (plans-map.js)
   /* What stands on the map, row by row from the back. A row's paths and
      floors, then what stands on it, then the lip of any terrace in the row
      in front that stands higher: its lifted top covers the bottom of this
@@ -363,6 +363,7 @@ function draw(t){
     for(let x=x0;x<=x1;x++)groundDecor(x,y);
     for(let x=x0;x<=x1;x++)standing(x,y);
     for(const m of town)if(m.y===y)standing(m.x,y);
+    deepLampDraw(y,x0,x1);                 // the crystal street lamps (deep.js)
     frontLip(y,x0,x1);
   }
   for(const m of town)if(m.y>y1)standing(m.x,m.y);
@@ -389,7 +390,7 @@ function draw(t){
     if(nodeHidden.size&&nodeHidden.has(k2)&&tNow<nodeHidden.get(k2))return;
     /* what lies on the grass fades out over its last seconds (loop.js) */
     if(o.type==="item"&&o.until!==undefined)fade=Math.min(fade,Math.max(0,Math.min(1,(o.until-now)/ITEM_FADE_MS)));
-    if(PLAN_SOFT[o.type])fade*=planFade(k2,o);                // a tree where a drawing will stand (plans-map.js)
+    if(PLAN_SOFT[o.type])fade*=planFade(k2,o);                // a tree where an idea will stand (plans-map.js)
     if(fade<1)ctx.globalAlpha=fade;
     const L=liftOf(x,y)-(o.t0?planFall(o,tNow):0);if(L)ctx.translate(0,-L);
     drawObj(o,x,y);
@@ -533,7 +534,8 @@ function draw(t){
     townFront(rx,ry,cx,feet,tall);
   };
   folkDraw(t,x0,y0,x1,y1,folkFront);
-  planOverDraw(t,folkFront);               // what is not right in a drawing, and who ordered it (plans-map.js)
+  deepFolkDraw(t,x0,y0,x1,y1,folkFront);   // and who came up from the Deep to live there (deep.js)
+  planOverDraw(t);                         // what has no room of the building that is tried out (plans-map.js)
   /* where the 🚶 Walk To being edited goes (world-editor.js) */
   if(typeof wedAimDraw==="function")wedAimDraw(t);
   townAimDraw(t);                          // a building being given its place (town.js)

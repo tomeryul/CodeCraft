@@ -464,7 +464,7 @@ function wedAdded(b){
   if(!wedPickIsOpen()||wedMode!=="blocks")return;
   if(b.t==="goNear"||b.t==="faceNearest"){ wedPickOpen("tgt",b,true); return; }
   const site=edSite();
-  if(site&&b.t==="build"&&planPieces().length>1){ wedPickOpen("piece",b,true); return; }
+  if(site&&b.t==="build"){ wedPickOpen("piece",b,true); return; }
   if(!site&&(b.t==="if"||b.t==="whileLoop")){ wedPickOpen("cond",b,true); return; }     // at a site it asks about a number already
   wedPickClose();
 }
@@ -606,7 +606,7 @@ function wedRunAll(){
    back; so do ■, the end of the run once it has been seen, and the next step
    pointing into the program (firststeps.js fsPoint). Where half is a half
    already — a phone 780 tall or more — nothing moves; at a building site it
-   is the drawing that says how much room it has a use for (plans-map.js
+   is the building that says how much room it has a use for (plans-map.js
    planRoomy). */
 const WATCH_AT=window.matchMedia?matchMedia("(max-width:919px) and (max-height:780px)"):{matches:false};
 const WATCH_REST=1500;      // what the run left behind is looked at before the sheet comes up
@@ -656,7 +656,7 @@ function wedWatchSync(live){
   new MutationObserver(()=>{
     const C=ed.classList, open=C.contains("open");
     if(C.contains("watch")&&((open&&!was)||C.contains("max")||C.contains("mg")))C.remove("watch");
-    if(open&&!was&&!siteBot&&C.contains("site"))C.remove("site");       // the size a drawing left it (planRoomy)
+    if(open&&!was&&!siteBot&&C.contains("site"))C.remove("site");       // the size a site left it (planRoomy)
     was=open;
   }).observe(ed,{attributes:true,attributeFilter:["class"]});
 })();

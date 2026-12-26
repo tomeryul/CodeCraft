@@ -150,7 +150,7 @@ function villageSync(){
   const v=villageState();
   if(!v.open)return;
   const past=v.n>=VILLAGE.length&&typeof isleSync==="function";   // the site is on the shore now
-  const seen={}; let site=null;
+  const seen={}, marks=deepMarks(); let site=null;                // what the Deep has on the map (deep.js)
   for(const [k,o] of [...objects]){
     if(o.type!=="vill"&&o.type!=="site")continue;
     if(o.type==="site"&&past&&!o.p&&!o.w)continue;                // the harbour's
@@ -158,7 +158,7 @@ function villageSync(){
     if(o.p||!o.w)continue;
     const at={x:k%W,y:(k/W)|0,o};
     if(o.type==="site"){ if(!past&&!site&&v.n<VILLAGE.length)site=at; }
-    else{ const i=VILLAGE.findIndex(s=>s.id===o.id); if(i>=0&&i<v.n&&!seen[o.id])seen[o.id]=at; }
+    else{ const i=VILLAGE.findIndex(s=>s.id===o.id); if((i>=0?i<v.n:marks.includes(o.id))&&!seen[o.id])seen[o.id]=at; }
   }
   townScan();
   /* the ones that know their place first, then those that look for one */
@@ -178,6 +178,7 @@ function villageSync(){
     const p=villageSpot(v.n); if(p)townLay({type:"site"},p.x,p.y);
   }
   jobsSync();                                                     // and the places of work they opened (jobs.js)
+  deepLay(seen);
 }
 
 /* ---------------- delivering ----------------
@@ -655,11 +656,12 @@ function villageLive(force){
    A place of work has its card here too: "job:field" stands where a building's
    number does, and jobs-ui.js says what is on it. */
 let vcI=-1, vcKeep=null;
-/* the card is a building's (its number), a place of work's ("job:field") or a
-   drawing's ("plan:order", plans-ui.js) */
+/* the card is a building's (its number), a place of work's ("job:field"),
+   the player's own ("plan:own", "plan:3", plans-ui.js) or of something that came up from the Deep
+   ("deep:pool", deep.js) */
 const vcOf=(i,p)=>typeof i==="string"&&i.startsWith(p)?i.slice(p.length):"";
-const vcJob=i=>vcOf(i,"job:"), vcPlan=i=>vcOf(i,"plan:");
-const vcIs=i=>vcJob(i)?!!jobPlot(vcJob(i)):vcPlan(i)?planCardOk(vcPlan(i)):!!vilAt(i);
+const vcJob=i=>vcOf(i,"job:"), vcPlan=i=>vcOf(i,"plan:"), vcDeep=i=>vcOf(i,"deep:");
+const vcIs=i=>vcJob(i)?!!jobPlot(vcJob(i)):vcPlan(i)?planCardOk(vcPlan(i)):vcDeep(i)?deepCardOk(vcDeep(i)):!!vilAt(i);
 function vcEl(){
   let el=$("vilCard"); if(el)return el;
   el=document.createElement("div"); el.id="vilCard";
@@ -672,6 +674,7 @@ function villageCardIsOpen(){ const el=$("vilCard"); return !!el&&el.classList.c
 function vcHTML(i){
   if(vcJob(i))return jobCardHTML(vcJob(i));
   if(vcPlan(i))return planCardHTML(vcPlan(i));
+  if(vcDeep(i))return deepCardHTML(vcDeep(i));
   if(i>=VILLAGE.length&&isleHarbour())return isleCardHTML();   // ⛵ the boat (isles.js)
   const v=villageState(), st=vilAt(i);
   let h='<div class="vc-head"><span class="vil-em" aria-hidden="true">'+st.em+'</span>'+
@@ -700,6 +703,7 @@ function vcHTML(i){
 function vcShape(i){
   if(vcJob(i))return jobCardShape(vcJob(i));
   if(vcPlan(i))return planCardShape(vcPlan(i));
+  if(vcDeep(i))return i;
   const v=villageState(), st=vilAt(i);
   return [i,v.n,villageBankHas()?1:0,villageFleetOk(st)?1:0,villageStep()?villageStep().hint:"",v.ready?1:0,villageCanMake()?1+v.mk:0,i>=VILLAGE.length?isleShape():"",i===v.n?fbShape():""].join("|");
 }
@@ -708,6 +712,7 @@ function vcRender(force){
   const sh=vcShape(i);
   if(force||el.dataset.shape!==sh){el.dataset.shape=sh;el.innerHTML=vcHTML(i);if(i>=VILLAGE.length)islePaint(el);}
   if(vcJob(i))jobCardFill(el,vcJob(i));
+  else if(vcDeep(i))deepCardFill(el);
   else if(i>=villageCount())vnFill(el,i);
   vnBankBtn(el.querySelector('[data-act="bank"]'));
 }
@@ -717,6 +722,7 @@ function vcClick(e){
   if(a==="x"){villageCardClose();return;}
   if(vcJob(vcI)){jobCardAct(vcJob(vcI),a);return;}
   if(vcPlan(vcI)){planCardAct(vcPlan(vcI),a);return;}
+  if(vcDeep(vcI)){townPlace("move",vcDeep(vcI));return;}
   if(a==="bank"){villageFromBank();if(villageCardIsOpen())vcRender(true);return;}
   if(a.slice(0,3)==="to-"){isleChoose(a.slice(3));vcRender(true);return;}
   if(a==="make"){villageMake();return;}
@@ -731,6 +737,7 @@ function vcClick(e){
 function vcKeyOf(i){
   if(vcJob(i)){const P=jobPlot(vcJob(i));return P?key(P.x,P.y-(P.S.d>>1)):-1;}
   const v=villageState();
+  if(vcDeep(i)){const m=townFind(vcDeep(i));return m?m.k:-1;}
   if(i===v.n)return villageSiteKey();
   const id=VILLAGE[i]&&VILLAGE[i].id;
   const m=townFind(id);
@@ -792,7 +799,7 @@ function villageCardClose(){
 /* a tap on the world: one on the site or a building opens its card, any
    other closes it (input.js, before anything else the tap might do) */
 function villageCardAway(tx,ty,wx,wy){
-  if(!villageCardIsOpen()||planWhich(tx,ty,wx,wy)!==null)return;
+  if(!villageCardIsOpen()||planWhich(tx,ty)!==null)return;
   const o=inB(tx,ty)?objects.get(key(tx,ty)):null;
   if(!(o&&(o.type==="site"||o.type==="vill"||o.type==="boat"||o.type==="job")))villageCardClose();
 }
@@ -828,7 +835,7 @@ document.addEventListener("keydown",e=>{
    as the robots deliver (town.js). */
 function villageDraw(o,x,y,t,es,bare){
   if(o.p||townInHand(key(x,y)))return;
-  if(o.type==="vill"){ if(CC_TOWN.has(o.id))townDraw(o.id,x,y,t,bare); return; }
+  if(o.type==="vill"){ if(CC_TOWN.has(o.id)){townDraw(o.id,x,y,t,bare);deepDraw(o.id,x,y,t);} return; }
   const st=villageCur(); if(!st)return;
   if(villageCount()>=VILLAGE.length){isleDraw(o,x,y,t,bare);return;}
   townSite(st,x,y,t,bare);
@@ -844,6 +851,7 @@ function villageBar(x,y){
 }
 /* a tap on the site opens its card, out of the tap; on a building, its door */
 function villageTap(o,sx,sy){
+  if(deepTap(o,sx,sy))return;
   const i=o&&o.type==="vill"?VILLAGE.findIndex(s=>s.id===o.id):null;
   if(!villageCardOpen(i,sx,sy))villageGo();
 }

@@ -39,7 +39,7 @@ async function boot(b, lang) {
     Object.assign(totals, { collected: 200, earned: 600, laps: 1, bags: 1 }); player.orders = 1;
     JOURNEY.forEach(s => journeyState().claimed[s.id] = 1); player.village = { open: 1, n: 6, got: {} };
     player.jobs = { hi: 1, field: { hi: 1 }, yard: { hi: 1 }, post: { hi: 1 } };   // …and the town's places of work (test/jobs.js)
-    player.plans = { hi: 2 };                                                      // …and that its people order drawings (test/build-code.js)
+    player.deep = { g: 1, o: 1, i: 1 };                                            // …and the cave under it (test/deep.js)
     islesState().o = 1; villageSync();                      // the harbour's card has been seen (test/isles.js)
     while (robots.length < 4) robots.push(makeRobot(homePos.x + robots.length, homePos.y + 1));
     robots.forEach((r, i) => { r.kind = ['robo', 'timber', 'rocky', 'sabli'][i]; r.program = []; r.routines = {}; });

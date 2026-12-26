@@ -147,6 +147,30 @@ const SCENES={
     if(typeof mgFlag==="function")mgFlag(g,119,36,25,0);
     bot(g,95,50,.23,{clip:"idle",yaw:.4});
   },
+  /* the cave under the town (deep-ui.js): Rocky's lamp, and what shines by itself */
+  deep(g){
+    g.fillStyle=lin(g,0,0,0,H0,"#33203a","#1d1230","#0d081c");g.fillRect(0,0,W0,H0);
+    for(let i=0;i<20;i++)oval(g,(i*53+9)%W0,(i*31+4)%72,8+(i%4)*4,4+(i%3)*2,i&1?"rgba(255,225,200,.05)":"rgba(0,0,0,.16)",i);
+    /* the chamber: its wall, and the ground in it */
+    const room=d=>{g.beginPath();g.moveTo(6,72);g.bezierCurveTo(2,40-d,16,14-d,44,12-d);g.bezierCurveTo(74,8-d,92,15-d,118,10-d);g.bezierCurveTo(150,8-d,170,32-d,164,72);g.closePath();};
+    room(2.4);g.fillStyle="#c08a5c";g.fill();room(0);g.fillStyle=lin(g,0,10,0,56,"#7a4c33","#4b2c2e");g.fill();
+    g.save();room(0);g.clip();
+    hill(g,50,1.8,.7,"#b07e52","#4d2f2c");
+    for(const [x,y,r] of [[26,60,2.6],[58,57,1.8],[112,62,2.4],[150,57,2],[96,55,1.4]])oval(g,x,y,r*1.5,r,"rgba(60,34,30,.4)");
+    /* where nobody has been yet */
+    g.fillStyle=rad(g,154,46,34,"rgba(10,6,24,.95)","rgba(10,6,24,0)");g.fillRect(110,0,60,H0);
+    g.fillStyle=rad(g,78,30,62,"rgba(255,222,150,.5)","rgba(255,222,150,0)");g.fillRect(0,0,W0,H0);
+    g.fillStyle=lin(g,82,0,150,0,"rgba(255,240,190,.55)","rgba(255,240,190,0)");g.beginPath();g.moveTo(80,30);g.lineTo(152,16);g.lineTo(152,68);g.lineTo(80,37);g.closePath();g.fill();
+    g.restore();
+    /* two props and a beam: somebody was here before */
+    for(const x of [16,46]){box(g,x+1.4,18,5,46,1.4,"rgba(20,8,20,.4)");box(g,x,17,5,46,1.4,"#8a5a33");box(g,x,17,1.6,46,.8,"#c9935c");}
+    box(g,10,13,48,6,1.8,"#7a4a28");box(g,10,13,48,2,1,"#d9a56c");
+    /* what shines by itself */
+    for(const [x,y,w] of [[129,60,21],[146,57,15],[118,63,12]]){g.fillStyle=rad(g,x,y-w*.5,w*1.2,"rgba(130,220,255,.55)","rgba(130,220,255,0)");g.fillRect(x-w*1.3,y-w*1.8,w*2.6,w*2.6);spr(g,"crystal",x,y,w,.3);}
+    const cap=(x,y,k)=>{box(g,x-1.7*k,y-6*k,3.4*k,6*k,1.4*k,"#f3e3c6");g.fillStyle=rad(g,x-2*k,y-8.6*k,8*k,"#c9f0ff","#49b4f5","#1f6fc4");g.beginPath();g.ellipse(x,y-5.6*k,6*k,5.4*k,0,Math.PI,TAU);g.closePath();g.fill();dot(g,x-2*k,y-8.4*k,.95*k,"#eafaff");dot(g,x+2*k,y-7.4*k,.8*k,"#eafaff");};
+    cap(33,62,1.15);cap(41,64.4,.75);
+    bot(g,78,GROUND+7,.55,{kind:"rocky",color:"#ff6b6b",yaw:.55,clip:"walk",at:.3});
+  },
   builds(g){
     sky(g,["#ff9a62","#ffc987","#fff0c8"],[136,14,64,"rgba(255,255,226,.9)"]);
     cloud(g,30,14,.9,"rgba(255,255,255,.7)");

@@ -98,9 +98,12 @@ const WEIGHTS = ['400', '600', '700'];
   await pg.evaluate(() => { window.powerModeOpen = () => true; powerGive(89); });
   await pg.evaluate(() => { player.fresh = false; HELD.length = 0; document.querySelectorAll('#ccCele').forEach(e => e.remove());
     if (mgState) mgExit(false); navHome(); });
-  /* a town whose people order drawings (plans.js), with a street on the grass */
-  const PLAN = "window.wasOpen=Object.assign({},unlocks);for(const k in unlocks)unlocks[k]=true;player.village={open:1,n:6,got:{}};player.jobs={hi:1};villageSync();player.plans=null;const P=planState(),h=CC_PLANS.LIST[3],s=CC_PLANS.LIST[6];P.hi=2;P.n=5;" +
-    "planShelf({k:h.k,w:3},planProg(CC_PLANS.prog(h)));P.order={i:6,s:s.s,p:s.p,k:s.k,w:6,x:-1,y:-1,prog:null,hi:1,hint:0};planPut();HELD.length=0;";
+  /* a town with something that was built with code in it (plans.js) */
+  const PLAN = "window.wasOpen=Object.assign({},unlocks);for(const k in unlocks)unlocks[k]=true;coins=9000;player.village={open:1,n:6,got:{}};player.jobs={hi:1};player.deep={g:1,o:1,i:1};player.plans=null;villageSync();HELD.length=0;" +
+    "const own=l=>{const p=planOwnSpot();planOwn(p.x,p.y,null);planCode();R().program=l.map(newBlock);reUid(R().program);programChanged();};";
+  /* …and the Deep with the laws of five layers taught, Rocky where that stops (deep.js) */
+  const DEEP = "player.village={open:1,n:6,got:{}};player.jobs={hi:1};totals.collected=90000;player.deep={g:1,o:1,i:1};villageSync();const d=deepState(),C=deepCave();for(const q of [['rock','mine'],['water','bridge'],['wall','search'],['crystal','take']])d.r.push({w:[q[0]],d:q[1]});" +
+    "for(let l=0;l<5;l++)for(const r of CC_DEEP.rulesOf(C.lawOf(l)))d.r.push({w:r.when,d:r.do,l});const run=deepDescend();d.best=run.depth;d.u=Math.floor(d.best/50);deepStopped(run);villageSync();HELD.length=0;";
   const pages = [
     ['world', 'navHome()'], ['menu', 'hubOpen()'], ['me', "hubOpen('me')"], ['create', "hubOpen('create')"],
     ['academy', "hubOpen();hubPage('academy')"], ['python', "hubOpen();hubPage('python')"], ['chapters', "hubOpen();hubPage('puzzles')"],
@@ -119,15 +122,19 @@ const WEIGHTS = ['400', '600', '700'];
     ['the workshop', "while(robots.length<4)robots.push(makeRobot(homePos.x+2,homePos.y+1));player.village={open:1,n:3,got:Object.assign({},VILLAGE[3].need),ready:Date.now()};villageSync();workOpen('forge')"],
     ['a building\'s place', "while(robots.length<4)robots.push(makeRobot(homePos.x+2,homePos.y+1));player.village={open:1,n:3,got:Object.assign({},VILLAGE[3].need),ready:Date.now()};villageSync();townPlace('new','forge')"],
     ['a room', "roomOpen('camp')"],
-    ['an order', PLAN + "villageCardOpen('plan:order')"], ['its program', PLAN + "planCode('order');R().program=[newBlock('build'),newBlock('repeat')];reUid(R().program);programChanged()"],
-    ['its pieces', PLAN + "planCode('order');R().program=[newBlock('build')];reUid(R().program);programChanged();wedChoose(R().program[0],'piece')"],
-    ['its hint', PLAN + "planState().order.hint=3;planCode('order');planHint()"],
-    ['an idea of your own, built', PLAN + "const p=planOwnSpot();planOwn(p.x,p.y,null);planCode('own');R().program=[newBlock('build')];reUid(R().program);programChanged();$('runBtn').click()"],
+    ['a building\'s program', PLAN + "own(['build','repeat'])"],
+    ['its pieces', PLAN + "own(['build']);wedChoose(R().program[0],'piece')"],
+    ['an idea of your own, built', PLAN + "own(['build']);$('runBtn').click()"],
+    ['a building\'s card', PLAN + "own(['build']);planRun(R());for(let i=0;i<99&&R().running;i++){R().nextAct=0;tickRobot(R());}planRan=false;planOver(siteBot,true);planOwnKeep();planWon=null;planDance=0;planLeave();$('editor').classList.remove('open');villageCardOpen('plan:0')"],
+    ['the Deep\'s door', DEEP + "d.i=0;deepShow()"], ['the Deep', DEEP + "deepShow()"], ['its robot on the way', DEEP + "deepShow();d.r.splice(9,1);CC_DEEPUI.go()"],
+    ['a rule of it', DEEP + "deepShow();CC_DEEPUI.teach([],null,null)"], ['a law of it', DEEP + "deepShow();CC_DEEPUI.teach(['big:5'],null,2)"],
+    ['its journal', DEEP + "deepShow();d.h[5]=2;CC_DEEPUI.openBook(5)"], ['its way down', DEEP + "deepShow();CC_DEEPUI.openMap()"],
+    ['the Hot Spring\'s card', DEEP + "villageCardOpen('deep:pool')"],
     ['the designer', "window.confirm=()=>true;mgEnterCreator();setTab('board')"],
   ];
   for (const [name, js] of pages) {
     await pg.evaluate(() => { document.querySelectorAll('#ccCele').forEach(e => e.remove());
-      $('shopWrap').classList.remove('open'); if (mgState) mgExit(false); navHome(); if (roomIs()) roomClose(); if (townPlacing()) townPlaceEnd(1);
+      $('shopWrap').classList.remove('open'); if (mgState) mgExit(false); navHome(); if (roomIs()) roomClose(); if (deepIs()) deepHide(true); if (townPlacing()) townPlaceEnd(1);
       if (window.wasOpen) { planLeave(); Object.assign(unlocks, wasOpen); window.wasOpen = null; } });
     await wait(250);
     await pg.evaluate(js); await wait(700);
@@ -150,7 +157,7 @@ const WEIGHTS = ['400', '600', '700'];
   /* the world's editor is the one that is not: its title is a row of faces
      with a name under each, and in 71 they stood right under the grip (v291) */
   const { editor: edHead, ...pageHeads } = seen.heads;
-  for (const k of ['its program', 'its pieces', 'its hint', 'an idea of your own, built']) { seen.heads[k] === edHead && delete pageHeads[k]; }   // it is the same editor
+  for (const k of ["a building's program", 'its pieces', 'an idea of your own, built']) { seen.heads[k] === edHead && delete pageHeads[k]; }   // it is the same editor
   const hs = new Set(Object.values(pageHeads));
   ck('every page header is the same height (it was 85, 75 and 71)', hs.size === 1, seen.heads);
   ck("…but the world editor's, by the height of its robots' names", edHead - [...hs][0] === 16, seen.heads);

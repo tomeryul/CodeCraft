@@ -575,7 +575,7 @@ const HE={
 /* ---- the world's block editor (world-editor.js) ---- */
 "Tap ＋ Add a block to start.":"לחץ על ＋ כדי להוסיף את הבלוק הראשון.",
 "Add a block":"הוספת בלוק","Add inside":"להוסיף בפנים","Add a block here":"להוסיף בלוק כאן",
-"Where to?":"לאן ללכת?","Which piece?":"איזה חלק?","A hint":"רמז","What is it called?":"איך קוראים לזה?","Which question?":"על מה לשאול?","Compare numbers":"השוואת מספרים",
+"Where to?":"לאן ללכת?","Which piece?":"איזה חלק?","What is it called?":"איך קוראים לזה?","Which question?":"על מה לשאול?","Compare numbers":"השוואת מספרים",
 "Get another robot":"עוד רובוט",
 "Add a block to Else":"להוסיף בלוק ל״אחרת״","Run the blocks when":"מתי הבלוקים רצים",
 "Run every robot":"להפעיל את כל הרובוטים","Stop every robot":"לעצור את כל הרובוטים",
@@ -1550,6 +1550,7 @@ const HE={
 "1 robot will work tonight":"רובוט אחד יעבוד הלילה",
 "No robot is running. Press ▶ before you go.":"אף רובוט לא רץ. תלחץ ▶ לפני שאתה הולך.",
 "Island Path":"שביל האי",
+"The Deep":"המעמקים","one robot, one program":"רובוט אחד, תוכנית אחת",
 /* a site that has everything: the player makes the building (village.js).
    One a day, and the next from the first 4 a.m. after the last one went up:
    these words name the hour, so they change with VIL_DAWN. */
@@ -1574,13 +1575,14 @@ const HE={
 "Make the Robot Factory":"להכין את מפעל הרובוטים","Make the Town Hall":"להכין את בניין העירייה",
 /* ---- today's three stops and the week (today.js) ---- */
 "A new level, or a new star on an old one.":"שלב חדש, או כוכב חדש בשלב ישן.",
+"A new level, a new star, or a new layer of the Deep.":"שלב חדש, כוכב חדש או שכבה חדשה במעמקים.",
 "Done for today. More stops still count.":"סיימת להיום. עוד תחנות עדיין נחשבות.",
 "The path":"השביל","This week":"השבוע",
 "The weekly chest":"התיבה השבועית","Chest opened":"התיבה נפתחה","Claim":"לקבל",
 "The weekly chest is open. A new week starts on Sunday.":"התיבה השבועית פתוחה. שבוע חדש מתחיל ביום ראשון.",
 "The weekly chest is ready!":"התיבה השבועית מוכנה!",
 "Today's 3 stops: done!":"3 התחנות של היום: בוצע!",
-"You moved 3 stops along the island.":"התקדמת 3 תחנות על האי.",
+"Three steps forward in one day.":"שלושה צעדים קדימה ביום אחד.",
 "Open the weekly chest":"לפתוח את התיבה השבועית",
 "See you tomorrow":"נתראה מחר","Keep going":"להמשיך",
 "The path and the night shift start once you finish the Academy's six basic lessons.":

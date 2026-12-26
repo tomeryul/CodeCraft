@@ -47,13 +47,17 @@ const ALGO = `for(const k in unlocks)unlocks[k]=true;(()=>{const v=x=>typeof x==
 
 /* the n-th building's site with everything on it, ready to be made */
 const WORKS_ON = `player.village={open:1,n:6,got:{}};player.jobs={hi:1};villageSync();checkUnlocks();JOBS.forEach(J=>jobsState()[J.id].hi=1);HELD.length=0`;
-/* a town whose people order drawings (plans.js): order `n` of the list, everything
-   that comes before it built, and `then` */
-const PLAN = (n, then) => `(()=>{${WORKS_ON};player.plans=null;for(const k of ['loops','logic','vars','funcs','calc'])unlocks[k]=true;const P=planState();P.hi=2;P.n=${n ? 5 : 0};` +
-  `for(const k in CC_PLANS.KNOWN){const q=CC_PLANS.LIST[CC_PLANS.KNOWN[k]];planShelf({k:q.k,w:P.lib.length},planProg(CC_PLANS.prog(q)));}` +
-  `const q=CC_PLANS.LIST[${n}];P.order={i:${n},s:q.s,p:q.p,k:q.k,w:${n}%24,x:-1,y:-1,prog:null,hi:1,hint:0};planPut();` +
-  `const code=(id,l)=>{planCode(id);R().program=l;reUid(R().program);programChanged();};const ran=()=>{for(let i=0;i<4000&&siteBot.running;i++){siteBot.nextAct=0;tickRobot(siteBot);}planRan=false;planOver(siteBot,true);};` +
-  `const own=l=>{const p=planOwnSpot();planOwn(p.x,p.y,null);code('own',l);};${then}})()`;
+/* a town where things were built with code (plans.js): a house stands in the list,
+   and `then` */
+const PLAN = then => `(()=>{${WORKS_ON};player.plans=null;for(const k of ['loops','logic','vars','funcs','calc'])unlocks[k]=true;const P=planState();coins=9000;` +
+  `const code=l=>{planCode();R().program=l;reUid(R().program);programChanged();};const ran=()=>{for(let i=0;i<4000&&siteBot.running;i++){siteBot.nextAct=0;tickRobot(siteBot);}planRan=false;planOver(siteBot,true);};` +
+  `const own=l=>{const p=planOwnSpot();planOwn(p.x,p.y,null);code(l);};const HOUSE=[{t:'repeat',n:3,body:[{t:'build',opt:'roof'},{t:'move'}]},{t:'turnR'},{t:'move'},{t:'build',opt:'window'},{t:'build',opt:'door'}];` +
+  `const made=(l,nm)=>{own(l);$('runBtn').click();ran();const L=planOwnKeep(nm);planWon=null;planDance=0;planLeave();navHome();return L;};${then}})()`;
+/* the Deep (deep.js) with the laws of the first `n` layers taught, Rocky where
+   that program stops, and `then` */
+const DEEP = (n, then) => `(()=>{${WORKS_ON};totals.collected=90000;player.deep={g:1,o:1,i:1};villageSync();const d=deepState(),C=deepCave(),R0=[['rock','mine'],['water','bridge'],['wall','search'],['crystal','take']];` +
+  `d.r=R0.map(q=>({w:[q[0]],d:q[1]}));for(let l=0;l<${n};l++)for(const r of CC_DEEP.rulesOf(C.lawOf(l)))d.r.push({w:r.when,d:r.do,l});const run=deepDescend();d.best=run.depth;d.u=Math.floor(d.best/50);deepStopped(run);villageSync();HELD.length=0;` +
+  `const U=CC_DEEPUI,q=c=>document.querySelector('#deep '+c),down=r=>{if(r)d.r=r.map(q=>({w:q[0].split('+'),d:q[1]}));U.go();for(let i=0;i<9000&&U.s.state==='run';i++)U.tick(60);U.tell(true);};${then}})()`;
 const SITE = n => `player.village={open:1,n:${n},got:Object.assign({},VILLAGE[${n}].need),ready:Date.now()};villageSync();while(robots.length<4)robots.push(makeRobot(homePos.x+2,homePos.y+1))`;
 
 const PAGES = [
@@ -152,36 +156,49 @@ const PAGES = [
   ['the bar, a place that opened', `${WORKS_ON};jobsState().field.hi=0;JOURNEY.forEach(s=>journeyState().claimed[s.id]=1);navHome();renderJourney()`],
   ['another place for the Field', `${WORKS_ON};townPlace('move','field')`],
   ['the boat asks for what the town makes', `${WORKS_ON};islesState().h=1;jobsState().sail=0;villageSync();villageCardOpen()`],
-  /* 🧩 drawings that people order (plans.js): the card and the bar, the strip over
-     the program at every stage, every picker, an idea of the player's own */
-  ['an order on the bar', PLAN(3, `JOURNEY.forEach(s=>journeyState().claimed[s.id]=1);navHome();renderJourney()`)],
-  ['an order', PLAN(6, `villageCardOpen('plan:order')`)],
-  ['an order there is no room for', PLAN(3, `planStands(P.lib[0],homePos.x,homePos.y+9);P.order.x=P.order.y=-1;P.order.hi=1;planTried=townStamp+'|'+P.built.length;villageCardOpen('plan:order')`)],
-  ['the first order, its program empty', PLAN(0, `planCode('order')`)],
-  ['a street, its program empty', PLAN(6, `planCode('order')`)],
-  ['its program, everything in', PLAN(3, `code('order',CC_PLANS.prog(P.order));`)],
-  ['its program, a wrong piece', PLAN(3, `code('order',[{t:'build',opt:'window'}]);$('runBtn').click();ran()`)],
-  ['its program, one piece missing', PLAN(0, `code('order',[{t:'repeat',n:4,body:[{t:'build',opt:'flower'},{t:'move'}]}]);$('runBtn').click();ran()`)],
-  ['its program, with no end', PLAN(0, `unlocks.vars=true;code('order',[{t:'whileLoop',cond:{var:'x',op:'<',val:3},body:[{t:'move'},{t:'turnR'}]}]);$('runBtn').click()`)],
-  ['its program, running', PLAN(3, `code('order',CC_PLANS.prog(P.order));$('runBtn').click()`)],
-  ['its program as rules', PLAN(6, `code('order',[{t:'repeat',n:3,body:[{t:'build',opt:'roof'},{t:'turnR'}]},{t:'move'}]);setTab('rules')`)],
-  ['its program in Python', PLAN(6, `code('order',[{t:'build',opt:'roof'}]);setTab('python')`)],
-  ['its program in Python, a piece there is not', PLAN(6, `planCode('order');setTab('python');CC_PY.type('# x\\nrobot.build("rof")')`)],
-  ['its blocks', PLAN(6, `planCode('order');wedPickAt(null,null,0,null)`)],
-  ['its pieces', PLAN(3, `code('order',[{t:'build',opt:'roof'}]);document.querySelector('#programEl .pl-p').click()`)],
-  ...[1, 2, 3].map(h => ['its hint ' + h, PLAN(6, `P.order.hint=${h};planCode('order');planHint()`)]),
-  ['a look into a building', PLAN(6, `planCode('order');planUse(P.lib[0]);document.querySelector('#routineTabs .pl-tab').click()`)],
-  ['🔨 Build, with a way to build with code', PLAN(0, `navHome();toggleBuild(true)`)],
-  ['an idea of your own, where it starts', PLAN(0, `navHome();planOwnNew()`)],
-  ['an idea of your own, empty', PLAN(0, `own([])`)],
-  ['an idea of your own, every piece there is', PLAN(0, `own([{t:'build',opt:'roof'}]);document.querySelector('#programEl .pl-p').click()`)],
-  ['an idea of your own, built', PLAN(0, `own([{t:'build',opt:'roof'},{t:'move'},{t:'build',opt:'fountain'}]);$('runBtn').click();ran()`)],
-  ['an idea of your own, too dear', PLAN(0, `coins=0;for(const k in stash)stash[k]=0;own([{t:'build',opt:'fountain'}]);$('runBtn').click();ran()`)],
-  ['an idea of your own, its name', PLAN(0, `coins=99;own([{t:'build',opt:'roof'}]);$('runBtn').click();ran();document.querySelector('.pl-keep').click()`)],
-  ['an idea of your own, its card', PLAN(0, `own([{t:'build',opt:'roof'}]);planLeave();navHome();villageCardOpen('plan:own')`)],
-  ['a building that stands', PLAN(0, `const p=planFind(planCells(P.lib[0]).cells,[[0,0]]);planStay(planCells(P.lib[0]).cells,p.x,p.y);planStands(P.lib[0],p.x,p.y);navHome();villageCardOpen('plan:0')`)],
-  ['a building to take down', PLAN(0, `const p=planFind(planCells(P.lib[0]).cells,[[0,0]]);planStay(planCells(P.lib[0]).cells,p.x,p.y);planStands(P.lib[0],p.x,p.y);navHome();villageCardOpen('plan:0');planCardAct('0','sure')`)],
-  ['another place for a drawing', PLAN(3, `navHome();planPlace('order')`)],
+  /* 🧩 what a program builds (plans.js): the strip over it at every stage, every
+     picker, its card, and what stands */
+  ['🔨 Build, with a way to build with code', PLAN(`navHome();toggleBuild(true)`)],
+  ['an idea of your own, where it starts', PLAN(`navHome();planOwnNew()`)],
+  ['its program, empty', PLAN(`own([])`)],
+  ['its program, written', PLAN(`own(HOUSE)`)],
+  ['its program, running', PLAN(`own(HOUSE);$('runBtn').click()`)],
+  ['its program, with no end', PLAN(`own([{t:'whileLoop',cond:{var:'x',op:'<',val:3},body:[{t:'move'},{t:'turnR'}]}]);$('runBtn').click()`)],
+  ['its program, too far', PLAN(`own([{t:'repeat',n:99,body:[{t:'move'}]}]);$('runBtn').click()`)],
+  ['its program, a piece there is no room for', PLAN(`own([]);const S=P.own;objects.set(key(S.x+1,S.y),{type:'rock',hits:3});code([{t:'build',opt:'roof'},{t:'move'},{t:'build',opt:'roof'}]);$('runBtn').click();ran()`)],
+  ['its program as rules', PLAN(`own([{t:'repeat',n:3,body:[{t:'build',opt:'roof'},{t:'turnR'}]},{t:'move'}]);setTab('rules')`)],
+  ['its program in Python', PLAN(`own([{t:'build',opt:'roof'}]);setTab('python')`)],
+  ['its program in Python, a piece there is not', PLAN(`own([]);setTab('python');CC_PY.type('# x\\nrobot.build("rof")')`)],
+  ['its blocks', PLAN(`made(HOUSE);own([]);wedPickAt(null,null,0,null)`)],
+  ['its pieces, every one there is', PLAN(`own([{t:'build',opt:'roof'}]);document.querySelector('#programEl .pl-p').click()`)],
+  ['a look into a building', PLAN(`made(HOUSE,'הבית');own([]);planUse(P.lib[0]);document.querySelector('#routineTabs .pl-tab').click()`)],
+  ['an idea of your own, built', PLAN(`own([{t:'build',opt:'roof'},{t:'move'},{t:'build',opt:'fountain'}]);$('runBtn').click();ran()`)],
+  ['an idea of your own, too dear', PLAN(`own([{t:'build',opt:'fountain'}]);coins=0;for(const k in stash)stash[k]=0;$('runBtn').click();ran()`)],
+  ['an idea of your own, its name', PLAN(`own([{t:'build',opt:'roof'}]);$('runBtn').click();ran();document.querySelector('.pl-keep').click()`)],
+  ['an idea of your own, its card', PLAN(`own([{t:'build',opt:'roof'}]);planLeave();navHome();villageCardOpen('plan:own')`)],
+  ['a building that stands', PLAN(`made(HOUSE);villageCardOpen('plan:0')`)],
+  ['a building to take down', PLAN(`made(HOUSE);villageCardOpen('plan:0');planCardAct('0','sure')`)],
+  ['another place for a building', PLAN(`made(HOUSE);navHome();planPlace('0')`)],
+  ['the Charging Station, and what it opens', `player.village={open:1,n:2,got:{wood:4}};villageSync();villageCardOpen()`],
+  /* ⛏️ the Deep (deep-ui.js): the first screen, what Rocky knows and what he says of
+     every way to stop, a rule being taught, the journal of every kind of law with
+     its hints, the way down, and what stands in the town */
+  ['the Deep, the first time', DEEP(0, `player.deep={g:1,o:1};villageSync();deepShow()`)],
+  ['the Deep, hello', DEEP(0, `player.deep={g:1,o:1};villageSync();deepShow();q('.dp-start').click()`)],
+  ...[['a rock', `down([])`], ['a wall', `down([['rock','mine']])`], ['the wrong side', `down([['rock','mine'],['wall','right']]);if(U.s.run.d.done.why!=='wall')down([['rock','mine'],['wall','left']])`],
+    ['water', `down([['rock','mine'],['wall','search']])`], ['no battery', `down([['rock','mine'],['wall','search'],['water','bridge']])`], ['nothing to mine', `down([['rock','bridge']])`],
+    ['in circles', `down([['rock','right']])`], ['a station that is not there yet', `down();totals.collected=0;U.s.run.d.done={why:'station',k:9};U.tell(true)`], ['the last metre', `down();U.s.run.d.done={why:'far'};U.tell(true)`]]
+    .map(([k, js]) => ['Rocky stopped: ' + k, DEEP(0, `d.best=0;d.c=0;deepShow();${js}`)]),
+  ['the Deep, on the way', DEEP(3, `deepShow();d.r.splice(5,1);U.go()`)],
+  ['the Deep, everything it knows', DEEP(5, `deepShow()`)],
+  ['a rule for a rock', DEEP(0, `deepShow();U.teach(['rock'])`)], ['a new rule', DEEP(1, `deepShow();U.teach([],null,null)`)],
+  ['a rule that was forgotten', DEEP(1, `deepShow();q('.dp-list .dp-rule[data-r]').click();q('.dp-del').click()`)],
+  ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 11].map(l => ['the journal, layer ' + (l + 1), DEEP(l, `deepShow();d.h[${l}]=${l % 2 + 1};U.openBook(${l})`)]),
+  ...[0, 2, 3, 5, 7, 8].map(l => ['a law taught, layer ' + (l + 1), DEEP(l, `deepShow();const a=U.asks(${l});U.teach([a[a.length-1]],null,${l})`)]),
+  ['the way down', DEEP(9, `deepShow();U.openMap()`)],
+  ['the Hot Spring', DEEP(5, `villageCardOpen('deep:pool')`)], ['the Glowing Tree', DEEP(5, `villageCardOpen('deep:dtree')`)], ['another place for the tower', DEEP(5, `townPlace('move','deep')`)],
+  ['the bar, a cave under the town', DEEP(0, `d.i=0;JOURNEY.forEach(s=>journeyState().claimed[s.id]=1);navHome();renderJourney()`)],
+  ['the bar, where Rocky stopped', DEEP(2, `islesState().h=2;JOURNEY.forEach(s=>journeyState().claimed[s.id]=1);navHome();renderJourney()`)],
   /* the cards. Nobody had walked them in Hebrew: "Day 2 of your adventure!" met
      every Hebrew player on every morning, in English */
   ...[['a lesson won', 'academyEnter(0);academySolved(mgState.proj)'], ['the Academy done', 'academyEnter(5);academySolved(mgState.proj)'],
@@ -200,9 +217,8 @@ const PAGES = [
     ['a building that goes up', 'window.ccBuildNow=1;player.village={open:1,n:1,got:{}};villageSync();villageState().got=Object.assign({},villageCur().need);villageCheck();window.ccBuildNow=0'],
     ['a mode still shut', "player.village={open:1,n:0,got:{}};hubOpen();powerLocked('cyber')"],
     ['the third stop', 'todayDone()'], ['the harbour', 'player.village={open:1,n:6,got:{}};villageSync();isleOpened()'],
-    ['an order that was built', PLAN(3, `code('order',CC_PLANS.prog(P.order));$('runBtn').click();ran()`)],
-    ['an idea of your own that was kept', PLAN(0, `coins=99;own([{t:'build',opt:'roof'}]);$('runBtn').click();ran();planOwnKeep('הגן')`)],
-    ['drawings, for who had the town already', `player.village={open:1,n:6,got:{}};player.jobs={hi:1};player.plans=null;villageSync();JOBS.forEach(J=>jobsState()[J.id].hi=1);HELD.length=0;planWatch();planWatch()`],
+    ['an idea of your own that was kept', PLAN(`own([{t:'build',opt:'roof'}]);$('runBtn').click();ran();planOwnKeep('הגן')`)],
+    ['the Deep, new in the town', DEEP(0, `deepCard()`)],
     ['a town that works, for who had it already', 'player.village={open:1,n:6,got:{}};player.jobs=null;villageSync();updateHud()'],
     ['an island found', "islesState().h=1;islesState().list=[{t:'gem',r:1}];isleFoundCard(0)"],
     ['an island done', 'packEnter(islePack(0),5);packStageSolved()']].map(([k, js]) => ['card: ' + k, js]),
@@ -324,7 +340,7 @@ const PAGES = [
   for (const [name, js] of PAGES) {
     await pg.evaluate(() => { document.querySelectorAll('#ccCele').forEach(e => e.remove()); $('shopWrap').classList.remove('open');
       if (window.shareCloseCard) shareCloseCard();
-      powerDialogClose(); villageCardClose(); townPlaceEnd(true); roomClose(); HELD.length = 0;
+      powerDialogClose(); villageCardClose(); townPlaceEnd(true); roomClose(); deepHide(true); planLeave(); HELD.length = 0;
       if (mgState) mgExit(false); navHome(); if ($('editor').classList.contains('max')) $('edMax').click(); });
     await wait(300);
     await pg.evaluate(js); await wait(900);

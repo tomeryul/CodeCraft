@@ -153,17 +153,19 @@ const ups = p => p.net.log.filter(l => l.m === 'POST' && l.p === '/rest/v1/saves
   const fuzz = () => part('a save broken in every place, seven ways each', async (ck, say) => {
   let p;
   p = await open(); await play(p); await rich(p, 4321);
-  /* and a town with drawings in it (plans.js): one ordered, an idea half written, two that stand, one made of the other */
+  /* and a town with things built with code in it (plans.js): an idea half written, two that
+     stand, one made of the other; and the Deep, with three of its laws taught (deep.js) */
   await p.evaluate(() => {
     const B = (t, o) => Object.assign(newBlock(t), o), row = (n, id) => B('repeat', { n, body: [B('build', { opt: id }), B('move')] });
-    player.village.n = 3; player.plans = null;
-    planState().order = null; planNew(); Object.assign(player.plans, { n: 2, who: 3, id: 3, hi: 2, done: [3, 0], skip: [1], more: [12345], forms: [7, 8] });
-    player.plans.order.prog = planProg({ main: [row(5, 'flower'), B('call', { fn: 'A' })], routines: { A: { params: [], body: [B('turnR')], name: 'corner' } } });
+    player.village.n = 3; player.plans = null; planState().id = 3;
     player.plans.lib = [{ id: 1, k: 'house', w: 2, prog: planProg([row(3, 'wall'), B('build', { opt: 'door' })]) }];
     const r = { routines: {}, program: [] }, s = planSlot(r, player.plans.lib[0]);
     player.plans.lib.push({ id: 2, k: '', w: -1, nm: 'My street', prog: planProg({ main: [B('repeat', { n: 2, body: [B('call', { fn: s }), B('move')] })], routines: r.routines }) });
     player.plans.built = [{ x: homePos.x + 9, y: homePos.y + 9, l: 1 }, { x: homePos.x - 9, y: homePos.y + 9, l: 2 }];
-    planOwn(homePos.x + 2, homePos.y + 11, planProg([row(4, 'fence')]), 'Pen');
+    planOwn(homePos.x + 2, homePos.y + 11, planProg({ main: [row(4, 'fence'), B('call', { fn: 'A' })], routines: { A: { params: [], body: [B('turnR')], name: 'corner' } } }), 'Pen');
+    player.deep = { g: 1, o: 1, i: 1 }; const d = deepState(), C = deepCave(); for (const q of [['rock', 'mine'], ['water', 'bridge'], ['wall', 'search'], ['crystal', 'take']]) d.r.push({ w: [q[0]], d: q[1] });
+    for (let l = 0; l < 3; l++) for (const q of CC_DEEP.rulesOf(C.lawOf(l))) d.r.push({ w: q.when, d: q.do, l });
+    totals.collected += 900; const run = deepDescend(); d.best = run.depth; d.u = Math.floor(d.best / 50); d.h = { 3: 2 }; deepStopped(run); villageSync();
   });
   const whole = await p.evaluate(() => { saveOff = true; return JSON.stringify(buildSave()); });
   await p.context().close();
@@ -210,10 +212,19 @@ const ups = p => p.net.log.filter(l => l.m === 'POST' && l.p === '/rest/v1/saves
           if (at[0] === 'player' || at[0] === 'skills' || at[0] === 'market') { renderShop(); renderQuests(); renderProjects(); renderMarket(); villageState(); todayState(); }
           if (at[1] === 'plans' || at[1] === 'village') {
             updateHud(); const P = planState();
-            for (const k of ['order', 'own', ...P.built.keys()]) if (planCardOk(k)) { planCardHTML(k); planCardShape(k); }
-            for (const k of ['order', 'own']) if (planSite(k) && planCode(k)) { startRobot(siteBot); for (let i = 0; i < 6; i++) worldStep(200); draw(performance.now()); planLeave(); }
+            for (const k of ['own', ...P.built.keys()]) if (planCardOk(k)) { planCardHTML(k); planCardShape(k); }
+            if (planSite() && planCode()) { startRobot(siteBot); for (let i = 0; i < 6; i++) worldStep(200); draw(performance.now()); planLeave(); }
             for (const L of P.lib) { planUse(L); planIcon(L); planLabel(L); }
             $('editor').classList.remove('open');
+          }
+          if (at[1] === 'deep' || at[1] === 'village') {
+            updateHud(); for (const id of ['pool', 'dtree']) if (deepCardOk(id)) deepCardHTML(id);
+            if (deepShow()) {
+              const U = CC_DEEPUI; if (U.s.state === 'home') document.querySelector('#deep:last-of-type .dp-start').click();
+              deepRiddle(); for (const l of deepLayers()) U.openBook(l); U.openMap(); for (const r of deepState().r) U.teach(r.w.slice(), r);
+              U.shut(true); U.go(); U.finish(); U.tick(16); U.tell(); deepHide(true);
+            }
+            draw(performance.now());
           }
         } catch (e) { out.threw.push(id + ' → ' + String(e.message).slice(0, 90)); continue; }
         /* everything else is there */

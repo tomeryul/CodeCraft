@@ -758,11 +758,10 @@ function pyCallStmt(P,S){
   throw S.err(sug?"unknownMethodSug":"unknownMethod",["robot."+m+"()","robot."+sug+"()"],mt);
 }
 /* What robot.build( ) knows here, for the word that is written: with thirty pieces
-   and a word that is none of them, the answer names the nearest one, or this
-   drawing's own */
+   and a word that is none of them, the answer names the nearest one, or the first few */
 function pyBuildNames(X,t){
   const all=Object.keys(X.builds); if(!X.site||!t||t.k!=="str"||X.builds[t.v])return all;
-  const near=pyNear(t.v,all); return near?[near]:planPieces().slice(0,6).map(pyPiece);
+  const near=pyNear(t.v,all); return near?[near]:PLAN_PIECES.slice(0,6).map(pyPiece);
 }
 /* "name" from a list, in quotes */
 function pyPlace(S,list,shown,ex,tok){

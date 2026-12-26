@@ -42,6 +42,7 @@ const SAWMILL = () => {
   window.GIVE = (r, prog) => { stopRobot(r); r.program = prog; r.inv = { wood: 0, stone: 0, iron: 0, crystal: 0, water: 0 }; r.hist = []; startRobot(r); };
   window.SHAPE = r => JSON.stringify(r.program, (k, v) => k === 'uid' ? undefined : v);
   const s = robotSpot(); robots.push(makeRobot(s.x, s.y));          // a second one, asleep: past the step that asks for it
+  player.deep = { g: 1, o: 1, i: 1 };                                  // the player has been down the Deep: neither its card nor the bar is about it (deep.js)
   player.village = { open: 1, n: 1, got: { wood: 47 } }; villageSync(); jobsState().hi = jobsState().field.hi = 1;   // the Camp's Field: its card was seen (jobs.js)
   GIVE(robots[0], LOOP('tree', 'chop', 'site')); selRobot = 0; CALM(); updateHud();
 };
