@@ -29,17 +29,19 @@ function nickOf(){
   const n=nickClean(player.nick);
   return n||"builder";
 }
-// asked once, before the first publish — and re-askable from the shop
-function askNick(force){
-  const cur=nickClean(player.nick);
-  if(cur&&!force)return cur;
-  const t=prompt("Pick a name to sign your challenges with.\n\nOther players will see this — don't use your real name, your school or anything private.",cur||"");
-  if(t===null)return cur;
-  const n=nickClean(t);
-  if(!n){toast("✏️ Letters and numbers only, please.");return cur;}
-  player.nick=n;saveNow();
-  toast("✅ You'll sign your challenges as “"+n+"”.");
-  return n;
+function nickSet(){ return !!nickClean(player.nick); }
+/* asked before the first publish, which goes on once there is a name (`then`);
+   and again from Settings, whenever the player wants another */
+function askNick(then){
+  askWords({q:"Pick a name to sign your challenges with",
+    sub:"Other players will see this — don't use your real name, your school or anything private.",
+    yes:"Save",value:nickClean(player.nick),max:NICK_MAX},t=>{
+    const n=nickClean(t);
+    if(!n){toast("✏️ Letters and numbers only, please.");return;}
+    player.nick=n;saveNow();
+    toast("✅ You'll sign your challenges as “"+n+"”.");
+    if(then)then();
+  });
 }
 
 /* ---------------- a name filter at publish time ----------------
@@ -81,9 +83,11 @@ async function loadBlocks(){
   }catch(_){}
   return blockedIds;
 }
-async function blockAuthor(uid,name){
+function blockAuthor(uid,name){
   if(!uid)return;
-  if(!confirm("Hide everything by “"+name+"”?\n\nYou won't see their challenges any more. You can undo this in ⚙️ Settings."))return;
+  askYes({q:"Hide everything by “"+name+"”?",sub:"You won't see their challenges any more. You can undo this in Settings.",yes:"Hide"},()=>blockNow(uid,name));
+}
+async function blockNow(uid,name){
   blockedIds.add(uid);
   player.blocked=[...blockedIds];saveNow();
   toast("🚫 Hidden everything by “"+name+"”.");
@@ -92,13 +96,15 @@ async function blockAuthor(uid,name){
   }
   await loadCommunity();
 }
-async function unblockAll(){
+function unblockAll(then){
   /* blockedIds is filled when the Community page loads. After a restart,
      Settings said "Hidden players: 2", and Show all answered "You haven't
      hidden anyone" and showed nobody. The save's own list counts too. */
   for(const id of player.blocked||[])blockedIds.add(id);
   if(!blockedIds.size){toast("👍 You haven't hidden anyone.");return;}
-  if(!confirm("Show challenges from everyone again?"))return;
+  askYes({q:"Show challenges from everyone again?",yes:"Show all"},async()=>{ await unblockNow(); if(then)then(); });
+}
+async function unblockNow(){
   const ids=[...blockedIds];
   blockedIds=new Set();player.blocked=[];saveNow();
   toast("👍 Everyone's challenges are back.");

@@ -262,19 +262,6 @@ const SCENES={
     if(typeof mgFlag==="function"){const p=X(2,1);mgFlag(g,p[0]+2,p[1]+1,22,0);}
     g.save();g.translate(140,26);g.rotate(.18);spr(g,"pencil",0,20,40,0);g.restore();
   },
-  newtower(g){
-    sky(g,["#1c4aa8","#2f6fd6","#5aa2f0"]);
-    g.strokeStyle="rgba(255,255,255,.17)";g.lineWidth=.7;g.beginPath();for(let x=5;x<W0;x+=10){g.moveTo(x,0);g.lineTo(x,H0);}for(let y=4;y<H0;y+=10){g.moveTo(0,y);g.lineTo(W0,y);}g.stroke();
-    const s=19;g.globalAlpha=.95;
-    cube(g,70,62,s,...WOOD);cube(g,79.5,67.2,s,...WOOD);cube(g,70,51.4,s,...GOLDC);
-    g.globalAlpha=1;
-    g.strokeStyle="#fff";g.lineWidth=1.2;g.setLineDash([2.8,2.2]);
-    const wire=(x,y)=>{const a=s*.5,b=s*.27,h=s*.56;g.beginPath();g.moveTo(x-a,y-b);g.lineTo(x,y);g.lineTo(x+a,y-b);g.lineTo(x+a,y-b-h);g.lineTo(x,y-2*b-h);g.lineTo(x-a,y-b-h);g.closePath();g.moveTo(x-a,y-b-h);g.lineTo(x,y-h);g.lineTo(x+a,y-b-h);g.moveTo(x,y);g.lineTo(x,y-h);g.stroke();};
-    wire(70,40.8);wire(79.5,56.6);wire(89,62);
-    g.setLineDash([]);
-    g.save();g.translate(128,20);g.rotate(.12);spr(g,"pencil",0,26,40,0);g.restore();
-    g.fillStyle="#ffd257";g.beginPath();g.moveTo(16,58);g.lineTo(44,58);g.lineTo(16,28);g.closePath();g.fill();g.fillStyle="#2f6fd6";g.beginPath();g.moveTo(21,53);g.lineTo(33,53);g.lineTo(21,40);g.closePath();g.fill();
-  },
   mine(g){
     sky(g,["#3a2f8c","#6a55c8","#c58adf"],[86,20,70,"rgba(255,220,255,.35)"]);
     /* three of your levels, pinned up */
@@ -348,6 +335,21 @@ const SCENES={
     bot(g,80,51,.5,{clip:"wave",at:.42,yaw:.3});
     /* up it goes */
     for(const [x,y] of [[34,28],[134,30]]){g.strokeStyle="#4a7ff0";g.lineWidth=3;g.lineCap="round";g.lineJoin="round";g.beginPath();g.moveTo(x,y+8);g.lineTo(x,y-4);g.moveTo(x-5,y+1);g.lineTo(x,y-4.6);g.lineTo(x+5,y+1);g.stroke();}
+  },
+  /* somebody has a question, and there is a light on */
+  help(g){
+    sky(g,["#2f2a78","#6a4fc8","#e58bb8"],[112,30,70,"rgba(255,236,170,.55)"]);
+    stars(g,18,.55);
+    hill(g,52,3,1.1,"#5a49a8","#2c2360");field(g,GROUND-3,"#6fbf5a","#2f6f3c");
+    spr(g,"pine",14,55,18);spr(g,"treeA",158,58,22);
+    /* the question, in a bubble whose tail points at the robot */
+    const b=()=>{g.beginPath();if(typeof rr==="function")rr(g,88,7,46,34,10);else g.rect(88,7,46,34);g.moveTo(92,34);g.lineTo(78,45);g.lineTo(101,40);g.closePath();};
+    g.save();g.translate(1.4,2.2);g.fillStyle="rgba(10,6,34,.35)";b();g.fill();g.restore();
+    g.fillStyle=lin(g,0,7,0,42,"#fff","#e6defb");b();g.fill();
+    g.strokeStyle="#6a4fc8";g.lineWidth=4.4;g.lineCap="round";g.lineJoin="round";
+    g.beginPath();g.arc(111,19,5.6,Math.PI*.98,Math.PI*2.38);g.quadraticCurveTo(111,25.6,111,28);g.stroke();
+    dot(g,111,34,2.6,"#6a4fc8");
+    bot(g,58,GROUND+4,.52,{clip:"idle",at:.3,yaw:.5,wear:{}});
   }
 };
 

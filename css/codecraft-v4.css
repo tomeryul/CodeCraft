@@ -211,40 +211,22 @@ button:focus-visible,input:focus-visible,.blk:focus-visible{outline:2px solid va
    content in one Projects scroll. See js/game/hub.js.
    ------------------------------------------------------------------ */
 
-/* J1. The menu button. Same glass as Code|Build, its own rounded square to
-   the left of them — a destination opener, not part of the segmented pair. */
-#bottombar #hubBtn{pointer-events:auto;flex:0 0 auto;width:48px;height:48px;
-  display:flex;align-items:center;justify-content:center;
-  border-radius:var(--r-card);color:var(--ink);background:var(--glass);backdrop-filter:blur(16px);
-  border:1px solid var(--hair);box-shadow:var(--lift);transition:background .14s;}
-#bottombar #hubBtn:active{background:var(--glass-on);}
-#bottombar #hubBtn svg{width:22px;height:22px;}
-/* the claimable-reward badge, moved off the hidden #questBtn */
-#bottombar #hubBtn{position:relative;}
-#bottombar #hubBtn.badge::after{content:"";position:absolute;top:8px;right:8px;
-  width:8px;height:8px;border-radius:50%;background:var(--accent);
-  box-shadow:0 0 0 2px var(--glass);}
 
-/* J1b. The menu button costs the bottom row 48px it did not have to spend.
-   At 390 everything still fits; below that Run was pushed past the bar and
-   fell back to its 64px min-width, and at 320 it left the screen entirely.
-   Buy the room back from the paddings rather than from Run — Run is the
-   primary and the only control here that has to keep its word. */
+/* J1. The bottom row on a narrow phone: the room comes from the paddings
+   rather than from Run — Run is the primary and the only control here that
+   has to keep its word. */
 @media (max-width:389px){
   #bottombar{gap:8px;}
-  #bottombar #hubBtn{width:44px;height:44px;}
-  #bottombar #hubBtn svg{width:20px;height:20px;}
   #bottombar #codeBtn,#bottombar #buildBtn{padding:0 11px;}   /* the labels are 14.5px now (the type scale) */
   #bottombar #buildBtn{margin-left:-8px;}
   #fabRun{flex:0 0 auto;padding:0 16px;}
 }
-/* 320px (SE) has 292px of row for four controls. Code|Build close up into
+/* 320px (SE) has 292px of row. Code|Build close up into
    the single segmented pair styles.css already draws them as — shared
    radius, no border between them — which is where most of the room comes
    from. Every label stays; nothing here drops below 40px. */
 @media (max-width:359px){
   #bottombar{gap:6px;}
-  #bottombar #hubBtn{width:42px;height:42px;}
   #bottombar #codeBtn,#bottombar #buildBtn{padding:0 7px;font-size:var(--fs-md);gap:6px;}
   #bottombar #buildBtn{margin-left:-6px;}
   #fabRun{padding:0 13px;font-size:16px;}
@@ -350,9 +332,6 @@ h4.hub-sec:first-child{margin-top:2px;}
 
 /* sign-in is secondary: same card, quieter glass, tighter type */
 #splashAuth{width:min(320px,84vw);margin:14px 0 0;}
-#splashAuth .sp-card{background:rgba(20,14,45,.44);border-color:rgba(255,255,255,.1);
-  padding:12px;gap:7px;}
-#splashAuth .sp-h{font-size:var(--fs-sm);font-weight:var(--fw-medium);color:#bdb2e4;}
 #splashAuth input{padding:10px 12px;font-size:var(--fs-md);}
 
 /* the feature row read as five dead toggles: a strong pill with an

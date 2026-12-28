@@ -53,6 +53,9 @@ jobs:
           # one right answer, nobody is caught while they are not looking, and a
           # player who only taps meets the first friend
           node test/chase.js
+          # nothing asks through the phone's own box, Help says what is true, and
+          # nothing is kept of what the game no longer has
+          node test/finish.js
 
   # The game in Safari's engine, which an iPhone runs and Chromium is not.
   # Ubuntu 24.04 by name: later ones do not have the package under this name.

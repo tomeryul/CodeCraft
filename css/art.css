@@ -19,6 +19,7 @@
 .hub-tile.ht-art .ht-name{flex:1 1 0;min-width:0;margin:0;padding:9px 0 10px 12px;color:#fff;}
 .hub-tile.ht-art .ht-foot{flex:0 0 auto;margin:0;padding:0 12px 0 8px;align-items:center;}
 .hub-tile.ht-art .ht-tag{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+.hub-tile.ht-art.ht-end .ht-foot{padding:0;}
 .hub-tile.ht-art:active{background:var(--glass-on);}
 /* one that a building has not opened yet: the same place, before the light is on */
 .hub-tile.ht-art.pw-shut{border-style:solid;border-color:var(--hair);background:rgba(255,255,255,.03);}
@@ -38,8 +39,8 @@
    was one picture with seven more under the fold (v286) */
 @media (min-width:700px){
   .hub-grid:has(>.ht-art){grid-template-columns:repeat(4,1fr);gap:10px;}
-  .hub-tile.ht-art.ht-wide{grid-column:span 2;align-content:stretch;}
-  .hub-tile.ht-wide .ht-pic{aspect-ratio:auto;object-fit:cover;}      /* as tall as the tiles beside it */
+  .hub-tile.ht-art:is(.ht-wide,.ht-end){grid-column:span 2;align-content:stretch;}
+  .hub-tile:is(.ht-wide,.ht-end) .ht-pic{aspect-ratio:auto;object-fit:cover;}      /* as tall as the tiles beside it */
 }
 
 /* ---- the title screen ---- */
@@ -161,11 +162,9 @@
    words, cut off with "…", and the robot says them all the moment the level
    opens; only the next one to play still says what it is, in full enough
    to want (v272). */
-.pcard.lvl-row:not(.hot) .pdesc{display:none;}
 .pcard.lvl-row.hot .pdesc{-webkit-line-clamp:3;}
-/* the one card at the head of its page says its whole sentence: "the last four
-   lessons are the ones that turn moving a robot into…" stopped there */
-.pcard:is(.acad-card,.guide-row) .pdesc{-webkit-line-clamp:unset;}
+/* the design guide's row says its whole sentence */
+.pcard.guide-row .pdesc{-webkit-line-clamp:unset;}
 .pcard.lvl-row:not(.hot){align-items:center !important;}
 
 /* ---- the stage a robot is dressed on ---- */

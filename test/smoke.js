@@ -164,13 +164,12 @@ async function ev(expr) {
   check("one robot exists", await ev("robots.length") === 1);
   // mark the Academy complete so the guided tutorial doesn't auto-launch over the
   // world-mechanics tests below (dedicated Academy tests drive it explicitly later)
-  // Publishing asks for a nickname the first time, through window.prompt — which
-  // in a headless CDP session blocks forever waiting for a dialog nobody will
-  // answer. Give the harness a signed-in identity up front; the moderation block
-  // below clears it again to test the asking itself.
+  // Publishing asks for a nickname the first time, and goes on once there is one.
+  // The harness has its name up front; the moderation block below clears it again
+  // to test the asking itself.
   await ev(`localStorage.removeItem(SAVE_KEY); localStorage.setItem(AGE_KEY,"y"); ageLoad(); player.academy={}; TUTS.forEach(t=>player.academy[t.id]=1); player.nick="Tester"; document.getElementById('playBtn').click(); 'ok'`);
   // v253: every mode a village building opens (power.js) is open here, and the bar full
-  await ev(`window.powerModeOpen=()=>true; powerGive(89); 'ok'`);
+  await ev(`window.powerModeOpen=()=>true; 'ok'`);
   await sleep(600);
 
   console.log("▶ VM: repeat loop");
@@ -250,7 +249,7 @@ async function ev(expr) {
   check("away summary prepared", typeof await ev("pendingAway") === "string", await ev("pendingAway"));
 
   await ev(`document.getElementById('playBtn').click(); 'ok'`); // start the sim on the reloaded page
-  await ev(`window.powerModeOpen=()=>true; powerGive(89); 'ok'`);
+  await ev(`window.powerModeOpen=()=>true; 'ok'`);
   await sleep(400);
 
   console.log("▶ VM: variables & count loop");
@@ -298,7 +297,6 @@ async function ev(expr) {
   check("collecting granted XP", (await ev("player.xp")) > 0 || (await ev("player.level")) > 1, await ev("JSON.stringify({xp:player.xp,lvl:player.level})"));
   check("today's three stops count once each (today.js; v254 took the daily tasks' place)", await ev("(()=>{player.today=null;todayStop('a');todayStop('a');todayStop('b');return todayStops();})()") === 2, await ev("JSON.stringify(todayState())"));
   check("treasure chests exist in the world", await ev(`[...objects.values()].filter(o=>o.type==='gift').length`) >= 5, await ev(`[...objects.values()].filter(o=>o.type==='gift').length`));
-  check("say quest progressed", await ev(`(player.quests.find(q=>q.id==='say1')||{prog:1}).prog`) >= 1);
 
   console.log("▶ skills");
   check("collecting granted woodcutting skill XP", (await ev("skills.wood.xp")) > 0 || (await ev("skills.wood.lvl")) > 0, await ev("JSON.stringify(skills.wood)"));
@@ -747,7 +745,7 @@ async function ev(expr) {
      levels, and picking the draft back up and saving was a third. */
   console.log("▶ saving a level again updates it — it does not add a copy");
   const sv = JSON.parse(await ev(`(()=>{
-    window.confirm=()=>true; player.myChallenges=[];
+    const ask=askYes; window.askYes=(o,then)=>then(); player.myChallenges=[];
     mgEnterCreator(); const p=mgState.proj; p.cells=[[2,1]]; p.start={x:0,y:1,dir:1}; p.name='Twice';
     mgState.solved=true; saveMyChallenge();
     mgState.solved=true; saveMyChallenge();
@@ -758,7 +756,7 @@ async function ev(expr) {
     mgState.solved=true; saveMyChallenge();
     const fresh=player.myChallenges.map(c=>c.name).join(',');
     mgExit(false); document.getElementById('editor').classList.remove('open','max');
-    player.myChallenges=[]; player.draft=null;
+    player.myChallenges=[]; player.draft=null; window.askYes=ask;
     return JSON.stringify({twice,resumed,fresh});
   })()`));
   check("Save, Save is still one level", sv.twice===1, sv);
@@ -1371,7 +1369,6 @@ async function ev(expr) {
     out.pyCall=/a2, b2 = routine_a\\(4, 9\\)/.test(py);
     // --- 📚 the library: save, reload into the other slot, and it persists ---
     player.funcLib=[];
-    window.prompt=()=>"dbl";
     edTarget="A"; saveFuncToLib("A");
     out.saved=(player.funcLib.length===1&&player.funcLib[0].params[0]==="n");
     r.routines.B={params:[],body:[]};
@@ -2146,12 +2143,9 @@ async function ev(expr) {
     renderProgram();
     const chip=document.querySelector('#programEl .blk[data-uid="RP"] [data-p="rname"]');
     out.repeatHasNameChip=!!chip;
-    const oldPrompt=window.prompt; let asked=0;
-    window.prompt=(q,d)=>{asked++;return "n";};
     if(chip)chip.click();
-    window.prompt=oldPrompt;
-    // v275: asked once, in the game's own name picker (world-editor.js), never by prompt()
-    out.promptedOnce=(asked===0&&typeof wedPickIsOpen==="function"&&wedPickIsOpen()&&document.getElementById("wedPick").dataset.mode==="name");
+    // asked once, in the game's own name picker (world-editor.js)
+    out.promptedOnce=(!askIsOpen()&&typeof wedPickIsOpen==="function"&&wedPickIsOpen()&&document.getElementById("wedPick").dataset.mode==="name");
     const nb=[...document.querySelectorAll('#wedGrid .wname')].find(x=>x.textContent==="k"||x.classList.contains("free"));
     const pickN=nb?nb.textContent:null; if(nb)nb.click();
     out.repeatStayedClean=!r.program[0].vals&&r.program[0].src===pickN;
@@ -2183,7 +2177,7 @@ async function ev(expr) {
   const modq = await ev(`(async ()=>{ try{
     const out={};
     const origRest=sbRest, origUser=sbUser;
-    const origPrompt=window.prompt, origConfirm=window.confirm;
+    const origYes=window.askYes;
     let sent=null, rpc=[];
     sbUser={uid:"me",email:"daniel.cohen@school.example"};   // sbReady() is a const arrow, and SB is already configured
     sbRest=(path,opts)=>{
@@ -2198,8 +2192,10 @@ async function ev(expr) {
     out.cleans=[nickClean("  Danny  Boy  "),nickClean("a@b.com"),nickClean("<script>x"),
                 nickClean("0123456789ABCDEFGHIJ")].join("|");
     player.nick="";
-    window.prompt=()=>"Sky Builder";
-    out.picked=askNick();
+    askNick(()=>{out.picked=true;});
+    out.asksInAGameCard=askIsOpen()&&!player.nick;
+    document.querySelector("#askDlg input").value="Sky Builder";
+    document.querySelector("#askDlg .ak-go").click();
     out.stored=player.nick;
 
     // ---- the name screen ----
@@ -2259,8 +2255,8 @@ async function ev(expr) {
                          /Hide everything by this player/.test(cards[1].innerHTML);
 
     // block one author → their card goes, without waiting for the server
-    window.confirm=()=>true;
-    await blockAuthor("rude","Rude");
+    window.askYes=(o,then)=>then();
+    blockAuthor("rude","Rude"); await new Promise(r=>setTimeout(r,60));
     out.afterBlock=names().length;
     out.blockPersisted=(player.blocked||[]).indexOf("rude")>=0;
     out.blockCalledRpc=rpc.some(r=>r.path==="rpc/block_author"&&r.body.uid==="rude");
@@ -2274,12 +2270,12 @@ async function ev(expr) {
     out.reportRemembered=wasReported("c2");
 
     // unblocking brings them back
-    await unblockAll();
+    unblockAll(); await new Promise(r=>setTimeout(r,60));
     out.afterUnblock=names().length;
 
     $("projects").classList.remove("open");
     sbRest=origRest;sbUser=origUser;
-    window.prompt=origPrompt;window.confirm=origConfirm;
+    window.askYes=origYes;
     player.blocked=[];player.reported=[];player.nick="";
     return JSON.stringify(out);
   }catch(e){return JSON.stringify({ERR:e.message+" @ "+(e.stack||"").split("\\n")[1]});} })()`);
@@ -2287,7 +2283,7 @@ async function ev(expr) {
   if(MOD.ERR) throw new Error("moderation block threw: "+MOD.ERR);
   check("a nickname is cleaned of anything that could be contact details",
     MOD.cleans === "Danny Boy|abcom|scriptx|0123456789ABCDEF" &&
-    MOD.picked === "Sky Builder" && MOD.stored === "Sky Builder", modq);
+    MOD.asksInAGameCard === true && MOD.picked === true && MOD.stored === "Sky Builder", modq);
   check("the publish name screen passes a real name and stops the rest",
     MOD.nameOkNormal === true && MOD.nameOkShort === true && MOD.nameOkRude === true &&
     MOD.nameOkLink === true && MOD.nameOkDigits === true, modq);
@@ -2585,13 +2581,14 @@ async function ev(expr) {
     out.emptyRejected = player.myWear.length===1;
     makerExit();
     /* deleting one asks first, and cancelling keeps it */
-    const conf=window.confirm;
-    window.confirm=()=>false; makerOpen('hat',id); mkDelete();
+    const conf=window.askYes;
+    makerOpen('hat',id); mkDelete();
+    out.asked = askIsOpen(); document.querySelector('#askDlg .ak-no').click();
     out.keptOnCancel = player.myWear.length===1;
     makerExit();
     /* deleting one takes it off the robot it was on */
-    window.confirm=()=>true; makerOpen('hat',id); mkDelete();
-    window.confirm=conf;
+    window.askYes=(o,then)=>then(); makerOpen('hat',id); mkDelete();
+    window.askYes=conf;
     out.deleted = player.myWear.length===0 && robots[selRobot].hat===null;
     /* a piece made from Style goes on the robot Style is dressing, which
        need not be the one selected in the world */
@@ -3092,8 +3089,8 @@ async function ev(expr) {
       .map(e=>e.textContent.trim());
     /* the 3D designer's tools carry names too */
     if(typeof on3d==='function'&&$('t3Btn')){
-      const c=window.confirm; window.confirm=()=>true;
-      $('t3Btn').click(); await wait(600); window.confirm=c;
+      const c=window.askYes; window.askYes=(o,then)=>then();
+      $('t3Btn').click(); await wait(600); window.askYes=c;
       setTab('board'); await wait(350);
       out.tools3d=labels('#mgTools .tool');
       out.tip3d=(document.querySelector('#mgTip .cy-tip-t')||{}).textContent||'';
@@ -3464,13 +3461,11 @@ async function ev(expr) {
       player.academy=keep;
     }
     renderProjects();
-    // the whole sheet is one card language now: Academy and Puzzle Chapters use
-    // the same compact .pcard as Build Projects, each keeping its dot track inside
-    const ac=document.querySelector('#projList .pcard.acad-card');
-    out.hasCard=!!ac;
-    out.acadMeta=ac?ac.querySelector('.pmeta').textContent.replace(/\\s+/g,' ').trim():null;
-    // every lesson is a row of its own on the Academy page now (not a dot);
+    // the page says its name in its header and nowhere else (v300): its count
+    // is on the menu's tile, and every lesson is a row of its own;
     // the 🐍 Python track's rows share the look and carry data-pylesson instead
+    out.noCard=!document.querySelector('#projList .acad-card');
+    out.acadDone=document.querySelectorAll('#projList .acad-lesson[data-lesson].done').length;
     out.acadTrack=document.querySelectorAll('#projList .pcard.acad-lesson[data-lesson]').length;
     out.oldMarkup=document.querySelectorAll('#projList .quest.proj').length; // must be zero
     // v254: the chapters are the 🏝️ Island Path, one region per chapter
@@ -3514,10 +3509,8 @@ async function ev(expr) {
   check("loop stage is solvable within its tight block budget", AC.loopBudget && AC.loopSolved === true, acad);
   check("treeAhead sensing works on the tutorial board", AC.treeAhead === true && AC.noTree === false, acad);
   check("Academy tracks partial progress", AC.incomplete === true, acad);
-  check("Projects sheet shows the cohesive Academy section", AC.hasCard === true, acad);
-  check("Academy card is a compact .pcard with progress meta, and every lesson a row of its own",
-    AC.acadTrack === AC.count && /4\/10 done/.test(AC.acadMeta || "")
-      && /basics 4\/6/.test(AC.acadMeta || ""), AC.acadMeta + " dots=" + AC.acadTrack);
+  check("every lesson is a row of its own, the four that are done are marked, and no card repeats the page's name",
+    AC.noCard === true && AC.acadTrack === AC.count && AC.acadDone === 4, acad);
   check("the Island Path: one region per chapter, one stop per level",
     AC.packCards === 10 && AC.packDots === true, "packs=" + AC.packCards + " dots=" + AC.packDots);
   check("the path's first region is open and the last waits its turn, and nothing old is left",
@@ -3800,7 +3793,7 @@ async function ev(expr) {
 
   console.log("▶ creator: Save/Publish gated behind proving solvable + edit/delete levels");
   const gate = await ev(`(()=>{
-    const out={}; window.confirm=()=>true;
+    const out={}; window.askYes=(o,then)=>then();
     mgEnterCreator();
     const p=mgState.proj; p.gw=4;p.gh=4;
     p.cells=[[0,0]]; p.start={x:0,y:0,dir:1}; mgState.robot.x=0;mgState.robot.y=0;mgState.robot.dir=1; mgSeed(mgState.robot,p);
@@ -3842,7 +3835,7 @@ async function ev(expr) {
 
   console.log("▶ creator: edit an already-saved My Challenge in place");
   const editSaved = await ev(`(()=>{
-    const out={}; window.confirm=()=>true;
+    const out={}; window.askYes=(o,then)=>then();
     player.myChallenges=[
       {id:'my_A',mine:true,em:'🧩',name:'Alpha',diff:1,maxBlocks:12,gw:4,gh:4,allowed:CHALLENGE_BLOCKS,start:{x:0,y:0,dir:1},cells:[[0,0]],initial:[],desc:'x'},
       {id:'my_B',mine:true,pack:true,em:'🎬',name:'Beta',diff:2,stages:[
@@ -4151,9 +4144,9 @@ async function ev(expr) {
         back(),[mv(),mv(),up()],
         back(),[mv(),dp()])
     };
-    const origSI=window.setInterval, origConf=window.confirm;
+    const origSI=window.setInterval, origConf=window.askYes;
     window.setInterval=()=>0;            // hand-tick every run
-    window.confirm=()=>true;             // "replace the board?" — yes
+    window.askYes=(o,then)=>then();             // "replace the board?" — yes
     const bad=[],over=[],notReset=[];
     for(const r of GUIDE_RECIPES){
       guideApply(r);
@@ -4171,7 +4164,7 @@ async function ev(expr) {
     out.bad=bad; out.over=over; out.notReset=notReset;
     out.count=GUIDE_RECIPES.length;
     if(mgState)mgExit(false);
-    window.setInterval=origSI; window.confirm=origConf;
+    window.setInterval=origSI; window.askYes=origConf;
     document.getElementById('editor').classList.remove('open','max');
     // the guide is reachable from the Projects sheet, not only from inside the creator
     renderProjects();

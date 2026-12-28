@@ -367,7 +367,7 @@ const FS_CHEER_MS=2800;
    player pressed ▶ in it and is watching. Never over a level or a page. */
 const fsOther=()=>[...document.querySelectorAll(".sheet.open,#shopWrap.open")].some(x=>x.id!=="editor");
 /* nothing over the world, or over its editor, but what the player is doing */
-function fsFree(){ return wedOn()&&!fsOther()&&!document.querySelector("#ccCele,#pwDlg,#shareCard,#oops"); }
+function fsFree(){ return wedOn()&&!fsOther()&&!document.querySelector("#ccCele,#pwDlg,#shareCard,#askDlg,#oops"); }
 const fsWait={};
 function fsCard(key,run){
   clearTimeout(fsWait[key]);

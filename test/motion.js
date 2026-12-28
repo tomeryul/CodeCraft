@@ -166,9 +166,6 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     out.badge = (() => { const b = document.createElement('button'); b.className = 'iconbtn badge';
       document.body.appendChild(b); const r = getComputedStyle(b, '::after').animationIterationCount;
       b.remove(); return r; })();
-    out.quest = (() => { const q = document.createElement('div'); q.className = 'quest';
-      const b = document.createElement('button'); q.appendChild(b); document.body.appendChild(q);
-      const r = getComputedStyle(b, '::after').animationIterationCount; q.remove(); return r; })();
     /* the object menu: close by, popover-quick, and out faster than in */
     const m = $('objMenu');
     out.menuShutScale = getComputedStyle(m).transform;
@@ -186,7 +183,6 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ck('and it lands where the XP says', V.ringP === '0.5', V);
   ck('a gain plays the ripple, once', V.shineOnGain === true && V.shineCount === '1', V);
   ck('a level-up starts the ring again without unwinding it', V.lvupSnaps === true, V);
-  ck('the quest button shines twice and then rests', V.quest === '2', V.quest);
   ck('the notification dot pulses three times and then rests', V.badge === '3', V.badge);
   const menuScale = (+V.menuShutScale.slice(7).split(',')[0]);
   ck('the object menu arrives from .95, not from far away', Math.abs(menuScale - 0.95) < 0.005, V.menuShutScale);

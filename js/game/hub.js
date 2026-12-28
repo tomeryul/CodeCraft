@@ -31,7 +31,7 @@ const num=fn=>{try{const v=fn();return v==null?null:v;}catch(_){return null;}};
 
 /* ---------------- the pages ----------------
    key -> which band of #projList belongs to it, and what to call it.
-   The band keys come from bandKey() below. */
+   A band's key is the data-band of the title it starts with. */
 const PAGES={
   academy  :{em:"🎓",title:"Academy",     sub:"A lesson for every block.",bands:["academy"]},
   python   :{em:"🐍",title:"Python",      sub:"No blocks. Type real code.",bands:["python"]},
@@ -40,7 +40,7 @@ const PAGES={
   builds   :{em:"🏗️",title:"Build Projects",sub:"Each joins your world.",bands:["builds"]},
   tower    :{em:"🧊",title:"Tower Mode — 3D",sub:"The board, with height.",bands:["tower"]},
   cyber    :{em:"🔐",title:"Cyber Lab",     sub:"Locks, codes, lying notes.",bands:["cyber"]},
-  mine     :{em:"🛠️",title:"My Challenges",sub:"Levels you designed.",bands:["mine","tower"]},
+  mine     :{em:"🛠️",title:"My Challenges",sub:"Levels you designed.",bands:["mine"]},
   community:{em:"🌍",title:"Community",   sub:"Levels by other players.",bands:["community"]},
   account  :{em:"👤",title:"Account & save",sub:"Your world on any device.",bands:["account"],auth:true},
   /* the long goal after the journey (village.js): like Account, it owns
@@ -97,12 +97,11 @@ const GROUPS=[
     /* a function, not a string: GROUPS is built once at load, so a fixed
        label here would answer "is there a draft?" before there ever is one */
     {em:"✏️",art:"newlevel",name:()=>(window.mgHasDraft&&mgHasDraft())?"Continue my challenge":"New challenge",
-     tag:"2D",mode:"create",go:()=>{hubClose();
+     tag:"2D + 3D",mode:"create",go:()=>{hubClose();
        if(window.mgHasDraft&&mgHasDraft())mgResumeDraft(); else mgEnterCreator();}},
-    /* opens the designer in 3D, the same as the Tower page's "Design a level"
-       card — it opened the Tower page itself, so it and "Tower Mode" went to
-       the same place */
-    {em:"📐",art:"newtower",name:"New tower level",tag:"3D",mode:["create","tower"],go:()=>{hubClose();mgEnterCreator();if(window.t3SetMode)t3SetMode(true);}},
+    /* A tower level had a tile of its own here. The designer's first card asks
+       which of the three kinds it is to be, so it was a second door to the
+       same room, and the odd tile at the end of the grid (v300) */
     {em:"🛠️",art:"mine",name:"My Challenges",tag:"yours",page:"mine",mode:"create",
      meta:()=>num(()=>((player.myChallenges||[]).length||null)+"")},
     {em:"📚",art:"functions",name:"My Functions",tag:"reusable",go:()=>{hubClose();openFuncLib();}},
@@ -114,11 +113,12 @@ const GROUPS=[
     {em:"🛒",art:"shop",name:"Shop",tag:"robots & upgrades",go:()=>{hubClose();openShop();}},
     {em:"🎩",art:"style",name:"Style",tag:"dress your robots",go:()=>{hubClose();styleOpen();}},
     {em:"⚙️",art:"settings",name:"Settings",tag:"sound & world",go:()=>{hubClose();openSettings();}},
-    /* Market Orders and Quests were tiles here too. Both have a button of
-       their own at the top of the world — the 📋 order and the ⚡ energy
-       sheet, where today's tasks are — so the menu kept a second door to
+    /* The market's order and Today were tiles here too. Both have a button of
+       their own at the top of the world, and the menu kept a second door to
        each (game-app-design §2, one way to each place). */
-    {em:"👤",art:"account",name:"Account & save",tag:"sign in · export",page:"account"}
+    {em:"👤",art:"account",name:"Account & save",tag:"sign in · export",page:"account"},
+    /* how the robots are doing, and the questions children ask (help.js) */
+    {em:"💡",art:"help",name:"Help",tag:"questions & answers",go:()=>{hubClose();openHelp();}}
   ]}
 ];
 
@@ -276,23 +276,27 @@ function hubRender(){
     }
     const grid=document.createElement("div");grid.className="hub-grid";
     const arts=[];
+    /* the last of an odd number is as wide as the grid, its name beside its
+       picture as today's puzzle has it: it used to stand alone in half a row */
+    const end=tiles.filter(t=>!t.wide).length%2?tiles[tiles.length-1]:null;
     for(const t of tiles){
       const shut=shutOf(t), gate=shut&&has("powerGateOf")?powerGateOf(shut):null;
       const m=shut?null:(t.meta?t.meta():null);
       const nm=(typeof t.name==="function")?t.name():t.name;
-      const b=document.createElement("button");b.className="hub-tile"+(gate?" pw-shut":"")+(t.wide?" ht-wide":"");b.type="button";
+      const b=document.createElement("button");b.className="hub-tile"+(gate?" pw-shut":"")+(t.wide?" ht-wide":t===end?" ht-end":"");b.type="button";
       b.style.setProperty("--i",String(tileN++));  // its place in the stagger, see apple.css
       /* the place itself, painted (scene-art.js), with its name under the
          picture; a tile without a picture keeps its icon */
-      const art=t.art&&window.CC_SCENE&&CC_SCENE.has(t.art);
+      const art=t.art&&window.CC_SCENE&&CC_SCENE.has(t.art), side=t===end;
       if(art)b.classList.add("ht-art");
       b.innerHTML=(art?'<canvas class="ht-pic" aria-hidden="true"></canvas>':'<span class="ht-em">'+t.em+'</span>')+
         (t.more?'<span class="ht-side"><span class="ht-name">'+esc(nm)+'</span><i class="ht-tag">'+esc(t.tag)+'</i>'+t.more()+'</span>':
-        '<span class="ht-name">'+esc(nm)+'</span>'+
+        (side?'<span class="ht-side">':"")+'<span class="ht-name">'+esc(nm)+'</span>'+
+        (t===end&&!gate?'<span class="ht-when">'+esc(t.page&&PAGES[t.page]?PAGES[t.page].sub:t.tag||"")+'</span>':"")+
         (gate?'<span class="ht-foot"><i class="ht-tag">opens with</i><i class="ht-n">'+
             '<span class="ht-lock" aria-hidden="true">🔒</span><span aria-hidden="true">'+gate.em+'</span><span class="pw-vis">'+esc(gate.name)+'</span></i></span>':
         '<span class="ht-foot"><i class="ht-tag">'+esc(t.tag||"")+'</i>'+
-        (m&&m!=="null"?'<i class="ht-n">'+esc(m)+'</i>':'')+'</span>'));
+        (m&&m!=="null"?'<i class="ht-n">'+esc(m)+'</i>':'')+'</span>')+(side?'</span>':""));
       b.addEventListener("click",()=>{
         if(has("sfx"))sfx("tap");
         if(gate){powerLocked(shut);return;}
@@ -308,12 +312,14 @@ function hubRender(){
       for(const [c,n] of arts)CC_SCENE.paint(c,n,w,h);
     }
   }
+  if(hubTab==="me")meSkills(el);
 }
 
 /* ---------------- the Me tab's card ----------------
    Who you are in this game, at a glance: your robot as you dressed it, the
    name other players see, how far into this level you are, and three
-   counts. Every word is its own element (Hebrew matches whole text nodes),
+   counts of all you ever did (what you have now, coins and robots, is over
+   the world). Every word is its own element (Hebrew matches whole text nodes),
    and the robot is drawn once, still — a card, not a stage. */
 function meSolved(){
   let n=0;
@@ -327,8 +333,10 @@ function meSig(){
   const r=meBot()||{};
   return [has("nickOf")?nickOf():"",player.level,Math.floor(player.xp||0),
     typeof coins!=="undefined"?coins:0,typeof robots!=="undefined"?robots.length:0,meSolved(),
-    r.color,r.hat,r.outfit,r.shoes,r.kind].join("|");
+    r.color,r.hat,r.outfit,r.shoes,r.kind,Math.floor(totals.earned||0),totals.dist||0,
+    Object.keys(SKILL_DEFS).map(k=>skills[k].lvl+"."+skillPct(k)).join(",")].join("|");
 }
+const skillPct=k=>skills[k].lvl>=SKILL_MAX?100:Math.round(skills[k].xp/skillNeed(skills[k].lvl)*100);
 function meCard(el){
   const need=has("xpNeed")?xpNeed(player.level):100;
   const xp=Math.max(0,Math.floor(player.xp||0)), f=Math.max(0,Math.min(1,xp/need));
@@ -345,8 +353,7 @@ function meCard(el){
   c.querySelector(".me-bar i").style.transform="scaleX("+f.toFixed(3)+")";
   el.appendChild(c);
   const st=document.createElement("div");st.className="me-stats";
-  const cells=[[typeof coins!=="undefined"?coins:0,"Coins"],
-               [typeof robots!=="undefined"?robots.length:0,"Robots"],[meSolved(),"Solved"]];
+  const cells=[[Math.floor(totals.earned||0),"Coins earned"],[meSolved(),"Solved"],[totals.dist||0,"Steps walked"]];
   for(const [v,k] of cells){
     const d=document.createElement("div");d.className="me-st";
     d.innerHTML='<b></b><small></small>';
@@ -355,6 +362,31 @@ function meCard(el){
   }
   el.appendChild(st);
   meDraw(c.querySelector(".me-bot"));
+}
+/* What the robots got better at by doing it: five to a row, and what the one
+   that is lit gives. They were five long rows on the Today sheet (v300). The
+   one that has grown most is lit until another is tapped. */
+let meSkill=null;
+function meSkills(el){
+  const ks=Object.keys(SKILL_DEFS);
+  const best=ks.slice().sort((a,b)=>skills[b].lvl-skills[a].lvl||skillPct(b)-skillPct(a))[0];
+  const h=document.createElement("h4");h.className="hub-sec";h.textContent="Skills";el.appendChild(h);
+  const row=document.createElement("div");row.className="me-sk";
+  const say=document.createElement("div");say.className="me-skt";
+  const show=k=>{
+    const d=SKILL_DEFS[k], l=skills[k].lvl;
+    row.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===k?"true":"false"));
+    say.innerHTML='<b class="sk-nm">'+d.name+'</b><span>'+(l?d.perk(l):"It grows as your robots do it.")+'</span>';
+  };
+  for(const k of ks){
+    const b=document.createElement("button");b.type="button";b.dataset.k=k;b.setAttribute("aria-label",SKILL_DEFS[k].name);
+    b.innerHTML='<span class="me-ske" aria-hidden="true">'+SKILL_DEFS[k].em+'</span><b>'+skills[k].lvl+'</b><i><i></i></i>';
+    b.querySelector("i i").style.width=skillPct(k)+"%";
+    b.addEventListener("click",()=>{ if(has("sfx"))sfx("tap"); meSkill=k; show(k); });
+    row.appendChild(b);
+  }
+  el.appendChild(row);el.appendChild(say);
+  show(meSkill||best);
 }
 function meDraw(cv){
   const r=meBot(); if(!cv||!r||!has("drawBoardRobot"))return;
@@ -371,16 +403,6 @@ function meDraw(cv){
    Groups #projList's children into bands, then shows only the ones this
    page owns. A band is an h4.qsec plus every sibling up to the next one;
    .t3sec is its own band because tower3d builds it as a single block. */
-function bandKey(t){
-  if(/academy/i.test(t))return "academy";
-  if(/python/i.test(t))return "python";
-  if(/puzzle/i.test(t))return "puzzles";
-  if(/build\s*projects/i.test(t))return "builds";
-  if(/my\s*challenges/i.test(t))return "mine";
-  if(/community/i.test(t))return "community";
-  if(/your save|kept worlds/i.test(t))return "account";
-  return "?";
-}
 function bands(){
   const el=$("projList"),out=[];let cur=null;
   for(const n of [...el.children]){
@@ -391,7 +413,7 @@ function bands(){
     if(n.classList&&n.classList.contains("t3sec")){
       out.push({key:n.classList.contains("cy-sec")?"cyber":"tower",nodes:[n]});cur=null;continue;}
     if(n.tagName==="H4"&&n.classList.contains("qsec")){
-      cur={key:bandKey(n.textContent||""),nodes:[n]};out.push(cur);continue;
+      cur={key:n.dataset.band||"?",nodes:[n]};out.push(cur);continue;
     }
     if(cur)cur.nodes.push(n);else out.push({key:"?",nodes:[n]});
   }
@@ -402,7 +424,7 @@ function bands(){
    at the first one (game-app-design §2, §4). The list's scroll is noted
    as a level opens from a page and put back when Back returns to it. */
 const hubScroll={};
-function hubPage(key,pointSel,restore){
+function hubPage(key,restore){
   const p=PAGES[key]; if(!p)return;
   /* Under the age cutoff the community is not part of the game (its band is
      never drawn), so its page matched nothing and fell back to the whole
@@ -416,7 +438,7 @@ function hubPage(key,pointSel,restore){
      of the server before that is answered */
   if(key==="community"&&has("ageAsked")&&!ageAsked()){
     ageAsk(ok=>{
-      if(ok){hubPage(key,pointSel,restore);return;}
+      if(ok){hubPage(key,restore);return;}
       hubOpen(); toast("🎈 Community opens up when you're older.");
     });
     return;
@@ -447,27 +469,12 @@ function hubPage(key,pointSel,restore){
   $("projList").scrollTop=restore?(hubScroll[key]||0):0;
   /* the path opens on its next stop, not on its first region */
   if(key==="puzzles"&&!restore&&has("islFocus"))islFocus();
-  if(pointSel)setTimeout(()=>{
-    const c=document.querySelector(pointSel); if(!c)return;
-    c.classList.add("j-point");setTimeout(()=>c.classList.remove("j-point"),2600);
-  },240);
 }
 // show only the bands that belong to page `key`
 function hubFilter(key){
   const p=PAGES[key]; if(!p)return;
-  const bs=bands(), keep=p.bands;
-  /* Failure mode matters more than the happy path: if a section header is
-     ever reworded, bandKey stops matching and this page would come up
-     empty. Showing everything is a worse page; showing nothing is a bug
-     report. So an empty match falls back to the full list. */
-  const matched=bs.some(b=>keep.indexOf(b.key)>=0);
-  /* A page that asks for no bands at all is not that failure — it is the
-     account page, which owns no band and draws its own rows. Without the
-     keep.length guard it hit the fallback and rendered the whole catalogue
-     under the sign-in box, the exact scroll this change removes. */
-  const showAll=keep.length>0&&!matched;
-  for(const b of bs){
-    const on=showAll||keep.indexOf(b.key)>=0;
+  for(const b of bands()){
+    const on=p.bands.indexOf(b.key)>=0;
     for(const n of b.nodes)n.style.display=on?"":"none";
   }
 }
@@ -480,7 +487,7 @@ let hubCur=null;
    that button itself, and only when there is an account to delete. */
 function accountRows(){
   const el=$("projList");
-  const h=document.createElement("h4");h.className="qsec";h.textContent="💾 Your save";
+  const h=document.createElement("h4");h.className="qsec";h.dataset.band="account";h.textContent="💾 Your save";
   el.appendChild(h);
   worldNote(el);
   if(worldExportable())ccCard(el,{em:"📤",name:"Export a copy",badge:"⤓",
@@ -520,7 +527,7 @@ $("hubClose").addEventListener("click",hubClose);
 if(typeof JOURNEY!=="undefined"){
   const step=id=>JOURNEY.find(s=>s.id===id);
   const go=(id,f)=>{ const s=step(id); if(s)s.go=f; };
-  go("academy",()=>hubPage("academy",".acad-card"));
+  go("academy",()=>hubPage("academy"));
   go("robot2",()=>{hubClose();openShop();});
   go("order",()=>{
     hubClose();$("editor").classList.remove("open");$("projects").classList.remove("open");
@@ -539,10 +546,6 @@ if(typeof renderJourney==="function"){
   };
 }
 
-/* The quest badge used to be mirrored onto the Me tab, where Quests was a
-   tile. A task to claim is a dot on the ⚡ button now (power.js), which
-   opens the sheet it is on, so the tab no longer carries it. */
-
 /* Leaving a challenge reopened #projects directly — no band filter, no
    title — so going into Academy and coming back out landed you in the
    whole seven-section scroll this change exists to remove, still headed
@@ -554,7 +557,7 @@ if(typeof mgExit==="function"){
   window.mgExit=function(reopen){
     const r=_mgExit.apply(this,arguments);
     if(reopen!==false&&$("projects").classList.contains("open"))
-      hubPage(hubCur||"academy",null,true);
+      hubPage(hubCur||"academy",true);
     return r;
   };
 }

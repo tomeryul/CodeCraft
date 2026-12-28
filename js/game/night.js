@@ -534,7 +534,10 @@ function nightFix(b){
   const i=robots[b.idx]&&robots[b.idx].name===b.name?b.idx:robots.findIndex(r=>r.name===b.name);
   nightState().seen=1;
   $("quests").classList.remove("open");
-  if(i<0)return;
+  if(i>=0)robotCode(i);
+}
+/* the world's editor, on robot i (Help opens it the same way) */
+function robotCode(i){
   selRobot=i;
   if(typeof updateChips==="function")updateChips();
   setTimeout(()=>{ const c=$("codeBtn"); if(c)c.click(); },60);

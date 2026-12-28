@@ -22,28 +22,35 @@ coding,programming,kids,python,robots,learn,algorithms,loops,stem,code,logic,blo
 **Description:**
 CodeCraft is an open world that runs on your code.
 
-You start with one small robot in a big, living world. You never steer it. You program it, with blocks you build by tapping: move, turn, chop, mine, build, sell. Press play and watch your program come alive.
+You start with one small robot in a big, living world. You never steer it. You program it, with blocks you build by tapping: walk to a tree, chop, carry, sell. Press play and watch your program come alive.
 
-LEARN BY DOING, NOT BY LESSONS
-• Loops, if/else, variables, routines and recursion unlock as you play, when you need them.
-• Every block program is shown live as real Python, so kids see they've been writing code all along.
-• Algorithm challenges run your program on several inputs, including a hidden one, so a memorised path won't pass. Only a real algorithm does.
+LEARN TO REALLY PROGRAM
+• Short first lessons where the robot itself tells you what to do, and what went wrong.
+• An island of puzzles that teaches loops, conditions, variables, functions, sums and lists, one new block at a time.
+• Every program is also real Python. Read it, or type it yourself.
+• Stuck? Every level has hints in three steps, and a time machine that slides back through your run.
 
-A WORLD THAT KEEPS GOING
-• Trees regrow, rocks respawn, animals wander.
-• Every robot runs its own program at the same time. Build a fleet and chain them into supply lines.
-• Come back later to a "while you were away" report.
+BUILD A TOWN
+• Your robots bring the wood and the stone. You make each building, with a few lines of real HTML and CSS, and walk inside.
+• Fields, a sorting yard, a post office: each needs a different program.
+• Your robots work at night while you sleep, and tell you about it in the morning.
 
-NO LEVELS, JUST NEW POWERS
-• Earn coins, buy robots and upgrades, build bridges to new lands.
-• Build Projects: blueprint challenges with a tight block budget that rewards nested loops.
-• Make your own challenges and send them to a friend as a link.
+ALWAYS SOMETHING NEW
+• A new puzzle every day, the same for everybody.
+• A boat that finds new islands.
+• The Deep: a cave with no end. One robot, your rules. How far down will it get?
+• Run, Rocky! Write code on the run, with a big friendly armadillo rolling after you.
+
+MAKE YOUR OWN
+• Design a level, prove it can be solved, and send it to a friend as a link.
+• Paint hats and clothes for your robots.
 
 MADE FOR KIDS AND PARENTS
-• Works fully offline. No account needed.
+• Works offline. No account needed.
 • No ads, no tracking, no in-app purchases.
+• No streaks to keep and nothing lost by staying away.
 • Accounts are optional and offered only from age 13.
-• Full Hebrew and English.
+• Full English and Hebrew.
 
 **Support URL:** https://github.com/tomeryul/CodeCraft/issues
 **Privacy Policy URL:** https://tomeryul.github.io/CodeCraft/privacy.html
@@ -67,26 +74,33 @@ MADE FOR KIDS AND PARENTS
 **Description:**
 CodeCraft הוא עולם פתוח שרץ על הקוד שלכם.
 
-מתחילים עם רובוט קטן אחד בעולם גדול וחי. לא מזיזים אותו ביד, מתכנתים אותו: בלוקים שבונים בהקשה, כמו זוז, פנה, כרות, חצוב, בנה, מכור. לוחצים על הפעלה ורואים את התוכנית קמה לחיים.
+מתחילים עם רובוט קטן אחד בעולם גדול וחי. לא מזיזים אותו ביד, מתכנתים אותו, עם בלוקים שבונים בהקשה: ללכת לעץ, לכרות, לסחוב, למכור. לוחצים על הפעלה ורואים את התוכנית קמה לחיים.
 
-לומדים מתוך משחק, לא משיעורים
-• לולאות, תנאים, משתנים, שגרות ורקורסיה נפתחים תוך כדי משחק, בדיוק כשצריך אותם.
-• כל תוכנית בלוקים מוצגת בזמן אמת כ-Python אמיתי, כך שרואים שכל הזמן כתבתם קוד.
-• אתגרי האלגוריתמים מריצים את התוכנית על כמה קלטים, כולל אחד נסתר, אז מסלול שנשמר בעל פה לא יעבור. רק אלגוריתם אמיתי עובר.
+לומדים לתכנת באמת
+• שיעורים ראשונים קצרים, שבהם הרובוט עצמו אומר מה לעשות ומה השתבש.
+• אי שלם של חידות שמלמד לולאות, תנאים, משתנים, פונקציות, חשבון ורשימות, בלוק חדש אחד בכל פעם.
+• כל תוכנית היא גם Python אמיתי. אפשר לקרוא אותה, ואפשר להקליד אותה לבד.
+• נתקעתם? לכל שלב יש רמזים בשלוש מדרגות, ומכונת זמן שחוזרת אחורה בתוך ההרצה.
 
-עולם שממשיך לחיות
-• עצים צומחים מחדש, סלעים חוזרים, חיות מסתובבות.
-• כל רובוט מריץ תוכנית משלו במקביל. בונים צי ומחברים אותו לשרשרת אספקה.
-• כשחוזרים, מחכה דוח של מה שקרה בזמן שלא הייתם.
+בונים עיירה
+• הרובוטים מביאים את העץ והאבן. אתם עושים כל בניין, עם כמה שורות של HTML ו־CSS אמיתיים, ונכנסים אליו פנימה.
+• שדה, חצר מיון, דואר: כל מקום צריך תוכנית אחרת.
+• הרובוטים עובדים בלילה כשאתם ישנים, ומספרים על זה בבוקר.
 
-בלי שלבים, רק כוחות חדשים
-• מרוויחים מטבעות, קונים רובוטים ושדרוגים, בונים גשרים לארצות חדשות.
-• פרויקטי בנייה: אתגרי שרטוט עם תקציב בלוקים צמוד שמתגמל לולאות מקוננות.
-• יוצרים אתגרים משלכם ושולחים אותם לחבר בקישור.
+תמיד יש משהו חדש
+• חידה חדשה בכל יום, אותה חידה לכולם.
+• ספינה שמגלה איים חדשים.
+• המעמקים: מערה בלי סוף. רובוט אחד, הכללים שלכם. עד איזה עומק הוא יגיע?
+• רוץ, רוקי! כותבים קוד תוך כדי ריצה, וארמדיל גדול וחביב מתגלגל אחריכם.
+
+יוצרים לבד
+• מעצבים שלב, מוכיחים שאפשר לפתור אותו, ושולחים אותו לחבר בקישור.
+• מציירים כובעים ובגדים לרובוטים.
 
 בנוי לילדים ולהורים
-• עובד במלואו בלי אינטרנט. לא צריך חשבון.
+• עובד בלי אינטרנט. לא צריך חשבון.
 • בלי פרסומות, בלי מעקב, בלי רכישות בתוך האפליקציה.
+• בלי רצף ימים שצריך לשמור, ושום דבר לא הולך לאיבוד כשלא משחקים.
 • חשבון הוא אופציונלי ומוצע רק מגיל 13.
 • עברית ואנגלית מלאות.
 
@@ -121,4 +135,4 @@ CodeCraft הוא עולם פתוח שרץ על הקוד שלכם.
 - אייפון 6.9": ‏1320×2868
 - אייפד 13": ‏2064×2752
 
-מספיקים 3 לכל גודל. רעיון לסדר: עולם עם צי רובוטים ← עורך הבלוקים ← תצוגת ה-Python ← אתגר אלגוריתם עם גרף הצעדים.
+הצילומים נעשים מהמשחק עצמו: `node scripts/store-shots.js` (ארבעה סטים: שני גדלים, שתי שפות). להריץ אחרי כל שינוי שרואים במסכים שלהם.

@@ -476,14 +476,9 @@ const _renderProjects=window.renderProjects;
 window.renderProjects=function(){
   _renderProjects();
   const el=$("projList"); if(!el||(window.projWants&&!projWants("cyber")))return;
-  const done=LEVELS.filter(l=>player.projects[l.id]).length;
   /* the next level to play glows, as it does on every other list of levels */
   hotId=(LEVELS.find(l=>!player.projects[l.id]&&unlocked(l))||{}).id;
   const sec=document.createElement("div");sec.className="t3sec cy-sec";
-  sec.innerHTML='<div class="t3head"><div class="t3ico cy-ico">🔐</div>'+
-    '<div><div class="t3title">Cyber Lab</div>'+
-    '<div class="t3sub">Locks to open, notes that lie — and why a long password is a strong one.</div></div>'+
-    '<div class="t3prog">'+done+'/'+LEVELS.length+'</div></div>';
   for(const act of ACTS){
     const mine=LEVELS.filter(l=>l.act===act.id);
     if(!mine.length)continue;
@@ -509,7 +504,7 @@ function card(lv){
   const c=ccCard(holder,{em:lv.em,name:'<span class="t3name">'+esc(lv.name)+'</span>',
     cls:"t3card cy-card lvl-row"+(open?"":" locked"),done:solved,hot:lv.id===hotId,
     meta:ccDiff(lv.diff)+' · 🧩 '+lv.maxBlocks+(inputs?' · 🔀 '+inputs:''),
-    desc:lv.desc?esc(lv.desc):"", badge:solved?"✓":open?"▶":"🔒",ticket:open?lv.id:null,
+    desc:lv.desc?esc(lv.desc):"", badge:open?"▶":"🔒",
     onTap:open?()=>{$("projects").classList.remove("open");enter(lv);}
               :()=>toast("🔒 Finish “"+levelName(lv.needs)+"” first.")});
   return c;

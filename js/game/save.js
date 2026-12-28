@@ -258,13 +258,13 @@ const isLevel=p=>isTable(p)&&typeof p.name==="string"&&(!p.pack||(Array.isArray(
 const SAVE_LISTS={myChallenges:isLevel,friendLevels:isLevel,
   funcLib:f=>isTable(f)&&Array.isArray(f.body)&&(f.params==null||Array.isArray(f.params))};
 function savePlayer(d){
-  const p=Object.assign({xp:0,level:1,quests:[],lastGift:"",days:0,projects:{},projPrograms:{},myChallenges:[],academy:{},funcLib:[]},isTable(d)?d:{});
+  const p=Object.assign({xp:0,level:1,lastGift:"",days:0,projects:{},projPrograms:{},myChallenges:[],academy:{},funcLib:[]},isTable(d)?d:{});
   for(const k in SAVE_LISTS){
     const was=k==="friendLevels"&&Array.isArray(p[k])?p[k].filter(l=>!isMark(l)):p[k];
     p[k]=Array.isArray(was)?was.filter(SAVE_LISTS[k]):[];
     if(was!=null&&p[k].length!==was.length)saveLose("work");
   }
-  if(!Array.isArray(p.quests))p.quests=[];               // nobody keeps any now (engagement.js)
+  delete p.quests;                                       // the quest board went (v254, and out of the save in v300)
   for(const k of ["projects","projPrograms","academy","projPy","pyTrack","journey"])if(!isTable(p[k])){if(p[k]!=null)saveLose("work");p[k]={};}
   for(const k of ["blocked","reported"])if(p[k]!=null&&!Array.isArray(p[k])){saveLose("work");p[k]=[];}
   for(const k of ["mgSpeed","orders","ordSize","orderBest","tmHint"])if(p[k]!=null&&saveNum(p[k],null)===null)delete p[k];
@@ -477,7 +477,6 @@ function load(){ // load from this device's localStorage
 // refresh every screen after the world was swapped in (e.g. cloud save applied post-login)
 function refreshAllUI(){
   cam.x=(homePos.x+.5)*TILE;cam.y=(homePos.y+.5)*TILE;follow=true;
-  fillQuests();updateQuestBadge();
   renderPalette();updateChips();updateHud();updateFab();updateUndoBtns();renderProgram();renderPy();
 }
 function reUid(list){for(const b of list){b.uid=uid();if(b.t==="if"&&!b.els)b.els=[];if(b.body)reUid(b.body);if(b.els)reUid(b.els);}}

@@ -1,75 +1,62 @@
-# CodeCraft — Code Architecture
+# Which file does what
 
-The game is a **single-page, zero-dependency, no-build** web app so it can be
-served straight from GitHub Pages. To keep it readable and maintainable, the
-source is split into small files by concern instead of one giant `index.html`.
+CodeCraft is plain files: `index.html`, stylesheets, and scripts that share one
+global scope. No bundler, no modules, no framework, so what is in the repository
+is what the browser runs, and a test can read any name in the game.
 
-## Why classic scripts (not ES modules or a bundler)?
+This page is the map. **The rules, and why each one is there, are in
+[`CLAUDE.md`](../CLAUDE.md)**; every file also says at its top what it is for.
 
-All the game files are loaded as ordinary `<script src>` tags **in order**.
-They share one global scope, exactly as the original single script did, so:
+## Four things to know first
 
-- no build step / bundler is needed (GitHub Pages stays trivial);
-- functions and state defined in one file are visible in the others;
-- the headless test harness (`test/smoke.js`) can read game globals via the
-  DevTools protocol.
+- **Order matters.** Scripts run in the order of the tags in `index.html`, and a
+  `function` in a later file replaces one of the same name in an earlier one.
+- **A new file is four edits:** its tag in `index.html` (`defer` on a script), its
+  line in `ASSETS` in `sw.js`, and the version in `sw.js` (`CACHE`) and in
+  `js/game/constants.js` (`CC_BUILD`).
+- **One interpreter.** Blocks, rules and typed Python are three ways to write the
+  same program. Nothing else runs one, apart from The Deep and Run, Rocky!, which
+  have small languages of their own.
+- **Two languages.** English is in the code; `js/game/i18n.js` turns the page into
+  Hebrew. Sentences with code in them stand in their own file in both languages.
 
-Because behavior depends on **load order**, keep the `<script>` order in
-`index.html` intact when adding files, and cut new files only at top-level
-boundaries (between functions), never inside one.
+## Scripts, in groups
 
-## Layout
+They are in `js/game/` unless the path says otherwise.
 
-```
-index.html          Thin shell: <head> links + all the DOM markup + ordered <script> tags
-css/
-  styles.css        All styles (design tokens, HUD, sheets, editor, blocks, animations)
-js/
-  font.js           Async Google-Fonts (Fredoka) loader — never blocks the game
-  sprites.js        CC_SPRITES: HD SVG art for world objects (trees, robots, buildings, hats…)
-  extras.js         CC_EXTRAS: celebration overlay, Python syntax highlighting, splash mascot
-  ui-icons.js       Swaps UI emoji/glyphs for inline SVG icons via a MutationObserver
-  game/             The game itself, in load order:
-    util.js         "use strict", global error handler, $, RNG, clamp/lerp/esc/uid
-    constants.js    Grid size, tiles, resources, node HP, robot colors, save key
-    state.js        Global game state + the action-skills system
-    world.js        Procedural terrain, objects, animals
-    robot.js        makeRobot, bag/energy helpers, hitNode/scoopWater
-    blocks.js       Block DEFS/CATS, newBlock, value resolver
-    interpreter.js  World helpers, condition eval, the block interpreter (doAction…)
-    python.js       Blocks → real Python source
-    pyparse.js      Python → blocks: the parser behind the 🐍 tab, and what it says about a mistake
-    pyedit.js       The 🐍 tab as an editor: typing, colours, chips, the keyboard (loads after hud.js)
-    editor.js       Block editor: render, palette, selection, undo/redo
-    dragdrop.js     Long-press drag-and-drop of blocks (nest/reorder)
-    engagement.js   XP/levels, quests, daily gift
-    challenges.js   Build-project mini-games + Supabase online layer + community challenges
-    shop.js         Unlock checks + the shop
-    mentor.js       Byte, the keyword AI mentor
-    sound.js        🔊 Every sound by name, made in code (no audio files); the one AudioContext
-    music.js        The two looping themes, on sound.js's instruments; keeps time with a running program
-    fx.js           Toasts, and news that waits for a calm moment
-    tutorial.js     3-step onboarding coach
-    hud.js          Top-bar HUD, fab/run wiring, challenge-creator controls
-    input.js        Camera, pan/pinch/tap, object move/delete menu
-    build.js        Manual (Minecraft-style) build mode: place/remove decor with gathered resources
-    decor-tiles.js  CC_DECOR: autotiling — walls/roofs/paths/fences/hedges connect to neighbours, drawn procedurally
-    render.js       Canvas draw loop bits: sprite cache, terrain chunks, world render
-    loop.js         Fixed-step simulation loop
-    save.js         localStorage save/load (+ offline fast-forward)
-    boot.js         New-game/load, wire the Play button, register the service worker
-    village.js      🏘️ The Robot Village: the six buildings after the journey, the build site, the page
-sw.js               the web version's copy of the game: opens from it while no newer version is out
-manifest.json       PWA manifest
-supabase/migrations Online challenges table + RLS
-test/smoke.js       Headless-Chromium end-to-end/regression suite (no npm deps)
-```
+| | |
+|---|---|
+| **Before the game** | `oops.js` (a fault is written down, never shown), `early.js` (the first screen while the rest loads) |
+| **Pictures** | `js/sprites.js` (what stands on the map), `js/ui-icons.js` (every icon of the pages), `robot-rig.js` + `cosmetics.js` (the robots and what they wear), `terrain.js`, `air.js`, `decor-tiles.js`, `scene-art.js`, `town-art.js`, `jobs-art.js`, `deep-art.js` |
+| **The state and the rules** | `constants.js`, `state.js`, `world.js` (the land), `robot.js`, `blocks.js` (what blocks there are), `memory.js` (sums, lists, questions, and when each opens), `interpreter.js` (runs a program), `loop.js` (the clock), `economy.js`, `orders.js` |
+| **Writing a program** | `editor.js`, `dragdrop.js`, `values.js`, `world-editor.js` and `rules.js` (the world's), `python.js` + `pyparse.js` + `pyedit.js` (Python out, in, and the keys), `funclib.js` (My Functions) |
+| **Levels** | `challenges.js` (a level: the board, the run, the win; accounts and Community too), `puzzle-tiles.js`, `academy.js` (the lessons, and how a level's screen is laid out), `chapters.js`, `gifts.js` (ready-made functions), `pytrack.js`, `tower3d.js`, `cyber.js`, `hints.js`, `stars.js`, `timemachine.js` |
+| **Levels that are made** | `daygen.js` + `daily.js` (the Daily Puzzle), `islegen.js` + `isles.js` (the boat's islands). The two makers are frozen: the same date or island has to give the same board on every version |
+| **Making a level** | `creator-guide.js`, `tower-editor.js`, `cyber-editor.js`, `share.js` + `qr.js` |
+| **What to do next** | `journey.js`, `firststeps.js`, `tutorial.js`, `today.js`, `island.js` (the Island Path), `power.js` (what each building opens), `night.js`, `fullbag.js`, `engagement.js` (levels and the daily gift) |
+| **The village** | `village.js`, `town.js` (where buildings stand), `workshop.js` (making one), `rooms.js` (inside), `jobs*.js` (places of work), `plans*.js` (build with code), `build.js` (by hand) |
+| **The Deep** | `deepgen.js` (the cave and its laws, frozen), `deep.js`, `deep-ui.js`; `chase*.js` is Run, Rocky! |
+| **Clothes** | `wear-maker.js`, `wear-code.js`, `wear-tutor.js` |
+| **The pages** | `hub.js` (Play, Create, Me), `tabbar.js`, `nav.js` (Back, and page to page), `sheet-drag.js` (the one spring), `hud.js`, `shop.js`, `settings.js`, `help.js`, `ask.js` (every question the game asks), `fx.js` (toasts, and news that waits), `js/extras.js` (the win card), `v5-ui.js` |
+| **Sound** | `sound.js`, `music.js`: made in code, no audio files |
+| **Keeping things** | `save.js`, `worlds.js` (a world is never lost), `account.js`, `agegate.js`, `moderation.js`, `native.js` (inside the phone app), `boot.js` |
 
-## Adding code
+## Stylesheets
 
-- New UI: add markup to `index.html`, styles to `css/styles.css`, behavior to
-  the most relevant `js/game/*.js` file.
-- New file: create it under `js/game/`, add a `<script src>` for it in
-  `index.html` **at the right position in the load order**, and add it to the
-  `ASSETS` list in `sw.js` (bump `CACHE`).
-- Run `node test/smoke.js` before committing.
+`styles.css` is first: the colours and the parts everything stands on. Then one
+sheet for each place (`hud.css`, `academy.css`, `village.css`, `deep.css` …).
+`css/apple.css` is last and has the last word: type sizes, weights, curves,
+radii, targets a finger can hit, and the three accessibility settings.
+
+## Beside the game
+
+| | |
+|---|---|
+| `sw.js` | the copy the web version opens from, and what the phone apps are made of |
+| `ios/`, `android/`, `capacitor.config.json` | the apps: [`NATIVE.md`](NATIVE.md) |
+| `supabase/migrations/` | the server's tables and who may do what, in order |
+| `scripts/` | `build-www.js` (the apps' copy of the game), `make-icons.js`, `store-shots.js` (the App Store's pictures), and three that measure the design |
+| `test/` | one suite for each part, in a real browser: `NODE_PATH=/opt/node22/lib/node_modules node test/<name>.js` |
+
+Before a change goes up, run the suites of what it touches, and `smoke`,
+`design`, `hebrew-coverage`, `a11y` and `webkit` always.

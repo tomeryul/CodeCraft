@@ -41,7 +41,7 @@ const ICON_FOCUS_ON=SVG+'ic-fon"><path d="M12 10V4M9 7l3-3 3 3M12 14v6M9 17l3 3 
 const ICON_FOCUS_OFF=SVG+'ic-foff"><path d="M12 4v6M9 7l3 3 3-3M12 20v-6M9 17l3-3 3 3"/></svg>';
 
 /* ---------- 1. the sheet headers ---------- */
-const SHEETS=["mentor","quests","hub","projects","guide","funcLib","orders","report","settings","delacc"];
+const SHEETS=["help","quests","hub","projects","guide","funcLib","orders","report","settings","delacc"];
 function head(id){
   const sheet=$(id); if(!sheet)return;
   const h=sheet.querySelector(".m-head"); if(!h)return;
@@ -221,7 +221,6 @@ function editor(){
   const mt=$("mgTitle"), mc=$("mgCount");
   if(mt)mo.observe(mt,{childList:true,characterData:true,subtree:true});
   if(mc)mo.observe(mc,{childList:true,characterData:true,subtree:true});
-  window.v5EdSync=sync;
   addEventListener("resize",sync);
 }
 

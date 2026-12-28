@@ -99,12 +99,13 @@ function renderShop(){
        if(typeof fsWelcome==="function")fsWelcome(nr);else toast("🤖 "+nr.name+" joined your team!");}};}).concat([
     {em:"🎒",b:"Bigger Bag +4 — "+hudNum(bagP)+" 🪙",s:esc(r.name)+" carries "+r.cap+" now. Fewer trips home!",
      can:()=>coins>=bagP,fn(){coins-=bagP;r.cap+=4;toast("🎒 "+r.name+" bag upgraded to "+r.cap+"!");}},
-    {em:"🚀",b:"Speed Boost — 80 🪙",s:esc(r.name)+" runs code 25% faster. (x"+r.speed.toFixed(2)+" now, max x2)",
+    {em:"🚀",b:"Speed Boost — 80 🪙",s:r.speed>=2?esc(r.name)+" is as fast as a robot gets.":esc(r.name)+" runs code 25% faster. "+(r.speed>1?"Now x"+(+r.speed.toFixed(2))+", up to x2.":"Up to x2."),
      can:()=>coins>=80&&r.speed<2,fn(){coins-=80;r.speed=Math.min(2,r.speed*1.25);toast("🚀 "+r.name+" is faster!");}},
-    {em:"🏦",b:"Sell the Bank — +"+stashSum+" 🪙",go:"Sell",s:"Bank: "+RES.wood.em+stash.wood+" "+RES.stone.em+stash.stone+" "+RES.iron.em+stash.iron+" "+RES.crystal.em+stash.crystal+(stash.water?" "+RES.water.em+stash.water:"")+" — or keep it and let robots 🔨 Build from it!",
+    /* with nothing in it there is nothing to sell: "+0 🪙" on a grey button */
+    stashSum&&{em:"🏦",b:"Sell the Bank — +"+hudNum(stashSum)+" 🪙",go:"Sell",s:"Bank: "+RES.wood.em+stash.wood+" "+RES.stone.em+stash.stone+" "+RES.iron.em+stash.iron+" "+RES.crystal.em+stash.crystal+(stash.water?" "+RES.water.em+stash.water:"")+" — or keep it and let robots 🔨 Build from it!",
      can:()=>stashWorth()>0,fn(){const n=stashWorth();   // with what the robots put in since the shop opened
        coins+=n;totals.earned+=n;stash={wood:0,stone:0,iron:0,crystal:0,water:0};toast("💰 Bank sold for "+n+" 🪙");sfxCoins(null,n);checkUnlocks();}},
-  ]);
+  ].filter(Boolean));
   el.innerHTML="";shopRows=[];
   /* said once the prices have moved: a row that asked for 100 yesterday */
   if(robots.length>=ROBOT_FLAT){
@@ -151,7 +152,6 @@ $("importFile").addEventListener("change",e=>{
   rd.readAsText(f);
   e.target.value="";
 });
-$("shopBtn").addEventListener("click",openShop);
 $("shopClose").addEventListener("click",()=>$("shopWrap").classList.remove("open"));
 $("shopWrap").addEventListener("click",e=>{if(e.target.id==="shopWrap")$("shopWrap").classList.remove("open");});
 
@@ -321,7 +321,6 @@ function renderStyle(){
            the piece is the button, so it does not need a second one beside
            it on a row that is already scrolling */
         if(mine&&cur===val){makerOpen(kind,val);return;}
-        if(r[kind]!==val&&val!==null&&typeof todayEv==="function")todayEv("dress");   // 📜 today.js
         r[kind]=val;saveSoon();renderStyle();
         if(typeof sfx==="function")sfx("snap");
       });
@@ -340,9 +339,7 @@ function renderStyle(){
     });
     const add=document.createElement("button");add.type="button";add.className="st-sw add";
     add.setAttribute("aria-label","Make your own "+label4);
-    /* ⚡ a new piece takes two energy (power.js): the ＋ says so, the way a
-       locked piece says its level */
-    add.innerHTML='<span class="pl">＋</span>'+(typeof PW_WEAR!=="undefined"?'<span class="lk">⚡'+PW_WEAR+'</span>':'');
+    add.innerHTML='<span class="pl">＋</span>';
     add.addEventListener("click",()=>makerOpen(kind,null));
     row.appendChild(add);
     wrap.appendChild(row);body.appendChild(wrap);

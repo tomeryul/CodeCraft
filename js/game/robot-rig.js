@@ -1,10 +1,8 @@
 /* The robot, drawn — one rig for every place the game shows a robot: the
    world, the challenge boards, the 3D board's billboard, the Style preview
-   and the wear maker. design/robot-character.html is the character sheet
-   it came from and design/robot-options.html the style that was chosen
-   ("soft"): the map has no outlines, so neither does the robot; its limbs
-   are the team colour, darkened, as the old robot's were; the shadow is
-   the map's own soft one.
+   and the wear maker. The style that was chosen is "soft": the map has no
+   outlines, so neither does the robot; its limbs are the team colour,
+   darkened, as the old robot's were; the shadow is the map's own soft one.
 
    It is a painter in rig units. The robot is about 109 units tall with its
    antenna, the ground is y=0 and up is negative; a caller hands it a ground
@@ -793,7 +791,6 @@ function bulbCol(st,t){switch(st){
   case'think':return'#5ab8ff';case'error':return(Math.floor(t/170)%2)?'#ff5d73':'#c23a55';
   case'sleep':return'#a79fd6';case'off':return'#8d86b8';case'party':return'hsl('+Math.round((t/4)%360)+',92%,66%)';default:return'#67e7b1';}}
 function colA(c,a){if(c[0]==='#'){const r=hexRgb(c);return'rgba('+r.join(',')+','+a.toFixed(3)+')';}if(c.indexOf('hsl(')===0)return c.replace('hsl(','hsla(').replace(')',','+a.toFixed(3)+')');return c;}
-function shadeAny(c,a){return c[0]==='#'?shade(c,a):c;}
 
 /* The face: the original robot's, unchanged — two eye shapes and a mouth
    per expression (EXP), light blue on the dark screen. */

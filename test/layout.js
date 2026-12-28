@@ -68,9 +68,8 @@ const ck=(n,ok,d)=>{ok?pass++:fail++; console.log((ok?'  ✅ ':'  ❌ ')+n+(ok?'
     ck(`${W}x${H} world: the run button is a labelled pill`,
        world.fabH>=52 && /Run/.test(world.fabLabel||''), world);
     /* The robot's 🔋 battery shows only when it is low enough to act on, at
-       every width: ⚡ at the top is the player's energy now (power.js), and a
-       full battery beside it read as a second energy (v253). */
-    ck(`${W}x${H} a full battery is not shown: the row's ⚡ is the player's energy`,
+       every width. */
+    ck(`${W}x${H} a full battery is not shown`,
        world.energyShown === false, world);
 
     // ---------------------------------------------- the bottom row fits
@@ -248,7 +247,7 @@ const ck=(n,ok,d)=>{ok?pass++:fail++; console.log((ok?'  ✅ ':'  ❌ ')+n+(ok?'
       /* the designer: a level PLAYED is one screen with no size to choose
          since v256 (academy.js lvOne); the designer keeps its tabs, opens
          on its Board tab, and is where the size control still lives */
-      window.confirm=()=>true;
+      window.askYes=(o,then)=>then();
       if(mgState)mgExit(false);
       mgNewChallenge();
       await new Promise(r=>setTimeout(r,600));
@@ -282,7 +281,7 @@ const ck=(n,ok,d)=>{ok?pass++:fail++; console.log((ok?'  ✅ ':'  ❌ ')+n+(ok?'
        so render.js's camera offset and the size a challenge restores stay
        in step. */
     const sizes = await pg.evaluate(async ()=>{
-      const ids=['mentor','quests','hub','projects','guide','funcLib','orders','settings'];
+      const ids=['help','quests','hub','projects','guide','funcLib','orders','settings'];
       const measure=async()=>{
         const o={};
         for(const id of ids){
@@ -689,8 +688,8 @@ const ck=(n,ok,d)=>{ok?pass++:fail++; console.log((ok?'  ✅ ':'  ❌ ')+n+(ok?'
                               /* the 3D switch asks "are you sure?" and Playwright answers no by
                                  default, which quietly ran the FLAT designer twice and passed */
                               ["tower",()=>{mgEnterCreator();
-                                const c=window.confirm; window.confirm=()=>true;
-                                document.getElementById('t3Btn').click(); window.confirm=c;}]]){
+                                const c=window.askYes; window.askYes=(o,then)=>then();
+                                document.getElementById('t3Btn').click(); window.askYes=c;}]]){
         if(typeof mgState!=='undefined'&&mgState)mgExit(false);
         await wait(180); fn(); await wait(650);
         const t=document.getElementById('mgTools');
@@ -733,8 +732,8 @@ const ck=(n,ok,d)=>{ok?pass++:fail++; console.log((ok?'  ✅ ':'  ❌ ')+n+(ok?'
                               /* the 3D switch asks "are you sure?" and Playwright answers no by
                                  default, which quietly ran the FLAT designer twice and passed */
                               ["tower",()=>{mgEnterCreator();
-                                const c=window.confirm; window.confirm=()=>true;
-                                document.getElementById('t3Btn').click(); window.confirm=c;}]]){
+                                const c=window.askYes; window.askYes=(o,then)=>then();
+                                document.getElementById('t3Btn').click(); window.askYes=c;}]]){
         if(typeof mgState!=='undefined'&&mgState)mgExit(false);
         await wait(180); fn(); await wait(700);
         const seen=[];
@@ -818,8 +817,8 @@ const ck=(n,ok,d)=>{ok?pass++:fail++; console.log((ok?'  ✅ ':'  ❌ ')+n+(ok?'
       for(const [name,fn] of [["flat",()=>mgEnterCreator()],
                               ["cyber",()=>cyDesign()],
                               ["tower",()=>{mgEnterCreator();
-                                const c=window.confirm; window.confirm=()=>true;
-                                document.getElementById('t3Btn').click(); window.confirm=c;}]]){
+                                const c=window.askYes; window.askYes=(o,then)=>then();
+                                document.getElementById('t3Btn').click(); window.askYes=c;}]]){
         if(typeof mgState!=='undefined'&&mgState)mgExit(false);
         await wait(180); fn(); await wait(650);
         document.getElementById('designTabBtn').click(); await wait(350);
@@ -944,7 +943,7 @@ const ck=(n,ok,d)=>{ok?pass++:fail++; console.log((ok?'  ✅ ':'  ❌ ')+n+(ok?'
       const wait=ms=>new Promise(r=>setTimeout(r,ms));
       const vis=e=>!!(e&&e.offsetParent);
       const seen=[];
-      window.confirm=()=>true;
+      window.askYes=(o,then)=>then();
       if(typeof mgState!=='undefined'&&mgState)mgExit(false);
       await wait(200); mgEnterCreator(); await wait(600);
       const hop=async(id,tag)=>{

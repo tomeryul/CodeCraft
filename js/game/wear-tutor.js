@@ -16,8 +16,6 @@
    the same state read a second way.
    ===================================================================== */
 
-/* the working piece, however it is being edited right now */
-function feWork(){ return {parts:mkParts,root:mkRoot}; }
 function feGroups(){ return new Set(mkParts.map(p=>p.cls)).size; }
 function feHas(fn){ return mkParts.some(fn); }
 /* a box that is holding something */

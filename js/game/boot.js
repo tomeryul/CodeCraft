@@ -12,7 +12,7 @@ function newGame(){
      session is one thing at a time, and a reward the player did nothing to
      earn is not that thing (game-app-design §7). The daily gift starts
      tomorrow, as Day 2. `fresh` keeps the market asleep until graduation. */
-  player={xp:0,level:1,quests:[],lastGift:new Date().toDateString(),days:1,projects:{},projPrograms:{},myChallenges:[],academy:{},funcLib:[],fresh:true};
+  player={xp:0,level:1,lastGift:new Date().toDateString(),days:1,projects:{},projPrograms:{},myChallenges:[],academy:{},funcLib:[],fresh:true};
   skills=freshSkills();
   robots=[makeRobot(homePos.x-1,homePos.y+1,"Robo-1")];
   market=freshMarket();
@@ -26,9 +26,7 @@ function newGame(){
 isNew=!load();
 if(isNew)newGame();
 cam.x=(homePos.x+.5)*TILE;cam.y=(homePos.y+.5)*TILE;
-fillQuests();updateQuestBadge();
 renderPalette();updateChips();updateHud();updateFab();updateUndoBtns();renderProgram();renderPy();
-$("questBtn").addEventListener("click",()=>{renderQuests();$("quests").classList.add("open");});
 $("qClose").addEventListener("click",()=>$("quests").classList.remove("open"));
 
 /* ---------------- the language, on the first screen ----------------
@@ -58,7 +56,6 @@ function startGame(){
   started=true;
   worldStay();
   sfx("start");
-  if(isNew)say("👋 Hi! I'm Byte, your coding mentor. Let's run through a few quick lessons at the Academy — then the whole open world is yours! 🦉",false);
   /* a world that did not open is spoken of first (worlds.js) */
   if(!worldTell(startOn))startOn();
 }

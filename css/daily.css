@@ -10,7 +10,7 @@
    ===================================================================== */
 
 /* ---------------- the night report (top of the Today sheet) ---------------- */
-#questList .nt-rep{display:flex;flex-direction:column;gap:10px;margin:6px 0 14px;}
+#questList .nt-rep{display:flex;flex-direction:column;gap:10px;margin:0 0 14px;}
 #questList .nt-tot{display:flex;justify-content:space-around;gap:6px;padding:12px 10px;border-radius:var(--r-card);
   background:rgba(138,212,255,.08);border:1px solid rgba(138,212,255,.24);}
 #questList .nt-cell{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;}
@@ -65,7 +65,7 @@
 #questList .nt-go:active{transform:scale(.98);transition:transform var(--dur-quick) var(--ease-settle);}
 
 /* ---------------- the night shift card ---------------- */
-#questList .nt-card{display:flex;flex-direction:column;gap:8px;margin:8px 0 4px;padding:12px 14px;border-radius:var(--r-card);
+#questList .nt-card{display:flex;flex-direction:column;gap:8px;margin:0 0 4px;padding:12px 14px;border-radius:var(--r-card);
   background:rgba(120,110,220,.12);border:1px solid rgba(160,150,255,.3);}
 #questList .nt-ctop{display:flex;align-items:center;gap:10px;}
 #questList .nt-moon{font-size:26px;line-height:1;}
@@ -220,12 +220,13 @@
 /* ---------------- 🧩 the Daily Puzzle (js/game/daily.js) ----------------
    Its tile is two tiles wide: the picture keeps a tile's own size, so the
    grid under it still lines up, and what the others say in one line under
-   the picture stands beside this one. */
-.hub-tile.ht-wide{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;align-items:stretch;}
-.hub-tile.ht-wide .ht-pic{height:100%;min-height:0;}
-.hub-tile.ht-wide .ht-side{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:3px;
+   the picture stands beside this one. The last of an odd number of tiles
+   (.ht-end, hub.js) is drawn the same way. */
+.hub-tile:is(.ht-wide,.ht-end){grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;align-items:stretch;}
+.hub-tile:is(.ht-wide,.ht-end) .ht-pic{height:100%;min-height:0;}
+.hub-tile:is(.ht-wide,.ht-end) .ht-side{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:3px;
   min-width:0;padding:8px 12px 8px 14px;}
-.hub-tile.ht-art.ht-wide .ht-name{flex:none;padding:0;}
+.hub-tile.ht-art:is(.ht-wide,.ht-end) .ht-name{flex:none;padding:0;}
 .ht-when{font-size:var(--fs-sm);font-weight:var(--fw-medium);color:var(--ink2);}
 .hub-tile.ht-wide .dif{margin:3px 0 0;}
 .hub-tile.ht-wide .star-row,.dy-sub .star-row,#shareCard .sh-day .star-row{display:inline-flex;gap:2px;}

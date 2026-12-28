@@ -268,39 +268,26 @@ function pyTrackSolved(proj){
     mgWinCard("✅","Lesson "+(i+1)+" of "+PY_TRACK.length,esc(proj.name),
       mgNextLine(next.em+" "+next.name),"Next lesson ▶",
       {alt:"Not now",onClose:why=>{ if(why!=="cta"||mgState!==st)return;
-        /* ⚡ a lesson not yet opened is a new level (power.js) */
-        if(typeof powerTicket==="function")powerTicket(next.id,()=>pyTrackEnter(nx)); else pyTrackEnter(nx); }});
+        pyTrackEnter(nx); }});
   }else{
     mgWinCard("🐍","SOLVED!",esc(proj.name),"Every lesson in the track is done. Replay any of them any time.",
       "Nice! 🎉",{onClose:mgLeaveAfter(st)});
   }
 }
 /* ---- the page (Play ▸ 🐍 Python) ----
-   The same shape as the Academy's: one card that carries on where you
-   left off, and under it every lesson as a row of its own. */
+   Every lesson is a row, as on the Academy's page. */
 function renderPyTrackSection(el){
-  const done=pyTrackDone(), total=PY_TRACK.length, all=done>=total;
   const d=player.pyTrack||{}, nextI=PY_TRACK.findIndex(t=>!d[t.id]);
-  const h=document.createElement("h4");h.className="qsec";
+  const h=document.createElement("h4");h.className="qsec";h.dataset.band="python";
   h.textContent="🐍 Python — type real code";
   el.appendChild(h);
   const early=typeof academyComplete==="function"&&!academyComplete();
-  const go=i=>{$("projects").classList.remove("open");pyTrackEnter(i);};
-  const card=ccCard(el,{em:all?"🏆":"🐍",name:"Python Track",cls:"acad-card pyt-card",done:all,
-    meta:'<i>'+done+'/'+total+' done</i>'+(all?"":' · <span>next:</span> <span>'+PY_TRACK[nextI].em+' '+esc(PY_TRACK[nextI].name)+'</span>')
-      +(early?' · <span>💡 easier after the Academy</span>':""),
-    desc:all
-      ? "Every lesson typed, not dragged. Replay any of them any time."
-      : "Eight lessons with no blocks at all: you type real Python, the language programmers use, and the robot runs it.",
-    badge:all?"🔁":"▶",ticket:PY_TRACK[nextI<0?0:nextI].id,
-    onTap:()=>go(nextI<0?0:nextI)});
-  card.dataset.pytrack="card";
   PY_TRACK.forEach((t,i)=>{
-    const isDone=!!d[t.id], isNext=i===nextI;
-    const row=ccCard(el,{em:t.em,name:t.name,cls:"acad-lesson"+(isNext?" hot":""),done:isDone,
-      meta:'<i>Lesson '+(i+1)+'</i>'+(isDone?' · <i>✓</i>':isNext?' · <i>next</i>':''),
-      badge:isDone?"🔁":"▶",ticket:t.id,
-      onTap:()=>go(i)});
+    const isNext=i===nextI;
+    const row=ccCard(el,{em:t.em,name:t.name,cls:"acad-lesson lvl-row",hot:isNext,done:!!d[t.id],
+      meta:'<i>Lesson '+(i+1)+'</i>'+(isNext?' · <i>next</i>'+(early?' · <span>💡 easier after the Academy</span>':''):''),
+      desc:t.brief,
+      onTap:()=>{$("projects").classList.remove("open");pyTrackEnter(i);}});
     row.dataset.pylesson=String(i);
   });
 }

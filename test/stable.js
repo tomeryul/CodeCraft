@@ -146,7 +146,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
      designer board came out 96×66 in every kind of level. */
   const D = await pg.evaluate(async () => {
     const wait = ms => new Promise(r => setTimeout(r, ms));
-    window.confirm = () => true;
+    window.askYes = (o, then) => then();
     mgEnterCreator(); await wait(600); setTab('board');
     if ($('editor').classList.contains('max')) $('edMax').click();
     await wait(700);
@@ -169,7 +169,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
      (mgSteady), and full height is where the board is held by its height. */
   const SL = await pg.evaluate(async () => {
     const wait = ms => new Promise(r => setTimeout(r, ms));
-    window.confirm = () => true;
+    window.askYes = (o, then) => then();
     mgEnterCreator(); await wait(600); setTab('board');
     if (!$('editor').classList.contains('max')) $('edMax').click();
     await wait(700);

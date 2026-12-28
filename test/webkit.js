@@ -97,7 +97,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     await ev("document.querySelectorAll('#ccCele,.cele').forEach(e=>e.remove());mgExit(false);navHome()"); await wait(2500);
     /* the switch in Settings, by a tap: this is where the owner met it */
     const flip = async () => { await ev("openSettings()"); await wait(700);
-      await ev("const r=[...document.querySelectorAll('#settings button')].filter(b=>/^Turn o/.test(b.textContent));r[r.length-1].id='__mus'"); await tap('#__mus'); await wait(1200); };
+      await ev("const r=[...document.querySelectorAll('#settings button[role=switch]')];r[r.length-1].id='__mus'"); await tap('#__mus'); await wait(1200); };
     const which0 = await ev('return musicOff'); await flip(); const off = await ev('__peak();return musicOff'); await wait(900); s = await look();
     ck('Music turned off in Settings is silence', calm(s) && !which0 && off && !s.music && s.peak < .004, [which0, off, s]);
     await flip(); await wait(2200); s = await look();
@@ -121,7 +121,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
       for (let t = ms; !e && t < most && !await is(at); t += 400) await wait(400); const s = await look();
       ck(name, !e && calm(s) && await is(at), [e, s]); await ev("__errs.length=0;document.querySelectorAll('#ccCele,.cele').forEach(e=>e.remove())"); };
     /* every mode open, and all that is new there told: a card of it came down over the first tap */
-    await ev('for(const k in unlocks)unlocks[k]=true;player.village={open:1,n:6,got:{}};player.jobs={hi:1,field:{hi:1},yard:{hi:1},post:{hi:1}};player.isles={o:1};player.deep={g:1,o:1,i:1};player.chase={v:1,i:1};villageSync();window.confirm=()=>true');
+    await ev('for(const k in unlocks)unlocks[k]=true;player.village={open:1,n:6,got:{}};player.jobs={hi:1,field:{hi:1},yard:{hi:1},post:{hi:1}};player.isles={o:1};player.deep={g:1,o:1,i:1};player.chase={v:1,i:1};villageSync();window.askYes=(o,then)=>then()');
     for (let i = 0; i < 8; i++) { await ev("HELD.length=0;document.querySelectorAll('#ccCele,.cele').forEach(e=>e.remove())"); await wait(200); }
     if (part('places')) {
     for (const [t, at] of [['play', '#hub.open'], ['create', '#hub.open'], ['me', '#hub.open'], ['world', 'body:not(:has(.sheet.open))']]) {

@@ -53,7 +53,8 @@ const DEEP_ACTS=["mine","bridge","search","take","right","left"], DEEP_MEM=["sid
      u     how many layers have sent up what was found in them
      h     hints opened, by layer
      o     the tower stands; i  the player has been inside
-     at    where its marks stand on the map, from the house */
+     at    where its marks stand on the map, from the house; p  the tower is no
+           longer in front of it (deepLay) */
 const deepKnown=()=>{const d=player.deep;return !isTable(d)||d.g==null||d.g===1;};
 const DEEP_RULES=1500, DEEP_FAR=100000;
 function deepRule(q){
@@ -75,7 +76,7 @@ function deepClean(d){
   o.r=(Array.isArray(o.r)?o.r:[]).map(deepRule).filter(Boolean).slice(0,DEEP_RULES);
   o.q=num(o.q,4294967295); o.b=num(o.b,DEEP_FAR); o.n=num(o.n,1e9);
   o.c=Number.isInteger(o.c)&&o.c>=0&&o.c<DEEP_FAR/DEEP_LAYER?o.c:null;
-  o.u=Math.min(num(o.u,DEEP_FAR),Math.floor(o.best/DEEP_LAYER)); o.o=o.o?1:0; o.i=o.i?1:0;
+  o.u=Math.min(num(o.u,DEEP_FAR),Math.floor(o.best/DEEP_LAYER)); o.o=o.o?1:0; o.i=o.i?1:0; o.p=o.p?1:0;
   const h={}; if(isTable(o.h))for(const l in o.h)if(/^\d{1,4}$/.test(l)&&num(o.h[l],9))h[l]=num(o.h[l],9);
   o.h=h;
   const at={}; if(isTable(o.at))for(const m of DEEP_MARK){const p=o.at[m.id];if(Array.isArray(p)&&p.length===2&&p.every(n=>Number.isInteger(n)&&Math.abs(n)<200))at[m.id]=[p[0],p[1]];}
@@ -250,20 +251,43 @@ Object.assign(TOWN_SAY,{
    Three things stand on it, each six tiles like a building (town.js) and moved
    like one: the tower, and what the first and the fourth layer gave. There are
    never more than these three. `up`: how many layers have sent up what was in
-   them before it stands; `near`: where it looks for a place, from the house. */
-const DEEP_MARK=[{id:"deep",up:0,near:[0,4]},{id:"pool",up:1,near:[7,1]},{id:"dtree",up:4,near:[-7,1]}];
+   them before it stands; `near`: where it looks for a place, from the house,
+   the first of them that has one. */
+const DEEP_MARK=[{id:"deep",up:0,near:[[0,6],[-4,8],[4,8],[8,-2]]},{id:"pool",up:1,near:[[7,1]]},{id:"dtree",up:4,near:[[-7,1]]}];
 const deepMarkOf=id=>DEEP_MARK.find(m=>m.id===id);
 const deepIsOpen=()=>deepKnown()&&villageHas("camp")&&!!deepState().o;
 const deepMarks=()=>deepIsOpen()?DEEP_MARK.filter(m=>deepState().u>=m.up).map(m=>m.id):[];
+/* Right in front of the house is where the robots stand and where a program
+   begins, and a tower there is drawn over all of them. */
+const deepInFront=(x,y)=>Math.abs(x-homePos.x)<=2&&y>homePos.y&&y<=homePos.y+5;
+function deepSeat(id,own){
+  let any=null;
+  for(const [i,j] of deepMarkOf(id).near){
+    const to=townNear(homePos.x+i,homePos.y+j,own);
+    if(to&&!deepInFront(to.x,to.y))return to;
+    any=any||to;
+  }
+  return any;
+}
 /* villageSync puts back on the map what is missing of them (`on` says what is
    there): where it stood before, and else in the nearest free place */
 function deepLay(on){
-  const at=deepIsOpen()&&deepState().at;
+  if(!deepIsOpen())return;
+  const d=deepState();
   for(const id of deepMarks()){
     if(on[id])continue;
-    const p=at[id], x=p&&homePos.x+p[0], y=p&&homePos.y+p[1], q=deepMarkOf(id).near;
-    const to=p&&!townWhy(x,y,townCtx())?{x,y}:townNear(homePos.x+q[0],homePos.y+q[1]);
+    const p=d.at[id], x=p&&homePos.x+p[0], y=p&&homePos.y+p[1];
+    const to=p&&!townWhy(x,y,townCtx())?{x,y}:deepSeat(id);
     if(to)townLay({type:"vill",id},to.x,to.y);
+  }
+  /* Until v300 the tower went up right in front of the house. It steps aside
+     once; where the player puts it after that is the player's. */
+  if(!d.p){
+    const m=townFind("deep"); if(m)d.p=1;
+    if(m&&deepInFront(m.x,m.y)){
+      const to=deepSeat("deep",townOwn(m));
+      if(to&&!deepInFront(to.x,to.y)){townLift(m);townLay(m.o,to.x,to.y);}
+    }
   }
   deepStands();
 }

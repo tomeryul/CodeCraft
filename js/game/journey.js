@@ -19,38 +19,14 @@
    in step with the systems it points at.
    ===================================================================== */
 
-/* the sheet-opening helper: getting to the right SCREEN is half of it,
-   getting to the right CARD is the other half — a wall of cards you have
-   to scan is the same problem one level down. */
-function jGoto(open,find){
-  if(typeof mgState!=="undefined"&&mgState&&typeof mgExit==="function")mgExit(false);
-  $("editor").classList.remove("open");
-  open();
-  if(!find)return;
-  setTimeout(()=>{
-    const el=find();
-    if(!el)return;
-    el.scrollIntoView({block:"center",behavior:"smooth"});
-    el.classList.add("j-point");
-    setTimeout(()=>el.classList.remove("j-point"),2600);
-  },260);
-}
-/* opens the page the card lives on — it always opened Build Projects, so
-   the Tower step and the Create step pointed at a card on a page that was
-   not the one on screen */
-function jProjects(find,page){
-  jGoto(()=>{if(typeof hubPage==="function")hubPage(page||"builds");
-    else{renderProjects();$("projects").classList.add("open");}},find);
-}
 /* what to write is in the editor itself, on the strip over the program
    (firststeps.js): it used to be a toast, gone before the second block */
 function jEditor(){
-  jGoto(()=>{$("editor").classList.add("open");if(typeof setTab==="function")setTab("blocks");
-    tutFinish();
-    if(typeof renderProgram==="function"){renderProgram();renderPy();}});
+  if(typeof mgState!=="undefined"&&mgState&&typeof mgExit==="function")mgExit(false);
+  $("editor").classList.add("open");if(typeof setTab==="function")setTab("blocks");
+  tutFinish();
+  if(typeof renderProgram==="function"){renderProgram();renderPy();}
 }
-const jCard=re=>()=>[...document.querySelectorAll("#projList .pcard, #projList .t3card")]
-  .find(c=>c.offsetParent&&re.test(c.textContent));   // on screen: an Academy lesson is also called "First Steps"
 
 /* ---------------- the spine ----------------
    Ordered so each step is the smallest next thing that is possible, and

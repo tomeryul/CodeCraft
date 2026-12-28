@@ -49,6 +49,7 @@
   <link rel="stylesheet" href="./css/firststeps.css">
   <link rel="stylesheet" href="./css/academy.css">
   <link rel="stylesheet" href="./css/power.css">
+  <link rel="stylesheet" href="./css/help.css">
   <link rel="stylesheet" href="./css/daily.css">
   <link rel="stylesheet" href="./css/isles.css">
   <link rel="stylesheet" href="./css/art.css">
@@ -76,21 +77,14 @@
       <div class="chip" id="energyChip"><span class="sk" id="energyIc">🔋</span><span id="energyEl">100</span></div>
     </div>
   </div>
-  <!-- Only the two controls that act on THIS screen. Quests and the Shop are
-       destinations, so they live on the tab bar's Me tab with the others.
-       Both buttons stay in the DOM, hidden: boot.js, shop.js and
-       engagement.js each address them by id, and engagement.js puts the
-       "reward waiting" badge on #questBtn — hub.js mirrors that badge onto
-       the menu button, so the signal still reaches the player. -->
+  <!-- Only the two controls that act on THIS screen. Everything that is a
+       place to go is on the tab bar. -->
   <div id="tbBtns">
     <!-- 🏝️ today's stops (js/game/today.js, power.js): 0/3 to 3/3, first
          in the column. A tap opens the Today sheet: last night's report,
          the night shift, today's stops and the week. Hidden until the
          Academy is done. -->
     <button type="button" class="iconbtn" id="pwBtn" aria-label="Today" hidden><span class="sk">🏝️</span><span id="pwEl">0/3</span></button>
-    <button class="iconbtn" id="questBtn" title="Quests" hidden>📜</button>
-    <button class="iconbtn" id="shopBtn" title="Shop" hidden>🛒</button>
-    <button class="iconbtn" id="mentorBtn" title="AI Mentor">💡</button>
     <button class="iconbtn" id="centerBtn" title="Find my robot">🎯</button>
   </div>
   <div id="ticker"></div>
@@ -181,7 +175,7 @@
                <span class="ui-emoji">, so a bare querySelector("span") finds THAT -->
           <button id="mgAddCase" class="rowbtn" title="Clears the board and starts a new input on it">🔢 <span class="lb">Split into inputs — this board becomes input 1</span></button>
           <div id="mgCaseNow" class="cb-note" style="display:none"></div>
-          <button id="mgPreset" class="rowbtn" title="Hand players a ready-made routine">🎁 <span class="lb">Starter routines: off</span></button>
+          <button id="mgPreset" class="rowbtn" title="Hand players a ready-made function">🎁 <span class="lb">Starter functions: off</span></button>
           <div class="cb-row" id="mgCaseEdit" style="display:none"></div>
           <button id="mgDiff" class="rowbtn" title="Difficulty">⭐ Easy</button>
           <div class="stprow">
@@ -271,19 +265,14 @@
   </div>
 </div>
 
-<!-- ============ AI MENTOR ============ -->
-<div class="sheet" id="mentor">
+<!-- ============ HELP (js/game/help.js) ============ -->
+<div class="sheet" id="help">
   <div class="m-head">
-    <div class="face">🦉</div>
-    <div><h3>Byte — your AI mentor</h3><p>Ask anything about your code.</p></div>
-    <button class="iconbtn x" id="mClose">✕</button>
+    <div class="face">💡</div>
+    <div><h3>Help</h3><p>Your robots and your questions.</p></div>
+    <button class="iconbtn x" id="helpClose" aria-label="Close">✕</button>
   </div>
-  <div id="chat"></div>
-  <div id="chips"></div>
-  <div id="askrow">
-    <input id="askInput" placeholder="Ask Byte something…" autocomplete="off" enterkeyhint="send">
-    <button id="askSend" aria-label="Send">➤</button>
-  </div>
+  <div id="helpBody"></div>
 </div>
 
 <!-- ============ QUESTS ============ -->
@@ -294,7 +283,6 @@
     <button class="iconbtn x" id="qClose">✕</button>
   </div>
   <div id="questList"></div>
-  <div id="statsBox"></div>
 </div>
 
 <!-- ============ MENU / HUB ============
@@ -594,7 +582,7 @@
 <script defer src="./js/game/economy.js"></script>
 <script defer src="./js/game/funclib.js"></script>
 <script defer src="./js/game/shop.js"></script>
-<script defer src="./js/game/mentor.js"></script>
+<script defer src="./js/game/help.js"></script>
 <script defer src="./js/game/sound.js"></script>
 <script defer src="./js/game/fx.js"></script>
 <script defer src="./js/game/tutorial.js"></script>
@@ -628,6 +616,7 @@
 <script defer src="./js/game/workshop.js"></script>
 <script defer src="./js/game/rooms.js"></script>
 <script defer src="./js/game/power.js"></script>
+<script defer src="./js/game/ask.js"></script>
 <script defer src="./js/game/today.js"></script>
 <script defer src="./js/game/night.js"></script>
 <script defer src="./js/game/fullbag.js"></script>

@@ -76,18 +76,20 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
       sp.caps === 'none' && sp.correct === 'off' && sp.auto === 'username' && sp.type === 'text', sp);
 
     const misc = await pg.evaluate(() => {
-      const a = document.getElementById('askInput');
+      askWords({ q: 'Name your level', yes: 'Save', value: 'Maze', max: 30 }, () => {});
+      const a = document.querySelector('#askDlg .ak-in');
       const cs = e => getComputedStyle(e);
-      return {
+      const o = {
         tsa: cs(document.documentElement).webkitTextSizeAdjust || cs(document.documentElement).textSizeAdjust,
-        askHint: a.getAttribute('enterkeyhint'), askFont: cs(a).fontSize,
+        askHint: a.getAttribute('enterkeyhint'), askFont: cs(a).fontSize, askFits: a.getBoundingClientRect().right <= innerWidth,
         py: cs(document.getElementById('pyTab')).userSelect || cs(document.getElementById('pyTab')).webkitUserSelect,
         body: cs(document.body).userSelect || cs(document.body).webkitUserSelect };
+      askClose(); return o;
     });
     /* A game lays its own text out; Safari must not inflate it in landscape. */
     ck(`${W}: text is not inflated when the phone is turned`, misc.tsa === '100%', misc.tsa);
-    ck(`${W}: the chat to Byte says "send" and is 16px`,
-      misc.askHint === 'send' && misc.askFont === '16px', misc);
+    ck(`${W}: a line the game asks for says "done" and is 16px`,
+      misc.askHint === 'done' && misc.askFont === '16px' && misc.askFits, misc);
     /* Controls are not selectable (a long press must not select a button's
        label) but the Python the blocks become is content, and a child who
        just wrote it should be able to copy it out. */

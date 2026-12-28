@@ -1,6 +1,7 @@
 "use strict";
 /* =====================================================================
-   CodeCraft — open-world programming game. Single file, no dependencies.
+   CodeCraft — an open-world programming game. No libraries and no build:
+   which file does what is in docs/ARCHITECTURE.md.
    ===================================================================== */
 /* a fault in the game's own code is oops.js's, the first script on the page */
 

@@ -22,7 +22,7 @@
    - then what you can OPEN, raised like the Run button so they read as
      buttons: 📈 the market (round) and ⏱ the order (violet). They open
      two different screens, so they are two buttons with a gap;
-   - ⚡ the player's energy (power.js), 💡 and 🎯, the same raised round
+   - 🏝️ today's stops (power.js), 💡 and 🎯, the same raised round
      buttons, in the column on the right.
 
    The bar is the tab bar's material (tabbar.css). No blur: the HUD gave
@@ -110,12 +110,11 @@
 #statCap #energyChip.low,#statCap #energyChip.crit{display:flex;}
 #energyChip.crit #energyEl{color:#ff8a9b;}
 
-/* ---- ⚡ the player's energy (power.js) ----
-   The first of the round tools in the column, over 💡 and 🎯: the bolt and
-   what you have, one over the other, like a gauge. It is not in the row —
-   the row is the owner's medallion and bar and folds to fit; a button
-   that may never fold does not belong in it. A tap opens the energy sheet
-   with today's tasks. */
+/* ---- 🏝️ today's stops (power.js) ----
+   The first of the round tools in the column, over 💡 and 🎯: the island and
+   0/3, one over the other, like a gauge. It is not in the row — the row is
+   the owner's medallion and bar and folds to fit; a button that may never
+   fold does not belong in it. A tap opens Today. */
 #tbBtns #pwBtn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
   font:inherit;font-size:var(--fs-sm);font-weight:var(--fw-bold);line-height:1;color:#fff;
   font-variant-numeric:tabular-nums;cursor:pointer;}
@@ -124,13 +123,12 @@
 #tbBtns #pwBtn .sk .ui-emoji{width:16px;height:16px;}
 #tbBtns #pwBtn:focus-visible{outline:2px solid var(--accent2);outline-offset:2px;}
 #pwBtn.full #pwEl{color:#ffe27a;}
-#pwBtn.empty #pwEl{color:#ff8a9b;}
 /* something waits (the night's report, the week's chest): ONE dot. It is the
    ::after every .iconbtn.badge has (styles.css), moved to this button's
    edge: drawn as a ::before it was a second dot beside that one (v278). */
 #pwBtn.badge::after{top:-1px;right:-1px;width:10px;height:10px;
   box-shadow:0 0 0 2px var(--hud-bg);animation:none;}
-/* a ⚡ came in: the bolt hops once (power.js pwBump) */
+/* a stop came in: the island hops once (power.js pwBump) */
 #pwBtn.got .sk .ui-emoji{animation:hudCoin .5s var(--ease-settle) 1;}
 
 /* ---- the buttons: raised, like Run ---- */

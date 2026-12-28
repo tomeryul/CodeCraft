@@ -22,7 +22,7 @@ async function toWorld(pg){
   await pg.evaluate(()=>{ ageSet(true); });
   await pg.click('#playBtn').catch(()=>{}); await pg.waitForTimeout(1400);
   /* v253: every mode a village building opens (power.js) is open here, and the bar full — this suite is about those modes, not the gate */
-  await pg.evaluate(() => { window.powerModeOpen = () => true; powerGive(89); });
+  await pg.evaluate(() => { window.powerModeOpen = () => true; });
   await pg.evaluate(()=>{ const c=document.querySelector('#ccCele .cc-cta'); if(c)c.click(); });
   await pg.waitForTimeout(1500);
   await pg.evaluate(()=>{ if(mgState)mgExit(false); tutSet(0);
@@ -57,7 +57,7 @@ async function toWorld(pg){
   }
 
   // ------------------------------------------------ both buttons, every page
-  const sheets=['mentor','quests','projects','guide','funcLib','orders','report','settings'];
+  const sheets=['help','quests','projects','guide','funcLib','orders','report','settings'];
   const btns = await pg.evaluate(ids=>ids.map(id=>{
     const s=document.getElementById(id);
     const h=s&&s.querySelector('.m-head');
@@ -231,7 +231,7 @@ async function toWorld(pg){
      or a reload threw the work away with no way back to it — and 💾 Save
      cannot be the safety net, because it stays locked until the level is
      proven solvable, which a half-built board never is. */
-  await pg.evaluate(()=>{window.confirm=()=>true;});
+  await pg.evaluate(()=>{window.askYes=(o,then)=>then();});
   const draft = await pg.evaluate(async () => {
     const wait=ms=>new Promise(r=>setTimeout(r,ms));
     if(typeof mgState!=='undefined'&&mgState)mgExit(false);
@@ -293,12 +293,12 @@ async function toWorld(pg){
      never been on. */
   const origin = await pg.evaluate(async () => {
     const wait=ms=>new Promise(r=>setTimeout(r,ms));
-    const S=["mentor","quests","hub","projects","style","maker","editor"];
+    const S=["help","quests","hub","projects","style","maker","editor"];
     const open=()=>S.filter(id=>{const e=$(id);return e&&e.classList.contains('open');}).join()||'(world)';
     const trip=async go=>{ navHome(); await wait(300); await go(); await wait(700);
       navBack(); await wait(650); return open(); };
     return {
-      fromAcademy:await trip(async()=>{ $('mentor').classList.add('open');
+      fromAcademy:await trip(async()=>{ openHelp();
         await wait(250); academyEnter(0); }),
       fromMenu:await trip(async()=>{ hubOpen(); await wait(250);
         hubClose(); mgEnterCreator(); }),
@@ -308,7 +308,7 @@ async function toWorld(pg){
     };
   });
   ck('Back from a lesson opened in the Academy returns to the Academy',
-     origin.fromAcademy==='mentor', origin);
+     origin.fromAcademy==='help', origin);
   ck('Back from a challenge opened in the menu returns to the menu',
      origin.fromMenu==='hub', origin);
   ck('Back from a challenge opened in Projects returns to Projects',
@@ -359,7 +359,7 @@ async function toWorld(pg){
 
   // ------------------------------------------------ every header is built the same
   const heads = await pg.evaluate(()=>{
-    const S=["mentor","quests","projects","guide","funcLib","orders","style","maker","report","settings"];
+    const S=["help","quests","projects","guide","funcLib","orders","style","maker","report","settings"];
     return S.map(id=>{
       const h=$(id)&&$(id).querySelector('.m-head');
       return {id, face:!!(h&&h.querySelector('.face')),

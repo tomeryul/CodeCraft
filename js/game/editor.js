@@ -506,14 +506,13 @@ function renderList(list,parent,owner,which,rng){
       if(p){
         /* in the world the place and the question open as pictures */
         if(typeof wedChoose==="function"&&(wedChoose(b,p,el)||memTap(b,p,el))){e.stopPropagation();return;}
-        /* and a name is picked there too, never in the phone's own dialog (v275) */
+        /* and a name is picked there too (v275): every chip of WED_NAME ends here */
         if(typeof wedName==="function"&&wedName(b,p,el)){e.stopPropagation();return;}
         pushUndo();
         if(p==="inc")b.n=Math.min(99,numOf(b.n)+1);
         if(p==="dec")b.n=b.t==="changeVar"?Math.max(-99,numOf(b.n)-1):Math.max(1,numOf(b.n)-1);
         // toggle "change by a number" ↔ "change by another variable"
         if(p==="nkind")b.n=(b.n&&typeof b.n==="object")?1:{k:"var",name:"v"};
-        if(p==="nname")b.n={k:"var",name:promptName(b.n&&b.n.name)};
         if(p==="cond"){
           // inside a challenge the sensor list is the board's, not the world's
           const L=(mgState&&typeof mgCondList==="function")?mgCondList():jobConds(CONDS);
@@ -527,7 +526,6 @@ function renderList(list,parent,owner,which,rng){
         /* the comparison form has ≠ among its operators, so is/is-not is only
            offered on the sensors, which had no way to say "not" at all */
         if(p==="cneg"){const i=+el.dataset.i||0;condPut(b,i,condFlip(condAt(b,i)));}
-        if(p==="cvar")b.cond.var=promptName(b.cond.var);
         if(p==="cop"){
           // cycle > < = ≠, then fall back out to the sensor list
           const O=opsHere(b), oi=O.indexOf(b.cond.op);
@@ -542,7 +540,6 @@ function renderList(list,parent,owner,which,rng){
           const rv=b.cond.val;
           b.cond.val=(rv&&typeof rv==="object"&&rv.k==="var")?{k:"num",n:3}:{k:"var",name:"y"};
         }
-        if(p==="crname")b.cond.val={k:"var",name:promptName(b.cond.val&&b.cond.val.name)};
         if(p==="build")b.opt=BUILDS[(BUILDS.indexOf(b.opt)+1)%BUILDS.length];
         if(p==="tgt"){
           // on a board, only the destinations this level's author allowed
@@ -551,9 +548,8 @@ function renderList(list,parent,owner,which,rng){
           b.opt=L[(L.indexOf(b.opt)+1)%L.length];
         }
         if(p==="tmode")b.src=b.src?null:wedReadName();
-        if(p==="tsrc")b.src=promptName(b.src);
         if(p==="ch")b.opt=RADIO_CH[(RADIO_CH.indexOf(b.opt)+1)%RADIO_CH.length];
-        if(b.t==="ret"&&(p==="rkind"||p==="rname"||p==="rdec"||p==="rinc"||p==="rmore"||p==="rless")){
+        if(b.t==="ret"&&(p==="rkind"||p==="rdec"||p==="rinc"||p==="rmore"||p==="rless")){
           b.vals=retVals(b).map(v=>Object.assign({},v)); delete b.val;
           if(p==="rmore"){ if(b.vals.length<4)b.vals.push({k:"num",n:0}); }
           else if(p==="rless"){ if(b.vals.length>1)b.vals.pop(); }
@@ -562,33 +558,27 @@ function renderList(list,parent,owner,which,rng){
             if(!b.vals[i])b.vals[i]={k:"num",n:0};
             const v=b.vals[i];
             if(p==="rkind")b.vals[i]=v.k==="var"?{k:"num",n:0}:{k:"var",name:"x"};
-            else if(p==="rname")v.name=promptName(v.name);
             else if(p==="rdec")v.n=(v.n|0)-1;
             else if(p==="rinc")v.n=(v.n|0)+1;
           }
         }
-        if(p==="akind"||p==="aname"||p==="adec"||p==="ainc"){
+        if(p==="akind"||p==="adec"||p==="ainc"){
           const i=+el.dataset.i;     // was `btn` — a name that never existed here
           b.args=b.args||[];
           if(!b.args[i])b.args[i]={k:"num",n:0};
           const av=b.args[i];
           // a ready-made one is handed a variable the program has, not an "x" it has never seen
           if(p==="akind")b.args[i]=av.k==="var"?{k:"num",n:G?1:0}:{k:"var",name:(G&&wedNames()[0])||"x"};
-          else if(p==="aname")av.name=promptName(av.name);
           else if(p==="adec")av.n=(av.n|0)-1;
           else if(p==="ainc")av.n=(av.n|0)+1;
         }
-        if(p==="vname")b.name=promptName(b.name);
         if(p==="vkind")b.val=b.val.k==="num"?{k:"str",s:lang==="he"?"שלום!":"Hello!"}:b.val.k==="str"?{k:"var",name:"x"}:{k:"num",n:5};
         if(p==="vdec")b.val.n--;
         if(p==="vinc")b.val.n++;
-        if(p==="vtxt"){const s=prompt("Text:",b.val.s);if(s!==null)b.val.s=s.slice(0,30);}
-        if(p==="vvar")b.val.name=promptName(b.val.name);
         if(p==="tdec")b.to=Math.max(1,b.to-1);
         if(p==="tinc")b.to=Math.min(99,b.to+1);
         if(p==="tokind")b.to=b.to&&typeof b.to==="object"?5:{k:"var",name:wedNames("box").find(n=>n!==b.name)||"n"};
         if(p==="rmode")b.src=b.src?null:"x";
-        if(p==="rname")b.src=promptName(b.src);
         programChanged();e.stopPropagation();return;
       }
       /* double-tap deletes — only in the maximized (focused coding) editor,

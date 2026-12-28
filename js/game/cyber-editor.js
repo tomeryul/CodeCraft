@@ -69,7 +69,6 @@ const STRIKES=[0,1,2,3];
 
 const onCyP=()=>!!(mgState&&mgState.proj&&mgState.proj.cyber);
 const editCy=()=>!!(mgState&&mgState.creator&&onCyP());
-window.onCyEdit=editCy;
 
 const tilesOf=p=>p.tiles||[];
 const countOf=(p,ty)=>tilesOf(p).filter(t=>t[2]===ty).length;
@@ -156,12 +155,12 @@ function chrome(){
   b.title="Switch between a flat 2D challenge and a Cyber Lab level";
   b.addEventListener("click",()=>{
     const to=!onCyP();
-    const msg=to
-      ? "Switch to 🔐 Cyber Lab mode?\n\nThe flat board and the program you've written are cleared — you design with keypads and notes instead."
-      : "Back to the flat 2D board?\n\nYour Cyber board is cleared.";
-    if(!confirm(msg))return;
-    if(to&&window.on3d&&on3d()&&window.t3SetMode)t3SetMode(false);
-    setMode(to);
+    askYes(to
+      ? {q:"Switch to Cyber Lab mode?",sub:"The flat board and the program you've written are cleared — you design with keypads and notes instead.",yes:"Switch",bad:true}
+      : {q:"Back to the flat 2D board?",sub:"Your Cyber board is cleared.",yes:"Switch",bad:true},()=>{
+      if(to&&window.on3d&&on3d()&&window.t3SetMode)t3SetMode(false);
+      setMode(to);
+    });
   });
   bar.appendChild(b);
 
@@ -182,9 +181,8 @@ function chrome(){
   hint.innerHTML='📜 <span class="lb">Level hint for the player</span>';
   hint.addEventListener("click",()=>{
     const p=mgState.proj;
-    const t=prompt("What should the player read when the level opens?",p.desc2||"");
-    if(t===null)return;
-    p.desc2=t.slice(0,240);sfx("tap");ui();
+    askWords({q:"What should the player read when the level opens?",yes:"Save",value:p.desc2||"",max:240,long:true},
+      t=>{p.desc2=t.trim().slice(0,240);sfx("tap");ui();});
   });
   bar.appendChild(hint);
 
@@ -193,10 +191,10 @@ function chrome(){
   const n=$("mgBrickN");
   if(n)n.addEventListener("click",()=>{
     if(!editCy()||!NUMTOOL(mgState.paintMode))return;
-    const v=prompt("Number for this tile (0–9999):",String(mgState.tileNum|0));
-    if(v===null)return;
-    mgState.tileNum=Math.max(0,Math.min(9999,parseInt(v,10)||0));
-    sfx("tap");mgCreatorUI();
+    askWords({q:"Number for this tile (0–9999):",yes:"Set",value:mgState.tileNum|0,max:4,num:true},v=>{
+      mgState.tileNum=Math.max(0,Math.min(9999,parseInt(v,10)||0));
+      sfx("tap");mgCreatorUI();
+    });
   });
 }
 function strikeRow(p){
@@ -449,7 +447,7 @@ window.publishChallenge=async function(){
   /* the same two sieves as a flat level (challenges.js): a name the list
      may show, and a nickname to sign it with */
   if(typeof nameOk==="function"){const bad=nameOk(p.name);if(bad){toast("\u270F\uFE0F "+bad);return;}}
-  if(typeof askNick==="function"&&!askNick()){toast("\u270F\uFE0F Pick a name to publish under first.");return;}
+  if(!nickSet()){askNick(()=>window.publishChallenge());return;}
   const stage=levelFrom(p);
   stage.cy=true;
   stage.sol=(mgRobot?packProg(mgRobot):[]);
@@ -555,11 +553,11 @@ const CY_RECIPES=[
 ];
 
 /* drop a recipe onto the canvas, exactly as the flat guide's boards do */
-function cyApply(r){
+function cyApply(r,sure){
   if(!r)return;
   if(!editCy())cyDesign();
-  else if(tilesOf(mgState.proj).length&&
-          !confirm("Replace the board you're working on with “"+r.name+"”?"))return;
+  else if(tilesOf(mgState.proj).length&&!sure){
+    askYes({q:"Replace the board you're working on with “"+r.name+"”?",yes:"Replace",bad:true},()=>cyApply(r,true));return;}
   const p=mgState.proj;
   p.name=r.name;p.gw=r.gw;p.gh=r.gh;p.maxBlocks=r.max;p.strikes=r.strikes|0;
   p.start=JSON.parse(JSON.stringify(r.start));

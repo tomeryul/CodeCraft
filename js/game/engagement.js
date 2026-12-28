@@ -1,5 +1,5 @@
 "use strict";
-/* ---------------- XP, quests, engagement ---------------- */
+/* ---------------- XP, the Today sheet, the daily gift ---------------- */
 function hasLoop(list){return list.some(b=>b.t==="repeat"||b.t==="forever"||b.t==="countLoop"||b.t==="eachLoop"||(b.body&&hasLoop(b.body))||(b.els&&hasLoop(b.els)));}
 function xpNeed(l){return Math.round(50*Math.pow(l,1.4));}
 function addXP(n){
@@ -17,115 +17,16 @@ function addXP(n){
   }
   updateHud();
 }
-const QUEST_POOL=[
-  {id:"wood10",txt:"Collect 10 🪵 wood",type:"collect",res:"wood",n:10,coins:25,xp:15},
-  {id:"stone8",txt:"Collect 8 🪨 stone",type:"collect",res:"stone",n:8,coins:30,xp:15},
-  {id:"iron5",txt:"Collect 5 ⛓️ iron",type:"collect",res:"iron",n:5,coins:40,xp:20},
-  {id:"cry2",txt:"Collect 2 💎 crystals",type:"collect",res:"crystal",n:2,coins:50,xp:25},
-  {id:"earn80",txt:"Earn 80 🪙 at the market",type:"earn",n:80,coins:40,xp:20},
-  {id:"sap3",txt:"Plant 3 🌱 saplings",type:"build",opt:"sapling",n:3,coins:30,xp:20},
-  {id:"bridge2",txt:"Build 2 🌉 bridges",type:"build",opt:"bridge",n:2,coins:45,xp:25},
-  {id:"loop1",txt:"Run a program with a 🔁 loop",type:"loop",n:1,coins:25,xp:20},
-  {id:"say1",txt:"Make a robot 💬 say something",type:"say",n:1,coins:25,xp:20},
-  {id:"duo",txt:"Run 2 robots at the same time",type:"duo",n:1,coins:60,xp:30},
-  {id:"walk150",txt:"Walk 150 steps",type:"walk",n:150,coins:35,xp:20},
-  {id:"gift1",txt:"Find a 🎁 treasure chest",type:"gift",n:1,coins:40,xp:25},
-  {id:"proj1",txt:"Complete a 🏗️ Build Project",type:"proj",n:1,coins:80,xp:40},
-];
-function qDef(q){return QUEST_POOL.find(p=>p.id===q.id);}
-/* The random three are gone: today's three tasks (today.js) took their
-   place, one in the world, one level, one thing to make, new every day.
-   A save that still carries old quests drops them here. */
-function fillQuests(){
-  if(!Array.isArray(player.quests)||player.quests.length)player.quests=[];
-}
-function qProg(type,extra,n){
-  n=n||1;
-  if(typeof todayEv==="function")todayEv(type,extra,n);
-  let changed=false;
-  for(const q of player.quests){
-    const d=qDef(q);if(!d||d.type!==type)continue;
-    if(d.res&&d.res!==extra)continue;
-    if(d.opt&&d.opt!==extra)continue;
-    if(q.prog>=d.n)continue;
-    q.prog=Math.min(d.n,q.prog+n);changed=true;
-    if(q.prog>=d.n&&!q.noted){q.noted=true;worldNews("📜 Quest complete: "+d.txt+" — tap 📜 to claim!",false,Infinity);}
-  }
-  if(changed){
-    updateQuestBadge();
-    if($("quests").classList.contains("open"))questsRefresh();
-  }
-}
-/* Progress arrives on every robot step ("Walk 150 steps"), and rebuilding
-   the list each time swapped the Claim button out from under the finger:
-   with three robots walking, a 600ms press on Claim paid 0 times in 5. A
-   step only moves numbers, so only the numbers move. The list is rebuilt
-   when its shape changes: a quest turns claimable, a skill levels up. */
-function questShape(){
-  return player.quests.map(q=>{const d=qDef(q);return d?q.id+(q.prog>=d.n?"!":""):"";}).join("|")+
-    "#"+Object.keys(SKILL_DEFS).map(k=>skills[k].lvl).join(",");
-}
-function questsRefresh(){
-  const el=$("questList");
-  if(el._shape!==questShape()){renderQuests();return;}
-  const live=player.quests.filter(q=>qDef(q));
-  el.querySelectorAll(".quest").forEach((row,i)=>{
-    const q=live[i], d=q&&qDef(q); if(!d)return;
-    const n=row.querySelector(".qn"), t=q.prog+"/"+d.n;
-    if(n&&n.textContent!==t)n.textContent=t;
-    const bar=row.querySelector(".qbar i"); if(bar)bar.style.width=Math.round(q.prog/d.n*100)+"%";
-  });
-  const keys=Object.keys(SKILL_DEFS);
-  el.querySelectorAll("#skillGrid .sk-bar i").forEach((bar,i)=>{
-    const s=skills[keys[i]]; if(!s)return;
-    bar.style.width=(s.lvl>=SKILL_MAX?100:Math.round(s.xp/skillNeed(s.lvl)*100))+"%";
-  });
-  questStats();
-}
-function questStats(){
-  const h='<div><b>'+totals.collected+'</b>Collected</div>'+
-    '<div><b>'+totals.earned+' 🪙</b>Earned</div>'+
-    '<div><b>'+(totals.dist||0)+'</b>Steps walked</div>'+
-    '<div><b>'+robots.length+' 🤖</b>Robot team</div>';
-  const box=$("statsBox"); if(box._h!==h){box._h=h;box.innerHTML=h;}
-}
-function updateQuestBadge(){
-  const claim=typeof todayClaimable==="function"&&todayClaimable();
-  $("questBtn").classList.toggle("badge",claim);
-}
+/* The Today sheet (#quests, the id it was born with): last night's report and
+   the night shift (power.js), then today's stops and the week (today.js).
+   The skills and the totals stood under them until v300: five grey rows and
+   four numbers that say nothing about today. They are on the Me tab (hub.js),
+   where the rest of what a player has become is. */
 function renderQuests(){
-  fillQuests();
-  const el=$("questList"), sb=$("statsBox");
-  /* the four totals ride at the END of the list (below): out of it before
-     the list is emptied, back in after */
-  if(sb&&sb.parentNode===el)el.parentNode.appendChild(sb);
-  el.innerHTML="";el._shape=questShape();
-  /* the energy sheet (power.js): the meter and its clock, then today's
-     three tasks (today.js), then the skills. No Build Projects banner: it
-     is in the menu, and a second door to the same room was one more thing
-     to learn (game-app-design §2; design-audit stage 5) */
-  if(typeof powerCard==="function")powerCard(el);
-  if(typeof todayRender==="function")todayRender(el);
-  // skills grid
-  const sh=document.createElement("h4");sh.className="qsec";sh.textContent="🏅 Skills — level up by doing";
-  el.appendChild(sh);
-  const sg=document.createElement("div");sg.id="skillGrid";
-  for(const k in SKILL_DEFS){
-    const d=SKILL_DEFS[k],s=skills[k];
-    const pct=s.lvl>=SKILL_MAX?100:Math.round(s.xp/skillNeed(s.lvl)*100);
-    const row=document.createElement("div");row.className="skill";
-    row.innerHTML='<span class="sk-em">'+d.em+'</span><span class="sk-nm">'+d.name+'</span>'+
-      '<span class="sk-lv">Lv '+s.lvl+(s.lvl>=SKILL_MAX?" MAX":"")+'</span>'+
-      '<div class="sk-bar"><i style="width:'+pct+'%"></i></div>'+
-      '<small>'+(s.lvl>0?d.perk(s.lvl):"level up to unlock a perk")+'</small>';
-    sg.appendChild(row);
-  }
-  el.appendChild(sg);
-  /* four numbers, one strip. Pinned to the sheet (above the list, then at
-     its foot) they took room from what the sheet is for — the energy and
-     today's three — so they are the last thing in the list now */
-  if(sb)el.appendChild(sb);
-  questStats();
+  const el=$("questList");
+  el.innerHTML="";
+  powerCard(el);
+  todayRender(el);
 }
 function dailyGift(){
   const today=new Date().toDateString();

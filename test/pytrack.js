@@ -198,7 +198,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     o.again = { card: cards[0], coins: coins - c1 };
     if (mgState) mgExit(false);
     CC_EXTRAS.celebrate = cele; window.addXP = ax;
-    // the page: one card, then a row per lesson; a row opens its lesson
+    // the page: a row per lesson, and a row opens its lesson
     player.pyTrack = { py_hello: 1 };
     navHome(); hubOpen('play'); await wait(400);
     o.tile = [...document.querySelectorAll('#hub .hub-tile')].map(x => x.querySelector('.ht-name').textContent + '|' + ((x.querySelector('.ht-n') || {}).textContent || ''))
@@ -207,7 +207,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     o.title = $('projTitle').textContent;
     const vis = e => getComputedStyle(e).display !== 'none' && e.offsetParent !== null;
     o.rows = [...document.querySelectorAll('#projList [data-pylesson]')].filter(vis).length;
-    o.card = !!document.querySelector('#projList [data-pytrack="card"]');
+    o.pcards = [...document.querySelectorAll('#projList .pcard')].filter(vis).length;
     o.next = (document.querySelector('#projList .acad-lesson.hot') || {}).dataset ? document.querySelector('#projList .acad-lesson.hot').dataset.pylesson : null;
     o.others = [...document.querySelectorAll('#projList h4.qsec')].filter(vis).map(h => h.textContent);
     document.querySelector('#projList [data-pylesson="2"]').click(); await wait(500);
@@ -226,10 +226,10 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     /PYTHON TRACK COMPLETE/.test(TRACK.end.card.kick) && TRACK.again.coins === 0 && !/COMPLETE/.test(TRACK.again.card.kick), TRACK);
   ck('after the last lesson, the one still to do is next', /Left and Right/.test(TRACK.gap || ''), TRACK.gap);
   ck('Play has a 🐍 Python tile with its count', TRACK.tile === 'Python|1/8', TRACK.tile);
-  ck('its page is the track: one card, eight lessons, the next one lit, nothing else',
+  ck('its page is the track: eight lessons, the next one lit, nothing else',
     /* no section title at all: a page that is one list does not title it
        again under its own name (v262, apple.css — as the Academy's) */
-    /Python/.test(TRACK.title) && TRACK.card && TRACK.rows === 8 && TRACK.next === '1' && TRACK.others.length === 0, TRACK);
+    /Python/.test(TRACK.title) && TRACK.pcards === 8 && TRACK.rows === 8 && TRACK.next === '1' && TRACK.others.length === 0, TRACK);
   ck('a lesson row opens that lesson, in Python', TRACK.opened, TRACK);
   ck('what the player typed is kept, notes and all', TRACK.kept, TRACK);
   ck('no uncaught exceptions', errs.length === 0, errs.slice(0, 3));

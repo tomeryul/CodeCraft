@@ -233,9 +233,6 @@
 #maker .mk-insx{flex:0 0 auto;width:36px;height:36px;margin-left:auto;padding:0;border:none;
   border-radius:var(--r-ctl);background:rgba(255,255,255,.08);color:var(--ink2);font-size:var(--fs-sm);font-weight:var(--fw-bold);}
 #maker .mk-step:active{transform:scale(.96);}
-#maker .mk-insname{flex:1;min-width:0;min-height:44px;border-radius:var(--r-ctl);
-  border:1px solid var(--hair);background:var(--panel2);color:var(--ink);
-  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:var(--fs-sm);padding:0 10px;}
 #maker .mk-inspal{display:flex;gap:6px;overflow-x:auto;flex:1;min-width:0;padding:2px 0;
   scrollbar-width:none;-webkit-overflow-scrolling:touch;}
 #maker .mk-inspal::-webkit-scrollbar{width:0;height:0;}
@@ -841,17 +838,6 @@ body.sheets-full #maker.sized,
   background:var(--glass-hi);color:var(--ink);border:1px solid var(--hair);}
 #ccList .ord-code,#funcLibBody .ord-code{margin:10px auto 0;}
 
-/* ---- 6. QUESTS: the totals are one strip at the top, not a quarter of
-   the sheet pinned to its foot ---- */
-#quests{display:flex;flex-direction:column;}
-#quests .m-head{order:-2;}
-#statsBox{order:-1;display:flex;gap:6px;padding:8px 14px 2px;}
-#statsBox div{flex:1;min-width:0;padding:7px 4px 6px;text-align:center;font-size:var(--fs-xs);line-height:1.25;
-  border-radius:var(--r-ctl);}
-#statsBox b{display:block;font-size:var(--fs-md);margin:0 0 2px;}
-#statsBox b .ui-emoji{width:13px;height:13px;vertical-align:-1px;}
-#questList{order:0;}
-
 /* ---- 6. STYLE: the poses sit inside the preview, as in the maker ---- */
 #styleBody .st-prev{position:relative;}
 #styleBody .st-prev canvas{height:186px;}
@@ -906,23 +892,13 @@ body.sheets-full #maker.sized,
 #mgPanel.mk #mgBoardHint{display:none;}
 
 /* =====================================================================
-   Cyber Lab — its own band, and the card that says what a level taught
-   ---------------------------------------------------------------------
-   It borrows Tower Mode's section shape because it IS the same shape: a
-   bolted-on track with its own levels. Only the accent differs, so the
-   two never read as one list.
+   Cyber Lab — its chapters, and the card that says what a level taught
    ===================================================================== */
-.cy-sec{border-color:rgba(143,240,160,.28);background:rgba(84,214,106,.07);}
-.cy-ico{background:linear-gradient(180deg,#8ff0a0,#54d66a);color:#0b3d1c;}
-.cy-sec .t3prog{color:#8ff0a0;background:rgba(84,214,106,.16);}
-.cy-card:active{border-color:rgba(143,240,160,.6);}
 /* a level you have not opened yet says so, rather than looking broken */
 .cy-card.locked{opacity:.5;}
-.cy-card.locked .t3badge{filter:grayscale(1);}
 /* Eleven cards in one grid is a wall, so the band is three acts with a
    line each. The heading is a label, not a card: no border, no tap. */
 .cy-act{display:flex;flex-direction:column;gap:1px;padding:12px 4px 6px;}
-.cy-act-n{font-size:var(--fs-sm);font-weight:var(--fw-bold);letter-spacing:.04em;color:#8ff0a0;text-transform:uppercase;}
 .cy-act-s{font-size:var(--fs-sm);color:var(--ink2);line-height:1.4;}
 .cy-sec .cy-act:first-of-type{padding-top:6px;}
 /* What the tool you just tapped actually does, under the tools rather
@@ -983,20 +959,12 @@ body.sheets-full #maker.sized,
   #mgTip,.cy-tip{padding-top:3px;}
 }
 
-/* My Challenges borrows the Tower band for the towers YOU designed — and
-   used to show the whole band, built-in levels and all, so it was the
-   Tower Mode page under another name. Here it keeps only yours and the
-   card that starts a new one (game-app-design §2: one place per thing). */
-/* …and not the tower's own "Design a level" either: My Challenges has ONE
-   way to start a level, and the kind (flat, 3D, Cyber) is chosen inside
-   the designer (docs/design-audit.md, stage 5) */
-#projects[data-page="mine"] .t3sec:not(.cy-sec) .t3card:not(.mine),
-#projects[data-page="mine"] .t3sec:not(.cy-sec) .t3head{display:none;}
-
 /* the Academy page's lesson list: a small group title between rows */
 #projList .acad-grp{margin:14px 4px 6px;font-size:var(--fs-sm);font-weight:var(--fw-bold);letter-spacing:.06em;
   text-transform:uppercase;color:var(--ink2);}
 html.he #projList .acad-grp{letter-spacing:0;}
+#projList > h4.qsec + .acad-grp{margin-top:0;}      /* the title before it is not shown */
+#projects[data-page="community"] #projList > h4.qsec{margin-top:0;}
 
 /* Designing at half height: the box of tools is ONE row that scrolls
    sideways instead of two rows that took most of the tab — the board is
@@ -1006,25 +974,8 @@ html.he #projList .acad-grp{letter-spacing:0;}
 #editor:not(.max) #mgDock .cb-row.tools::-webkit-scrollbar{display:none;}
 #editor:not(.max) #mgDock .cb-row.tools > *{flex:0 0 auto;min-width:62px;}
 
-/* ---- one list of levels (topic 5, game-app-design §5) ----
-   Tower and the Cyber Lab were a grid of tiles under a big header card;
-   every other list of levels was rows. They are rows now — ccCard, the
-   same element — and the header is a section title like "BUILD PROJECTS",
-   with its count. The subtitle it repeated is the page's own. */
-#projList .t3sec{background:none;border:0;padding:0;margin:0;box-shadow:none;}
-#projList .t3sec .t3grid{display:flex;flex-direction:column;gap:8px;}
-#projList .t3sec .t3head{display:flex;align-items:center;gap:8px;margin:6px 4px 8px;padding:0;
-  background:none;border:0;box-shadow:none;}
-#projList .t3sec .t3ico{width:auto;height:auto;background:none;font-size:13px;box-shadow:none;}
-#projList .t3sec .t3title{font-size:var(--fs-sm);font-weight:var(--fw-bold);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);}
-html.he #projList .t3sec .t3title{letter-spacing:0;}
-#projList .t3sec .t3sub{display:none;}
-#projList .t3sec .t3prog{margin-left:auto;font-size:var(--fs-sm);font-weight:var(--fw-bold);color:var(--ink2);
-  background:rgba(0,0,0,.22);padding:2px 8px;border-radius:999px;}
-#projList .t3sec .cy-act{margin:14px 4px 6px;}
-/* a level row inside those bands is a .pcard like any other — the tile
-   rules .t3card still carries (a column, its own padding, a dimmed "done")
-   must not reach it */
-#projList .t3sec .t3card.pcard{flex-direction:row;align-items:flex-start;gap:11px;opacity:1;
-  padding:12px;border-radius:var(--r-card);min-height:0;}
-#projList .t3sec .t3card.pcard.t3new{border-style:dashed;}
+/* ---- the Tower's and the Cyber Lab's levels ----
+   Rows like every other list of levels (ccCard, .pcard): these two only
+   keep a chapter's rows together. */
+#projList .cy-act{margin:14px 4px 6px;padding:0;}
+#projList .t3sec > .cy-act:first-child{margin-top:0;}

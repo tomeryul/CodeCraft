@@ -23,7 +23,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   await pg.evaluate(() => ageSet(true)); await wait(400);
   await pg.evaluate(() => $('playBtn').click()); await wait(1600);
   /* v253: every mode a village building opens (power.js) is open here, and the bar full — this suite is about those modes, not the gate */
-  await pg.evaluate(() => { window.powerModeOpen = () => true; powerGive(89); });
+  await pg.evaluate(() => { window.powerModeOpen = () => true; });
 
   const R = await pg.evaluate(async () => {
     const w = ms => new Promise(r => setTimeout(r, ms)), out = {};
@@ -32,11 +32,9 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     if (mgState) mgExit(false); navHome(); await w(300);
 
     hubOpen(); await w(200); hubPage('mine'); await w(300);
-    // only your own towers — and ONE card that starts a level (design-audit stage 5)
-    out.mine = [...document.querySelectorAll('#projList .t3sec:not(.cy-sec) .t3card')].filter(shown)
-      .map(c => c.classList.contains('mine'));
+    // your own levels, whatever their kind, each once — and ONE card that starts a level (design-audit stage 5)
+    out.mine = [...document.querySelectorAll('#projList .t3sec')].filter(shown).length;
     out.creates = [...document.querySelectorAll('#projList .pnew,#projList .t3new')].filter(shown).length;
-    out.mineHead = shown(document.querySelector('#projList .t3sec:not(.cy-sec) .t3head'));
     hubPage('tower'); await w(300);
     out.tower = [...document.querySelectorAll('#projList .t3sec:not(.cy-sec) .t3card')].filter(shown).length;
 
@@ -60,8 +58,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     navHome(); await w(300);
     return out;
   });
-  ck('My Challenges holds only your own towers and the one card to make a level',
-    R.mine.every(Boolean) && R.creates === 1 && R.mineHead === false, R);
+  ck('My Challenges borrows no page of its own from the Tower, and has one card to make a level',
+    R.mine === 0 && R.creates === 1, R);
   ck('the built-in Tower levels live on the Tower page', R.tower >= 6, R);
   ck('the Academy page lists every lesson as a row of its own', R.lessons === R.lessonsTotal, R);
   ck('and a row opens its lesson', R.opened === true, R);
