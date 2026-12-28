@@ -42,7 +42,7 @@
 .hp-a .ui-emoji{width:16px;height:16px;vertical-align:-2px;}
 .hp-a .fb-b .ui-emoji{vertical-align:0;}
 /* a Hebrew page of words reads from the right, its icons with it */
-html.he #helpBody{direction:rtl;}
+html.he #helpBody{direction:rtl;text-align:right;}
 html.he .hp-a{padding:0 50px 16px 14px;}
 
 /* ---------------- the skills, on the Me tab ----------------

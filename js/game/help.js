@@ -41,8 +41,8 @@ function helpState(r){
 const HELP_BOT={
   empty:["It has no program yet.","אין לו עדיין תוכנית."],
   still:["It has a program, and nobody pressed ▶.","יש לו תוכנית, אבל אף אחד לא לחץ ▶."],
-  tired:["Its battery is empty. Put 😴 Rest inside its loop.","הסוללה שלו נגמרה. כדאי לשים 😴 מנוחה בתוך הלולאה."],
-  full:["Its bag is full and its program never empties it. Walk To 🏪, then Drop.","התיק שלו מלא והתוכנית אף פעם לא מרוקנת אותו. ללכת אל 🏪 ואז להניח."],
+  tired:["Its battery is empty. Put 😴 Rest inside its loop.","הסוללה שלו נגמרה. כדאי לשים 😴 נוח בתוך הלולאה."],
+  full:["Its bag is full and its program never empties it. Add 🚶 Walk To 🏪, then ⤵️ Drop.","התיק שלו מלא והתוכנית אף פעם לא מרוקנת אותו. כדאי להוסיף 🚶 לך אל 🏪 ואחריו ⤵️ הנח."],
   stuck:["What it tries does not work. Something is in its way, or there is nothing there to take.","מה שהוא מנסה לא מצליח. משהו חוסם אותו, או שאין שם מה לקחת."]
 };
 
@@ -58,10 +58,10 @@ const HELP_QA=[
    a:[["A robot with a full bag picks up nothing more. Add these two at the end of its loop:","רובוט עם תיק מלא לא אוסף כלום. מוסיפים את שני אלה בסוף הלולאה שלו:"],
       ["A bigger bag is in the Shop.","תיק גדול יותר יש בחנות."]]},
   {em:"😴",q:["My robot is tired","הרובוט שלי עייף"],
-   a:[["Work uses up its battery. A 😴 Rest block inside the loop fills it again.","עבודה מרוקנת את הסוללה. בלוק 😴 מנוחה בתוך הלולאה ממלא אותה."]]},
+   a:[["Work uses up its battery. A 😴 Rest block inside the loop fills it again.","עבודה מרוקנת את הסוללה. בלוק 😴 נוח בתוך הלולאה ממלא אותה."]]},
   {em:"🧩",q:["How do I get more blocks?","איך מקבלים עוד בלוקים?"],
-   a:[["They open while you play. 🔁 Repeat comes with your first sale, and ❓ If once a loop has gone round.","הם נפתחים תוך כדי משחק. 🔁 חזרה מגיעה עם המכירה הראשונה, ו־❓ אם אחרי שלולאה הסתובבה."],
-      ["The rest are on the Island Path, one at a time, each right after the level that uses it.","השאר מחכים בשביל האיים, אחד בכל פעם, מיד אחרי השלב שמשתמש בו."]]},
+   a:[["They open while you play. 🔁 Repeat comes with your first sale, and ❓ If once a loop has gone round.","הם נפתחים תוך כדי משחק. 🔁 חזור מגיע עם המכירה הראשונה, ו־❓ אם אחרי שלולאה הסתובבה."],
+      ["The rest are on the Island Path, one at a time, each right after the level that uses it.","השאר מחכים בשביל האי, אחד בכל פעם, מיד אחרי השלב שמשתמש בו."]]},
   {em:"💡",q:["I'm stuck on a level","נתקעתי בשלב"],
    a:[["Tap 💡 in the level. First it gives an idea, then which block is out of place, then the next block.","לוחצים על 💡 בתוך השלב. קודם מקבלים רעיון, אחר כך איזה בלוק לא במקום, ואז את הבלוק הבא."],
       ["Drag the bar under the board to go back and see every step again. A try that fails costs nothing.","גוררים את הפס שמתחת ללוח כדי לחזור ולראות כל צעד. ניסיון שלא הצליח לא עולה כלום."]]},
@@ -69,7 +69,7 @@ const HELP_QA=[
    a:[["One for solving the level. The other two are for a shorter program. You can go back to any level and try for them.","אחד על פתרון השלב. השניים האחרים על תוכנית קצרה יותר. אפשר לחזור לכל שלב ולנסות להשיג אותם."]]},
   {em:"🏘️",q:["What is the Robot Village?","מה זה כפר הרובוטים?"],
    a:[["Six buildings. Your robots bring what the building site needs, and then you make the building yourself, one a day.","שישה בניינים. הרובוטים מביאים את מה שאתר הבנייה צריך, ואז בונים את הבניין בעצמכם, אחד ביום."],
-      ["Every building opens something new: a kind of level, a part of the Island Path, more hours at night.","כל בניין פותח משהו חדש: סוג של שלבים, חלק בשביל האיים, עוד שעות בלילה."]]},
+      ["Every building opens something new: a kind of level, a part of the Island Path, more hours at night.","כל בניין פותח משהו חדש: סוג של שלבים, חלק בשביל האי, עוד שעות בלילה."]]},
   {em:"🌙",q:["What happens when the game is closed?","מה קורה כשהמשחק סגור?"],
    a:[["Robots that were running go on working: 6 hours at first, up to 16 with the whole village.","רובוטים שרצו ממשיכים לעבוד: 6 שעות בהתחלה, ועד 16 כשכל הכפר עומד."],
       ["When you are back, Today says what each one brought and which one stopped.","כשחוזרים, הדף של היום מספר מה כל אחד הביא ומי נעצר."]]},
@@ -77,7 +77,7 @@ const HELP_QA=[
    a:[["A cave under the town, with two ways down. On the quiet way you teach Rocky rules and see how deep he gets by them.","מערה מתחת לעיר, עם שתי דרכים למטה. בירידה השקטה מלמדים את רוקי חוקים ורואים כמה עמוק הוא מגיע איתם."],
       ["In Run, Rocky! you write short code while he runs.","ברוץ, רוקי! כותבים קוד קצר בזמן שהוא רץ."]]},
   {em:"📤",q:["How do I send a level to a friend?","איך שולחים שלב לחבר?"],
-   a:[["Make one on the Create tab and tap 📤. Your friend opens the link or scans the code. Nobody needs an account.","בונים שלב בלשונית יצירה ולוחצים 📤. החבר פותח את הקישור או סורק את הקוד. אף אחד לא צריך חשבון."]]},
+   a:[["Make one on the Create tab and tap 📤. Your friend opens the link or scans the code. Nobody needs an account.","בונים שלב בלשונית „ליצור” ולוחצים 📤. החבר פותח את הקישור או סורק את הקוד. אף אחד לא צריך חשבון."]]},
   {em:"💾",q:["How do I keep my world?","איך שומרים על העולם שלי?"],go:["Account & save",()=>{ hubPage("account"); }],
    a:[["It saves itself on this device. To play it on another one too, make an account, from age 13. You can also keep a copy as a file, at any age.","הוא נשמר לבד במכשיר הזה. כדי לשחק בו גם במכשיר אחר פותחים חשבון, מגיל 13. אפשר גם לשמור עותק כקובץ, בכל גיל."]]},
   {em:"🔒",q:["For parents","להורים"],go:["Privacy policy",()=>{ helpPrivacy(); }],

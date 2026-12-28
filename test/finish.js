@@ -139,10 +139,11 @@ async function open(b, o) {
       hubOpen('me'); await w(500); const tile = [...document.querySelectorAll('#hub .hub-tile')].find(t => t.querySelector('.ht-name').textContent === (he ? 'עזרה' : 'Help')); out.tile = !!tile; tile.click(); await w(600);
       out.open = $('help').classList.contains('open'); out.lit = [...document.querySelectorAll('#tabbar .tb[aria-selected="true"]')].map(b => b.dataset.tab).join();
       const qs = () => [...document.querySelectorAll('#help .hp-q')]; out.n = qs().length; out.shown = HELP_QA.filter(x => !x.show || x.show()).length; out.all = HELP_QA.length;
-      out.low = Math.min(...qs().map(q => q.firstChild.getBoundingClientRect().height)); out.long = []; out.lat = []; out.one = true; out.wide = [];
+      out.low = Math.min(...qs().map(q => q.firstChild.getBoundingClientRect().height)); out.long = []; out.lat = []; out.one = true; out.wide = []; out.side = [];
       for (let i = 0; i < qs().length; i++) { const q = qs()[i]; q.firstChild.click(); await w(60); if (document.querySelectorAll('#help .hp-a').length !== 1) out.one = false;
         const a = q.querySelector('.hp-a'); if (a.getBoundingClientRect().height > innerHeight * .6) out.long.push(q.textContent.slice(0, 30));
         if (a.scrollWidth > a.clientWidth + 1) out.wide.push(q.textContent.slice(0, 30));
+        a.querySelectorAll('p').forEach(p => { if ((getComputedStyle(p).textAlign === 'right') !== he) out.side.push(p.textContent.slice(0, 30)); });
         const c = q.cloneNode(true); c.querySelectorAll('svg').forEach(e => e.remove()); if (he && /[A-Za-z]{2}/.test(c.textContent)) out.lat.push(c.textContent.slice(0, 80)); }
       qs()[qs().length - 1].firstChild.click(); await w(60); out.shut = document.querySelectorAll('#help .hp-a').length;
       navBack(); await w(500); out.back = $('hub').classList.contains('open') && !$('help').classList.contains('open'); navHome(); await w(400); return out; }, he);
@@ -150,7 +151,17 @@ async function open(b, o) {
     ck('one answer is open at a time, and a second tap closes it', H.one && H.shut === 0 && H.n === H.shown && H.low >= 44, H);
     ck('what the player has not met is not spoken of', H.shown === H.all - 1, H);
     ck('an answer is short and fits', H.long.length === 0 && H.wide.length === 0, H);
+    ck('its lines start on the side they are read from', H.side.length === 0, H.side);
     if (he) ck('and every word of it is Hebrew', H.lat.length === 0, H.lat);
+    /* "😴 מנוחה" sent a child to look for a block that says "נוח" */
+    if (he) {
+      const named = await pg.evaluate(() => { const bare = s => ccTr(s).replace(/[\u200e\u200f]/g, ''), bad = [], seen = [];
+        for (const [en, heb] of [...Object.values(HELP_BOT), ...HELP_QA.flatMap(x => [x.q, ...x.a])]) {
+          for (const d of Object.values(DEFS)) if (en.includes(d.ic + ' ' + d.lbl)) { seen.push(d.lbl); if (!heb.includes(d.ic + ' ' + bare(d.lbl))) bad.push(heb); }
+          if (en.includes('Island Path')) { seen.push('path'); if (!heb.includes(bare('Island Path'))) bad.push(heb); } }
+        return { bad, n: new Set(seen).size }; });
+      ck('a block and a place have the name they have in the game', named.bad.length === 0 && named.n >= 6, named);
+    }
 
     /* the numbers in its answers are the game's */
     const T = await pg.evaluate(() => { const en = HELP_QA.map(x => x.a.map(l => l[0]).join(' ')), heb = HELP_QA.map(x => x.a.map(l => l[1]).join(' ')), of = q => HELP_QA.findIndex(x => x.q[0].startsWith(q));

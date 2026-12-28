@@ -333,7 +333,7 @@ const PAGES = [
         if (r.width < 1 || r.height < 4 || (n.nodeType === 1 && n.getBoundingClientRect().width < 3)) continue;   // (or only for VoiceOver)
         /* a picture between two words is not a word */
         if (n.nodeType === 1 && (n.matches('.ui-emoji,img,svg,canvas') || (n.querySelector('.ui-emoji,img,svg,canvas') && !/[\w\u05d0-\u05ea]{2}/.test([...n.childNodes].filter(k => !(k.matches && k.matches('.ui-emoji'))).map(k => k.textContent).join(''))))) { pics++; continue; }
-        if (last && !(n.nodeType === 1 && n.matches('button,a,input,.set-seg')) && t.length <= 26 && last.t.length <= 26 && (HE.test(t) || HE.test(last.t)) &&
+        if (last && !(n.nodeType === 1 && n.matches('button,a,input,.set-seg,.pgo')) && t.length <= 26 && last.t.length <= 26 && (HE.test(t) || HE.test(last.t)) &&
           Math.min(r.bottom, last.r.bottom) - Math.max(r.top, last.r.top) >= Math.min(r.height, last.r.height) / 2 &&
           last.r.right <= r.left + 1 && r.left - last.r.right <= 14 + 24 * pics)
           found.push(where + ': backwards, "' + last.t + '" then "' + t + '" in ' + (e.id ? '#' + e.id : '.' + String(e.className).trim().split(/\s+/).join('.')));
