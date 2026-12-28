@@ -339,7 +339,7 @@ async function pages(b) {
     if (notch) await pg.addStyleTag({ content: ':root{--sat:47px !important;--sab:34px !important}' });
     await at(() => { totals.collected = 9000; FRESH(); KNOW(5); DOWN(); deepState().u = 5; deepShow(); });
     /* until what slides has arrived: by itself, not by the clock */
-    const still = () => pg.waitForFunction(() => !document.querySelector('#deep').getAnimations({ subtree: true }).some(a => a.transitionProperty && a.playState !== 'finished'), null, { timeout: 15000 });
+    const still = () => pg.waitForFunction(() => !document.querySelector('#deep').getAnimations({ subtree: true }).some(a => a.playState === 'running' && a.effect.getComputedTiming().endTime < Infinity), null, { timeout: 15000 });
     await wait(300); await still();
     const see = () => at(() => {
       const S = CC_DEEPUI.s, box = e => e.getBoundingClientRect(), vis = [...document.querySelectorAll('#deep button')].filter(e => { const r = box(e), c = getComputedStyle(e); return r.width && c.visibility !== 'hidden' && (!e.closest('.dp-sheet') || e.closest('.dp-sheet.open')); });

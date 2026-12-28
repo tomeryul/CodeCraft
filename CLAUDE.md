@@ -702,7 +702,8 @@ Words measured in the task that wrote them are not the words that will stand
 there: emoji turn into pictures and English into Hebrew when the task ends. So
 `wordsNow()` (academy.js) before measuring, in any code that does both.
 Reduced motion was a `.01ms` transition, which is still a transition, a frame
-late for whoever measures: it is `0s`. And half pixels: a chip's ▶ is taller
+late for whoever measures: it is `0s`, and so is an animation (v300: what landed
+was drawn once at its first frame, half its size). And half pixels: a chip's ▶ is taller
 than its ○, so `mgFitBoard` counts rows in whole ones.
 
 **A miss is said once**, by the robot in its bubble, with several inputs too

@@ -89,14 +89,15 @@ b,strong{font-weight:var(--fw-bold);}
    --------------------------------------------------------------------- */
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{
-    animation-duration:.01ms !important;
+    animation-duration:0s !important;
     animation-iteration-count:1 !important;
     animation-delay:0s !important;
     /* none at all, never "a hundredth of a millisecond": that is still a
        transition, on every property of every element, so each change was one
        frame late for whoever measured it. A level sized its board from the
        room it had before (72px where 175 fitted), on every phone set to
-       reduce motion (v286) */
+       reduce motion (v286). An animation the same: its first frame was drawn,
+       so a block landed half its size and see-through for a frame (v300) */
     transition-duration:0s !important;
     transition-delay:0s !important;
     scroll-behavior:auto !important;
