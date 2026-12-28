@@ -1,24 +1,31 @@
 CodeCraft is an open world that runs on your code.
 
-You start with one small robot in a big, living world. You never steer it. You program it, with blocks you build by tapping: move, turn, chop, mine, build, sell. Press play and watch your program come alive.
+You start with one small robot in a big, living world. You never steer it. You program it, with blocks you build by tapping: walk to a tree, chop, carry, sell. Press play and watch your program come alive.
 
-LEARN BY DOING, NOT BY LESSONS
-• Loops, if/else, variables, routines and recursion unlock as you play, when you need them.
-• Every block program is shown live as real Python, so kids see they've been writing code all along.
-• Algorithm challenges run your program on several inputs, including a hidden one, so a memorised path won't pass. Only a real algorithm does.
+LEARN TO REALLY PROGRAM
+• Short first lessons where the robot itself tells you what to do, and what went wrong.
+• An island of puzzles that teaches loops, conditions, variables, functions, sums and lists, one new block at a time.
+• Every program is also real Python. Read it, or type it yourself.
+• Stuck? Every level has hints in three steps, and a time machine that slides back through your run.
 
-A WORLD THAT KEEPS GOING
-• Trees regrow, rocks respawn, animals wander.
-• Every robot runs its own program at the same time. Build a fleet and chain them into supply lines.
-• Come back later to a "while you were away" report.
+BUILD A TOWN
+• Your robots bring the wood and the stone. You make each building, with a few lines of real HTML and CSS, and walk inside.
+• Fields, a sorting yard, a post office: each needs a different program.
+• Your robots work at night while you sleep, and tell you about it in the morning.
 
-NO LEVELS, JUST NEW POWERS
-• Earn coins, buy robots and upgrades, build bridges to new lands.
-• Build Projects: blueprint challenges with a tight block budget that rewards nested loops.
-• Make your own challenges and send them to a friend as a link.
+ALWAYS SOMETHING NEW
+• A new puzzle every day, the same for everybody.
+• A boat that finds new islands.
+• The Deep: a cave with no end. One robot, your rules. How far down will it get?
+• Run, Rocky! Write code on the run, with a big friendly armadillo rolling after you.
+
+MAKE YOUR OWN
+• Design a level, prove it can be solved, and send it to a friend as a link.
+• Paint hats and clothes for your robots.
 
 MADE FOR KIDS AND PARENTS
-• Works fully offline. No account needed.
+• Works offline. No account needed.
 • No ads, no tracking, no in-app purchases.
+• No streaks to keep and nothing lost by staying away.
 • Accounts are optional and offered only from age 13.
-• Full Hebrew and English.
+• Full English and Hebrew.

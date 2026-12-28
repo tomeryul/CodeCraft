@@ -431,7 +431,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ck('the Town Hall asks for four robots — the gift makes four', end.hallWaitsFor4, end);
   ck('six buildings stand, and what the site asks for next is the harbour (isles.js)', end.n === 6 && end.step && end.step.title === 'Build the Harbour' && end.sites === 1 &&
     end.objs === 'camp,charger,factory,forge,hall,sawmill' && end.meta === '6/6', end);
-  ck('the page says the village is complete', /village is complete/.test(end.page), end.page.slice(0, 120));
+  ck('and its page goes on to the harbour', /Harbour/.test(end.page), end.page.slice(0, 120));
 
   console.log('▶ a save keeps it, and a save cannot lie about it');
   const sv = await pg.evaluate(() => {

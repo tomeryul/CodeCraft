@@ -464,7 +464,7 @@ const PUZZLE_PACKS=[
 
     {em:"🔧",name:"One Job, Many Times",diff:3,maxBlocks:14,gw:6,gh:2,allowed:CH_ALGO,
      start:{x:0,y:1,dir:1},cells:[],initial:[],tiles:[],
-     desc:"Carry EVERY block up to the row above. Moving one block is nine steps — so don't write them over and over. Put them in 🔧 routine A (lift · turn left · move · drop · turn right · move · turn right · move · turn left) and your main program becomes: 🔄 While a block is under me → 🔧 Call A.",
+     desc:"Carry EVERY block up to the row above. Moving one block is nine steps — so don't write them over and over. Put them in 🔧 function A (lift · turn left · move · drop · turn right · move · turn right · move · turn left) and your main program becomes: 🔄 While a block is under me → 🔧 Call A.",
      cases:[{initial:plainRow(3),cells:aboveN(3)},
             {initial:plainRow(2),cells:aboveN(2)},
             {initial:plainRow(4),cells:aboveN(4)},
@@ -475,7 +475,7 @@ const PUZZLE_PACKS=[
 
     {em:"🏆",name:"Sort Any Row",diff:3,maxBlocks:40,gw:6,gh:2,allowed:CH_ALGO,
      start:{x:0,y:1,dir:1},cells:[],initial:[],tiles:[],
-     desc:"The real thing: put ANY row in order, smallest first. 🔧 Routine A already holds a Swap — it trades the block under you with the one in front. Your job is the algorithm: walk the row comparing each block with the next, swap when they're the wrong way round, walk back to the start, and do that enough times.",
+     desc:"The real thing: put ANY row in order, smallest first. 🔧 Function A already holds a Swap — it trades the block under you with the one in front. Your job is the algorithm: walk the row comparing each block with the next, swap when they're the wrong way round, walk back to the start, and do that enough times.",
      cases:[{initial:row([3,1,2]),cells:sortedRow([3,1,2])},
             {initial:row([2,3,1]),cells:sortedRow([2,3,1])},
             {initial:row([4,3,2,1]),cells:sortedRow([4,3,2,1])},

@@ -673,13 +673,7 @@ window.renderProjects=function(){
   _renderProjects();
   const el=$("projList");if(!el||(window.projWants&&!projWants("tower")))return;
   const sec=document.createElement("div");sec.className="t3sec";
-  const done=TOWER_LEVELS.filter(l=>player.projects[l.id]).length;
-  sec.innerHTML='<div class="t3head"><div class="t3ico">🧊</div>'+
-    '<div><div class="t3title">Tower Mode</div>'+
-    '<div class="t3sub">Builds with height — stack, climb, and rebuild the blueprint in 3D.</div></div>'+
-    '<div class="t3prog">'+done+'/'+TOWER_LEVELS.length+'</div></div>'+
-    '<div class="t3grid"></div>';
-  const grid=sec.querySelector(".t3grid");
+  const grid=document.createElement("div");grid.className="t3grid";sec.appendChild(grid);
   /* one row per level, the same row every other list of levels uses
      (ccCard) — they were tiles in a grid, a second way of saying the same
      thing (game-app-design §5; the owner chose rows) */
@@ -691,7 +685,7 @@ window.renderProjects=function(){
     const peak=Math.max.apply(null,(lv.plan||[[0,0,1]]).map(x=>x[2]));
     ccCard(grid,{em:lv.em,name:'<span class="t3name">'+esc(lv.name)+'</span>',cls:"t3card lvl-row",done:solved,hot:isHot,
       meta:ccDiff(lv.diff)+' · 🧩 '+lv.maxBlocks+' · ⛰ '+peak,
-      desc:lv.desc?esc(lv.desc):"", badge:solved?"✓":"▶",ticket:lv.id,
+      desc:lv.desc?esc(lv.desc):"",
       onTap:()=>{$("projects").classList.remove("open");t3Enter(lv);}});
   }
   el.insertBefore(sec,el.firstChild);

@@ -1355,7 +1355,6 @@ function mkSave(){
     return;
   }
   const nm=safeText(mkName,18)||"My piece";
-  if(at<0&&typeof todayEv==="function")todayEv("wear");
   const piece={id:mkId,slot:mkSlot,name:nm,kind:"parts",parts:mkParts.map(p=>({...p})),root:{...mkRoot}};
   if(at<0)list.push(piece); else list[at]=piece;
   /* wearing it is the point of making it — on the robot Style was
@@ -1373,11 +1372,15 @@ function mkDelete(){
   const list=myWear(), at=list.findIndex(p=>p.id===mkId);
   /* every other delete in the game asks first, and this one erases
      something a child drew box by box, with no undo */
-  if(at>=0&&!confirm("Delete “"+list[at].name+"”?"))return;
+  if(at>=0){ askYes({q:"Delete “"+list[at].name+"”?",yes:"Delete",bad:true},()=>mkDeleteNow(mkId)); return; }
+  mkDeleteNow(mkId);
+}
+function mkDeleteNow(id){
+  const list=myWear(), at=list.findIndex(p=>p.id===id);
   if(at>=0)list.splice(at,1);
   /* a robot cannot go on wearing something that no longer exists */
-  robots.forEach(r=>{ if(r.hat===mkId)r.hat=null;
-    if(r.outfit===mkId)r.outfit=null; if(r.shoes===mkId)r.shoes=null; });
+  robots.forEach(r=>{ if(r.hat===id)r.hat=null;
+    if(r.outfit===id)r.outfit=null; if(r.shoes===id)r.shoes=null; });
   saveSoon();
   if(typeof sfx==="function")sfx("gone");
   makerClose();

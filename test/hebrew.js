@@ -131,7 +131,7 @@ async function boot(pg,he){
      saved.onDevice==='he' && saved.live==='he', saved);
 
   // ------------------------------------------------ the coverage itself
-  /* The sentences the game builds by concatenation — "Level 3 complete!",
+  /* The sentences the game builds by concatenation — "3 blocks did the work of 10!",
      "Robot 2 sold 4 wood" — never arrive as a fixed string, so a
      whole-string table cannot hold them. They go through patterns instead:
      the numbers and names come back untranslated INSIDE Hebrew wording. */
@@ -144,18 +144,15 @@ async function boot(pg,he){
     /* the swap runs from a MutationObserver, so it lands a microtask later */
     await new Promise(r=>setTimeout(r,250));
     return [...document.querySelectorAll('#__probe > span')].map(s=>s.textContent);
-  }, ['🎉 Big House built! +40 🪙',
-      '✅ Level 2 complete! Next: Level 3/5',
+  }, ['Walk me 4 more steps first.',
+      '3 blocks did the work of 10!',
       '🚫 Too many blocks (14/8) — squeeze more into loops! 🔁',
       '🤖 Rex joined your team!',
       'This sentence is in no dictionary at all.']);
-  /* "Big House" is a built-in project, so it is in the dictionary and gets
-     translated inside the pattern too. What must survive untouched is a
-     name the dictionary has never heard of — checked with "Rex" below. */
   ck('a built sentence is translated around its number',
-     HEB.test(probe[0]) && /40/.test(probe[0]), probe[0]);
+     HEB.test(probe[0]) && /4/.test(probe[0]), probe[0]);
   ck('both numbers survive a two-number pattern',
-     HEB.test(probe[1]) && /2/.test(probe[1]) && /3\/5/.test(probe[1]), probe[1]);
+     HEB.test(probe[1]) && /\b3\b/.test(probe[1]) && /10/.test(probe[1]), probe[1]);
   ck('a pattern keeps the budget it was given',
      HEB.test(probe[2]) && /14\/8/.test(probe[2]), probe[2]);
   ck("a robot's name is carried through untranslated",
@@ -170,13 +167,13 @@ async function boot(pg,he){
   const mid = await pg.evaluate(async () => {
     const host=document.createElement('div'); host.id='__mid';
     host.style.position='absolute'; host.style.left='-9999px';
-    const sp=document.createElement('span'); sp.textContent='Collect 5 ⛓️ iron';
+    const sp=document.createElement('span'); sp.textContent='😕 Need 5 🪙 for one more.';
     host.appendChild(sp); document.body.appendChild(host);
     await new Promise(r=>setTimeout(r,250));
     return { text:sp.textContent, icons:sp.querySelectorAll('.ui-emoji').length };
   });
   ck('an emoji in mid-sentence does not block the translation',
-     HEB.test(mid.text) && !/Collect|iron/.test(mid.text), mid);
+     HEB.test(mid.text) && !/Need|more/.test(mid.text), mid);
   ck('and the emoji is still drawn as an icon afterwards', mid.icons>0, mid);
 
   /* The probe above appends a whole element, which is the easy case. The
@@ -215,35 +212,23 @@ async function boot(pg,he){
   ck('and keeps every icon it points at',
      ['\ud83d\udeb6','\ud83c\udf33','\ud83e\ude93'].every(e=>icons.icons.includes(e)), icons);
 
-  /* confirm() and prompt() draw outside the page, so the observer never
-     saw them: every dialog came up in English, the warning about the name
-     you sign your challenges with among them. A prompt's default value is
-     the player's own text and must come through untouched. */
-  const dlg = [];
-  const onDlg = async d => { dlg.push({ m: d.message(), v: d.defaultValue() }); await d.dismiss(); };
-  pg.on('dialog', onDlg);
-  await pg.evaluate(() => {
-    confirm('Start a new world? The one you have now is kept on Account & save.');
-    prompt('Pick a name to sign your challenges with.\n\nOther players will see this \u2014 don\'t use your real name, your school or anything private.', 'Robo Sam');
-    confirm('Delete \u201cwalk(n)\u201d from your library?');
+  /* The game asks on a card of its own (ask.js): its question, the line under
+     it and both buttons are Hebrew, a name in the question is carried over, and
+     what stands in the field is the player's own and is left as it was. */
+  const dlg = await pg.evaluate(async () => {
+    const w = ms => new Promise(r => setTimeout(r, ms)), out = [];
+    const read = async () => { await w(250); const c = document.querySelector('#askDlg .ak-card'), f = c.querySelector('.ak-in');
+      out.push({ q: c.querySelector('.ak-q').textContent, all: c.textContent, v: f ? f.value : null }); askClose(); await w(320); };
+    askYes({ q: 'Start a new world?', sub: 'The one you have now is kept on Account & save.', yes: 'New world', bad: true }, () => {}); await read();
+    player.nick = 'Robo Sam'; askNick(); await read(); player.nick = '';
+    askYes({ q: 'Delete \u201cwalk(n)\u201d from your library?', yes: 'Delete', bad: true }, () => {}); await read();
+    return out;
   });
-  await pg.waitForTimeout(200);
-  pg.off('dialog', onDlg);
-  ck('a confirm() dialog is Hebrew', dlg[0] && HEB.test(dlg[0].m) && !/Start a new/.test(dlg[0].m), dlg[0]);
-  ck('a prompt() keeps its line breaks in Hebrew, and its default value as typed',
-     dlg[1] && HEB.test(dlg[1].m) && /\n\n/.test(dlg[1].m) && dlg[1].v === 'Robo Sam', dlg[1]);
+  ck('a question of the game is Hebrew, every word of it', HEB.test(dlg[0].q) && !/[A-Za-z]/.test(dlg[0].all), dlg[0]);
+  ck('and so is a line to type, with the player\'s own words in it as typed',
+     HEB.test(dlg[1].q) && !/[A-Za-z]/.test(dlg[1].all) && dlg[1].v === 'Robo Sam', dlg[1]);
   ck('a name in quotes is carried into the Hebrew sentence',
-     dlg[2] && HEB.test(dlg[2].m) && dlg[2].m.includes('walk(n)'), dlg[2]);
-
-  /* Byte only knew English keywords: a question typed in Hebrew — even
-     the words of its own chip — got the "interesting question!" fallback. */
-  const byte = await pg.evaluate(() => {
-    const fallback = mentorAnswer('zzz');
-    const qs = ['למה הרובוט שלי לא זז?', 'תסביר לי לולאות', 'איך מרוויחים מטבעות?', 'מה זה פייתון?', 'איך בונים גשר?'];
-    return { missed: qs.filter(q => mentorAnswer(q) === fallback), why: mentorAnswer(qs[0]).slice(0, 2) };
-  });
-  ck('Byte answers a question typed in Hebrew', byte.missed.length === 0, byte);
-  ck('and "why isn\'t it moving" in Hebrew gets the check on the robot', byte.why === '🔍', byte);
+     HEB.test(dlg[2].q) && dlg[2].q.includes('walk(n)'), dlg[2]);
 
   /* A HE_RAW or pattern value is used as written, and that dropped the
      space at the node's edge: "<b>A path</b> is directions…" came out as
@@ -333,10 +318,10 @@ async function boot(pg,he){
 
   /* An <input> holds the player's own text, so its contents are never
      touched — but its placeholder is ours. */
-  const ph = await pg.evaluate(()=>{
-    const e=document.querySelector('#mentor input[placeholder],#mentorInput');
-    return e?e.getAttribute('placeholder'):null; });
-  ck("a placeholder inside an input is translated", ph!==null && HEB.test(ph), ph);
+  const ph = await pg.evaluate(async () => {
+    const e = document.createElement('input'); e.placeholder = 'Username'; $('authBox').appendChild(e);
+    await new Promise(r => setTimeout(r, 200)); const t = e.placeholder; e.remove(); return t; });
+  ck("a placeholder inside an input is translated", HEB.test(ph), ph);
 
   // ------------------------------------------------ nothing may turn it off
   /* The language used to be a field inside the world save, and applySave()
@@ -430,8 +415,8 @@ async function boot(pg,he){
                             /* the 3D switch asks "are you sure?" and Playwright
                                answers no, which quietly ran FLAT twice */
                             ["tower",()=>{mgEnterCreator();
-                              const c=window.confirm; window.confirm=()=>true;
-                              $('t3Btn').click(); window.confirm=c;}]]){
+                              const c=window.askYes; window.askYes=(o,then)=>then();
+                              $('t3Btn').click(); window.askYes=c;}]]){
       if(mgState)mgExit(false); await wait(180);
       fn(); await wait(650);
       setTab('board'); await wait(250);

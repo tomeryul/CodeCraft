@@ -169,7 +169,7 @@ async function open(he) {
       one: $('editor').classList.contains('acad-lv') };
     mgExit(false);
     /* nor in the designer */
-    window.confirm = () => true;
+    window.askYes = (o, then) => then();
     mgEnterCreator(); setTab('board'); await wait(150);
     out.designer = $('mgPanel').classList.contains('bug') || shown('mgBug');
     mgExit(false);

@@ -26,14 +26,6 @@
 .pcard .pmeta .star-sum{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;
   font-weight:var(--fw-bold);color:var(--accent2);}
 .pcard .pmeta .star-sum .star{width:13px;height:13px;}
-/* …and under each level's dot, its three, hanging off the dot's lower
-   edge like a badge (the track makes room for them) */
-.pcard .acad-track.star-track{margin-bottom:6px;}
-.pcard .acad-track.star-track .acad-dot{position:relative;}
-.acad-dot .star-mini{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);
-  display:flex;gap:0;pointer-events:none;}
-.acad-dot .star-mini .star{width:8px;height:8px;}
-.acad-dot .star-mini .star::before{background:rgba(255,255,255,.3);}
 
 /* the solved level's card: three stars that fill one after another. The
    card is the one place --ease-celebrate is for (apple.css), and these are

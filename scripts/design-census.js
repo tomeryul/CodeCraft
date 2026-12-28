@@ -31,7 +31,7 @@ const SURF=[
  ['quests',"renderQuests();$('quests').classList.add('open')"],
  ['funclib','openFuncLib()'],
  ['guide','openGuide()'],
- ['mentor',"$('mentor').classList.add('open')"],
+ ['help','openHelp()'],
  ['report',"window.sbReady=()=>true;sbUser={uid:'u1',email:'kid@example.com'};reportChallenge({id:'x',name:'Sample level',author:'a',author_name:'someone'})"],
  ['delacc',"openDeleteAccount()"],
  ['ticker',"navHome();$('ticker').classList.add('open');renderMarket()",{world:1}],

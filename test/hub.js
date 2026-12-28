@@ -19,7 +19,7 @@ async function toWorld(pg){
   await pg.evaluate(()=>{ ageSet(true); });
   await pg.click('#playBtn').catch(()=>{}); await pg.waitForTimeout(1400);
   /* v253: every mode a village building opens (power.js) is open here, and the bar full — this suite is about those modes, not the gate */
-  await pg.evaluate(() => { window.powerModeOpen = () => true; powerGive(89); });
+  await pg.evaluate(() => { window.powerModeOpen = () => true; });
   await pg.evaluate(()=>{ const c=document.querySelector('#ccCele .cc-cta'); if(c)c.click(); });
   await pg.waitForTimeout(1500);
   await pg.evaluate(()=>{ if(mgState)mgExit(false); tutSet(0);
@@ -28,7 +28,7 @@ async function toWorld(pg){
 }
 /* Only the bands actually on screen. Every .pcard stays in the document —
    hub.js hides bands rather than removing them, because loadCommunity()
-   resolves later into #ccList and tower-editor looks up .t3sec afterwards. */
+   resolves later into #ccList. */
 const shownBands = () => [...document.getElementById('projList').children]
   .filter(n=>n.style.display!=='none')
   .filter(n=>(n.tagName==='H4'&&n.classList.contains('qsec'))||n.classList.contains('t3sec')||n.classList.contains('isl-sec'))
@@ -37,7 +37,7 @@ const shownBands = () => [...document.getElementById('projList').children]
   /* the Island Path (v254) is one section, its road, with no heading */
   .map(n=>n.classList.contains('isl-sec')?'island':n.classList.contains('t3sec')
     ?(n.classList.contains('cy-sec')?'cyber':'tower')
-    :n.textContent.trim());
+    :n.dataset.band||n.textContent.trim());
 
 (async () => {
   const b = await chromium.launch({ executablePath: CHROME });
@@ -49,10 +49,7 @@ const shownBands = () => [...document.getElementById('projList').children]
   // ------------------------------------------------ four tabs, one page each
   /* The ☰ and its menu of three groups became a tab bar: World, and one tab
      per group. Every destination the menu held is still one tap from the
-     bar — 19 tiles across the three tabs that have pages (the Robot Village
-     made it 18, the 🐍 Python track 19). v253 took Market Orders and
-     Quests off Me: the 📋 order and the ⚡ energy each have their own button
-     at the top of the world, so 17. */
+     bar: 17 tiles across the three tabs that have pages. */
   const tabs={};
   for (const k of ['play','create','me']) {
     await pg.click('#tab'+k[0].toUpperCase()+k.slice(1)); await pg.waitForTimeout(500);
@@ -75,13 +72,8 @@ const shownBands = () => [...document.getElementById('projList').children]
   ck('every tile carries a dimension tag', ['play','create','me'].every(k=>tabs[k].tagged), tabs);
   ck('"Next up" answers what to do, on Play', tabs.play.next && !tabs.create.next && !tabs.me.next, tabs);
   ck('Me opens on who you are', tabs.me.me && !tabs.play.me, tabs);
-  const old = await pg.evaluate(()=>({
-    // the old entry points stay in the DOM for boot.js / shop.js / engagement.js
-    questInDom:!!$('questBtn'), questHidden:$('questBtn').hidden,
-    shopInDom:!!$('shopBtn'),  shopHidden:$('shopBtn').hidden, hubBtn:!!$('hubBtn')
-  }));
-  ck('the old buttons are hidden, not deleted; the ☰ is gone', old.questInDom && old.questHidden &&
-     old.shopInDom && old.shopHidden && !old.hubBtn, old);
+  const old = await pg.evaluate(()=>['questBtn','shopBtn','mentorBtn','hubBtn'].filter(id=>$(id)));
+  ck('nothing is left of the buttons the tabs replaced', old.length===0, old);
 
   // ------------------------------------------------ the bar follows the screen
   /* Which tab is lit is read from what is open: a page lights its own tab
@@ -132,9 +124,9 @@ const shownBands = () => [...document.getElementById('projList').children]
 
   // ------------------------------------------------ one band per page
   const want = {
-    academy  :['Academy'],       puzzles:['island'],
-    builds   :['Build Projects'],tower  :['tower'],
-    cyber    :['cyber'],         community:['Community']
+    academy  :['academy'],       puzzles:['island'],
+    builds   :['builds'],        tower  :['tower'],
+    cyber    :['cyber'],         community:['community']
   };
   for (const [page,frag] of Object.entries(want)) {
     await pg.evaluate(p=>hubPage(p), page); await pg.waitForTimeout(400);
@@ -160,7 +152,7 @@ const shownBands = () => [...document.getElementById('projList').children]
       .filter(c=>c.offsetParent).map(c=>c.querySelector('.pname').textContent)
   }))()`);
   ck('the account page shows only the save rows', acct.bands.length===1 &&
-     /Your save/.test(acct.bands[0]), acct.bands);
+     acct.bands[0]==='account', acct.bands);
   ck('sign-in, Export and Import are all on it', acct.auth &&
      acct.rows.some(r=>/Export/.test(r)) && acct.rows.some(r=>/Import/.test(r)), acct.rows);
 
@@ -171,11 +163,8 @@ const shownBands = () => [...document.getElementById('projList').children]
   ck('the back button returns to the menu', back.hub && !back.proj, back);
 
   // ------------------------------------------------ the reworded-header net
-  /* bandKey matches on header text. If a header is ever reworded the match
-     fails, and the handoff's deliberate choice is that a page is never left
-     blank. A page now BUILDS only its own band (projWant), by key, not by
-     text — so a reworded header still leaves exactly that band on screen,
-     where it used to fall back to the whole catalogue. */
+  /* A band is known by the key on its header (data-band), never by its words,
+     so a header that is reworded, or Hebrew, leaves the page its band. */
   await pg.evaluate(()=>{
     const _bk=renderProjects;
     window.renderProjects=function(){ const r=_bk.apply(this,arguments);
@@ -184,7 +173,8 @@ const shownBands = () => [...document.getElementById('projList').children]
   });
   await pg.evaluate(()=>hubPage('builds')); await pg.waitForTimeout(500);
   const fb = await pg.evaluate(`(${shownBands})()`);
-  ck('a reworded header still leaves the page its band, never blank', fb.length===1 && fb[0]==='Zzz', fb);
+  const said = await pg.evaluate(()=>$('projList').querySelector('h4.qsec').textContent);
+  ck('a reworded header still leaves the page its band, never blank', fb.length===1 && fb[0]==='builds' && said==='Zzz', {fb,said});
 
   // ------------------------------------------------ narrow phones
   await pg.setViewportSize({width:340,height:740}); await pg.waitForTimeout(300);

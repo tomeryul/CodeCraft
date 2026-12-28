@@ -518,7 +518,7 @@ function planOwnKeep(nm){
   coins-=planPay(B.bill);
   planStay(cells,S.x,S.y);
   const L=planShelf({k:"",w:-1,nm:nm||S.nm},planPack(r)); planStands(L,S.x,S.y);
-  addXP(6+progSize(r)); qProg("build","own");
+  addXP(6+progSize(r));
   planState().own=null; planGot=null;
   planWon={L};
   planDance=performance.now()+(planCalm()?300:1100);

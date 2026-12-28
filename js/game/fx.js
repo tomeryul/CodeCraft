@@ -101,7 +101,7 @@ function calmNow(){
   if(typeof mgState!=="undefined"&&mgState)return false;            // in a level
   if(typeof buildMode!=="undefined"&&buildMode)return false;        // a piece in the hand (build.js)
   if(typeof townPlacing==="function"&&townPlacing())return false;   // a whole building in it (town.js)
-  if(document.querySelector("#oops,#room,#deep,#chase,.sheet.open,#shopWrap.open,#agegate.open,#ccCele,#pwDlg,#shareCard"))return false;
+  if(document.querySelector("#oops,#room,#deep,#chase,.sheet.open,#shopWrap.open,#agegate.open,#ccCele,#pwDlg,#shareCard,#askDlg"))return false;
   if(document.querySelector("#vilCard.open .dp-ways"))return false;  // at the cave's door (deep.js): a card came down on the button the finger was on its way to
   const sp=$("splash"); if(sp&&!sp.classList.contains("hide"))return false;
   return true;

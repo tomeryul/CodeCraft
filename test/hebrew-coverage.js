@@ -23,7 +23,7 @@ const ck = (n, ok, d) => { ok ? pass++ : fail++;
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 /* Words that are right in Latin letters in Hebrew too: names (the game,
-   the mentor, a robot, the language Python), the "English" button that
+   a robot, the language Python), the "English" button that
    names the other language, 2D/3D, and the web-page maker's CSS words,
    which are code — and "builder", the name a new player starts with until
    they pick one (it is their name, and it is what their published levels
@@ -80,7 +80,7 @@ const PAGES = [
   ['the village on the bar', "player.village={open:1,n:1,got:{}};villageSync();JOURNEY.forEach(s=>journeyState().claimed[s.id]=1);navHome();renderJourney()"],
   ['the shop', 'openShop()'], ['style', 'styleOpen()'], ['settings', 'openSettings()'],
   ['orders', 'ordersOpen()'], ['quests', "renderQuests();$('quests').classList.add('open')"],
-  ['my functions', 'openFuncLib()'], ['the design guide', 'openGuide()'], ['Byte', "$('mentor').classList.add('open')"],
+  ['my functions', 'openFuncLib()'], ['the design guide', 'openGuide()'], ['help', 'openHelp()'], ['help, every answer open', "openHelp();document.querySelectorAll('#help .hp-qb').forEach(b=>b.click())"],
   ['the market panel', "navHome();totals.earned=Math.max(1,totals.earned);$('ticker').classList.add('open');renderMarket()"],
   ['the editor', "$('editor').classList.add('open');setTab('blocks');renderProgram()"],
   /* the Python tab is an editor now, with words of its own round the code:
@@ -105,17 +105,17 @@ const PAGES = [
   ['inside one', "packEnter(PUZZLE_PACKS.find(p=>p.id==='toolbox'),7);document.querySelector('#routineTabs .rtab.gf').click()"],
   ['a bug hunt', "packEnter(PUZZLE_PACKS.find(p=>p.id==='bugs'),6)"],
   ['a bug hunt, changed', "packEnter(PUZZLE_PACKS.find(p=>p.id==='bugs'),0);mgRobot.program.pop();programChanged();setTab('board')"],
-  ['the designer', "window.confirm=()=>true;mgEnterCreator();setTab('board')"],
-  ['the designer, design tab', "window.confirm=()=>true;mgEnterCreator();setTab('design')"],
-  ['the designer in 3D', "window.confirm=()=>true;mgEnterCreator();setTab('board');t3SetMode(true)"],
-  ['the designer in Cyber', "window.confirm=()=>true;mgEnterCreator();setTab('board');$('cyBtn').click()"],
+  ['the designer', "window.askYes=(o,then)=>then();mgEnterCreator();setTab('board')"],
+  ['the designer, design tab', "window.askYes=(o,then)=>then();mgEnterCreator();setTab('design')"],
+  ['the designer in 3D', "window.askYes=(o,then)=>then();mgEnterCreator();setTab('board');t3SetMode(true)"],
+  ['the designer in Cyber', "window.askYes=(o,then)=>then();mgEnterCreator();setTab('board');$('cyBtn').click()"],
   /* 📤 a level sent to a friend (share.js): the card with its code, the
      card a level arrives on (the name is the player's own text, so it is a
      Hebrew one here), and My Challenges with a friend's level and pack */
-  ['the send card', "window.confirm=()=>true;mgEnterCreator();setTab('design');const p=mgState.proj;p.cells=[[2,1]];p.name='מבוך';mgState.solved=true;mgCreatorUI();shareFromCreator()"],
-  ['the send card, copied', "window.confirm=()=>true;mgEnterCreator();const p=mgState.proj;p.cells=[[2,1]];p.name='מבוך';mgState.solved=true;mgCreatorUI();navigator.clipboard.writeText=()=>Promise.resolve();shareFromCreator();setTimeout(()=>document.querySelector('#shareCard .sh-go').click(),300)"],
+  ['the send card', "window.askYes=(o,then)=>then();mgEnterCreator();setTab('design');const p=mgState.proj;p.cells=[[2,1]];p.name='מבוך';mgState.solved=true;mgCreatorUI();shareFromCreator()"],
+  ['the send card, copied', "window.askYes=(o,then)=>then();mgEnterCreator();const p=mgState.proj;p.cells=[[2,1]];p.name='מבוך';mgState.solved=true;mgCreatorUI();navigator.clipboard.writeText=()=>Promise.resolve();shareFromCreator();setTimeout(()=>document.querySelector('#shareCard .sh-go').click(),300)"],
   ['a level from a friend', "ccShare.link({pack:true,name:'שלושה',diff:1,stages:[0,1,2].map(i=>({maxBlocks:5,gw:6,gh:4,start:{x:0,y:1,dir:1},cells:[[2+i,1]],initial:[],tiles:[]}))}).then(u=>{location.hash=u.split('#')[1];})"],
-  ['my challenges, with friends', "window.confirm=()=>true;mgEnterCreator();const p=mgState.proj;p.cells=[[2,1]];p.name='מבוך';mgState.solved=true;saveMyChallenge();mgExit(false);Promise.all([ccShare.link({name:'של חבר',diff:1,maxBlocks:5,gw:6,gh:4,start:{x:0,y:1,dir:1},cells:[[2,1]],initial:[],tiles:[]}),ccShare.link({pack:true,name:'שלושה',diff:1,stages:[0,1].map(i=>({maxBlocks:5,gw:6,gh:4,start:{x:0,y:1,dir:1},cells:[[2+i,1]],initial:[],tiles:[]}))})]).then(L=>Promise.all(L.map(u=>ccShare.decode(u.split('#lv=')[1])))).then(F=>{player.friendLevels=F;hubOpen();hubPage('mine');})"],
+  ['my challenges, with friends', "window.askYes=(o,then)=>then();mgEnterCreator();const p=mgState.proj;p.cells=[[2,1]];p.name='מבוך';mgState.solved=true;saveMyChallenge();mgExit(false);Promise.all([ccShare.link({name:'של חבר',diff:1,maxBlocks:5,gw:6,gh:4,start:{x:0,y:1,dir:1},cells:[[2,1]],initial:[],tiles:[]}),ccShare.link({pack:true,name:'שלושה',diff:1,stages:[0,1].map(i=>({maxBlocks:5,gw:6,gh:4,start:{x:0,y:1,dir:1},cells:[[2+i,1]],initial:[],tiles:[]}))})]).then(L=>Promise.all(L.map(u=>ccShare.decode(u.split('#lv=')[1])))).then(F=>{player.friendLevels=F;hubOpen();hubPage('mine');})"],
   /* 👣 a new player's first steps in the world (firststeps.js). test/first-world.js
      walks the way itself, cards included; here is what that walk does not meet */
   ...[['a walk forgotten', "[{t:'chop'},{t:'goNear',opt:'tree'}]"], ['the wrong tool', "[{t:'goNear',opt:'tree'},{t:'mine'}]"],
@@ -135,7 +135,7 @@ const PAGES = [
   ['picker: this function', `${ALGO};document.querySelector('#routineTabs [data-new]').click();document.querySelector('#routineTabs [data-func]').click()`],
   ['my functions, one to save', `${ALGO};openFuncLib()`],
   ['all that is still shut', "$('editor').classList.add('open');setTab('blocks');renderPalette();for(const k in LOCK_NEED){const d=document.createElement('div');d.className='lockmsg';d.textContent=LOCK_NEED[k];$('programEl').appendChild(d);}"],
-  ['the designer, every block it can hand out', "for(const k in unlocks)unlocks[k]=true;window.confirm=()=>true;mgEnterCreator();setTab('design');document.querySelectorAll('#designTab *').forEach(e=>{if(e.dataset&&e.dataset.blk==='calc')e.scrollIntoView();})"],
+  ['the designer, every block it can hand out', "for(const k in unlocks)unlocks[k]=true;window.askYes=(o,then)=>then();mgEnterCreator();setTab('design');document.querySelectorAll('#designTab *').forEach(e=>{if(e.dataset&&e.dataset.blk==='calc')e.scrollIntoView();})"],
   ...['numbers', 'lists'].flatMap(id => [0, 1, 2, 3, 4, 5, 6, 7].map(i => [id + ' ' + (i + 1), `packEnter(puzzlePack('${id}'),${i});setTimeout(()=>$('mgHintBtn').click(),300)`])),
   /* the player makes a building, gives it its place and goes in (workshop.js,
      town.js, rooms.js). Every sentence of every part is read in test/town.js */
@@ -319,7 +319,7 @@ const PAGES = [
      said "8 level", a button "Robo-2 the same as" (v287). A new one here is
      named in css/codecraft-v5.css ("a row whose pieces are one phrase"), or, if
      it really is two things that happen to stand together, in APART. */
-  const APART = '#cyBar,.hub-tile,#statsBox,' +  // two chips; a name and its count at the two ends; four cells
+  const APART = '#cyBar,.hub-tile,' +            // two chips; a name and its count at the two ends
     '.isl-tn,.td-tx b';                           // "0 of 3" and "stops" say the same either way round
   const rows = where => pg.evaluate(([where, APART]) => {
     const HE = /[\u05d0-\u05ea]/, found = [];
@@ -333,7 +333,7 @@ const PAGES = [
         if (r.width < 1 || r.height < 4 || (n.nodeType === 1 && n.getBoundingClientRect().width < 3)) continue;   // (or only for VoiceOver)
         /* a picture between two words is not a word */
         if (n.nodeType === 1 && (n.matches('.ui-emoji,img,svg,canvas') || (n.querySelector('.ui-emoji,img,svg,canvas') && !/[\w\u05d0-\u05ea]{2}/.test([...n.childNodes].filter(k => !(k.matches && k.matches('.ui-emoji'))).map(k => k.textContent).join(''))))) { pics++; continue; }
-        if (last && !(n.nodeType === 1 && n.matches('button,a,input')) && t.length <= 26 && last.t.length <= 26 && (HE.test(t) || HE.test(last.t)) &&
+        if (last && !(n.nodeType === 1 && n.matches('button,a,input,.set-seg,.pgo')) && t.length <= 26 && last.t.length <= 26 && (HE.test(t) || HE.test(last.t)) &&
           Math.min(r.bottom, last.r.bottom) - Math.max(r.top, last.r.top) >= Math.min(r.height, last.r.height) / 2 &&
           last.r.right <= r.left + 1 && r.left - last.r.right <= 14 + 24 * pics)
           found.push(where + ': backwards, "' + last.t + '" then "' + t + '" in ' + (e.id ? '#' + e.id : '.' + String(e.className).trim().split(/\s+/).join('.')));
@@ -375,7 +375,7 @@ const PAGES = [
     left.push(...await scan(name)); order.push(...await lines(name), ...await rows(name));
   }
   const uniq = [...new Set(left.map(s => s.replace(/^[^:]*: /, '')))];
-  ck(PAGES.length + ' surfaces, and not one English word on any of them', uniq.length === 0, uniq.slice(0, 10));
+  ck(PAGES.length + ' surfaces, and not one English word on any of them', uniq.length === 0, uniq.slice(0, 40));
   ck('every card came up to be read', none.length === 0, none);
   ck('and every line of them reads from the right, with air between its words', order.length === 0, [...new Set(order)].slice(0, 10));
 

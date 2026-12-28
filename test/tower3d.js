@@ -157,7 +157,7 @@ const ck = (n, ok, d) => { ok ? pass++ : fail++;
       const wait = ms => new Promise(r => setTimeout(r, ms));
       if (mgState) mgExit(false);
       document.querySelectorAll('.sheet.open').forEach(x => x.classList.remove('open'));
-      window.confirm = () => true;
+      window.askYes = (o, then) => then();
       mgEnterCreator(); await wait(700);
       $('t3Btn').click(); await wait(400);
       setTab('board'); $('t3View').click(); await wait(600);

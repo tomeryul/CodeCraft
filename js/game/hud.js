@@ -49,8 +49,7 @@ function updateHud(){
   bag.classList.toggle("near",n<cap&&n/cap>=.75);
   bag.classList.toggle("full",n>=cap);
   const en=Math.round(r.energy==null?100:r.energy);
-  /* The robot's battery is 🔋: ⚡ at the top is the player's energy now
-     (power.js), and one picture must mean one thing. It shows only once it
+  /* The robot's battery shows only once it
      is low (.low) — a full battery is not a decision — and .crit keeps it
      whatever folds, because it is about to stop the robot. */
   hudIcon($("energyIc"),r.tired?"😴":"🔋");
@@ -157,7 +156,6 @@ $("mgSetup").addEventListener("click",()=>{setTab("design");sfx("tap");});
     if(g.classList.contains("open"))return;   /* a class write of our own */
     sync();
   }).observe(g,{childList:true,characterData:true,subtree:true});
-  window.mgGoalSync=sync;
 })();
 $("projClose").addEventListener("click",()=>$("projects").classList.remove("open"));
 $("mgGuide").addEventListener("click",()=>{$("mgCreatorBar").classList.remove("setup");openGuide();});
@@ -186,8 +184,8 @@ $("mgBudDec").addEventListener("click",()=>{if(mgState){const v=mgState.proj.max
 $("mgBudInc").addEventListener("click",()=>{if(mgState){const v=mgState.proj.maxBlocks;setBudget(v+budStep(v));}});
 $("mgBudget").addEventListener("click",()=>{
   if(!mgState)return;
-  const n=prompt("How many blocks may the player use? (3-"+BUDGET_MAX+")",mgState.proj.maxBlocks);
-  if(n!=null&&n.trim()!=="")setBudget(parseInt(n,10));
+  askWords({q:"How many blocks may the player use?",sub:"From 3 to "+BUDGET_MAX+".",yes:"Set",value:mgState.proj.maxBlocks,max:3,num:true},
+    n=>{if(mgState&&n.trim()!=="")setBudget(parseInt(n,10));});
 });
 $("mgWDec").addEventListener("click",()=>mgSetSize(-1,0));
 $("mgWInc").addEventListener("click",()=>mgSetSize(1,0));
@@ -195,9 +193,11 @@ $("mgHDec").addEventListener("click",()=>mgSetSize(0,-1));
 $("mgHInc").addEventListener("click",()=>mgSetSize(0,1));
 $("mgName").addEventListener("click",()=>{
   if(!mgState)return;
-  const n=prompt("Challenge name:",mgState.proj.name);
-  if(n&&n.trim().length>=2)mgState.proj.name=n.trim().slice(0,30);
-  mgCreatorUI();
+  askWords({q:"Name your level",yes:"Save",value:mgState.proj.name,max:30},n=>{
+    if(!mgState)return;
+    if(n.trim().length>=2)mgState.proj.name=n.trim().slice(0,30);
+    mgCreatorUI();
+  });
 });
 $("mgPublish").addEventListener("click",()=>{
   if(!mgState||!mgState.creator)return;
@@ -244,8 +244,8 @@ $("edMax").addEventListener("click",()=>{
   /* Every sheet's size control routes through this button now, so the tip
      has to check that the thing it describes is actually on screen. */
   const blocksShown=$("blocksTab")?$("blocksTab").offsetParent!==null:true;
-  if(on&&$("editor").classList.contains("open")&&blocksShown&&!mentorFlags.dblTap){
-    mentorFlags.dblTap=true;toast("💡 Tip: in full-screen mode, double-tap a block to delete it!");}
+  if(on&&$("editor").classList.contains("open")&&blocksShown&&!toldOnce.dblTap){
+    toldOnce.dblTap=true;toast("💡 Tip: in full-screen mode, double-tap a block to delete it!");}
 });
 $("centerBtn").addEventListener("click",()=>{follow=true;toast("🎯 Following "+R().name);});
 document.querySelectorAll("#tabs button").forEach(b=>b.addEventListener("click",e=>{

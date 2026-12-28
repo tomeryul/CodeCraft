@@ -1,0 +1,84 @@
+/* =====================================================================
+   Help (js/game/help.js), the skills on the Me tab (hub.js) and the
+   switches in Settings (settings.js) — v300
+   ===================================================================== */
+
+/* ---------------- how the robots are doing ---------------- */
+#helpBody .qsec:first-child{margin-top:0;}
+.hp-bots{display:flex;flex-direction:column;gap:8px;}
+.hp-bot,.hp-fine{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:var(--r-card);
+  background:var(--glass-hi);border:1px solid var(--hair);}
+.hp-bot .rf{flex:0 0 auto;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#5a4a96,#2f2456 72%);}
+.hp-tx{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:2px;}
+.hp-nm{font-size:var(--fs-md);font-weight:var(--fw-bold);color:var(--ink);line-height:1.2;overflow-wrap:anywhere;}
+.hp-tx small{font-size:var(--fs-sm);font-weight:var(--fw-regular);color:var(--ink2);line-height:1.38;}
+.hp-tx small .ui-emoji{width:14px;height:14px;}
+.hp-go{flex:0 0 auto;min-height:44px;padding:0 16px;border-radius:var(--r-ctl);background:var(--glass-hi);
+  border:1px solid var(--hair);color:var(--ink);font-family:inherit;font-size:var(--fs-sm);font-weight:var(--fw-bold);}
+.hp-go:active{transform:scale(.97);transition:transform var(--dur-quick) var(--ease-settle);}
+.hp-fine{min-height:52px;box-sizing:border-box;font-size:var(--fs-md);color:var(--ink);}
+/* a tick, drawn: ✓ on a green round */
+.hp-ok{flex:0 0 auto;width:24px;height:24px;border-radius:50%;background:var(--green,#54d66a);position:relative;}
+.hp-ok::after{content:"";position:absolute;left:8.6px;top:5px;width:5px;height:10px;border:solid #0b3d1c;border-width:0 2.6px 2.6px 0;transform:rotate(42deg);}
+
+/* ---------------- the questions ----------------
+   One list, one fill; the open one is the same row grown, never a second box
+   inside it. */
+.hp-list{display:flex;flex-direction:column;border-radius:var(--r-card);background:var(--glass-hi);border:1px solid var(--hair);overflow:hidden;}
+.hp-q+.hp-q{border-top:1px solid var(--hair);}
+.hp-qb{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 14px;border:0;background:none;
+  color:var(--ink);font-family:inherit;font-size:var(--fs-md);font-weight:var(--fw-medium);text-align:start;}
+.hp-qb:active{background:var(--glass-on);}
+.hp-em{flex:0 0 24px;width:24px;font-size:20px;line-height:1;text-align:center;}
+.hp-em .ui-emoji{width:22px;height:22px;}
+.hp-qb .hp-t{flex:1 1 0;min-width:0;line-height:1.3;}
+.hp-q.on .hp-qb{font-weight:var(--fw-bold);}
+/* the way it opens, drawn: a small V that turns over */
+.hp-ch{flex:0 0 auto;width:8px;height:8px;margin:0 4px;border:solid var(--ink2);border-width:0 2px 2px 0;
+  transform:translateY(-2px) rotate(45deg);transition:transform var(--dur-quick) var(--ease-settle);}
+.hp-q.on .hp-ch{transform:translateY(2px) rotate(225deg);}
+.hp-a{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:0 14px 16px 50px;}
+.hp-a p{margin:0;font-size:var(--fs-md);font-weight:var(--fw-regular);color:var(--ink2);line-height:1.45;}
+.hp-a .ui-emoji{width:16px;height:16px;vertical-align:-2px;}
+.hp-a .fb-b .ui-emoji{vertical-align:0;}
+/* a Hebrew page of words reads from the right, its icons with it */
+html.he #helpBody{direction:rtl;text-align:right;}
+html.he .hp-a{padding:0 50px 16px 14px;}
+
+/* ---------------- the skills, on the Me tab ----------------
+   Five to a row; the one that is lit says under the row what it gives. */
+.me-sk{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;}
+.me-sk button{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;min-height:44px;padding:9px 6px 8px;
+  border-radius:var(--r-card);background:var(--glass-hi);border:1px solid var(--hair);color:var(--ink);font-family:inherit;}
+.me-sk button[aria-pressed="true"]{border-color:transparent;box-shadow:inset 0 0 0 1.5px rgba(255,214,107,.7);background:rgba(255,184,48,.12);}
+.me-sk button:active{transform:scale(.97);transition:transform var(--dur-quick) var(--ease-settle);}
+.me-ske{font-size:20px;line-height:1;} .me-ske .ui-emoji{width:22px;height:22px;}
+.me-sk b{font-size:var(--fs-md);font-weight:var(--fw-bold);line-height:1.1;font-variant-numeric:tabular-nums;}
+.me-sk button>i{display:block;width:100%;max-width:44px;height:4px;border-radius:999px;background:rgba(0,0,0,.32);overflow:hidden;}
+.me-sk button>i>i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--accent),var(--accent2));}
+.me-skt{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 8px;margin:9px 0 2px;min-height:20px;font-size:var(--fs-sm);color:var(--ink2);}
+.me-skt b{font-weight:var(--fw-bold);color:var(--ink);}
+html.he .me-skt{direction:rtl;}
+
+/* ---------------- a switch ----------------
+   On and off is a switch everywhere else a phone has one, and in the level
+   designer (designer.css); Settings had "Turn off" on a button. */
+#settingsList button.sw{position:relative;flex:0 0 auto;width:52px;min-width:52px;height:44px;padding:0;border:0;background:none;}
+#settingsList button.sw::before{content:"";position:absolute;left:2px;right:2px;top:8px;height:28px;border-radius:999px;
+  background:rgba(255,255,255,.18);transition:background var(--dur-quick) var(--ease-settle);}
+#settingsList button.sw::after{content:"";position:absolute;left:5px;top:11px;width:22px;height:22px;border-radius:50%;
+  background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform var(--dur-quick) var(--ease-settle);}
+#settingsList button.sw[aria-checked="true"]::before{background:var(--green,#54d66a);}
+#settingsList button.sw[aria-checked="true"]::after{transform:translateX(20px);}
+#settingsList button.sw:active{transform:none;background:none;}
+/* the language: the two of them, the one that is on lit */
+.set-seg{display:flex;flex:0 0 auto;gap:2px;padding:3px;border-radius:var(--r-ctl);background:rgba(0,0,0,.26);}
+#settingsList .set-seg button{height:38px;min-width:64px;padding:0 10px;border:0;border-radius:9px;background:none;color:var(--ink2);}
+#settingsList .set-seg button[aria-pressed="true"]{color:var(--accent2);background:rgba(255,184,48,.2);box-shadow:inset 0 0 0 1.5px rgba(255,214,107,.7) !important;}
+
+@media (prefers-reduced-transparency:reduce){
+  .hp-bot,.hp-fine,.hp-list,.me-sk button{background:var(--panel2);}
+}
+@media (prefers-contrast:more){
+  .hp-bot,.hp-fine,.hp-list,.me-sk button{border-color:rgba(255,255,255,.6);}
+}

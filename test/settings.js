@@ -29,16 +29,17 @@ const titles = sel => `[...document.querySelectorAll('${sel} .shopitem')]
   // ------------------------------------------------ the shop sells things
   await pg.evaluate(()=>openShop()); await pg.waitForTimeout(500);
   const shop = await pg.evaluate(titles('#shopItems'));
-  /* a row for each robot of the family (six), the bag, speed, the bank, Style */
+  /* a row for each robot of the family (six), the bag, speed, Style: the bank
+     is there once there is something in it to sell */
   ck('the Shop is only things you buy or wear',
-     shop.length===10 && !shop.some(t=>/Sound|Music|Your name|Hidden|New World|Backup/i.test(t)), shop);
+     shop.length===9 && !shop.some(t=>/Sound|Music|Your name|Hidden|New World|Backup/i.test(t)), shop);
 
   // ------------------------------------------------ settings are settings
   await pg.evaluate(()=>{ $('shopWrap').classList.remove('open'); openSettings(); });
   await pg.waitForTimeout(500);
   const set = await pg.evaluate(titles('#settingsList'));
   ck('Settings holds every row that left the Shop',
-     ['Sound','Music','Your name','Hidden players','New World']
+     ['Sound','Music','Language','Your name','New World','Version']
        .every(w=>set.some(t=>t.startsWith(w))), set);
   ck('...and nothing that costs coins', !set.some(t=>/🪙|Robot|Bag|Speed|Bank|Style/.test(t)), set);
 
@@ -94,17 +95,15 @@ const titles = sel => `[...document.querySelectorAll('${sel} .shopitem')]
   });
   ck('the Music switch still flips', music.was!==music.now, music);
 
-  /* A button that looks pressable and does nothing is the fault the drag
-     handle had. */
-  const dead = await pg.evaluate(()=>{
-    const row=[...document.querySelectorAll('#settingsList .shopitem')]
+  /* "Hidden players: 0" told every child about a thing none of them had met */
+  const hid = await pg.evaluate(()=>{
+    const row=()=>[...document.querySelectorAll('#settingsList .shopitem')]
       .find(d=>/Hidden players/.test(d.querySelector('.tx b').textContent));
-    const b=row.querySelector('button');
-    // no button at all is the cleanest way to offer no dead one
-    return { n:(player.blocked||[]).length, disabled:!b||b.disabled, text:b?b.textContent:'(none)' };
+    const none=!row(); player.blocked=['u1']; renderSettings();
+    const r=row(), one=r&&r.querySelector('button').textContent; player.blocked=[]; renderSettings();
+    return { none, one };
   });
-  ck('with nobody hidden, that row offers no dead button',
-     dead.n===0 ? dead.disabled : !dead.disabled, dead);
+  ck('hidden players are a row only for who has hidden somebody', hid.none && hid.one==='Show all', hid);
 
   // ------------------------------------------------ Show all, after a restart
   /* The players you hid are read into memory when the Community page loads.
@@ -112,8 +111,8 @@ const titles = sel => `[...document.querySelectorAll('${sel} .shopitem')]
      haven't hidden anyone" and showed nobody. */
   const unhid = await pg.evaluate(()=>{
     blockedIds=new Set(); player.blocked=['u1','u2'];   // what a fresh start leaves
-    const c=window.confirm; window.confirm=()=>true;
-    unblockAll(); window.confirm=c;
+    const c=window.askYes; window.askYes=(o,then)=>then();
+    unblockAll(); window.askYes=c;
     return player.blocked.length;
   });
   ck('Show all unhides players hidden before a restart', unhid===0, unhid);
@@ -123,9 +122,7 @@ const titles = sel => `[...document.querySelectorAll('${sel} .shopitem')]
      world still in memory over the slot that had just been erased. */
   await pg.evaluate(()=>{ coins=4321; player.level=9; saveNow(); openSettings(); });
   await pg.waitForTimeout(300);
-  pg.once('dialog', d=>d.accept());
-  await pg.evaluate(()=>[...document.querySelectorAll('#settingsList button')]
-    .find(x=>x.classList.contains('danger')).click());
+  await pg.click('#settingsList button.danger'); await pg.click('#askDlg .ak-go');
   await pg.waitForTimeout(1500);
   await pg.click('#playBtn').catch(()=>{}); await pg.waitForTimeout(1500);
   const fresh = await pg.evaluate(()=>({ coins, level:player.level }));

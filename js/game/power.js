@@ -2,19 +2,14 @@
 /* =====================================================================
    🏘️ The village opens the game, and the Today button
    ---------------------------------------------------------------------
-   v253 (2026-12-15) made the world the power plant: ⚡ energy, spent on
-   every new level and piece of clothing, and each building of the village
-   opening a mode. The owner played it and said it gave no reason to come
-   back and no real progression (2026-12-16): energy only ever stopped the
-   keen child, and the village was built in one sitting.
-
-   v254 keeps what worked and drops what did not:
-     - THE VILLAGE STILL OPENS THE GAME. Each of the six buildings opens a
-       mode (PW_GATE): Camp → Build Projects, Sawmill → Create, Charging
-       Station → Cyber Lab, Forge → Tower, Factory → Python, Town Hall →
-       Community. A mode this save already played stays open.
-     - NOTHING COSTS ENERGY. No ticket on a level, none on clothing. The
-       buildings make the NIGHT SHIFT longer instead (night.js).
+     - THE VILLAGE OPENS THE GAME. Each of the six buildings opens a mode
+       (PW_GATE): Camp → Build Projects, Sawmill → Create, Charging Station →
+       Cyber Lab, Forge → Tower, Factory → Python, Town Hall → Community. A
+       mode this save already played stays open.
+     - NOTHING COSTS ANYTHING TO OPEN. For one version a new level and a new
+       piece of clothing took energy (v253); it only ever stopped the keen
+       child, and it is gone. The buildings make the NIGHT SHIFT longer
+       instead (night.js).
      - THE BUTTON AT THE TOP is today's stops (0/3 to 3/3, today.js) and
        opens the Today sheet (#quests): last night's report, the night
        shift, today's stops and the week.
@@ -25,14 +20,13 @@ const PW_GATE={builds:"camp",create:"sawmill",cyber:"charger",tower:"forge",pyth
 const PW_MODES={builds:{em:"🏗️",name:"Build Projects"},create:{em:"✏️",name:"Create"},
   cyber:{em:"🔐",name:"Cyber Lab"},tower:{em:"🧊",name:"Tower Mode"},
   python:{em:"🐍",name:"Python"},community:{em:"🌍",name:"Community"}};
-const PW_KEYS=2000;
 
 const pwHas=id=>typeof villageHas==="function"&&villageHas(id);
 
 /* ---------------- state ----------------
-   player.power = {tried:{mode:1}, seen}. The ⚡ count, its clock and the
-   levels it had opened (v253) are gone: nothing costs anything to open
-   any more. `tried` is which opened modes the bar already pointed at. */
+   player.power = {tried:{mode:1}, seen}. `tried` is which opened modes the
+   bar already pointed at. n, at and open are v253's energy, in saves from
+   that week. */
 let pwFor=null;
 function powerState(){
   let p=player.power;
@@ -46,13 +40,6 @@ function powerState(){
   pwFor=p;
   return p;
 }
-/* v253 spent and filled energy here. Kept as names that do nothing, so a
-   caller that still asks gets a free door and no error. */
-function powerGive(){}
-function powerFill(){}
-function powerCost(){ return 0; }
-function powerOwned(){ return true; }
-function powerTicket(key,go){ go(); return true; }
 
 /* ---------------- what is open ---------------- */
 /* a mode this save already played stays open whatever was built */
@@ -124,12 +111,6 @@ function pwBtn(c,cls,em,txt,fn){
   b.addEventListener("click",()=>{ powerDialogClose(); fn(); });
   c.appendChild(b); return b;
 }
-/* to the world, and to the build site if there is one */
-function pwToWorld(){
-  if(typeof navHome==="function")navHome();
-  if(typeof villageIsOpen==="function"&&villageIsOpen()&&typeof villageCur==="function"&&villageCur()&&
-     typeof villageCardOpen==="function")setTimeout(()=>villageCardOpen(),320);
-}
 /* A mode that is still shut: which building opens it, and where that
    building is — on the site now, later in the plan, or after the journey */
 function powerLocked(mode){
@@ -179,9 +160,8 @@ function powerLocked(mode){
 }
 
 /* ---------------- what a building gives, in words ----------------
-   The village page and the build card say what each building opens and
-   what it does for energy, beside the perk it always had. Each label its
-   own element: Hebrew matches whole text nodes. */
+   The village page and the build card say what each building opens, beside
+   the perk it always had. Each label its own element: Hebrew matches whole text nodes. */
 function powerGiftHTML(id){
   const opens=powerOpensOf(id);
   let h='';
@@ -232,7 +212,6 @@ function pwSync(){
   const t=Math.min(n,goal)+"/"+goal;
   const el=$("pwEl"); if(el&&el.textContent!==t)el.textContent=t;
   b.classList.toggle("full",n>=goal);
-  b.classList.toggle("empty",false);
   b.classList.toggle("badge",!!wait);
 }
 /* a stop came in: the button hops once */
@@ -244,7 +223,7 @@ function pwBump(){
 /* ---------------- the Today sheet ----------------
    The button opens #quests, which is the Today sheet: last night's report
    on top while it is new (night.js), the night shift, today's three stops
-   and the week (today.js), then the skills. */
+   and the week (today.js). */
 function powerHead(){
   const q=$("quests"); if(!q)return;
   const fresh=typeof nightFresh==="function"&&nightFresh();

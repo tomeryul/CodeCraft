@@ -172,13 +172,13 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     // published: a level that hands it out goes up as a one-level pack whose
     // level carries the choice, since a single row has no column for it
     const sent = [];
-    const keep = { sbRest: window.sbRest, askNick: window.askNick, nameOk: window.nameOk };
+    const keep = { sbRest: window.sbRest, nick: player.nick, nameOk: window.nameOk };
     window.sbRest = async (u, o) => { sent.push({ u, body: JSON.parse(o.body) }); return []; };
-    window.askNick = () => true; window.nameOk = () => null;
+    player.nick = 'Tester'; window.nameOk = () => null;
     p.name = 'Walk test';
     mgState.solved = true;
     await publishChallenge(); await wait(100);
-    Object.assign(window, keep);
+    window.sbRest = keep.sbRest; window.nameOk = keep.nameOk; player.nick = keep.nick;
     const body = sent.length && sent[0].body;
     out.pub = body ? { stages: (body.stages || []).length,
       allowed: body.stages && body.stages[0] && (body.stages[0].allowed || []).indexOf('goNear') >= 0,

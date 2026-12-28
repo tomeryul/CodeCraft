@@ -190,7 +190,7 @@ async function open(he) {
     /* no line where there are no stars: a lesson, a build, the designer, a pack of your own */
     academyEnter(0); await wait(50); out.lesson = on(); mgExit(false);
     mgEnter(PROJECTS[0]); await wait(50); out.build = on(); mgExit(false);
-    window.confirm = () => true;
+    window.askYes = (o, then) => then();
     mgEnterCreator(); await wait(50); out.designer = on(); mgExit(false);
     packEnter({ id: 'my_1', name: 'Mine', em: '🎬', stages: [JSON.parse(JSON.stringify(p.stages[0]))] }, 0);
     await wait(50); out.own = on(); mgExit(false);

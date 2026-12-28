@@ -429,7 +429,7 @@ async function pages(b) {
     const { pg, errs } = await open(b, { w, h, he, sharp, calm }), name = w + 'x' + h + (he ? ' he' : '') + (sharp ? ' x' + sharp : '') + (notch ? ' notch' : '') + (calm ? ', reduced motion' : '');
     if (notch) await pg.addStyleTag({ content: ':root{--sat:47px !important;--sab:34px !important}' });
     /* until what slides has arrived: by itself, not by the clock */
-    const still = () => pg.waitForFunction(() => !document.querySelector('#chase').getAnimations({ subtree: true }).some(a => a.transitionProperty && a.playState !== 'finished'), null, { timeout: 15000 });
+    const still = () => pg.waitForFunction(() => !document.querySelector('#chase').getAnimations({ subtree: true }).some(a => a.playState === 'running' && a.effect.getComputedTiming().endTime < Infinity), null, { timeout: 15000 });
     await pg.evaluate(() => { window.REC = { gems: 640, fr: { 0: 2, 1: 1, 2: 1 }, team: [0, 1], top: [0, 187, 120, 60], seen: SEEN, runs: 9, looks: [0, 1], c: 3 }; IN(REC);
       /* to the first moment that is so, as a player gets there */
       window.TO = (lv, seed, until, o, who) => { Object.assign(chaseState(), { lv, from: 0, fr: { 0: 2, 1: 1, 2: 1 }, team: [0, 1] }, o); CC_CHASEUI.hold(); CC_CHASEUI.start(seed); const me = CHASE_PLAYER(CHASE_WHO[who || 'coder'], seed); const f = new Function('R', 'g', 'return ' + until), t = GO(3e5, () => f(RUN(), CC_CHASEKEYS.cur()), me); CC_CHASESCENE.snap(); CC_CHASEUI.step(16); return t < 3e5; }; });

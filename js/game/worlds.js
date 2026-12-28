@@ -221,7 +221,7 @@ function worldNote(el){
 }
 function worldRows(el){
   const a=worldsShown(); if(!a.length)return;
-  const h=document.createElement("h4");h.className="qsec";h.textContent="🌍 Kept worlds";el.appendChild(h);
+  const h=document.createElement("h4");h.className="qsec";h.dataset.band="account";h.textContent="🌍 Kept worlds";el.appendChild(h);
   for(const e of a){
     /* each word and each number its own element: Hebrew matches whole text nodes */
     const c=ccCard(el,{em:e.why==="bad"?"🧩":e.why==="day"?"🌙":"🌍",name:"Your world on "+worldDate(e.at||e.kept),

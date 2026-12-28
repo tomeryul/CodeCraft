@@ -72,7 +72,7 @@
    ------------------------------------------------------------------ */
 .shopitem button,#settingsList button,.authbtn,.rep-opt,.ord-go,
 #mgCreatorBar button,#mgCreatorBar .rowbtn,.qsec .secbtn,
-#selActions button,.ed-btns button,#chips button,.t3btn,.t3vbtn{
+#selActions button,.ed-btns button,.t3btn,.t3vbtn{
   border-bottom-width:1px !important;
   box-shadow:none !important;
 }
@@ -92,11 +92,6 @@
 }
 .shopitem button.danger,#settingsList button.danger{
   background:rgba(226,59,87,.14);border:1px solid rgba(226,59,87,.5);color:#ff8fa3;
-}
-.quest button{
-  border-bottom:4px solid var(--accent-deep) !important;
-  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45) !important;
-  min-height:44px;border-radius:var(--r-ctl);
 }
 /* green is Run and nothing else: Publish and Add level are commits */
 #mgCreatorBar .cb-act #mgPublish{
@@ -227,11 +222,11 @@ body:has(.sheet.open) #scrim{opacity:1;}
    offsets the camera by it and challenges.js restores it — and body
    mirrors it, so every other sheet follows the size you last chose.
    ------------------------------------------------------------------ */
-/* Each of these carries its own id-level height in styles.css — #mentor
+/* Each of these carries its own id-level height in styles.css — #help
    and #quests 70vh, #projects 78vh, #guide 88vh — so a class selector
    loses to every one of them. They are named here for that reason, not
    for emphasis. */
-body:not(.sheets-full) #mentor.sized,
+body:not(.sheets-full) #help.sized,
 body:not(.sheets-full) #quests.sized,
 body:not(.sheets-full) #hub.sized,
 body:not(.sheets-full) #projects.sized,
@@ -243,7 +238,7 @@ body:not(.sheets-full) #maker.sized,
 body:not(.sheets-full) #report.sized,
 body:not(.sheets-full) #settings.sized,
 body:not(.sheets-full) #shop{height:var(--sheet-half);max-height:var(--sheet-half);}
-body.sheets-full #mentor.sized,
+body.sheets-full #help.sized,
 body.sheets-full #quests.sized,
 body.sheets-full #hub.sized,
 body.sheets-full #projects.sized,
@@ -257,7 +252,7 @@ body.sheets-full #settings.sized,
 body.sheets-full #shop{height:var(--sheet-full);max-height:var(--sheet-full);}
 /* these three bodies never scrolled, which was survivable while the sheet
    grew to fit them and is not once its height is fixed */
-#settingsList,#ordList,#funcList{flex:1 1 auto;min-height:0;overflow-y:auto;
+#settingsList,#helpBody{flex:1 1 auto;min-height:0;overflow-y:auto;
   -webkit-overflow-scrolling:touch;}
 
 /* the size control mirrors #edMax's icon swap off the shared state */
@@ -314,7 +309,7 @@ html.he{text-align:left;}
    back to left to right: the win card said "turn and walk next" to whoever
    reads Hebrew. These say which way they read. The other cards' small line is
    signs, not words (bars, 🧩 8, 🪙 +150), and keeps its order like any row. */
-html.he :is(.acad-card .pmeta,.acad-lesson .pmeta,.kw-row .pmeta,.kw-n,.cc-next,.pl-cost){direction:rtl;unicode-bidi:isolate;}
+html.he :is(.acad-lesson .pmeta,.kw-row .pmeta,.kw-n,.cc-next,.pl-cost){direction:rtl;unicode-bidi:isolate;}
 /* And a row (flex) whose pieces are one phrase is a line of words too: "Level" +
    "8" on the Me tab, "Opens" + "Tower Mode", "The same as" + "Robo-2" stood in
    English order, so whoever reads Hebrew read "8 level" (v287). The words go

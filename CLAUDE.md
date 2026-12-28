@@ -142,7 +142,8 @@ the splash, once hidden, kept animating full-screen forever (it is
 bands of the list to show one (`hubPage` sets `window.projWant` for its
 own render, so a tap builds one band and Community is fetched only on its
 own page; any other render builds them all and the open page filters
-them); Back rebuilt and re-staggered an unchanged menu (`hubSig`; a page
+them, by the `data-band` on each band's title, never by its words: a page is
+its `bands` in `PAGES`, hub.js); Back rebuilt and re-staggered an unchanged menu (`hubSig`; a page
 that arrives by `swap()` carries `.swap-in`, which skips entrances); any
 press drew the world for half a second (only a press where a drag can
 start does); and rows measured one by one, each read forcing a layout
@@ -224,6 +225,15 @@ both — "Change" — is in `SCOPED` where it is a button. A number of four
 digits has its comma (`hudNum`). Controls 40 at least, radii the three
 tokens. `test/design.js`, stage 8.
 
+**The third walk** (v300, `test/finish.js`). A page says its name once, in its
+header: a card at the top of a list saying it again, with a bar of its own, is
+gone from the Academy, Python, the Tower and the Cyber Lab. Every list of levels
+is one row (`.lvl-row`, `ccCard`): the next one is lit and has its words, a done
+one has the green ✓ on its picture and nothing else says it, not a second badge
+and not "· ✓" in its line. What a row costs or pays is on the row; what it is
+for is said once, on the page. The bottom of the world is one surface
+(`--hud-bg`): the tabs, Code | Build and the tray of pieces.
+
 **The challenge maker's 🛠️ Design tab is `css/designer.css`**, every rule
 scoped to `#designTab` — two ids out-rank the creator bar's rules in four
 older stylesheets and the blanket `!important`s in `apple.css`. A control in
@@ -264,6 +274,28 @@ has tabs), and the world coach (`tutSet`), one line about the 🧩 Code button,
 when the Academy ends (over the world only, a page covers it, and only while
 no robot has a program: `tutWaits`). Opening a lesson must clear the last one's pointer.
 `test/onboarding.js`. From the editor on, the world's own steps point:
+
+## 💬 The game asks, and the game explains
+
+Since v300 (`js/game/ask.js`, `js/game/help.js`, `css/help.css`,
+`test/finish.js`).
+
+**`confirm()`, `prompt()` and `alert()` are never called.** They were twenty grey
+boxes with the site's address over a painted game. `askYes({q,sub,yes,bad},then)`
+is a question and `askWords({q,sub,yes,value,max,num,long},then)` a line to type:
+one card, `#askDlg`, which Back, Escape and a tap beside it leave with nothing
+done. The button is the verb of what will happen, never "OK"; `bad` is what
+cannot be had back. **They do not wait**: what comes after a question goes in its
+`then`, and a suite answers with `window.askYes=(o,then)=>then()` or by pressing
+the card. Its words go in `i18n.js` like any other page's.
+
+**There is no mentor.** Byte was a list of keywords that answered out of the game
+of a year ago. Help is a page (Me ▸ Help): first what each of this player's
+robots is doing and the one thing that would help it (`helpState`, read off the
+robot), then a few questions with short answers (`HELP_QA`). An answer is a fact
+about the game, so a change to a rule looks there too: the suite counts what it
+says against the game. What a robot says once, the first time its bag is full or
+its battery empty, is `tellOnce` there.
 
 ## ▶ The first screen, and coming back
 
@@ -555,8 +587,9 @@ question, in the world and in a level: the names the program already uses
 (`wedNames`), two free letters, and a field for a new one with Use, the
 green commit. A 💬 Say's words are the field alone (`text`). The name is
 cleaned the way `promptName` always cleaned it, and one pick is one undo.
-Still native: a function's parameters, the values a call catches, and the
-designer's own questions.
+What a function takes in and what a call catches are picked there as well
+(`wedMany`, values.js); the designer's own questions are `askWords` ("The game
+asks", below).
 
 **A level's program is written on a desk, and the board steps back while
 it is** (v259, chosen by the owner from mock-ups, "C";
@@ -669,7 +702,8 @@ Words measured in the task that wrote them are not the words that will stand
 there: emoji turn into pictures and English into Hebrew when the task ends. So
 `wordsNow()` (academy.js) before measuring, in any code that does both.
 Reduced motion was a `.01ms` transition, which is still a transition, a frame
-late for whoever measures: it is `0s`. And half pixels: a chip's ▶ is taller
+late for whoever measures: it is `0s`, and so is an animation (v300: what landed
+was drawn once at its first frame, half its size). And half pixels: a chip's ▶ is taller
 than its ○, so `mgFitBoard` counts rows in whole ones.
 
 **A miss is said once**, by the robot in its bubble, with several inputs too
@@ -749,7 +783,7 @@ in `tabbar.js`): a page lights its tab however it was reached, and Back
 from it lands there. A new destination sheet needs an entry in `PAGE_OF`
 there, its id in the padding list in `tabbar.css` (its content stops above
 the bar), and in `WATCH`. A screen that is a task of its own — a level, the
-code editor, the mentor, the wear maker — is in `OWN`, and the bar steps
+code editor, the wear maker — is in `OWN`, and the bar steps
 aside for it (`body.tb-off`).
 
 **The top of the world is `css/hud.css`, and only that file — ONE row,
@@ -1051,6 +1085,11 @@ sentence in both languages (`T` in `deep-ui.js`) and its row in the suite. What
 was walked before goes by in seconds, by the lift from four stations on (`go`), so
 a rule taught at 2,000 metres is seen at work as soon as one at 20.
 
+**The tower never stands in front of the house** (v300, `deepSeat`): it is wide
+and tall, and in a town with a Factory it covered the door of the first thing a
+player looks at. A world from before has it moved once (`p` in its record), and
+where the player put it by hand it stays.
+
 **The screen is `#deep`, no `.sheet`**, as a room is not: `nativeBack`, `calmNow`,
 `worldHidden`, the tab bar and the sound each ask for it by name, and the three
 sheets that rise in it are in `sheet-drag.js`. Rocky down there is a picture, never
@@ -1183,10 +1222,9 @@ v253 gave the player energy ⚡ and a ticket per new level; the owner said
 it gave no reason to play every day and no real progression. v254 (chosen
 by the owner, "add both A and B") replaced it with two things that feed
 each other: the town you build opens more of the path, and the code you
-learn on the path makes the night better. Energy is gone — **learning
-never costs anything**: `powerTicket(key, go)` just calls `go`,
-`powerCost` is 0, the clothes maker asks nothing. Never sold, no ads, no
-streak, no countdown.
+learn on the path makes the night better. Energy is gone (its last calls in
+v300) — **learning never costs anything**. Never sold, no ads, no streak, no
+countdown.
 
 **The night shift** (`js/game/night.js`, `test/night.js`). A robot that
 is running when the game closes keeps working while it is closed (the

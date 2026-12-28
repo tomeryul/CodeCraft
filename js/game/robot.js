@@ -76,13 +76,12 @@ function drawMat(r,res,n){
   const fi=Math.min(r.inv[res]||0,n);r.inv[res]=(r.inv[res]||0)-fi;
   const fb=n-fi;if(fb>0)stash[res]=(stash[res]||0)-fb;return fb;
 }
-function bankTotal(){return Object.keys(RES).reduce((s,k2)=>s+(stash[k2]||0),0);}
 function useEnergy(r,cost){
   // 🌙 Nightfall makes every action hungrier, so a program that never checks
   // 😴 tired grinds to a halt until dawn
   const night=(typeof energyMul==="function")?energyMul():1;
   const c=Math.max(1,Math.round(cost*night*(1-skills.agility.lvl*0.03))); // agility eases fatigue
-  if((r.energy||0)<c){r.blocked=true;r.tired=true;mentorFlag("tired");robotMoment(r,"slump");return false;}
+  if((r.energy||0)<c){r.blocked=true;r.tired=true;tellOnce("tired");robotMoment(r,"slump");return false;}
   r.energy-=c;r.tired=false;return true;
 }
 /* ---------------- the moment the tool lands ----------------
@@ -134,7 +133,7 @@ function nodeGhost(k,o,ms){ if(ms>0)nodeGhosts.set(k,{o,until:performance.now()+
 function nodeShowAt(k,ms){ if(ms>0)nodeHidden.set(k,performance.now()+ms); }
 // hit a resource node ahead; harvest only when its HP reaches 0. One block keeps swinging until it does (tickRobot)
 function hitNode(r,a,k,o){
-  if(bagCount(r)>=r.cap){r.blocked=true;mentorFlag("bagFull");robotMoment(r,"stuff");return;}
+  if(bagCount(r)>=r.cap){r.blocked=true;tellOnce("bagFull");robotMoment(r,"stuff");return;}
   if(!useEnergy(r,5))return;
   if(o.hp===undefined)o.hp=NODE_HP[o.type]||1;
   o.hp--;
@@ -148,7 +147,7 @@ function hitNode(r,a,k,o){
   // a seam's node is gone when it is mined — only the world's own nodes regrow
   if(!o.lode)respawnQ.push({at:now+NODE_RESPAWN[o.type]*(tree&&typeof villageTreeMul==="function"?villageTreeMul():1),x:a.x,y:a.y,type:o.type});
   r.inv[got]++;totals.collected++;
-  addXP(o.type==="crystal"?4:2);qProg("collect",got);
+  addXP(o.type==="crystal"?4:2);
   const sk=tree?"wood":"mine";
   skillXP(sk,o.type==="crystal"?6:o.type==="iron"?4:3);
   const lucky=bagCount(r)<r.cap&&Math.random()<skills[sk].lvl*.06;
@@ -162,12 +161,12 @@ function hitNode(r,a,k,o){
   checkUnlocks();
 }
 function scoopWater(r,a,k){
-  if(bagCount(r)>=r.cap){r.blocked=true;mentorFlag("bagFull");robotMoment(r,"stuff");return;}
+  if(bagCount(r)>=r.cap){r.blocked=true;tellOnce("bagFull");robotMoment(r,"stuff");return;}
   if(!inB(a.x,a.y)||terrain[k]!==T_WATER||(objects.get(k)&&objects.get(k).type==="bridge")){r.blocked=true;return;}
   if(!useEnergy(r,4))return;
   r.inv.water=(r.inv.water||0)+1;totals.collected++;
   atContact(r,()=>{r.pop=1;addPop(a.x,a.y,"+1 💧");burst(a.x,a.y,"sparkle");sfxIf(r,"splash");sfxIf(r,"get",{n:bagCount(r)-1,at:.3});});
-  addXP(1);qProg("collect","water");skillXP("agility",1);checkUnlocks();
+  addXP(1);skillXP("agility",1);checkUnlocks();
 }
 let mgRobot=null, mgState=null; // active build-project challenge; editor targets mgRobot while set
 /* one of the crew while it builds by a program of its own (plans.js): the same

@@ -80,8 +80,6 @@ function startRobot(r){
   r.frames=[{blocks:r.program,i:0,reps:1}];r.running=true;r.wait=0;r.path=null;r.blocked=false;r.again=false;r.fell=null;
   sfx("run");updateChips();updateFab();
   tutFinish();
-  if(hasLoop(r.program))qProg("loop");
-  if(robots.filter(x=>x.running).length>=2)qProg("duo");
 }
 function stopRobot(r){r.running=false;r.frames=null;r.curUid=null;r.path=null;if(r.sim)return;updateChips();updateFab();}
 function tickRobot(r){
@@ -98,7 +96,7 @@ function tickRobot(r){
       // A path step IS a step. The world used to count distance only for ⬆️ Move,
       // so once 🚶 Walk To became the way you travel, "Walk 150 steps" could never
       // finish and the distance stat froze.
-      totals.dist=(totals.dist||0)+1;qProg("walk");skillXP("agility",1);
+      totals.dist=(totals.dist||0)+1;skillXP("agility",1);
       robotFoot(r);
       if(Math.random()<.25)burst(r.x,r.y,"dust");
     }else{r.path=null;r.blocked=true;robotMoment(r,"bump");}
@@ -249,7 +247,7 @@ function doAction(r,b){
     case "move":
       if(canWalk(a.x,a.y,r)){
         r.x=a.x;r.y=a.y;
-        totals.dist=(totals.dist||0)+1;qProg("walk");skillXP("agility",1);
+        totals.dist=(totals.dist||0)+1;skillXP("agility",1);
         robotFoot(r);
         if(Math.random()<.4)burst(r.x,r.y,"dust");
       }
@@ -277,15 +275,15 @@ function doAction(r,b){
       if(o&&o.type==="gift"){
         objects.delete(k);
         const c2=30+Math.floor(Math.random()*40);
-        coins+=c2;addXP(20);qProg("gift");updateHud();
+        coins+=c2;addXP(20);updateHud();
         nodeGhost(k,o,atContact(r,()=>{addPop(a.x,a.y,"🎁 +"+c2+" 🪙");burst(a.x,a.y,"coin");coinFlash();r.pop=1;sfxIf(r,"gift");}));
         break;
       }
       if(o&&o.type==="item"){
-        if(bagCount(r)>=r.cap){r.blocked=true;mentorFlag("bagFull");robotMoment(r,"stuff");break;}
+        if(bagCount(r)>=r.cap){r.blocked=true;tellOnce("bagFull");robotMoment(r,"stuff");break;}
         const space=r.cap-bagCount(r), take=Math.min(space,o.n);
         r.inv[o.item]+=take;o.n-=take;
-        totals.collected+=take;addXP(take);qProg("collect",o.item);
+        totals.collected+=take;addXP(take);
         const ms=atContact(r,()=>{r.pop=1;addPop(a.x,a.y,"+"+take+" "+RES[o.item].em);sfxIf(r,"get",{n:bagCount(r)-1});});
         if(o.n<=0){objects.delete(k);nodeGhost(k,o,ms);}
         break;
@@ -324,7 +322,7 @@ function doAction(r,b){
     case "build":{
       if(!inB(a.x,a.y)||o||isPiece(b.opt)){r.blocked=true;break;}      // walls and flowers are for a building site (plans.js)
       const bcost=Math.max(1,Math.round(4*(1-skills.agility.lvl*0.03)));
-      if((r.energy||0)<bcost){r.blocked=true;r.tired=true;mentorFlag("tired");robotMoment(r,"slump");break;}
+      if((r.energy||0)<bcost){r.blocked=true;r.tired=true;tellOnce("tired");robotMoment(r,"slump");break;}
       // materials come from the robot's bag first, then the 🏦 Bank
       const need=b.opt==="sapling"?["wood",1]:b.opt==="bridge"?["stone",2]:["wood",5];
       const okTerrain=b.opt==="sapling"?terrain[k]===T_GRASS:b.opt==="bridge"?terrain[k]===T_WATER:terrain[k]!==T_WATER;
@@ -337,7 +335,7 @@ function doAction(r,b){
       if(!r.blocked){
         r.energy-=bcost;r.tired=false;
         if(fromBank>0)addPop(a.x,a.y,"🏦 −"+fromBank+" "+RES[need[0]].em);
-        atContact(r,()=>{sfxIf(r,b.opt==="sapling"?"leaf":"build");});r.pop=1;addXP(5);qProg("build",b.opt);skillXP("build",5);
+        atContact(r,()=>{sfxIf(r,b.opt==="sapling"?"leaf":"build");});r.pop=1;addXP(5);skillXP("build",5);
         burst(a.x,a.y,b.opt==="sapling"?"leaf":"stone");
         if(Math.random()<skills.build.lvl*.05){
           // building skill perk: materials refunded
@@ -425,7 +423,7 @@ function doAction(r,b){
       break;}
     case "sellAll":{
       if(Math.abs(r.x-marketPos.x)<=2&&Math.abs(r.y-marketPos.y)<=2)sellInv(r);
-      else{r.blocked=true;mentorFlag("farFromMarket");}
+      else{r.blocked=true;tellOnce("farFromMarket");}
       break;}
     case "bankAll":{
       let moved=0;
@@ -436,7 +434,6 @@ function doAction(r,b){
     case "read": r.vars[b.name]=lookUp(r,b); break;
     case "say":
       r.say={txt:valText(resolveVal(r,b.val)).slice(0,SAY_MAX),until:now+2600};
-      qProg("say");
       break;
     default: memAct(r,b);          // boxes, sums and lists (memory.js)
   }
@@ -483,7 +480,7 @@ function sellInv(r){
     skillXP("trade",Math.ceil(sum/4));
     coins+=sum;totals.earned+=sum;robotMoment(r,"sell");
     if(typeof noteEarning==="function")noteEarning(sum);
-    queueSaleToast(sum);addXP(Math.ceil(sum/2));qProg("earn",null,sum);
+    queueSaleToast(sum);addXP(Math.ceil(sum/2));
     atContact(r,()=>{addPop(r.x,r.y,"+"+sum+" 🪙");burst(r.x,r.y,"coin");r.pop=1;coinFlash();sfxCoins(r,sum);});
     checkUnlocks();updateHud();
   }

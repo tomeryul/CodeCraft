@@ -53,7 +53,7 @@ const WEIGHTS = ['400', '600', '700'];
     }
     /* stage 3: section titles, the header; stage 4: buttons */
     const vis = e => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && getComputedStyle(e).visibility !== 'hidden'; };
-    const secs = [...document.querySelectorAll('#hub .hub-sec,#hub .hub-nlab,.sheet h4.qsec,#projList .acad-grp,#projList .t3title,#projList .cy-act-n,#palette h4,#maker .mk-sect,#mgLesson .ls-sec,#mgHint .hn-sec,#styleBody .st-name')]
+    const secs = [...document.querySelectorAll('#hub .hub-sec,#hub .hub-nlab,.sheet h4.qsec,#projList .acad-grp,#projList .cy-act-n,#palette h4,#maker .mk-sect,#mgLesson .ls-sec,#mgHint .hn-sec,#styleBody .st-name')]
       .filter(vis).map(e => { const c = getComputedStyle(e); return c.fontSize + ' ' + c.fontWeight + ' ' + c.textTransform + ' ' + c.color; });
     /* v262: a section title is words — its first node is not an icon */
     const secIcons = [...document.querySelectorAll('.sheet h4.qsec,#mgLesson .ls-sec,#mgHint .hn-sec')].filter(vis).filter(e => {
@@ -95,7 +95,7 @@ const WEIGHTS = ['400', '600', '700'];
   add(await survey('splash'));
   await pg.evaluate(() => $('playBtn').click()); await wait(2400);
   /* v253: every mode a village building opens (power.js) is open here, and the bar full — this suite is about those modes, not the gate */
-  await pg.evaluate(() => { window.powerModeOpen = () => true; powerGive(89); });
+  await pg.evaluate(() => { window.powerModeOpen = () => true; });
   await pg.evaluate(() => { player.fresh = false; HELD.length = 0; document.querySelectorAll('#ccCele').forEach(e => e.remove());
     if (mgState) mgExit(false); navHome(); });
   /* a town with something that was built with code in it (plans.js) */
@@ -116,7 +116,7 @@ const WEIGHTS = ['400', '600', '700'];
     ['village', "player.village={open:1,n:3,got:{wood:4}};stash.iron=3;villageSync();hubOpen();hubPage('village')"],
     ['shop', 'openShop()'], ['style', 'styleOpen()'], ['settings', 'openSettings()'],
     ['orders', 'ordersOpen()'], ['quests', "renderQuests();$('quests').classList.add('open')"],
-    ['functions', 'openFuncLib()'], ['guide', 'openGuide()'], ['mentor', "$('mentor').classList.add('open')"],
+    ['functions', 'openFuncLib()'], ['guide', 'openGuide()'], ['help', 'openHelp()'],
     ['market', "totals.earned=Math.max(1,totals.earned);$('ticker').classList.add('open');renderMarket()"],
     ['editor', "$('editor').classList.add('open');setTab('blocks');renderProgram()"],
     ['a level', "packEnter(PUZZLE_PACKS[1],0)"], ['a lesson', 'academyEnter(2)'],
@@ -139,7 +139,7 @@ const WEIGHTS = ['400', '600', '700'];
     ['a door of it', RUN + DOWN(1, "g&&g.kind==='num'")], ['a door of it to type on', RUN + DOWN(3, "g&&g.kind==='num'")], ['a dance of it', RUN + DOWN(1, 'R.dance', '{fr:{},team:[]}')],
     ['somebody it is joined by', RUN + DOWN(1, "document.querySelector('#chase .ch-card.on')", '{fr:{},team:[]}')], ['a rule for its way', RUN + DOWN(1, "document.querySelector('#chase .ch-opt')", '{}')],
     ['it waits', RUN + DOWN(1, 'R.gates>1') + ';CC_CHASEUI.pause(true)'], ['how it went', RUN + DOWN(1, "document.querySelector('#chase [data-c=again]')", '{}', 'child8')],
-    ['the designer', "window.confirm=()=>true;mgEnterCreator();setTab('board')"],
+    ['the designer', "const q=askYes;window.askYes=(o,then)=>then();mgEnterCreator();window.askYes=q;setTab('board')"],
   ];
   for (const [name, js] of pages) {
     await pg.evaluate(() => { document.querySelectorAll('#ccCele').forEach(e => e.remove());
@@ -174,7 +174,7 @@ const WEIGHTS = ['400', '600', '700'];
   ck('a page title is words, with no icon in front', seen.icon.length === 0, seen.icon);
   /* v262: nine section titles still led with an icon (Your save, Community,
      My Functions, the guide, the lesson and hint cards) and the rest did
-     not; Settings and Byte were the two pages with no line under the title */
+     not; Settings was a page with no line under its title */
   ck('a section title is words too, with no icon in front', seen.secIcons.length === 0, seen.secIcons.slice(0, 8));
   ck('every page says in one line what it is for, under its title', seen.noSub.length === 0, seen.noSub);
 
@@ -191,12 +191,11 @@ const WEIGHTS = ['400', '600', '700'];
     out.cta = green(document.querySelector('#ccCele .cc-cta'));
     const alt = document.querySelector('#ccCele .cc-alt'); out.altH = alt ? Math.round(alt.getBoundingClientRect().height) : 0;
     document.querySelectorAll('#ccCele').forEach(e => e.remove());
-    navHome(); $('mentor').classList.add('open'); await wait(400);
-    out.send = green($('askSend') || document.querySelector('#askrow button'));
-    navHome(); await wait(300);
+    askYes({ q: 'Show challenges from everyone again?', yes: 'Show all' }, () => {}); await wait(300);
+    out.yes = green(document.querySelector('#askDlg .ak-go')); askClose(); await wait(300);
     return out;
   });
-  ck('the main action is green: the win card\'s Next, and Send to Byte', B.cta && B.send, B);
+  ck('the main action is green: the win card\'s Next, and the yes of a question', B.cta && B.yes, B);
   ck('"Not now" is a quiet button a thumb can hit (44px), not bare words', B.altH >= 44, B);
 
   console.log('▶ stage 5 — the pages that were still their own thing');
@@ -219,20 +218,16 @@ const WEIGHTS = ['400', '600', '700'];
     const tog = document.querySelector('#authBox .authtoggle');
     out.signIn = tog ? { h: Math.round(tog.getBoundingClientRect().height), r: getComputedStyle(tog).borderTopLeftRadius } : null;
     window.sbReady = ready;
-    await home(); renderQuests(); $('quests').classList.add('open'); await wait(400);
-    out.questsLink = vis($('projBanner'));
-    await home(); window.confirm = () => true; mgEnterCreator(); await wait(700); setTab('design'); await wait(300);
+    await home(); window.askYes = (o, then) => then(); mgEnterCreator(); await wait(700); setTab('design'); await wait(300);
     const h = document.querySelector('.dsec .ds-t h4');
     out.cardTitle = h ? getComputedStyle(h).textTransform + ' ' + getComputedStyle(h).color : null;
     await home(); $('editor').classList.add('open'); setTab('blocks'); renderProgram(); await wait(400);
     const lm = document.querySelector('#palette .lockmsg');
     out.lockInk = lm ? getComputedStyle(lm).color : null;
     out.ink2 = getComputedStyle(document.documentElement).getPropertyValue('--ink2').trim();
-    // "New tower level" makes a tower; "Tower Mode" is the page of tower levels
-    await home(); hubOpen('create'); await wait(300);   // a tile of the Create tab
-    const tile = [...document.querySelectorAll('.hub-tile')].find(t => /New tower level/.test(t.textContent));
-    if (tile) tile.click(); await wait(900);
-    out.newTower = { designer3d: !!(mgState && mgState.proj.mode3d), towerPage: $('projects').classList.contains('open') };
+    // one designer, one tile: its first row says what kind of level it is (it had a second tile for a tower)
+    await home(); hubOpen('create'); await wait(300);
+    out.makers = [...document.querySelectorAll('#hub .hub-tile')].filter(vis).map(t => t.querySelector('.ht-name').textContent).filter(n => /^(New|Continue)\b/.test(n)).length;
     await home();
     return out;
   });
@@ -240,11 +235,9 @@ const WEIGHTS = ['400', '600', '700'];
   ck('and it is the dashed card, not a colour nothing else uses', P.cyan === false, P);
   ck('Code | Build is one control: the same surface, no gap through the middle', P.pairSame && P.pairGap <= 1, P);
   ck('"Sign in" is a row like the others (a card, not a strip)', !!P.signIn && P.signIn.h >= 56 && P.signIn.r === '16px', P);
-  ck('Quests no longer has a second door into Build Projects', P.questsLink === false, P);
   ck('a designer card\'s title is a title, not amber capitals', !!P.cardTitle && !/uppercase/.test(P.cardTitle), P);
   ck('how to unlock a group of blocks is information, not amber', !!P.lockInk && !/255, 184, 48/.test(P.lockInk), P);
-  ck('"New tower level" opens the designer in 3D — not the same page as "Tower Mode"',
-    P.newTower && P.newTower.designer3d && !P.newTower.towerPage, P.newTower);
+  ck('the Create tab has one way into the designer, not one for each kind of level', P.makers === 1, P.makers);
 
   /* One inset under the header, and nothing under a board cut off. The
      first thing on a page started anywhere from on the header's line to
@@ -274,7 +267,7 @@ const WEIGHTS = ['400', '600', '700'];
   /* The kind of board is one choice of three, the current one lit. There
      was no 2D button, and Tower's renamed itself "2D" while it was on. */
   const KM = await pg.evaluate(async () => {
-    const w = ms => new Promise(r => setTimeout(r, ms)); const c = window.confirm; window.confirm = () => true;
+    const w = ms => new Promise(r => setTimeout(r, ms)); const c = window.askYes; window.askYes = (o, then) => then();
     if (mgState) mgExit(false); navHome(); mgEnterCreator(); setTab('design'); await w(500);
     const row = () => [...document.querySelectorAll('#dsModes button')].filter(b => b.offsetParent);
     const read = () => ({ names: row().map(b => b.id), lit: row().filter(b => b.classList.contains('on')).map(b => b.id) });
@@ -282,7 +275,7 @@ const WEIGHTS = ['400', '600', '700'];
     $('cyBtn').click(); setTab('design'); await w(400); out.cyber = read();
     ($('flatBtn') || { click() {} }).click(); setTab('design'); await w(400); out.back = read();
     out.towerLabel = $('t3Btn').textContent.trim();
-    window.confirm = c; mgExit(false); return out;
+    window.askYes = c; mgExit(false); return out;
   });
   ck('the kind of board is three fixed choices with only the current one lit',
      ['flat', 'tower', 'cyber', 'back'].every(k => KM[k].names.join() === 'flatBtn,t3Btn,cyBtn') &&
@@ -327,7 +320,7 @@ const WEIGHTS = ['400', '600', '700'];
     out.win = look('#ccCele .cc-cta');
     await home(); powerLocked('tower'); await w(450); out.locked = look('#pwDlg .pw-go');
     await home(); todayDone(); await w(450); out.today = look('#pwDlg .pw-go');
-    await home(); window.confirm = () => true; mgEnterCreator(); setTab('design'); await w(400);
+    await home(); window.askYes = (o, then) => then(); mgEnterCreator(); setTab('design'); await w(400);
     const p = mgState.proj; p.cells = [[2, 1]]; p.name = 'Maze'; mgState.solved = true; mgCreatorUI(); shareFromCreator(); await w(900);
     out.share = look('#shareCard .sh-go');
     await home();
@@ -395,7 +388,7 @@ const WEIGHTS = ['400', '600', '700'];
       .filter(e => e.id !== 'pyEdit' && getComputedStyle(e).fontFamily !== body).map(e => e.id || e.className || e.tagName);
     /* the designer: its tabs and tools in the tab bar's Title Case, and an
        empty board is where a design starts, not an error */
-    await home(); window.confirm = () => true; mgEnterCreator(); await w(400);
+    await home(); window.askYes = (o, then) => then(); mgEnterCreator(); await w(400);
     out.upper = [...document.querySelectorAll('#editor #tabs button,#mgCreatorBar .tool .tl-lb,#actionBar .ibtn i')]
       .filter(e => getComputedStyle(e).textTransform === 'uppercase' || /^[A-Z]{3,}$/.test(e.textContent.trim())).map(e => e.textContent.trim());
     out.empty = $('mgStatus').className;
@@ -415,7 +408,7 @@ const WEIGHTS = ['400', '600', '700'];
     const nm = [...document.querySelectorAll('#projList .pcard .pname s')].filter(e => e.offsetParent);
     out.diff = { n: nm.length, star: nm.filter(e => /⭐/.test(e.textContent) || e.querySelector('[data-e="⭐"]')).length, bars: nm.filter(e => e.querySelector('.dif')).length };
     /* the Me page says a number the way the HUD does */
-    await home(); coins = 4200; hubOpen('me'); await w(500);
+    await home(); totals.earned = 4200; hubOpen('me'); await w(500);
     out.coins = (document.querySelector('.me-st b') || {}).textContent;
     /* one ✕, and controls a finger can hit */
     await home();
@@ -470,16 +463,16 @@ const WEIGHTS = ['400', '600', '700'];
     const out = { ls: [] };
     navHome(); await w(300); out.ls.push(...spaced());
     hubOpen('play'); await w(500); out.ls.push(...spaced());
-    if (mgState) mgExit(false); navHome(); window.confirm = () => true; mgEnterCreator(); await w(500); out.ls.push(...spaced());
+    if (mgState) mgExit(false); navHome(); window.askYes = (o, then) => then(); mgEnterCreator(); await w(500); out.ls.push(...spaced());
     mgExit(false); navHome(); CC_EXTRAS.celebrate('✅', 'Lesson 1 of 10', 'First Steps', 'Next', 'Next lesson ▶', { alt: 'Not now' }); await w(500);
     out.ls.push(...spaced()); document.querySelectorAll('#ccCele').forEach(e => e.remove());
     navHome(); openSettings(); await w(500);
-    out.set = [...document.querySelectorAll('#settingsList button')].filter(b => b.offsetParent).map(b => b.textContent.trim());
+    out.set = [...document.querySelectorAll('#settingsList button')].filter(b => b.offsetParent && !b.matches('[role="switch"],.set-seg button')).map(b => b.textContent.trim());
     navHome(); await w(300);
     return out;
   });
   ck('no Hebrew is letter-spaced, on the world, a menu, the designer or the win card', HE8.ls.length === 0, HE8.ls.slice(0, 6));
-  ck('every Settings button in Hebrew is an infinitive ("להפעיל", "לשנות"), never an order', HE8.set.length >= 4 && HE8.set.every(t => /^ל/.test(t) || /^[A-Za-z]/.test(t)), HE8.set);
+  ck('every Settings button in Hebrew is an infinitive ("לשנות", "לאפס"), never an order', HE8.set.length >= 3 && HE8.set.every(t => /^ל/.test(t)), HE8.set);
   await he.close();
 
   ck('no uncaught exceptions', errs.length === 0, errs.slice(0, 3));

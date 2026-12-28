@@ -326,8 +326,9 @@ const ups = p => p.net.log.filter(l => l.m === 'POST' && l.p === '/rest/v1/saves
   let p, x, k, c, row;
   p = await open(); await play(p); await rich(p, 87654321);
   await p.evaluate(() => { openSettings(); [...document.querySelectorAll('#settingsList button')].find(x => x.classList.contains('danger')).click(); });
-  await ready(p);
-  ck('it is asked first, and says where the old one goes', /kept on Account & save/.test(p.said.join()), p.said);
+  c = await p.evaluate(() => $('askDlg').innerText);
+  ck('it is asked first, and says where the old one goes', /kept on Account & save/.test(c) && (await facts(p)).coins === 87654321, c);
+  await p.evaluate(() => document.querySelector('#askDlg .ak-go').click()); await ready(p);
   k = await kept(p);
   ck('the old world is kept, the new one is new', why(k) === 'reset:87654321' && (await facts(p)).coins === 25, { k: why(k), x: await facts(p) });
   await play(p); await world(p);

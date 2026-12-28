@@ -294,14 +294,6 @@ function pyCtx(){
   }
   return X;
 }
-/* how a block type is written, for a sentence about it */
-function pyNameOf(t){
-  if(PY_ACT[t])return "robot."+PY_ACT[t]+"()";
-  for(const m in PY_ARG)if(PY_ARG[m]===t)return "robot."+m+"()";     // the first name is the current one
-  return {repeat:"for",countLoop:"for",forever:"while True",whileLoop:"while","if":"if",setVar:"=",
-    changeVar:"+",read:"robot.read()",call:"routine_a()",ret:"return",broadcast:"team.tell()",calc:"*",brk:"break",
-    listNew:"[]",listAdd:".append()",listGet:"nums[0]",listSet:"nums[0] =",listPop:".pop()",eachLoop:"for"}[t]||t;
-}
 /* the first step this robot can actually take, as an example to copy */
 function pyExample(X){
   if(X.types.has("move"))return "robot.move()";

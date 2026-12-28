@@ -84,7 +84,6 @@ function jobsState(){
 const jobTotal=()=>JOBS.reduce((a,J)=>a+jobsState()[J.id].n,0);
 /* the people of the town: they come for the work that is done, the first after
    ten jobs, each a little later than the one before */
-const jobFolkAt=k=>Math.round(2.5*k*(k+3));
 function jobFolk(){ return Math.min(99,Math.floor((Math.sqrt(9+1.6*jobTotal())-3)/2+1e-9)); }
 
 /* ---------------- a size of a place, tile by tile ---------------- */

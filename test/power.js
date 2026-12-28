@@ -67,11 +67,11 @@ async function boot(b, locale) {
   const free = await pg.evaluate(async () => {
     const w = ms => new Promise(r => setTimeout(r, ms));
     const out = {};
-    let went = 0;
-    powerTicket('pack_maze_0', () => went++);
-    powerTicket('pack_maze_1', () => went++);
-    out.went = went; out.cost = powerCost('pack_algo_6');
-    out.dlg = !!$('pwDlg');
+    /* a stop of the path, tapped: the level, with no card in the way */
+    hubOpen('play'); hubPage('puzzles'); await w(400);
+    document.querySelector('#projList .isl-stop.now').click(); await w(500);
+    out.went = !!mgState && !mgState.creator; out.dlg = !!$('pwDlg');
+    if (mgState) mgExit(false); navHome(); await w(300);
     /* v280: not beside the first program. It comes when a robot goes round on
        its own (the night shift needs one), a stop is done, or on day two */
     pwSync(); out.early = $('pwBtn').hidden;
@@ -84,7 +84,7 @@ async function boot(b, locale) {
     navHome(); await w(300);
     return out;
   });
-  ck('a new level opens at once, every time, with no card', free.went === 2 && free.cost === 0 && !free.dlg, free);
+  ck('a new level opens at once, with no card in front of it', free.went && !free.dlg, free);
   ck('the button up top waits until there is something to say, then counts today\'s stops, 0/3', free.early && free.btn === '0/3', free);
   ck('a new piece of clothing is free too', free.maker, free);
 

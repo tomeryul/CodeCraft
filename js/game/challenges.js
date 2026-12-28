@@ -425,7 +425,6 @@ function renderAuthBox(){
     busy=false;
   });
 }
-const CC_ALLOWED=["move","turnL","turnR","build","repeat","countLoop"];
 function ccToProj(row){
   const initial=row.initial||[], sort=initial.some(c=>c.length>2&&c[2]!=null)||(row.cells||[]).some(c=>c.length>2&&c[2]!=null);
   return {id:"cc_"+row.id,community:row.id,em:sort?"🔢":"🌍",name:row.name,diff:row.diff||2,coins:60,xp:30,
@@ -457,16 +456,19 @@ function ccDiff(n){
    round side-buttons (✏️ / 🗑) hang off the right for rows the player owns. */
 function ccCard(parent,o){
   const d=document.createElement("div");
+  /* in a list of levels only the next one has its words */
+  const desc=o.hot||!/\blvl-row\b/.test(o.cls||"")?o.desc:"";
   d.className="pcard"+(o.locked?" locked":"")+(o.done?" done":"")+(o.hot?" hot":"")+(o.cls?" "+o.cls:"");
   d.innerHTML='<div class="pico">'+o.em+'</div>'+
     '<div class="pmain"><div class="pname">'+o.name+(o.stars?' <s>'+o.stars+'</s>':'')+'</div>'+
     (o.meta?'<div class="pmeta">'+o.meta+'</div>':'')+
-    (o.desc?'<div class="pdesc">'+o.desc+'</div>':'')+'</div>'+
+    (desc?'<div class="pdesc">'+desc+'</div>':'')+'</div>'+
     /* the amber circle means "play this", and only that: a ＋, a ⤓ or a 📖
        is another kind of action and gets the quiet circle (design-audit
-       stage 4) */
+       stage 4). What is done has a green ✓, in every list: it was a medal,
+       a check, a 🔁 or nothing, by whoever had written that list */
     '<div class="pgo">'+
-    '<span class="pbadge'+(o.badge&&o.badge!=="▶"?" pb-alt":"")+'">'+(o.badge||"▶")+'</span></div>';
+    '<span class="pbadge'+(o.done?" pb-ok":o.badge&&o.badge!=="▶"?" pb-alt":"")+'">'+(o.done?"✓":o.badge||"▶")+'</span></div>';
   if(!o.locked&&o.onTap)d.addEventListener("click",o.onTap);
   parent.appendChild(d);
   return d;
@@ -507,8 +509,6 @@ async function loadCommunity(){
       const card=ccCard(el,{em:multi?"🎬":(sortC?"🔢":"🌍"),name:esc(row.name),done:solved,
         stars:ccDiff(row.diff||2),
         meta:'<i>'+(multi?"🎬 "+row.stages.length+" lv":"🧩 "+row.max_blocks)+' · ✅ '+row.solves+'</i> by '+esc(row.display_name||row.author_name)+(mine?" (you)":""),
-        badge:solved?"🏅":"▶",
-        ticket:"cc_"+row.id,
         onTap:()=> multi?packEnter(ccToPack(row),0):mgEnter(ccToProj(row))});
       // authors can edit their own published challenge (add levels, tweak it)
       if(mine)ccSideBtn(card,"✏️","Edit this challenge",()=>{$("projects").classList.remove("open");mgEditCommunity(row);});
@@ -998,7 +998,7 @@ window.mgBlocksUI=mgBlocksUI;
    named below is left where it fell rather than lost.
 
    Each section is a heading and one line saying what it is for, because
-   "Block budget" and "Starter routines" are only obvious to somebody who
+   "Block budget" and "Starter functions" are only obvious to somebody who
    already knows what they do. */
 /* Six topics, each one a card you can shut.
    ---------------------------------------------------------------------
@@ -1543,7 +1543,7 @@ function mgCreatorUI(){
   }
   const pr=$("mgPreset")&&$("mgPreset").querySelector(".lb");
   if(pr)pr.textContent=p.preset
-    ?"Starter routines: ON ("+presetSize(p.preset)+" blocks)":"Starter routines: off";
+    ?"Starter functions: ON ("+presetSize(p.preset)+" blocks)":"Starter functions: off";
   renderMgLevels();renderMgCaseEdit();
 }
 // the strip of banked levels with ✏️ edit / 🗑 delete
@@ -1594,11 +1594,12 @@ function mgEditStage(i){
 function mgDeleteStage(i){
   if(!mgState||!mgState.creator)return;
   const st=mgState.stages||[]; if(i<0||i>=st.length)return;
-  if(!confirm("Delete Level "+(i+1)+"?"))return;
-  st.splice(i,1);
-  if(mgState.editIndex!=null){ if(i===mgState.editIndex)mgState.editIndex=null; else if(i<mgState.editIndex)mgState.editIndex--; }
-  sfx("gone");toast("🗑 Level removed.");
-  mgCreatorUI();mgDraw();
+  askYes({q:"Delete Level "+(i+1)+"?",yes:"Delete",bad:true},()=>{
+    st.splice(i,1);
+    if(mgState.editIndex!=null){ if(i===mgState.editIndex)mgState.editIndex=null; else if(i<mgState.editIndex)mgState.editIndex--; }
+    sfx("gone");toast("🗑 Level removed.");
+    mgCreatorUI();mgDraw();
+  });
 }
 /* ---------------- authored inputs: one program, several boards ----------------
    The Algorithms chapter proves a program by running it against every input the
@@ -1639,10 +1640,6 @@ function mgSyncCase(){
   if(i==null||!cs[i])return;
   const hid=cs[i].hidden;
   cs[i]=boardOf(st.proj); if(hid)cs[i].hidden=true;
-}
-// every 🔢 block in the level, wherever it lives
-function caseBricks(p){
-  return ((p&&p.cases)||[]).reduce((a,c)=>a.concat((c&&c.initial)||[]),[]);
 }
 // Does this level have any content at all — on the board or inside any input?
 // Gates ➕ Add level / 💾 Save / 🌍 Publish.
@@ -1777,13 +1774,13 @@ function presetSize(preset){
 function mgTogglePreset(){
   if(!mgState||!mgState.creator)return;
   const p=mgState.proj;
-  if(p.preset){p.preset=null;toast("🎁 Starter routines off — players begin from a blank program.");}
+  if(p.preset){p.preset=null;toast("🎁 Starter functions off — players begin from a blank program.");}
   else{
     const R2=robotRoutines(mgRobot);
     const n=ROUTINE_IDS.reduce((a,id)=>a+countBlocks(routineOf(mgRobot,id).body),0);
     if(!n){toast("🔧 Write a function first — that is what players will be given.");sfx("no");return;}
     p.preset={main:[],routines:JSON.parse(JSON.stringify(R2))};
-    toast("🎁 Players will open this challenge with your routines ("+n+" blocks) already written.");
+    toast("🎁 Players will open this challenge with your functions ("+n+" blocks) already written.");
   }
   sfx("on");mgCreatorUI();
 }
@@ -1934,7 +1931,6 @@ function mgProbeSolid(type,arg,x,y){
   return !!def.solid(probe,x+"_"+y,{t:type,a:arg});
 }
 function mgTileAt(p,x,y){return (p.tiles||[]).find(t=>t[0]===x&&t[1]===y)||null;}
-function mgTileMap(p){const m=new Map();for(const t of (p.tiles||[]))m.set(t[0]+"_"+t[1],{t:t[2],a:t[3]||0});return m;}
 // a cell holds ONE thing: placing terrain wipes the target/brick there and vice versa
 function mgClearTile(p,x,y){
   p.tiles=(p.tiles||[]).filter(t=>!(t[0]===x&&t[1]===y));
@@ -1979,7 +1975,7 @@ async function publishChallenge(){
     const bad=nameOk(p.name);
     if(bad){toast("\u270F\uFE0F "+bad);sfx("no");return;}
   }
-  if(typeof askNick==="function"&&!askNick()){toast("\u270F\uFE0F Pick a name to publish under first.");return;}
+  if(!nickSet()){askNick(()=>publishChallenge());return;}
   mgSyncCase();               // the live board belongs to an input — put it there first
   const banked=mgState.stages||[];
   const curHas=mgHasDesign(p);
@@ -2051,7 +2047,6 @@ function saveMyChallenge(){
          picking the draft back up — updates it. Without this every Save of a
          tweak added another copy to My Challenges. */
       mgState.editingId=entry.id;
-      if(typeof todayEv==="function")todayEv("design");   // 📜 today's tasks (today.js)
     }
     saveNow();
     toast((editId?"✅ Updated ":doneMsg)); sfx("save");
@@ -2105,11 +2100,7 @@ function packStageSolved(){
       stars+mgNextLine((nx.em?nx.em+" ":"")+(nx.name||"")),"Next level ▶",
       {alt:"Not now",onClose:why=>{
         if(why!=="cta"||mgState!==st)return;
-        const go=()=>packEnter({id:c.packId,name:c.name,em:c.em,stages:c.stages,community:c.community,isle:c.isle,coins:c.coins,xp:c.xp},next);
-        /* ⚡ the next chapter level is a new level like any other (power.js);
-           a community pack was paid for once, at its row, and your own are yours */
-        const chap=typeof puzzlePack==="function"&&puzzlePack(c.packId);
-        if(chap&&typeof powerTicket==="function")powerTicket("pack_"+c.packId+"_"+next,go); else go();
+        packEnter({id:c.packId,name:c.name,em:c.em,stages:c.stages,community:c.community,isle:c.isle,coins:c.coins,xp:c.xp},next);
       }});
   }else{
     if(c.community&&!player.projects["cc_"+c.community]){ // first clear of a community pack: count the solve
@@ -2122,7 +2113,7 @@ function packStageSolved(){
       player.projects["pack_"+c.packId]=1;
       if(c.coins){coins+=c.coins;earned=c.coins;coinFlash();}
       if(c.xp)addXP(c.xp);
-      qProg("proj");updateHud();saveNow();
+      updateHud();saveNow();
     }
     if(c.isle!=null&&typeof isleWon==="function"&&isleWon(c,stars,earned))return;   // ⛵ an island's last stop (isles.js)
     mgWinCard(c.em||"🎬","CHAPTER COMPLETE!",c.name,
@@ -2317,7 +2308,7 @@ function mgSortGoalOrder(proj){
    list you had never been on. Whatever sheet was open when the challenge
    started is the way back. */
 let mgCameFrom=null;
-const MG_BACKABLE=["projects","quests","mentor","hub"];
+const MG_BACKABLE=["projects","quests","help","hub"];
 function mgNoteOrigin(){
   const open=MG_BACKABLE.find(id=>{const e=$(id);return e&&e.classList.contains("open");});
   /* a sheet that closed itself on the way here leaves a hint behind */
@@ -2904,9 +2895,6 @@ function mgWent(st,rb,was){
   mgSaw(st,"went");
   const g=st.proj.goal; if(g&&rb.x===g[0]&&rb.y===g[1])mgSaw(st,"goal");
 }
-// Sensors a challenge robot can actually answer. The world robot keeps its own
-// CONDS list (blocks.js) — mixing them would put dead sensors in both palettes.
-const CHALLENGE_CONDS=["blocked","wallAhead","pitAhead","doorAhead","keyAhead","gateAhead","onPlate","brickHere","onTarget","holding","treeAhead"];
 // Only the sensors THIS level can answer, so the picker stays short and a player
 // never meets a condition that can never be true. Reads proj (stable), not the
 // mutating robot state, so the list doesn't change mid-run. A brick, a target and
@@ -3178,7 +3166,7 @@ function mgSuccess(){
   }
   // a level opened outside its pack has no reward of its own — never let that
   // turn the player's coin total into NaN
-  coins+=(proj.coins|0);addXP(proj.xp|0);qProg("proj");
+  coins+=(proj.coins|0);addXP(proj.xp|0);
   // the finished build appears in the real world near home
   let placed=false;
   for(let rad=2;rad<=7&&!placed;rad++)for(let dy=-rad;dy<=rad&&!placed;dy++)for(let dx=-rad;dx<=rad&&!placed;dx++){
@@ -3580,7 +3568,7 @@ function renderProjects(){
   if(projWants("python")&&typeof renderPyTrackSection==="function")renderPyTrackSection(el);   // 🐍 lessons you type
   if(projWants("puzzles")&&typeof renderPuzzleSection==="function")renderPuzzleSection(el);   // 🧩 then the puzzle campaign
   if(projWants("builds")){
-  const bh=document.createElement("h4");bh.className="qsec";bh.textContent="🏗️ Build Projects";el.appendChild(bh);
+  const bh=document.createElement("h4");bh.className="qsec";bh.dataset.band="builds";bh.textContent="🏗️ Build Projects";el.appendChild(bh);
   // Nothing here is locked. `needs` used to bar the door; it now only orders the
   // list and prints a "play X first" suggestion, so a player who wants the hard
   // one can just take it. Rewards still only pay out on a genuine first solve.
@@ -3592,13 +3580,12 @@ function renderProjects(){
     ccCard(el,{em:p.em,name:p.name,done,hot:isHot,cls:"lvl-row",stars:ccDiff(p.diff),
       meta:'<i>+'+p.coins+'🪙 +'+p.xp+'⭐</i>'+(after?' · 💡 easier after '+after.name:''),
       desc:p.desc,
-      badge:done?"✅":"▶",ticket:p.id,
       onTap:()=>mgEnter(p)});
   }
   }
   if(projWants("mine")){
   // player's own saved challenges (incl. sorting games) — persisted + cloud-synced
-  const mh=document.createElement("h4");mh.className="qsec";mh.textContent="🛠️ My Challenges";el.appendChild(mh);
+  const mh=document.createElement("h4");mh.className="qsec";mh.dataset.band="mine";mh.textContent="🛠️ My Challenges";el.appendChild(mh);
   /* The creator reopens on whatever you were last building, so this card
      has to say which of the two it is about to do — and offer the other. */
   const dr=mgDraftHasWork(player.draft)?player.draft:null;
@@ -3613,8 +3600,9 @@ function renderProjects(){
      the amber one is "play this" (design-audit stage 4) */
   const nb=nc.querySelector(".pbadge"); nb.textContent=dr?"↩️":"＋"; nb.classList.add("pb-alt");
   if(dr)ccSideBtn(nc,"＋","Start a new board instead (throws this draft away)",()=>{
-    if(!confirm("Start a new board?\n\n“"+dr.proj.name+"” is not saved — it will be gone."))return;
-    $("projects").classList.remove("open");mgNewChallenge();
+    askYes({q:"Start a new board?",sub:"“"+dr.proj.name+"” is not saved — it will be gone.",yes:"New board",bad:true},()=>{
+      $("projects").classList.remove("open");mgNewChallenge();
+    });
   });
   // "what do I even build?" is where most people stop — so the answer sits right
   // next to the button that asks the question
@@ -3633,8 +3621,8 @@ function renderProjects(){
       ccSideBtn(card,"📤","Send to a friend",()=>shareLevel(p)).setAttribute("aria-label","Send to a friend");
     ccSideBtn(card,"✏️","Edit",()=>{$("projects").classList.remove("open");mgEditMyChallenge(p);});
     ccSideBtn(card,"🗑","Delete",()=>{
-      if(!confirm("Delete “"+p.name+"”?"))return;
-      player.myChallenges=player.myChallenges.filter(x=>x!==p);saveNow();renderProjects();});
+      askYes({q:"Delete “"+p.name+"”?",yes:"Delete",bad:true},()=>{
+        player.myChallenges=player.myChallenges.filter(x=>x!==p);saveNow();renderProjects();});});
   }
   /* what friends sent with a link (share.js): play again, or let go of it.
      Not editable — it is somebody else's level. A label of two nodes, not
@@ -3650,11 +3638,11 @@ function renderProjects(){
       const solved=!!(player.projects[p.id]||player.projects["pack_"+p.id]);
       const card=ccCard(el,{em:p.em||"📨",name:esc(p.name),stars:ccDiff(p.diff||1),done:solved,
         meta:p.pack?'<i>🎬 '+p.stages.length+(p.stages.length===1?' level':' levels')+'</i>':'',
-        desc:"A level a friend made for you.",badge:solved?"🏅":"▶",
+        desc:"A level a friend made for you.",
         onTap:()=>{$("projects").classList.remove("open");p.pack?packEnter(p,0):mgEnter(p);}});
       ccSideBtn(card,"🗑","Remove",()=>{
-        if(!confirm("Remove “"+p.name+"”?"))return;
-        player.friendLevels=player.friendLevels.filter(x=>x!==p);saveNow();renderProjects();
+        askYes({q:"Remove “"+p.name+"”?",yes:"Remove",bad:true},()=>{
+          player.friendLevels=player.friendLevels.filter(x=>x!==p);saveNow();renderProjects();});
       }).setAttribute("aria-label","Remove");
     }
   }
@@ -3662,8 +3650,8 @@ function renderProjects(){
   // Below the cutoff the community list is not shown at all — not greyed out,
   // not empty: user-made content simply is not part of that player's game.
   if(!ageOk()||!projWants("community"))return;
-  const hh=document.createElement("h4");hh.className="qsec";
-  hh.innerHTML='🌍 Community <button id="ccRefresh" class="secbtn" title="Refresh">↻</button>';
+  const hh=document.createElement("h4");hh.className="qsec";hh.dataset.band="community";
+  hh.innerHTML='<span>Newest first</span><button id="ccRefresh" class="secbtn" title="Refresh">↻</button>';
   el.appendChild(hh);
   const cc=document.createElement("div");cc.id="ccList";el.appendChild(cc);
   hh.querySelector("#ccRefresh").addEventListener("click",loadCommunity);

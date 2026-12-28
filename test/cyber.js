@@ -27,7 +27,7 @@ async function toWorld(pg,he){
   await pg.evaluate(()=>{ ageSet(true); });
   await pg.click('#playBtn').catch(()=>{}); await pg.waitForTimeout(1400);
   /* v253: every mode a village building opens (power.js) is open here, and the bar full — this suite is about those modes, not the gate */
-  await pg.evaluate(() => { window.powerModeOpen = () => true; powerGive(89); });
+  await pg.evaluate(() => { window.powerModeOpen = () => true; });
   for(let i=0;i<4;i++){
     await pg.evaluate(()=>{ const c=document.querySelector('#ccCele .cc-cta'); if(c)c.click(); });
     await pg.waitForTimeout(400);
@@ -83,16 +83,14 @@ async function toWorld(pg,he){
   const band = await pg.evaluate(()=>{
     const s=document.querySelector('.t3sec.cy-sec');
     if(!s)return null;
-    return { title:s.querySelector('.t3title').textContent,
-             prog:s.querySelector('.t3prog').textContent,
+    return { title:$('projTitle').textContent.trim(), again:s.textContent.indexOf('Cyber Lab')>=0,
              /* the built-in eleven only: a level you designed is .mine and
                 the way in to design one is .t3new */
              cards:[...s.querySelectorAll('.t3card.cy-card:not(.mine)')].map(c=>({
                name:c.querySelector('.t3name').textContent,
                locked:c.classList.contains('locked') })) };
   });
-  ck('the Cyber Lab has a band of its own', band && band.title==='Cyber Lab', band);
-  ck('nothing is solved yet, and it says so', band && band.prog==='0/11', band&&band.prog);
+  ck('the Cyber Lab has a page of its own, which says its name once', band && band.title==='Cyber Lab' && !band.again, band);
   ck('only the first level is open — each one unlocks the next',
      band && !band.cards[0].locked && band.cards.slice(1).every(c=>c.locked),
      band&&band.cards);
@@ -567,7 +565,8 @@ async function toWorld(pg,he){
      level: it has to land ready to prove, not ready to debug. */
   const recipes = await pg.evaluate(async ()=>{
     const wait=ms=>new Promise(r=>setTimeout(r,ms));
-    const out=[];
+    const out=[], ask=askYes;
+    window.askYes=(o,then)=>then();                // "replace what is on the board?"
     for(const r of CC_CYED.recipes){
       CC_CYED.apply(r); await wait(250);
       const p=mgState.proj;
@@ -575,6 +574,7 @@ async function toWorld(pg,he){
                 tiles:(p.tiles||[]).length, goal:!!p.goal, hint:p.desc2===r.hint,
                 unproven:mgState.solved===false});
     }
+    window.askYes=ask;
     if(mgState)mgExit(false); await wait(200);
     return out;
   });
@@ -814,11 +814,10 @@ async function toWorld(pg,he){
   await ph.evaluate(()=>hubPage('cyber')); await ph.waitForTimeout(700);
   const heBand = await ph.evaluate(()=>{
     const s=document.querySelector('.t3sec.cy-sec');
-    return s?{title:s.querySelector('.t3title').textContent,
-              sub:s.querySelector('.t3sub').textContent,
+    return s?{title:$('projTitle').textContent, sub:$('projSub').textContent,
               names:[...s.querySelectorAll('.t3name')].map(n=>n.textContent)}:null;
   });
-  ck('the band, its subtitle and every level name are Hebrew',
+  ck('the page, its subtitle and every level name are Hebrew',
      heBand && HEB.test(heBand.title) && HEB.test(heBand.sub) &&
      heBand.names.every(n=>HEB.test(n)), heBand);
   ck('and no English is left in a level name',

@@ -440,7 +440,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     await __lesson(1);
     out.next = { tm: tmState(), bar: __bar() };
     /* the designer has no time machine */
-    window.confirm = () => true;
+    window.askYes = (o, then) => then();
     if (mgState) mgExit(false);
     mgEnterCreator(); await __w(500); setTab('board');
     mgPaintTile(1, 0);

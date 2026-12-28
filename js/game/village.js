@@ -72,7 +72,6 @@ const VILLAGE_BY={}; for(const s of VILLAGE)VILLAGE_BY[s.id]=s;
    started in, with a street between any two of them */
 const VIL_SPOT=[[-4,4],[4,4],[-4,-2],[4,-2],[0,6],[0,-4]];
 const VIL_RES=["wood","stone","iron","crystal","water","veg","plank"];   // the last two are the boat's (jobs.js GOODS)
-const vHasOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 
 /* ---------------- state ---------------- */
 /* `player.village` can come from a file someone else wrote, like the rest
@@ -196,7 +195,6 @@ function villageDrop(r,ax,ay){
   }
   if(!n){r.blocked=true;if(typeof sfxIf==="function")sfxIf(r,"miss");fbLeft(r);return 0;}
   r.pop=1;
-  if(typeof todayEv==="function")todayEv("site",null,n);   // 📜 today's tasks (today.js)
   if(typeof addPop==="function")addPop(ax,ay,"🏗️ +"+n);
   if(typeof burst==="function")burst(ax,ay,"stone");
   if(typeof sfxIf==="function")sfxIf(r,"build");
@@ -220,7 +218,6 @@ function villageFromBank(){
     if(give>0){stash[k]-=give;v.got[k]=(v.got[k]||0)+give;n+=give;}
   }
   if(n){
-    if(typeof todayEv==="function")todayEv("site",null,n);
     if(typeof ccFeel==="function")ccFeel("commit");
     if(typeof sfx==="function")sfx("bank");
     const k=villageSiteKey(); if(k>=0&&typeof burst==="function")burst(k%W,(k/W)|0,"stone");
@@ -460,7 +457,7 @@ function vnRow(r){
 function vnGift(st){
   return '<div class="vn-gift"><span class="vn-gem" aria-hidden="true">🎁</span>'+
     '<div class="vil-hd"><b>What it gives</b><small>'+st.perk+'</small>'+
-    /* ⚡ the mode it opens and what it does for energy (power.js) */
+    /* the mode it opens, the road and the night (power.js) */
     (typeof powerGiftHTML==="function"?powerGiftHTML(st.id):"")+'</div>'+
     '<span class="vil-pay">+'+st.coins+' 🪙</span></div>';
 }
@@ -543,7 +540,6 @@ function villageSec(){
   const har=v.open&&v.n>=VILLAGE.length&&vilAt(v.n);
   if(har)h+='<button type="button" class="vil-dot now'+(sel===v.n?" sel":"")+'" data-i="'+v.n+'" aria-label="Harbour" aria-pressed="'+(sel===v.n)+'">⚓</button>';
   h+='</div>';
-  if(har)h+='<div class="vil-crown"><span aria-hidden="true">🏆</span><b>Your village is complete!</b></div>';
   if(!v.open){
     const jn=typeof journeyProgress==="function"?journeyProgress():0;
     const jt=typeof JOURNEY!=="undefined"?JOURNEY.length:9;

@@ -20,7 +20,7 @@
    Which tab is lit is READ from what is open, never kept on the side: a
    shop opened by the journey lights Me, a level list opened by Back lights
    Play. And the bar is not there when the screen belongs to something
-   else — a level, the code editor, the mentor, the wear maker — the way
+   else — a level, the code editor, the wear maker — the way
    an app hides its tab bar for a full-screen task.
 
    Pressing the tab you are on goes back to its start, as on an iPhone:
@@ -38,9 +38,9 @@ const has=n=>typeof window[n]==="function";
 const isOpen=id=>{const e=$(id);return !!e&&e.classList.contains("open");};
 
 /* a screen of its own: the bar steps aside */
-const OWN=["editor","mentor","maker","works","report","delacc"];
+const OWN=["editor","maker","works","report","delacc"];
 /* the pages that belong to a tab without being its first page */
-const PAGE_OF={shopWrap:"me",settings:"me",style:"me",quests:"me",orders:"me",
+const PAGE_OF={shopWrap:"me",settings:"me",help:"me",style:"me",quests:"me",orders:"me",
   funcLib:"create",guide:"create"};
 
 function covered(){
@@ -137,7 +137,7 @@ bar.addEventListener("keydown",e=>{
 });
 
 /* every sheet that can be open, and the two covers */
-const WATCH=["editor","mentor","quests","hub","projects","guide","funcLib","orders","style",
+const WATCH=["editor","help","quests","hub","projects","guide","funcLib","orders","style",
   "maker","works","report","settings","delacc","shopWrap","splash","agegate"];
 function wire(){
   const mo=new MutationObserver(sync);
@@ -152,6 +152,4 @@ function wire(){
 }
 if(document.readyState!=="complete")document.addEventListener("DOMContentLoaded",wire);
 else wire();
-
-window.tabSync=sync;
 })();

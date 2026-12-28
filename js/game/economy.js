@@ -218,7 +218,6 @@ function orderCredit(res,n){
     /* the next one is a little bigger; one that ran out of time, a smaller one */
     player.ordSize=o.calm?orderSize():Math.min(1.3,orderSize()*1.25);
     player.orders=(player.orders|0)+1;   // the Journey asks for one filled order
-    if(typeof todayEv==="function")todayEv("order");
     // how fast it went, for the 🏁 best time on the Orders board
     const took=Math.round((now-(o.at||(o.until-ORDER_MS)))/1000);
     if(!o.calm&&took>0&&(!player.orderBest||took<player.orderBest))player.orderBest=took;

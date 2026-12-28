@@ -88,7 +88,7 @@ await step('14-home',async()=>{await ev("navHome()");},800);
 await step('15-editor-world',async()=>{await ev("$('editor').classList.add('open');renderProgram&&renderProgram()");},900);
 await frames('world editor open',3000);
 await step('16-editor-closed',async()=>{await ev("navHome()");},700);
-await step('17-mentor',async()=>{await ev("$('mentor').classList.add('open')");},800);
+await step('17-help',async()=>{await ev("openHelp()");},800);
 await step('18-home2',async()=>{await ev("navHome()");},700);
 // a lesson from the hub, solved, and what happens after
 await step('19-academy-lesson1',async()=>{await ev("hubOpen()");await pg.waitForTimeout(300);await ev("hubPage('academy')");await pg.waitForTimeout(400);await ev("{const r=document.querySelector('#projList .acad-lesson');if(r)r.click();else academyEnter(0);}");},1200);

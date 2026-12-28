@@ -1060,45 +1060,25 @@ function academyExitToWorld(){
   if(academyComplete()&&tutWaits())
     setTimeout(()=>{ if(!mgState&&!tut.done&&tut.step===0)tutSet(1); },800);
 }
-// a cohesive "🎓 Academy" section for the Projects sheet — uses the same compact
-// ccCard as Build Projects / My Challenges, plus a lesson track inside the card.
+/* The Academy's page: every lesson a row of its own in its group, named, the
+   next one lit and saying what it is, as in every other list of levels. Until
+   v300 a card stood over them, "Starter Academy", with the count that is on its
+   tile and a ▶ to the very lesson that was lit right under it. */
 function renderAcademySection(el){
-  const done=academyDoneCount(), total=TUTS.length, all=done>=total;
-  const core=academyCoreDone(), grad=academyComplete();
   const nextI=TUTS.findIndex(t=>!player.academy||!player.academy[t.id]);
-  const h=document.createElement("h4");h.className="qsec";
+  const h=document.createElement("h4");h.className="qsec";h.dataset.band="academy";
   h.textContent="🎓 Academy — learn the basics";
   el.appendChild(h);
-  // no `hot` here — .acad-card's purple glow is the Academy's own marker, and
-  // .pcard.hot would out-specify it and repaint the border amber
-  const card=ccCard(el,{em:all?"🏆":"🎓",name:"Starter Academy",cls:"acad-card",done:all,
-    /* each piece its own element: the Hebrew layer matches a text node
-       whole, and "· 🎓 graduated · next: 🔁 Until It's Done" as one node
-       matched nothing and stayed English (design-audit stage 6) */
-    meta:'<i>'+done+'/'+total+' done</i>'+(grad?' · <span>🎓 graduated</span>':' · <span>basics '+core+'/'+ACADEMY_CORE+'</span>')
-      +(all?"":' · <span>next:</span> <span>'+TUTS[nextI].em+' '+esc(TUTS[nextI].name)+'</span>'),
-    desc:all
-      ? "Every lesson done. Replay any of them any time."
-      : grad
-        ? "You've graduated. The last four lessons are the ones that turn moving a robot into programming: 🔄 While, 🔢 Variables, 🔧 Functions and 🧠 Algorithms."
-        : "Six quick lessons take you from your first Move to loops &amp; conditions — then four more teach variables, functions and algorithms.",
-    badge:all?"🔁":"▶",
-    onTap:()=>{$("projects").classList.remove("open");academyStart();}});
-  /* The Academy page used to be this one card and a strip of ten emoji
-     dots — a page for a single card, with the lessons as icons you had to
-     long-press to name (game-app-design §2: no page for one item). The card
-     stays as "carry on where you left off"; under it, every lesson is a row
-     of its own, named, in its group, with its state, and a tap opens it. */
   const group=(title,from,to)=>{
     // NOT an h4.qsec: the menu splits #projList into pages at those, and a
     // group heading must stay inside the Academy's page
     const g=document.createElement("div");g.className="acad-grp";g.textContent=title;
     el.appendChild(g);
     for(let i=from;i<to;i++){
-      const t=TUTS[i], isDone=!!(player.academy&&player.academy[t.id]), isNext=i===nextI;
-      const row=ccCard(el,{em:t.em,name:t.name,cls:"acad-lesson"+(isNext?" hot":""),done:isDone,
-        meta:'<i>Lesson '+(i+1)+'</i>'+(isDone?' · <i>✓</i>':isNext?' · <i>next</i>':''),
-        badge:isDone?"🔁":"▶",
+      const t=TUTS[i], isNext=i===nextI;
+      const row=ccCard(el,{em:t.em,name:t.name,cls:"acad-lesson lvl-row",hot:isNext,
+        done:!!(player.academy&&player.academy[t.id]),
+        meta:'<i>Lesson '+(i+1)+'</i>'+(isNext?' · <i>next</i>':''),desc:t.brief,
         onTap:()=>{$("projects").classList.remove("open");academyEnter(i);}});
       row.dataset.lesson=String(i);
     }

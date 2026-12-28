@@ -183,7 +183,6 @@ ALT.forge={
 };
 
 /* the robot factory: a saw-tooth roof, the line in the window, the gate */
-const TOOTH=[[4,36],[36,68],[68,100]];
 const tooth=(a,b,y)=>P("M"+a+" "+(y+34)+"V"+(y+24)+"L"+b+" "+y+"V"+(y+34)+"Z","blue")+P("M"+a+" "+(y+24)+"L"+b+" "+y+"V"+(y+10)+"L"+a+" "+(y+34)+"Z","#fff",'opacity=".5"');
 const LINE=[[21,"yellow"],[44,"green"],[67,"blue"]];
 const bots=(kinds,face,eye)=>R(12,88,80,34,5,"#2a2350")+R(15,91,74,28,3,"glass")+R(15,91,74,28,3,"rgba(20,40,90,.35)")+R(15,112,74,7,2,"#3a3270")+

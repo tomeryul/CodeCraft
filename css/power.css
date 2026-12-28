@@ -41,9 +41,6 @@
 :root[lang="he"] #pwDlg .pw-kick{letter-spacing:0;}
 #pwDlg .pw-title{display:flex;flex-direction:column;align-items:center;gap:2px;
   font-size:var(--fs-xl);font-weight:var(--fw-bold);color:var(--ink);line-height:1.2;margin:0 28px;}
-#pwDlg .pw-tl{font-size:var(--fs-md);font-weight:var(--fw-medium);color:var(--ink2);}
-#pwDlg .pw-clock{font-size:var(--fs-xxl);font-weight:var(--fw-bold);color:#ffe27a;
-  font-variant-numeric:tabular-nums;letter-spacing:0;}
 #pwDlg .pw-how{font-size:var(--fs-md);font-weight:var(--fw-regular);color:var(--ink2);line-height:1.4;margin:0;}
 
 /* the building that opens a mode: its name in a pill */
@@ -72,12 +69,41 @@
 #pwDlg .pw-btns button:active{transform:scale(.98);transition:transform var(--dur-quick) var(--ease-settle);}
 .kw-note{margin-bottom:9px;}
 
-/* ---------------- the Today sheet ----------------
-   The four totals that used to head it are the last thing in the list
-   (engagement.js). Everything else on it is css/daily.css. */
-#questList #statsBox{padding:14px 0 4px;}
+/* ---------------- a question, and a line to type (js/game/ask.js) ----------------
+   The same card a size down: what is asked, what happens, and two buttons side
+   by side, the one that does it at the end. Over everything a question can be
+   asked from, the account page included; under the age question and the "got
+   stuck" card. What is typed on stands near the top, because the phone's
+   keyboard covers the bottom half without making the page any shorter. */
+#askDlg{position:fixed;inset:0;z-index:112;display:flex;align-items:center;justify-content:center;
+  padding:calc(var(--sat,0px) + 16px) 16px calc(var(--sab,0px) + 16px);
+  background:rgba(8,5,20,.66);opacity:0;transition:opacity var(--dur-move) var(--ease-settle);}
+#askDlg.on{opacity:1;}
+#askDlg.ak-type{align-items:flex-start;padding-top:calc(var(--sat,0px) + min(96px,12vh));}
+#askDlg .ak-card{width:100%;max-width:340px;max-height:100%;overflow-y:auto;margin:0;
+  display:flex;flex-direction:column;gap:8px;text-align:center;
+  padding:22px 18px 16px;border-radius:var(--r-sheet);
+  background:var(--panel);border:1px solid var(--hair);box-shadow:0 24px 60px rgba(0,0,0,.55);
+  transform:translateY(14px) scale(.97);transition:transform var(--dur-move) var(--ease-settle);}
+#askDlg.on .ak-card{transform:none;}
+#askDlg .ak-q{font-size:var(--fs-lg);font-weight:var(--fw-bold);color:var(--ink);line-height:1.3;overflow-wrap:anywhere;text-wrap:balance;}
+#askDlg .ak-sub{margin:0;font-size:var(--fs-md);font-weight:var(--fw-regular);color:var(--ink2);line-height:1.4;overflow-wrap:anywhere;}
+#askDlg .ak-in{width:100%;min-height:48px;margin-top:6px;padding:12px 14px;border:none;border-radius:var(--r-ctl);
+  background:rgba(255,255,255,.1);color:var(--ink);font-family:inherit;font-size:var(--fs-lg);font-weight:var(--fw-regular);line-height:1.35;
+  resize:none;user-select:text;-webkit-user-select:text;}
+#askDlg .ak-in:focus{outline:none;box-shadow:inset 0 0 0 2px var(--accent);}
+#askDlg .ak-num{text-align:center;font-variant-numeric:tabular-nums;}
+#askDlg .ak-btns{display:flex;gap:8px;margin-top:10px;}
+#askDlg .ak-btns button{flex:1 1 0;min-width:0;min-height:48px;padding:6px 12px;border-radius:999px;
+  font-size:var(--fs-md);font-weight:var(--fw-bold);line-height:1.2;}
+#askDlg .ak-no{background:rgba(255,255,255,.08);color:var(--ink);border:1px solid var(--hair);}
+/* what cannot be had back is never the green of "go on" */
+#askDlg .ak-go.bad{background:#d8405a;color:#fff;border:none;}
+#askDlg .ak-btns button:active{transform:scale(.98);transition:transform var(--dur-quick) var(--ease-settle);}
 
-/* Claim is the commit on its row: gold, a lip, 44 tall */
+
+/* the week's chest, on the Today sheet: Open is gold, a lip, 44 tall. Everything
+   else on that sheet is css/daily.css. */
 #questList .td-claim{flex:0 0 auto;min-width:76px;height:44px;padding:0 14px;border-radius:var(--r-ctl);
   font-size:var(--fs-md);font-weight:var(--fw-bold);
   background:linear-gradient(180deg,var(--accent2),var(--accent));color:var(--accent-text);
@@ -85,7 +111,7 @@
 #questList .td-claim:active{transform:scale(.96);transition:transform var(--dur-quick) var(--ease-settle);}
 /* ---------------- what a building gives ----------------
    Under the perk on the build card and the village page: the mode it
-   opens and what it does for energy. A label column and a value column,
+   opens and the hours the night gains. A label column and a value column,
    each its own element (Hebrew matches whole text nodes). */
 .pw-gift{display:flex;flex-direction:column;gap:5px;padding:9px 11px;border-radius:var(--r-ctl);
   background:rgba(138,212,255,.07);border:1px solid rgba(138,212,255,.22);}

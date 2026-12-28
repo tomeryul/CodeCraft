@@ -25,7 +25,7 @@ if(window.__nav)return; window.__nav=1;
 /* every sheet there is: "go home" closes each of these. delacc was missing,
    so the delete-account page survived going home and sat under whatever
    opened next (docs/design-audit.md, bug 1). */
-const SHEETS=["editor","mentor","quests","hub","projects","guide","funcLib","orders","style","maker","works","report","settings","delacc"];
+const SHEETS=["editor","help","quests","hub","projects","guide","funcLib","orders","style","maker","works","report","settings","delacc"];
 const has=n=>typeof window[n]==="function";
 
 const ICON_BACK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" '+

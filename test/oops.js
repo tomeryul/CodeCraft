@@ -191,7 +191,7 @@ for (const loc of ['en-US', 'he-IL'])
       sbUser = { email: 'kid@players.codecraft.invalid', uid: 'u1', access: 'a', refresh: 'r', exp: Date.now() + 3600000 };
       const toasted = async fn => { $('toasts').innerHTML = ''; await fn(); await w(350); return [...$('toasts').children].map(t => t.textContent.trim()).join(' | '); };
       out.report = await toasted(() => sendReport({ id: 'x', name: 'Maze' }, 'rude'));
-      window.confirm = () => true; window.prompt = () => 'BlueFox'; player.nick = 'BlueFox';
+      window.askYes = (o, then) => then(); player.nick = 'BlueFox';
       mgEnterCreator(); const p = mgState.proj; p.cells = [[2, 1]]; p.name = 'Maze'; mgState.solved = true; mgCreatorUI();
       out.publish = await toasted(() => publishChallenge());
       mgExit(false); await w(300);

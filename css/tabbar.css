@@ -73,7 +73,7 @@ body:has(.sheet.open,#shopWrap.open) #coach{visibility:hidden;}
    before and two pages are still the same frame for a swap; only its
    content stops short, and the bar sits on the sheet's own colour. */
 body.tb-on #hub,body.tb-on #projects,body.tb-on #settings,body.tb-on #style,
-body.tb-on #quests,body.tb-on #orders,body.tb-on #funcLib,body.tb-on #guide,
+body.tb-on #quests,body.tb-on #help,body.tb-on #orders,body.tb-on #funcLib,body.tb-on #guide,
 body.tb-on #shop{padding-bottom:var(--tb-space);}
 
 /* the journey's pill when the step has no count of its own: the way in */

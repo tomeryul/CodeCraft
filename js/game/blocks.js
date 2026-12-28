@@ -5,7 +5,7 @@ const CONDS=["treeAhead","rockAhead","ironAhead","waterAhead","blocked","bagFull
 const COND_LBL={treeAhead:"tree ahead 🌳",rockAhead:"rock ahead 🪨",ironAhead:"iron ahead ⛓️",waterAhead:"water ahead 🌊",blocked:"blocked 🚧",bagFull:"bag full 🎒",bagEmpty:"bag empty 🕳️",tired:"tired 😴",
   taken:"another robot called it 🤝",
   bedDry:"dry here 💧",redPlank:"red plank 🟥",bluePlank:"blue plank 🟦",yellowPlank:"yellow plank 🟨",greenPlank:"green plank 🟩",purplePlank:"purple plank 🟪",
-  // challenge-board sensors (see CHALLENGE_CONDS in challenges.js)
+  // challenge-board sensors (mgCondList in challenges.js)
   wallAhead:"wall ahead 🧱",pitAhead:"pit ahead 🕳️",brickHere:"block under me 🟧",onTarget:"on a target 🎯",holding:"carrying a block ✊",
   doorAhead:"locked door ahead 🚪",keyAhead:"key ahead 🔑",gateAhead:"closed gate ahead 🚧",onPlate:"on a plate 🔘",
   /* Cyber Lab sensors (see js/game/cyber.js). They are offered only by a
@@ -132,7 +132,7 @@ const DEFS={
   call:{cat:"funcs",ic:"🔧",lbl:"Call",
     tip:"Runs a job the player wrote once and named. The blocks inside are counted once however many times it is called — that is what makes it worth doing."},
   ret:{cat:"funcs",ic:"🔙",lbl:"Give Back",
-    tip:"Ends a routine and hands a number back to whoever called it. This is what turns “do these steps” into “work this out for me”."},
+    tip:"Ends a function and hands a number back to whoever called it. This is what turns “do these steps” into “work this out for me”."},
   /* 📋 lists: many numbers under one name (memory.js) */
   listNew:{cat:"lists",ic:"📋",lbl:"New List",
     tip:"Starts an empty list. A list is one box that holds many numbers in a row, so nobody has to count the bricks first."},
@@ -313,10 +313,4 @@ function fnNameOk(r,id,n){
 }
 function fnLabel(r,id){
   return fnName(r,id)+"("+routineOf(r,id).params.join(",")+")";
-}
-function promptName(cur){
-  const nm=prompt("Variable name:",cur||"x");
-  if(nm===null)return cur||"x";
-  const cl=nm.trim().replace(/\W+/g,"_").slice(0,10);
-  return cl||cur||"x";
 }

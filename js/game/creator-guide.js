@@ -56,16 +56,15 @@ const GUIDE_RECIPES=[
    initial:[[0,1,3],[1,1,1],[2,1,2]],tiles:[]},
 ];
 
-function guideRecipe(id){return GUIDE_RECIPES.find(r=>r.id===id)||null;}
 
 // Drop a recipe onto the creator canvas. Opening the guide from the Projects
 // sheet means there is no creator session yet, so start one first.
-function guideApply(r){
+function guideApply(r,sure){
   if(!r)return;
   if(!mgState||!mgState.creator){
     mgEnterCreator();
   }else if((mgState.proj.cells||[]).length||(mgState.proj.initial||[]).length||(mgState.proj.tiles||[]).length){
-    if(!confirm("Replace the board you're working on with “"+r.name+"”?"))return;
+    if(!sure){askYes({q:"Replace the board you're working on with “"+r.name+"”?",yes:"Replace",bad:true},()=>guideApply(r,true));return;}
   }
   const p=mgState.proj;
   p.name=r.name;p.gw=r.gw;p.gh=r.gh;p.maxBlocks=r.max;
@@ -113,7 +112,7 @@ function renderGuide(){
     '<br><b>2.</b> Move the blocks, add them again as input 2. Up to eight.'+
     '<br><b>3.</b> Write <b>one program</b> and press ▶. It runs against <b>every input</b>, and you only prove the level — and only unlock 💾 Save — if all of them pass.'+
     '<br><br>Then tap 👁 on your last input to make it <b>🙈 secret</b>. A hidden input is never shown to the player, so they cannot study it while writing. Guessing stops working; only a real algorithm gets through.'+
-    '<br><br>And if your question needs a building block that is not the point of the puzzle — a swap, a step, a turn-around — write it in routine 🔧 A and switch on <b>🎁 Starter routines</b>. Players open the challenge with your routine already written, so they spend their thinking on the algorithm instead of rebuilding your tools.';
+    '<br><br>And if your question needs a building block that is not the point of the puzzle — a swap, a step, a turn-around — write it in function 🔧 A and switch on <b>🎁 Starter functions</b>. Players open the challenge with your function already written, so they spend their thinking on the algorithm instead of rebuilding your tools.';
   el.appendChild(m);
   sec("🍳 Start from a board");
   const p=document.createElement("div");p.className="gsub";

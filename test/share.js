@@ -119,7 +119,7 @@ function readQR(rows, T) {
   await pg.evaluate(() => ageSet(false)); await wait(400);
   await pg.evaluate(() => $('playBtn').click()); await wait(1500);
   /* v253: every mode a village building opens (power.js) is open here, and the bar full — this suite is about those modes, not the gate */
-  await pg.evaluate(() => { window.powerModeOpen = () => true; powerGive(89); });
+  await pg.evaluate(() => { window.powerModeOpen = () => true; });
   await pg.evaluate(() => { document.querySelectorAll('#ccCele').forEach(e => e.remove());
     if (mgState) mgExit(false); navHome(); player.fresh = false; player.nick = 'SecretNick';
     for (let i = 0; i < 6; i++) player.academy[TUTS[i].id] = 1; });
@@ -174,7 +174,7 @@ function readQR(rows, T) {
      designer and its own Save — then sent, opened and played */
   const made = await pg.evaluate(async () => {
     const wait = ms => new Promise(r => setTimeout(r, ms));
-    window.confirm = () => true; player.myChallenges = [];
+    window.askYes = (o, then) => then(); player.myChallenges = [];
     const out = {};
     /* flat, with numbers, two inputs, a starter routine and 🚶 Walk To */
     mgEnterCreator(); let p = mgState.proj;
@@ -344,7 +344,7 @@ function readQR(rows, T) {
   console.log('▶ the designer, below 13');
   const des = await pg.evaluate(async () => {
     const wait = ms => new Promise(r => setTimeout(r, ms));
-    window.confirm = () => true; player.myChallenges = [];
+    window.askYes = (o, then) => then(); player.myChallenges = [];
     mgEnterCreator(); setTab('design'); await wait(200);
     const p = mgState.proj; p.name = 'Little Maze';
     const vis = id => getComputedStyle($(id)).display !== 'none';
@@ -430,7 +430,7 @@ function readQR(rows, T) {
   const A = await open(APP + link.slice(link.indexOf('#')));
   const before = await A.p2.evaluate(() => ({ card: !!document.getElementById('shareCard'), hash: location.hash.slice(0, 4) }));
   await A.p2.evaluate(() => $('playBtn').click()); await wait(1500);
-  await A.p2.evaluate(() => { window.powerModeOpen = () => true; powerGive(89); });
+  await A.p2.evaluate(() => { window.powerModeOpen = () => true; });
   const arrived = await A.p2.evaluate(() => {
     const c = document.querySelector('#shareCard.on .sh-card');
     return { card: !!c, label: c && c.getAttribute('aria-label'), title: c && c.querySelector('.sh-title').textContent,
@@ -484,7 +484,7 @@ function readQR(rows, T) {
     const rows = [...document.querySelectorAll('#projList .pcard')].filter(r => /Sort Me/.test(r.textContent));
     const shown = head && getComputedStyle(head).display !== 'none';
     const edit = rows[0] && [...rows[0].querySelectorAll('.pside')].map(b => b.getAttribute('aria-label') || b.title);
-    window.confirm = () => true;
+    window.askYes = (o, then) => then();
     const rm = rows[0] && [...rows[0].querySelectorAll('.pside')].find(b => (b.getAttribute('aria-label') || b.title) === 'Remove');
     if (rm) rm.click(); await wait(200);
     return { shown, rows: rows.length, side: edit, left: player.friendLevels.length, done: !!(rows[0] && rows[0].classList.contains('done')) };
@@ -497,7 +497,7 @@ function readQR(rows, T) {
   /* a pack, opened by a returning player (no age question this time) */
   const Bq = await open(APP + packLink.slice(packLink.indexOf('#')), { returning: true });
   await Bq.p2.evaluate(() => $('playBtn').click()); await wait(1500);
-  await Bq.p2.evaluate(() => { window.powerModeOpen = () => true; powerGive(89); });
+  await Bq.p2.evaluate(() => { window.powerModeOpen = () => true; });
   const pk = await Bq.p2.evaluate(async () => {
     const wait = ms => new Promise(r => setTimeout(r, ms));
     const meta = (document.querySelector('#shareCard .sh-meta') || {}).textContent;

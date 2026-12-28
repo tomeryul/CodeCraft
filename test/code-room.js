@@ -331,7 +331,7 @@ async function again(b) {
    miss, and with the game's own keys up */
 async function others(b, size, he, least) {
   const pg = await open(b, size, { he }), L = [];
-  await pg.evaluate(() => { T.over(); window.confirm = () => true;
+  await pg.evaluate(() => { T.over(); window.askYes = (o, then) => then();
     T.lines = () => { const c = getComputedStyle($('pyEdit')), r = $('pyBox').getBoundingClientRect(), end = Math.min(r.bottom, $('actionBar').getBoundingClientRect().top);
       return Math.round((end - r.top - parseFloat(c.paddingTop)) / parseFloat(c.lineHeight) * 10) / 10; }; });
   const P = await pg.evaluate(async () => {

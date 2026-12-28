@@ -89,14 +89,15 @@ b,strong{font-weight:var(--fw-bold);}
    --------------------------------------------------------------------- */
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{
-    animation-duration:.01ms !important;
+    animation-duration:0s !important;
     animation-iteration-count:1 !important;
     animation-delay:0s !important;
     /* none at all, never "a hundredth of a millisecond": that is still a
        transition, on every property of every element, so each change was one
        frame late for whoever measured it. A level sized its board from the
        room it had before (72px where 175 fitted), on every phone set to
-       reduce motion (v286) */
+       reduce motion (v286). An animation the same: its first frame was drawn,
+       so a block landed half its size and see-through for a frame (v300) */
     transition-duration:0s !important;
     transition-delay:0s !important;
     scroll-behavior:auto !important;
@@ -127,7 +128,7 @@ b,strong{font-weight:var(--fw-bold);}
   *{backdrop-filter:none !important;-webkit-backdrop-filter:none !important;}
   #statCap,#tbBtns .iconbtn,#ticker .tk-btn,#ticker .tk-ord,
   #bottombar #codeBtn,#bottombar #buildBtn,#buildBar,#actionBar,
-  #objMenu,#shopWrap,#splashAuth,#splashAuth .sp-card,
+  #objMenu,#shopWrap,#splashAuth,
   #ticker .tk,#ticker .tk-order,#ticker .tk-panel,
   #mgBrickStp,#coach,.toast,.iconbtn,#tabbar,.me-card,#langPick,
   #t3Bar .t3btn,#t3Bar .t3h{      /* the Tower's camera, on its scene (academy.css) */
@@ -192,14 +193,14 @@ b,strong{font-weight:var(--fw-bold);}
    a label: small, bold, uppercase, the secondary ink. The !important is
    deliberate and scoped to these few properties: the old rules are
    id-scoped all over, and this is the one place that decides. */
-:is(#hub .hub-sec,#hub .hub-nlab,.sheet h4.qsec,#projList .acad-grp,#projList .t3title,
+:is(#hub .hub-sec,#hub .hub-nlab,.sheet h4.qsec,#projList .acad-grp,
     #projList .cy-act-n,#palette h4,#maker .mk-sect,#mgLesson .ls-sec,#mgHint .hn-sec,#styleBody .st-name){
   font-size:var(--fs-xs) !important;font-weight:var(--fw-bold) !important;
   text-transform:uppercase !important;color:var(--ink2) !important;
 }
-:root:not([lang="he"]) :is(#hub .hub-sec,#hub .hub-nlab,.sheet h4.qsec,#projList .acad-grp,#projList .t3title,
+:root:not([lang="he"]) :is(#hub .hub-sec,#hub .hub-nlab,.sheet h4.qsec,#projList .acad-grp,
     #projList .cy-act-n,#palette h4,#maker .mk-sect,#mgLesson .ls-sec,#mgHint .hn-sec,#styleBody .st-name){ letter-spacing:.08em !important; }
-:root[lang="he"] :is(#hub .hub-sec,#hub .hub-nlab,.sheet h4.qsec,#projList .acad-grp,#projList .t3title,
+:root[lang="he"] :is(#hub .hub-sec,#hub .hub-nlab,.sheet h4.qsec,#projList .acad-grp,
     #projList .cy-act-n,#palette h4,#maker .mk-sect,#mgLesson .ls-sec,#mgHint .hn-sec,#styleBody .st-name){ letter-spacing:0 !important; }
 /* The name under an icon is said the way the tab bar says it: "World",
    "Play" — not shouted. The editor's tabs (BOARD · BLOCKS · PYTHON), the
@@ -213,8 +214,7 @@ b,strong{font-weight:var(--fw-bold);}
    name: "Academy" and then "ACADEMY — LEARN THE BASICS". The pages that
    keep theirs say something the header does not (Account's "Your save"),
    or carry a control (Community's ↻). */
-#projects:is([data-page="academy"],[data-page="python"],[data-page="puzzles"],[data-page="builds"],[data-page="mine"]) #projList > h4.qsec,
-#projects:is([data-page="tower"],[data-page="cyber"]) #projList .t3sec > .t3head{ display:none; }
+#projects:is([data-page="academy"],[data-page="python"],[data-page="puzzles"],[data-page="builds"],[data-page="mine"]) #projList > h4.qsec{ display:none; }
 /* ...and a section title is words, like a page title (stage 3). Nine of
    them still led with an icon — Your save, Community, My Functions, the
    design guide's rules, the lesson card's two, the hint card's three —
@@ -249,9 +249,9 @@ b,strong{font-weight:var(--fw-bold);}
   --btn-primary-ink:var(--green-text,#0b3d1c);
 }
 /* primary */
-.cc-cta,#askrow button,#askSend,.del-actions #delCancel,#mkSaveBtn,#agegate.ask #ageGo:enabled,
+.cc-cta,.del-actions #delCancel,#mkSaveBtn,#agegate.ask #ageGo:enabled,
 #pwDlg .pw-go,#shareCard .sh-go,#oops .oo-go,#questList .nt-go,#wedGrid .wfield .wuse,#vilCard .fb-go,
-#vilCard .vc-btn.main,#townCard #tcGo,#works #wkGo,#room .rm-go,#deep .dp-say-go{
+#vilCard .vc-btn.main,#townCard #tcGo,#works #wkGo,#deep .dp-say-go,#askDlg .ak-go:not(.bad){
   background:var(--btn-primary) !important;color:var(--btn-primary-ink) !important;
   border:none !important;box-shadow:none !important;font-weight:var(--fw-bold) !important;
 }
@@ -260,6 +260,8 @@ b,strong{font-weight:var(--fw-bold);}
 #splashAuth .authbtn.go{ background:var(--glass-hi) !important;border:1px solid var(--hair) !important;color:var(--ink) !important; }
 /* play circle only for ▶ — every other badge is the quiet circle */
 .pcard .pbadge.pb-alt{ background:var(--glass-hi);color:var(--ink);border:1px solid var(--hair);box-shadow:none; }
+/* done: one green check, in every list there is */
+.pcard .pbadge.pb-ok{ background:rgba(84,214,106,.16);color:#8ff0a0;border:1px solid rgba(84,214,106,.34);box-shadow:none; }
 /* secondary: one height, one radius, one weight */
 #splashAuth .authbtn,.ord-go,.ord-code,.qsec .secbtn,#undoBtn,#redoBtn,
 #designTab .rowbtn,#designTab .cb-act button:not(.tool),#mgCreatorBar .rowbtn,#funcLibBody .fl-save{
@@ -498,8 +500,8 @@ html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
    one of these fields zooms. So the cause is fixed instead. Every field
    in the game was 14-15px, which is also simply small for the audience.
 
-   !important because the rules it answers are id-scoped (#askrow input,
-   #splashAuth input) and this file's job is to win regardless. Range and
+   !important because the rules it answers are id-scoped (#splashAuth input,
+   #wedNameIn) and this file's job is to win regardless. Range and
    file inputs are excluded: they have no text to be too small. */
 input:not([type="range"]):not([type="file"]):not([type="checkbox"]):not([type="radio"]),
 textarea, select{
@@ -507,15 +509,15 @@ textarea, select{
 }
 /* ...and in the game's own type. A field does not inherit its font, so
    every one of them — the birthday's Month and Year, the username and
-   password, "Ask Byte something…", the maker's "Name it" — was written in
+   password, the maker's "Name it" — was written in
    the system face, the only text in the game that was not Fredoka (v263).
    A type selector, so the code fields' own monospace (an id or a class)
    still wins. */
 input,select,textarea{ font-family:inherit; }
-/* A Hebrew player writes Hebrew to Byte and names a piece in Hebrew: the
+/* A Hebrew player names a level and a piece in Hebrew: the
    field starts on the right, where the placeholder's words begin. The
    username stays left — it is English letters by rule. */
-:root[lang="he"] :is(#askInput,#mkName){ direction:rtl; text-align:right; }
+:root[lang="he"] :is(#mkName,#askDlg .ak-in:not(.ak-num)){ direction:rtl; text-align:right; }
 
 /* The one piece of the game that is CONTENT rather than a control: the
    Python the blocks turn into. body is user-select:none so a long press
@@ -557,16 +559,15 @@ input,select,textarea{ font-family:inherit; }
    last row sat 8px from the edge under Settings, 13 under Quests and 28
    under the guide: the same gesture landing somewhere different on every
    page. 20px plus whatever margin the last row carries. */
-#hubBody,#projList,#shopItems,#settingsList,#questList,#guideBody,#funcLibBody,#ordBody,#styleBody{padding-bottom:20px;}
+#hubBody,#projList,#shopItems,#settingsList,#helpBody,#questList,#guideBody,#funcLibBody,#ordBody,#styleBody{padding-bottom:20px;}
 
 /* One inset under the header. The first thing on a page started anywhere
    from on the header's line (Account, Settings, every level's goal) to
    14px below it (Shop, Style, the guide). 12px, on whatever comes first. */
-#hubBody,#projList,#shopItems,#settingsList,#chat,#ordBody{padding-top:12px;}
+#hubBody,#projList,#shopItems,#settingsList,#helpBody,#ordBody{padding-top:12px;}
 #guideBody,#funcLibBody,#styleBody{padding-top:0;}   /* their first row brings its own 12-14px */
 #projects #authBox{padding-top:12px;}
 #projects[data-page="account"] #projList{padding-top:4px;}
-#statsBox{padding-top:12px;}
 #boardTab,#pyTab{padding-top:12px;}
 :is(#blocksTab,#rulesTab) .v5-edrow{margin-top:8px;}
 
@@ -618,12 +619,12 @@ body:not(:has(#mgCreatorBar.on)) :is(#mgStatus,#t3EdRow,#t3Warn,#t3Hint){display
 
 /* One side inset for every page's list: 14px. Style's content ran to the
    sheet's edges (2px), Orders sat at 6, Settings 13, the menu 16. */
-#hubBody,#settingsList,#styleBody,#ordBody{padding-left:14px;padding-right:14px;}
+#hubBody,#settingsList,#helpBody,#styleBody,#ordBody{padding-left:14px;padding-right:14px;}
 /* a laptop's window: a page's rows stand in a column a person reads, not one
    line 1300px long with its button at the far end; the page still scrolls
    from anywhere (v286) */
 @media (min-width:1000px){
-  :is(#hubBody,#projList,#authBox,#settingsList,#questList,#statsBox,#guideBody,#funcLibBody,#ordBody,#styleBody,#shopItems){
+  :is(#hubBody,#projList,#authBox,#settingsList,#helpBody,#questList,#guideBody,#funcLibBody,#ordBody,#styleBody,#shopItems){
     padding-left:max(14px,calc(50% - 480px));padding-right:max(14px,calc(50% - 480px));}
 }
 
@@ -632,8 +633,6 @@ body:not(:has(#mgCreatorBar.on)) :is(#mgStatus,#t3EdRow,#t3Warn,#t3Hint){display
    32, and their reach 44 wide and 42 tall, all the 6px between them allows */
 .pcard .pside{width:36px;height:36px;position:relative;}
 .pcard .pside::after{content:"";position:absolute;inset:-3px -4px;}
-/* Byte's question chips: 40px, the height of a control row (33) */
-#chips button{min-height:40px;}
 /* Report and Delete account ran edge to edge (2px): the same 14px inset */
 #report .rep-note,#delacc .del-note{margin-left:14px;margin-right:14px;}
 #repBody,#delList,#delacc .del-actions,#delMsg{padding-left:14px;padding-right:14px;}

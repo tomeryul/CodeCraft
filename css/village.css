@@ -147,7 +147,6 @@ body:has(.sheet.open,#shopWrap.open) #vilCard,body.tb-off #vilCard{visibility:hi
 body:has(#vilCard.open) #coach{visibility:hidden;}
 .vc-head{display:flex;align-items:center;gap:12px;}
 .vc-head .vil-hd{flex:1;}
-.vc-head .vil-hd small.vc-ok{color:#7be08c;font-weight:var(--fw-bold);}
 .vc-x{flex:0 0 auto;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;
   font-size:var(--fs-md);font-weight:var(--fw-bold);color:var(--ink);background:var(--glass-hi);
   border:1px solid var(--hair);}

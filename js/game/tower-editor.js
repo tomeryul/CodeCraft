@@ -343,18 +343,18 @@ function chrome(){
   b.title="Switch between a flat 2D challenge and a 3D Tower level";
   b.addEventListener("click",()=>{
     const to=!on3();
-    const msg=to
-      ? "Switch to 🧊 3D Tower mode?\n\nThe flat board and the program you've written are cleared — you design with heights instead."
-      : "Back to the flat 2D board?\n\nYour 3D blueprint is cleared.";
-    if(!confirm(msg))return;
-    /* A board is one kind of board. Cyber's button has always meant to turn
-       Tower off on the way in — it reached for a `setT3` that was never
-       exported, so the guard never fired and a board could end up flagged
-       BOTH, with two lists of blocks stacked in the Design tab and each one
-       overwriting the other's `allowed` on every tap. Both directions are
-       wired now, and both setters are exported. */
-    if(to&&window.onCyP&&onCyP()&&window.CC_CYED)CC_CYED.setMode(false);
-    setMode(to);
+    askYes(to
+      ? {q:"Switch to 3D Tower mode?",sub:"The flat board and the program you've written are cleared — you design with heights instead.",yes:"Switch",bad:true}
+      : {q:"Back to the flat 2D board?",sub:"Your 3D blueprint is cleared.",yes:"Switch",bad:true},()=>{
+      /* A board is one kind of board. Cyber's button has always meant to turn
+         Tower off on the way in — it reached for a `setT3` that was never
+         exported, so the guard never fired and a board could end up flagged
+         BOTH, with two lists of blocks stacked in the Design tab and each one
+         overwriting the other's `allowed` on every tap. Both directions are
+         wired now, and both setters are exported. */
+      if(to&&window.onCyP&&onCyP()&&window.CC_CYED)CC_CYED.setMode(false);
+      setMode(to);
+    });
   });
   bar.appendChild(b);
 
@@ -422,9 +422,8 @@ function chrome(){
   hint.innerHTML='📜 <span class="lb">Level hint for the player</span>';
   hint.addEventListener("click",()=>{
     const p=mgState.proj;
-    const t=prompt("What should the player read when the level opens?",p.desc3||"");
-    if(t===null)return;
-    p.desc3=t.slice(0,240);sfx("tap");ui();
+    askWords({q:"What should the player read when the level opens?",yes:"Save",value:p.desc3||"",max:240,long:true},
+      t=>{p.desc3=t.trim().slice(0,240);sfx("tap");ui();});
   });
   bar.appendChild(hint);
 }
@@ -648,7 +647,7 @@ window.publishChallenge=async function(){
   /* the same two sieves as a flat level (challenges.js): a name the list
      may show, and a nickname to sign it with */
   if(typeof nameOk==="function"){const bad=nameOk(p.name);if(bad){toast("\u270F\uFE0F "+bad);return;}}
-  if(typeof askNick==="function"&&!askNick()){toast("\u270F\uFE0F Pick a name to publish under first.");return;}
+  if(!nickSet()){askNick(()=>window.publishChallenge());return;}
   const stage=levelFrom(p);
   stage.mode3d=true;stage.t3=true;
   stage.sol=(mgRobot?packProg(mgRobot):[]);

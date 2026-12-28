@@ -58,8 +58,10 @@ function loadFuncFromLib(entryId,slot){
 function deleteFuncFromLib(entryId){
   const lib=funcLib(), i=lib.findIndex(x=>x.id===entryId);
   if(i<0)return;
-  if(!confirm("Delete “"+funcSig(lib[i])+"” from your library?"))return;
-  lib.splice(i,1);saveNow();sfx("gone");renderFuncLib();
+  askYes({q:"Delete “"+funcSig(lib[i])+"” from your library?",yes:"Delete",bad:true},()=>{
+    const at=lib.findIndex(x=>x.id===entryId); if(at<0)return;
+    lib.splice(at,1);saveNow();sfx("gone");renderFuncLib();
+  });
 }
 
 function renderFuncLib(){
