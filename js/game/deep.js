@@ -545,7 +545,9 @@ window.updateHud=function(){
   try{
     if(started&&!mgState){
       deepNews();
-      if(deepWaits()&&calmNow())deepRise();
+      /* a card that is waiting comes first (fx.js): "Today's 3 stops" came down
+         over the tree while the tree was still coming up */
+      if(deepWaits()&&calmNow()&&!HELD.some(h=>h.reward))deepRise();
     }
     deepLive();
   }catch(_){}

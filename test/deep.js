@@ -263,6 +263,14 @@ async function town(b) {
     /* an older version takes off the map what it does not know: here it comes back to its place */
     const o = JSON.parse(JSON.stringify(s)); for (const L of ['objects']) o[L] = o[L].filter(e => !(e[1] && e[1].type === 'vill' && ['deep', 'pool', 'dtree'].includes(e[1].id))); applySave(o); updateHud(); const y = townFind('pool'); out.older = y && y.x === q.x && y.y === q.y && deepMarks().every(id => townFind(id)); return out;
   });
+  const K = await pg.evaluate(async () => {
+    const later = ms => new Promise(r => setTimeout(r, ms)), up = () => [!!townFind('pool'), deepState().u | 0], out = {};
+    TOWN(6); CALM(); await later(900); deepState().best = 60; deepCave().look(4, 1e9); out.calm = calmNow();
+    HELD.push({ key: 'today:done', run: todayDone, at: performance.now(), ttl: Infinity, reward: true });
+    updateHud(); out.waits = up(); heldFlush(); await later(100); updateHud(); out.under = [powerDialogOpen(), ...up()];
+    powerDialogClose(); for (let i = 0; i < 40 && !up()[0]; i++) { await later(100); updateHud(); } out.after = up(); return out;
+  });
+  ck('a card that is waiting is first: nothing comes up under it, and once it is closed it does', K.calm && !K.waits[0] && !K.waits[1] && K.under[0] && !K.under[1] && K.after[0] && K.after[1] === 1, K);
   ck('the spring, the lamps, the old robot, the tree and a new neighbour, a layer each', F.at0.marks === 'deep' && F.one.marks === 'deep,pool' && !F.one.lamps && F.two.lamps > 3 && F.three.folk === '3' && F.four.marks === 'deep,pool,dtree' && F.five.folk.split(',').includes('5'), F);
   ck('however deep it got, no more than six of them walk about', F.far.folk.split(',').length === 6, F.far);
   ck('a lamp stands beside the street, never on it', F.lampsOff, F);
