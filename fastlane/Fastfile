@@ -1,5 +1,5 @@
 # Builds, signs and uploads the iOS app. Run by .github/workflows/ios-release.yml
-# on a macOS runner; docs/ios-release.md is the one-time setup.
+# on a macOS runner (metadata on Linux); docs/ios-release.md is the one-time setup.
 #
 #   bundle exec fastlane ios beta     -> a new build on TestFlight
 #   bundle exec fastlane ios release  -> the same, then submitted for App Store review
