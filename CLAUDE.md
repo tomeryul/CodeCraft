@@ -1056,7 +1056,8 @@ touch it.
 that breaks, and never a second robot. A station, every 25 metres, stands by
 itself once the robots have brought enough (`deepNeed`: all they ever brought
 counts, and nothing is taken). What is found comes up to the town: the spring, the
-lamps, an old robot, the tree, then somebody small from every layer. Three of them
+lamps, an old robot, the tree, then somebody small from every layer. It comes up
+once no card is waiting (v301): the card of the day came down over it. Three of them
 stand on the map and never more (`DEEP_MARK`), six at the most walk. Ask the owner
 before anything there wants something.
 

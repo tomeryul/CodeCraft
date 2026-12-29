@@ -153,7 +153,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     await there('…built by its program, and it can be kept', "siteBot.program=[{t:'repeat',n:4,body:[{t:'build',opt:'wall'},{t:'move'}]},{t:'build',opt:'lamp'}];reUid(siteBot.program);programChanged();$('runBtn').click()", "document.querySelector('.pl-keep')", 6000);
     await there('…and stands, and has a card', "planOwnKeep('Wall');planWon=null;planDance=0;planLeave();$('editor').classList.remove('open');navHome();villageCardOpen('plan:0')", "planState().built.length===1&&villageCardIsOpen()&&$('vilCard').querySelector('[data-act=again]')", 1200);
     /* the Deep: in through the tower, down with a rule after a rule, the journal, the lift, and out */
-    await there('the Deep', "villageCardClose();player.deep={g:1,o:1};villageSync();HELD.length=0;deepShow(200,300)", "deepIs()&&document.querySelector('#deep.full .dp-start')", 1500);
+    await there('the Deep', "villageCardClose();player.deep={g:1,o:1};player.today=null;villageSync();HELD.length=0;deepShow(200,300)", "deepIs()&&document.querySelector('#deep.full .dp-start')", 1500);
     await there('…its robot walks to a rock', "document.querySelector('.dp-start').click();document.querySelector('.dp-panel .dp-go').click()", "CC_DEEPUI.s.state==='stop'&&deepState().best===3&&document.querySelector('.dp-say-go')", 3500);
     await there('…is taught, a tap at a time', "document.querySelector('.dp-say-go').click();document.querySelector('[data-d=mine]').click()", "deepState().r.length===1&&deepState().best===6", 5000);
     await there('…and 350 metres of the cave, with its lights', "const d=deepState(),C=deepCave();totals.collected=90000;d.r=[['rock','mine'],['water','bridge'],['wall','search'],['crystal','take']].map(q=>({w:[q[0]],d:q[1]}));for(let l=0;l<7;l++)for(const r of CC_DEEP.rulesOf(C.lawOf(l)))d.r.push({w:r.when,d:r.do,l});deepTouched(null);document.querySelector('.dp-panel .dp-go').click();CC_DEEPUI.finish()", "deepState().best>=350&&CC_DEEPUI.s.state==='stop'", 3000);
@@ -161,7 +161,9 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     ck('…it is lit where the robot stands, and dark round it', lit[0] > 300 && lit[2] > 8 && lit[2] < 92, lit);
     await there('its journal', 'CC_DEEPUI.openBook(6)', "document.querySelector('[data-id=book].open .dp-pair')");
     await there('its way down', 'CC_DEEPUI.openMap()', "document.querySelector('[data-id=map].open .dp-lay canvas')");
-    await there('and out of it, to what came up', "CC_DEEPUI.shut();deepHide()", "!deepIs()&&!document.querySelector('#deep')&&deepState().u===7&&!!townFind('dtree')", 4000);
+    /* seven new layers are more than the day's three stops: their card is first, and nothing comes up under it */
+    await there('and out of it, to the card of the day', "CC_DEEPUI.shut();deepHide()", "!deepIs()&&!document.querySelector('#deep')&&document.querySelector('#pwDlg.on .td-done')&&!deepState().u&&!townFind('dtree')", 1500);
+    await there('…and to what came up', "document.querySelector('#pwDlg .pw-go').click()", "!document.querySelector('#pwDlg')&&deepState().u===7&&!!townFind('dtree')", 2500);
     const none = await ev("const bad=[],T=TILE;for(const id of PLAN_PIECES.filter(p=>p!=='tree')){const c=document.createElement('canvas');c.width=c.height=T*3;const g=c.getContext('2d');g.translate(-(homePos.x-1)*T,-(homePos.y+5)*T);CC_DECOR.put(g,id,homePos.x,homePos.y+6,0,1);const d=g.getImageData(0,0,T*3,T*3).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>40)n++;if(n<60)bad.push([id,n]);}return bad");
     ck('every piece has a picture', !none.length && calm(await look()), none);
     }

@@ -1,6 +1,6 @@
 # העלאה ל-App Store: הגדרה חד-פעמית
 
-הצינור: `.github/workflows/ios-release.yml` מריץ את `fastlane/Fastfile` על runner של macOS.
+הצינור: `.github/workflows/ios-release.yml` מריץ את `fastlane/Fastfile` על runner של macOS (את דף החנות, `metadata`, על Linux).
 
 | מה קורה | מה הוא עושה |
 |---|---|

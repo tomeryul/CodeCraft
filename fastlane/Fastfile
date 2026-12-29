@@ -1,5 +1,5 @@
 # Builds, signs and uploads the iOS app. Run by .github/workflows/ios-release.yml
-# on a macOS runner; docs/ios-release.md is the one-time setup.
+# on a macOS runner (metadata on Linux); docs/ios-release.md is the one-time setup.
 #
 #   bundle exec fastlane ios beta     -> a new build on TestFlight
 #   bundle exec fastlane ios release  -> the same, then submitted for App Store review
@@ -133,6 +133,16 @@ platform :ios do
   # Privacy, price and review contact stay in App Store Connect.
   desc "Upload the store page text and screenshots"
   lane :metadata do
+    # This fastlane, at the end of the text, asks for the file attached to the
+    # review contact, and stops before the screenshots when nobody has filled
+    # that contact in yet ("No data"). A later one asks only when there is a
+    # file to send, and so does this; it changes nothing there.
+    require "deliver"
+    Deliver::UploadMetadata.prepend(Module.new do
+      def review_attachment_file(version)
+        super if options[:app_review_attachment_file]
+      end
+    end)
     upload_to_app_store(
       api_key: asc_key,
       app_identifier: APP_ID,
